@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1303_3262"
+  description: "Lean 4 formalization of \"Information theoretically secure, enhanced Johnson noise based key distribution over the smart grid with switched filters\" (arxiv:1303.3262)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Information theoretically secure, enhanced Johnson noise based key distribution over the smart grid with switched filters"
+    authors:
+      - "Elias Gonzalez"
+      - "Laszlo B. Kish"
+      - "Robert S. Balog"
+      - "Prasad Enjeti"
+    id: "arxiv:1303.3262"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1303.3262"
+    source_category: "arxiv"
+    arxiv: "1303.3262"
+    arxiv_version: "v1"
+    doi: "10.1371/journal.pone.0070206"
+    language: "en"
+    note: "arXiv open-access under CC-BY-3.0 (http://creativecommons.org/licenses/by/3.0/)."
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1302.3965"
+  description: "Lean 4 formalization of \"Perturbation analysis of bounded homogeneous generalized inverses on Banach spaces\" (arXiv:1302.3965)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Perturbation analysis of bounded homogeneous generalized inverses on Banach spaces"
+    authors:
+      - "Jianbing Cao"
+      - "Yifeng Xue"
+    id: "https://arxiv.org/abs/1302.3965"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1302.3965"
+    source_category: "arxiv"
+    arxiv: "1302.3965"
+    arxiv_version: "v1"
+    submitted_date: "2013-02-16"
+    updated_date: "2013-02-16"
+    note: "source_tarball_sha256=b1f037ab4019774292ea6d4f72ca36148cee4b3b4255a1a5b50d5f1a931c3f09"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

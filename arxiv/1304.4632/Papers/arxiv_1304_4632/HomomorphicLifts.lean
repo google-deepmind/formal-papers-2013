@@ -1,0 +1,1229 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Ben Kane, Andrew Shallue, "Lifting
+   Automorphisms of Quotients by Central Subgroups", arXiv:1304.4632 (v1),
+   https://arxiv.org/abs/1304.4632. Original paper copyright (c) 2013 the author(s), licensed
+   under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import PaperLib.GroupTheory.Automorphism.RoseNorm
+public import PaperLib.GroupTheory.Presentation.WordEvaluation
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PresentedGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Order.SupIndep
+public import TauCeti.GroupTheory.PresentedGroup
+
+import Mathlib.Data.ZMod.QuotientGroup
+import Mathlib.GroupTheory.NoncommPiCoprod
+
+/-!
+# Section 1: Homomorphic Lifts of Quotient Endomorphisms
+
+This module formalizes Section 1 ("Homomorphic Lifts") of Ben Kane and Andrew Shallue's
+preprint *Lifting Automorphisms of Quotients by Central Subgroups* (`arXiv:1304.4632v1`). Given
+a presentation $G \simeq^* \langle X \mid R \rangle$ and a normal subgroup $N \trianglelefteq G$,
+homomorphic lifts $\psi : G \to^* G$ of an endomorphism $\varphi : G/N \to^* G/N$ are
+characterized first in terms of generator tuples satisfying the defining relators, and then—when
+$N$ is central—in terms of linear matrix equations over $\mathbb{Z}/(\#N)\mathbb{Z}$ (or over
+$\mathbb{Z}$ when $N$ is infinite) governed by the relator exponent-sum matrix.
+
+## Main declarations
+
+- `Papers.arxiv_1304_4632.ExtendsToHom`, `Papers.arxiv_1304_4632.extendHom`,
+  `Papers.arxiv_1304_4632.normalClosure_le_ker_iff`,
+  `Papers.arxiv_1304_4632.extendsToHom_iff`: universal extension criterion for generator
+  tuples into a group via vanishing of the free-group lift on the defining relators.
+- `Papers.arxiv_1304_4632.IsLift`, `Papers.arxiv_1304_4632.Lift`,
+  `Papers.arxiv_1304_4632.AutLift`: homomorphic and automorphic lifts of quotient
+  endomorphisms and automorphisms, with extensionality, subgroup preservation, and composition API.
+- `Papers.arxiv_1304_4632.liftEquivTuple`,
+  `Papers.arxiv_1304_4632.liftEquivTuplePresented`: bijection between homomorphic lifts of
+  $\varphi : G/N \to^* G/N$ and valid generator tuples in $G$.
+- `Papers.arxiv_1304_4632.relExpMatrix`,
+  `Papers.arxiv_1304_4632.freeGroup_lift_mul_central_zpow`: relator exponent-sum matrix
+  $M_{i,j} = \mathrm{expSum}_j(r_i)$ and evaluation of free-group words shifted by central powers.
+- `Papers.arxiv_1304_4632.liftEquivMatrixZMod`,
+  `Papers.arxiv_1304_4632.liftEquivMatrixInt`,
+  `Papers.arxiv_1304_4632.liftEquivMatrixFin`: one-to-one correspondence between homomorphic
+  lifts of $\varphi$ and solutions to $M v \equiv w \pmod{\#N}$ when $N = \langle z \rangle$ is
+  cyclic and central, together with specialized equivalences for infinite and finite $N$.
+- `Papers.arxiv_1304_4632.example1Rels`, `Papers.arxiv_1304_4632.example1_relExpMatrix`:
+  computation of the exponent-sum matrix on the two-generator, two-relator example.
+- `Papers.arxiv_1304_4632.liftEquivDirectProductMatrix`: repaired non-cyclic central
+  generalization when $N = \prod_{s} \langle z_s \rangle$ is an internal direct product of cyclic
+  central subgroups, giving a bijection with tuples of solutions to
+  $M v_s \equiv w_s \pmod{\mathrm{orderOf}(z_s)}$.
+
+## Source correspondence
+
+Corresponds to Section 1 (`\section{Homomorphic Lifts}`, lines 201–374) of
+`main.tex`:
+
+- `\label{normclosure}` (Lemma 1): `Papers.arxiv_1304_4632.normalClosure_le_ker_iff`.
+- `\label{extends}` (Definition 1): `Papers.arxiv_1304_4632.ExtendsToHom`,
+  `Papers.arxiv_1304_4632.extendHom`, `Papers.arxiv_1304_4632.extendHom_of`.
+- `\label{elminduce}` (Lemma 2): `Papers.arxiv_1304_4632.extendsToHom_iff`.
+- Definition 2: `Papers.arxiv_1304_4632.IsLift`, `Papers.arxiv_1304_4632.Lift`,
+  `Papers.arxiv_1304_4632.AutLift`.
+- `\label{reln}` (Theorem 1): `Papers.arxiv_1304_4632.liftEquivTuple`,
+  `Papers.arxiv_1304_4632.liftEquivTuplePresented`.
+- Example 1 (lines 281–295): `Papers.arxiv_1304_4632.example1Rels`,
+  `Papers.arxiv_1304_4632.example1_relExpMatrix`.
+- `\label{matrix}` (Theorem 2): `Papers.arxiv_1304_4632.liftEquivMatrixZMod`,
+  `Papers.arxiv_1304_4632.liftEquivMatrixInt`,
+  `Papers.arxiv_1304_4632.liftEquivMatrixFin`.
+- Corollary 1 (lines 346–369, repaired):
+  `Papers.arxiv_1304_4632.liftEquivDirectProductMatrix`.
+
+## Formalization Notes
+
+In Section 1 of `main.tex`, Corollary 1 (lines 346–369) states that
+when $N$ is central and generated by $z_1, \dots, z_t$, lifts of $\varphi$ correspond bijectively
+to solutions of the block-diagonal system $\mathrm{diag}(M, \dots, M) v = (w_1, \dots, w_t)
+\pmod{\#N}$. As stated, this omits the internal direct-product independence requirement on
+$\langle z_1 \rangle, \dots, \langle z_t \rangle$ (needed for uniqueness of the exponent tuple)
+and takes every block congruence modulo $\#N$ rather than modulo the individual generator order
+$\mathrm{orderOf}(z_s)$ (for instance, when $N = C_2 \times C_2$, $\#N = 4$ while each generator
+has order $2$; and when $N = C_2 \times \mathbb{Z}$, $N$ is infinite while $z_1$ still has order
+$2$). `Papers.arxiv_1304_4632.liftEquivDirectProductMatrix` formalizes the repaired theorem under
+`iSupIndep (fun s ↦ Subgroup.zpowers (z s))` and modulus $\mathrm{orderOf}(z_s)$ in block $s$.
+-/
+
+namespace Papers.arxiv_1304_4632
+
+open scoped Matrix
+
+@[expose] public section
+
+section RelatorExtensions
+
+variable {α β H : Type*} [Group H]
+
+/-- A generator tuple $g : \alpha \to H$ extends to a group homomorphism from the presented group
+with relators $r : \beta \to \mathrm{FreeGroup}(\alpha)$ when the normal closure of
+$\mathrm{range}(r)$ is contained in the kernel of `FreeGroup.lift g`. -/
+def ExtendsToHom (r : β → FreeGroup α) (g : α → H) : Prop :=
+  Subgroup.normalClosure (Set.range r) ≤ (FreeGroup.lift g).ker
+
+/-- Definitional characterization of `ExtendsToHom`. -/
+theorem extendsToHom_def (r : β → FreeGroup α) (g : α → H) :
+    ExtendsToHom r g ↔ Subgroup.normalClosure (Set.range r) ≤ (FreeGroup.lift g).ker :=
+  Iff.rfl
+
+/-- Bridge between `ExtendsToHom` and vanishing of `PaperLib.PresentedGroup.wordEvalMap`. -/
+theorem extendsToHom_iff_wordEvalMap_eq_one (r : β → FreeGroup α) (g : α → H) :
+    ExtendsToHom r g ↔ PaperLib.PresentedGroup.wordEvalMap r g = 1 :=
+  (PaperLib.PresentedGroup.wordEvalMap_eq_one_iff_normalClosure_le_ker r g).symm
+
+/-- A free-group homomorphism $\theta : \mathrm{FreeGroup}(\alpha) \to^* H$ vanishes on the
+normal closure of $\mathrm{range}(r)$ if and only if $\theta(r(k)) = 1$ for every $k \in \beta$. -/
+theorem normalClosure_le_ker_iff (r : β → FreeGroup α) (θ : FreeGroup α →* H) :
+    Subgroup.normalClosure (Set.range r) ≤ θ.ker ↔ ∀ k, θ (r k) = 1 := by
+  refine ⟨fun h k ↦ MonoidHom.mem_ker.mp (h (Subgroup.subset_normalClosure ⟨k, rfl⟩)),
+    fun h ↦ Subgroup.normalClosure_le_normal ?_⟩
+  rintro _ ⟨k, rfl⟩
+  exact MonoidHom.mem_ker.mpr (h k)
+
+/-- A generator tuple $g : \alpha \to H$ extends to a homomorphism on the presented group with
+relators $r : \beta \to \mathrm{FreeGroup}(\alpha)$ if and only if `FreeGroup.lift g (r k) = 1`
+for every $k \in \beta$. -/
+@[simp, grind =]
+theorem extendsToHom_iff (r : β → FreeGroup α) (g : α → H) :
+    ExtendsToHom r g ↔ ∀ k, FreeGroup.lift g (r k) = 1 :=
+  normalClosure_le_ker_iff r (FreeGroup.lift g)
+
+/-- The canonical group homomorphism `PresentedGroup (Set.range r) →* H` induced by a generator
+tuple $g : \alpha \to H$ satisfying `ExtendsToHom r g`. -/
+def extendHom (r : β → FreeGroup α) (g : α → H) (h : ExtendsToHom r g) :
+    PresentedGroup (Set.range r) →* H :=
+  PresentedGroup.toGroup fun _ hw ↦ MonoidHom.mem_ker.mp (h (Subgroup.subset_normalClosure hw))
+
+/-- Evaluating `extendHom` on a canonical generator `PresentedGroup.of i` returns `g i`. -/
+@[simp, grind =]
+theorem extendHom_of (r : β → FreeGroup α) (g : α → H) (h : ExtendsToHom r g) (i : α) :
+    extendHom r g h (PresentedGroup.of i) = g i := by
+  simp [extendHom]
+
+/-- Evaluating `extendHom` on the quotient class of a word $w \in \mathrm{FreeGroup}(\alpha)$
+equals `FreeGroup.lift g w`. -/
+@[simp, grind =]
+theorem extendHom_mk (r : β → FreeGroup α) (g : α → H) (h : ExtendsToHom r g)
+    (w : FreeGroup α) :
+    extendHom r g h (PresentedGroup.mk (Set.range r) w) = FreeGroup.lift g w :=
+  PresentedGroup.toGroup_mk _ w
+
+/-- Uniqueness of the extension `extendHom` on `PresentedGroup (Set.range r)`. -/
+theorem extendHom_unique (r : β → FreeGroup α) (g : α → H) (h : ExtendsToHom r g)
+    (ψ : PresentedGroup (Set.range r) →* H) (hψ : ∀ i, ψ (PresentedGroup.of i) = g i) :
+    ψ = extendHom r g h :=
+  PresentedGroup.ext fun i ↦ (hψ i).trans (extendHom_of r g h i).symm
+
+end RelatorExtensions
+
+section LiftDefinitions
+
+variable {G : Type*} [Group G]
+
+/-- A group endomorphism $\psi : G \to^* G$ is a homomorphic lift of a quotient endomorphism
+$\varphi : G/N \to^* G/N$ when $(\psi(g) : G/N) = \varphi(g : G/N)$ for every $g \in G$. -/
+def IsLift (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G) : Prop :=
+  ∀ g : G, (ψ g : G ⧸ N) = φ g
+
+/-- Definitional unfolding of `IsLift`. -/
+theorem isLift_def (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G) :
+    IsLift N φ ψ ↔ ∀ g : G, (ψ g : G ⧸ N) = φ g :=
+  Iff.rfl
+
+/-- Characterization of `IsLift` as commutativity of the quotient square with
+`QuotientGroup.mk' N`. -/
+theorem isLift_iff (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G) :
+    IsLift N φ ψ ↔ (QuotientGroup.mk' N).comp ψ = φ.comp (QuotientGroup.mk' N) :=
+  ⟨fun h ↦ MonoidHom.ext h, fun h g ↦ DFunLike.congr_fun h g⟩
+
+/-- Applying a lift $\psi$ of $\varphi$ commutes with projection to $G/N$. -/
+theorem IsLift.apply {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N} {ψ : G →* G}
+    (hψ : IsLift N φ ψ) (g : G) :
+    (ψ g : G ⧸ N) = φ g :=
+  hψ g
+
+/-- Every homomorphic lift of a quotient endomorphism maps $N$ into $N$. -/
+theorem IsLift.map_mem_of_mem {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N} {ψ : G →* G}
+    (hψ : IsLift N φ ψ) {x : G} (hx : x ∈ N) :
+    ψ x ∈ N := by
+  rw [← QuotientGroup.eq_one_iff, hψ x, (QuotientGroup.eq_one_iff x).mpr hx, map_one]
+
+/-- The identity endomorphism on $G$ lifts the identity endomorphism on $G/N$. -/
+@[simp]
+theorem IsLift.id (N : Subgroup G) [N.Normal] :
+    IsLift N (MonoidHom.id (G ⧸ N)) (MonoidHom.id G) :=
+  fun _ ↦ rfl
+
+/-- Composition of homomorphic lifts is a homomorphic lift of the composite quotient
+endomorphism. -/
+theorem IsLift.comp {N : Subgroup G} [N.Normal] {φ₁ φ₂ : G ⧸ N →* G ⧸ N} {ψ₁ ψ₂ : G →* G}
+    (h₁ : IsLift N φ₁ ψ₁) (h₂ : IsLift N φ₂ ψ₂) :
+    IsLift N (φ₁.comp φ₂) (ψ₁.comp ψ₂) :=
+  fun g ↦ by simp only [MonoidHom.comp_apply, h₁ (ψ₂ g), h₂ g]
+
+/-- The inverse of an automorphic lift of $\varphi \in \mathrm{Aut}(G/N)$ lifts $\varphi^{-1}$. -/
+theorem IsLift.mulAut_symm {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} {ψ : MulAut G}
+    (h : IsLift N (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G)) :
+    IsLift N (φ.symm : G ⧸ N →* G ⧸ N) (ψ.symm : G →* G) := by
+  intro g
+  apply φ.injective
+  have h2 : ((ψ (ψ.symm g) : G) : G ⧸ N) = φ ((ψ.symm g : G) : G ⧸ N) := h (ψ.symm g)
+  rw [ψ.apply_symm_apply] at h2
+  change φ ((ψ.symm g : G) : G ⧸ N) = φ (φ.symm (g : G ⧸ N))
+  rw [φ.apply_symm_apply]
+  exact h2.symm
+
+/-- The subtype of homomorphic lifts $\psi : G \to^* G$ of a quotient endomorphism
+$\varphi : G/N \to^* G/N$. -/
+def Lift (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) : Type _ :=
+  {ψ : G →* G // IsLift N φ ψ}
+
+instance {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N} :
+    CoeOut (Lift N φ) (G →* G) where
+  coe ψ := ψ.1
+
+/-- Extensionality for homomorphic lifts in `Lift N φ`. -/
+@[ext]
+theorem Lift.ext {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N} {ψ₁ ψ₂ : Lift N φ}
+    (h : ∀ g : G, (ψ₁ : G →* G) g = (ψ₂ : G →* G) g) :
+    ψ₁ = ψ₂ :=
+  Subtype.ext (MonoidHom.ext h)
+
+/-- Coercion of `Subtype.mk` in `Lift N φ`. -/
+@[simp]
+theorem Lift.coe_mk {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N}
+    (ψ : G →* G) (hψ : IsLift N φ ψ) :
+    ((⟨ψ, hψ⟩ : Lift N φ) : G →* G) = ψ :=
+  rfl
+
+/-- Underlying `IsLift` property of an element of `Lift N φ`. -/
+@[simp]
+theorem Lift.isLift {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N} (ψ : Lift N φ) :
+    IsLift N φ (ψ : G →* G) :=
+  ψ.2
+
+/-- Quotient projection identity for an element of `Lift N φ`. -/
+@[simp, grind =]
+theorem Lift.apply_mk_quot {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N}
+    (ψ : Lift N φ) (g : G) :
+    ((ψ : G →* G) g : G ⧸ N) = φ g :=
+  ψ.2 g
+
+/-- Every element of `Lift N φ` maps $N$ into $N$. -/
+theorem Lift.map_mem_of_mem {N : Subgroup G} [N.Normal] {φ : G ⧸ N →* G ⧸ N}
+    (ψ : Lift N φ) {x : G} (hx : x ∈ N) :
+    (ψ : G →* G) x ∈ N :=
+  ψ.2.map_mem_of_mem hx
+
+/-- The identity lift in `Lift N (MonoidHom.id (G ⧸ N))`. -/
+def Lift.id (N : Subgroup G) [N.Normal] : Lift N (MonoidHom.id (G ⧸ N)) :=
+  ⟨MonoidHom.id G, IsLift.id N⟩
+
+/-- Composition of lifts in `Lift`. -/
+def Lift.comp {N : Subgroup G} [N.Normal] {φ₁ φ₂ : G ⧸ N →* G ⧸ N}
+    (ψ₁ : Lift N φ₁) (ψ₂ : Lift N φ₂) :
+    Lift N (φ₁.comp φ₂) :=
+  ⟨(ψ₁ : G →* G).comp (ψ₂ : G →* G), ψ₁.2.comp ψ₂.2⟩
+
+/-- The subtype of automorphic lifts $\psi \in \mathrm{Aut}(G)$ of a quotient automorphism
+$\varphi \in \mathrm{Aut}(G/N)$. -/
+def AutLift (N : Subgroup G) [N.Normal] (φ : MulAut (G ⧸ N)) : Type _ :=
+  {ψ : MulAut G // IsLift N (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G)}
+
+instance {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} :
+    CoeOut (AutLift N φ) (MulAut G) where
+  coe ψ := ψ.1
+
+/-- Extensionality for automorphic lifts in `AutLift N φ`. -/
+@[ext]
+theorem AutLift.ext {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} {ψ₁ ψ₂ : AutLift N φ}
+    (h : ∀ g : G, (ψ₁ : MulAut G) g = (ψ₂ : MulAut G) g) :
+    ψ₁ = ψ₂ :=
+  Subtype.ext (MulEquiv.ext h)
+
+/-- Coercion of `Subtype.mk` in `AutLift N φ`. -/
+@[simp]
+theorem AutLift.coe_mk {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)}
+    (ψ : MulAut G) (hψ : IsLift N (φ : G ⧸ N →* G ⧸ N) (ψ : G →* G)) :
+    ((⟨ψ, hψ⟩ : AutLift N φ) : MulAut G) = ψ :=
+  rfl
+
+/-- Underlying `IsLift` property of an element of `AutLift N φ`. -/
+@[simp]
+theorem AutLift.isLift {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} (ψ : AutLift N φ) :
+    IsLift N (φ : G ⧸ N →* G ⧸ N) ((ψ : MulAut G) : G →* G) :=
+  ψ.2
+
+/-- Quotient projection identity for an element of `AutLift N φ`. -/
+@[simp, grind =]
+theorem AutLift.apply_mk_quot {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)}
+    (ψ : AutLift N φ) (g : G) :
+    ((ψ : MulAut G) g : G ⧸ N) = φ g :=
+  ψ.2 g
+
+/-- Forgetful map viewing an automorphic lift as a homomorphic lift. -/
+def AutLift.toLift {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} (ψ : AutLift N φ) :
+    Lift N (φ : G ⧸ N →* G ⧸ N) :=
+  ⟨(ψ : MulAut G), ψ.2⟩
+
+/-- Coercion of `AutLift.toLift` to `G →* G`. -/
+@[simp]
+theorem AutLift.coe_toLift {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} (ψ : AutLift N φ) :
+    ((ψ.toLift : Lift N (φ : G ⧸ N →* G ⧸ N)) : G →* G) = (ψ : MulAut G) :=
+  rfl
+
+/-- The identity automorphic lift in `AutLift N (MulEquiv.refl (G ⧸ N))`. -/
+def AutLift.id (N : Subgroup G) [N.Normal] : AutLift N (MulEquiv.refl (G ⧸ N)) :=
+  ⟨MulEquiv.refl G, IsLift.id N⟩
+
+/-- Left-to-right composition of automorphic lifts in `AutLift`. -/
+def AutLift.trans {N : Subgroup G} [N.Normal] {φ₁ φ₂ : MulAut (G ⧸ N)}
+    (ψ₁ : AutLift N φ₁) (ψ₂ : AutLift N φ₂) :
+    AutLift N (φ₁.trans φ₂) :=
+  ⟨(ψ₁ : MulAut G).trans (ψ₂ : MulAut G), ψ₂.2.comp ψ₁.2⟩
+
+/-- Inversion of an automorphic lift in `AutLift`. -/
+def AutLift.symm {N : Subgroup G} [N.Normal] {φ : MulAut (G ⧸ N)} (ψ : AutLift N φ) :
+    AutLift N φ.symm :=
+  ⟨(ψ : MulAut G).symm, ψ.2.mulAut_symm⟩
+
+end LiftDefinitions
+
+section TupleCharacterization
+
+variable {α β G : Type*} [Group G]
+
+/-- Bijection between homomorphic lifts of $\varphi : G/N \to^* G/N$ and generator tuples
+$g : \alpha \to G$ satisfying $(g_i : G/N) = \varphi(x_i N)$ and $r_k(g) = 1$ for all $k$. -/
+def liftEquivTuple (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) :
+    Lift N φ ≃
+      {g : α → G //
+        (∀ i, (g i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N)) ∧
+          ∀ k, FreeGroup.lift g (r k) = 1} where
+  toFun ψ :=
+    ⟨fun i ↦ (ψ : G →* G) (e (PresentedGroup.of i)),
+      fun i ↦ ψ.2 (e (PresentedGroup.of i)),
+      fun k ↦ PaperLib.PresentedGroup.lift_of_eq_one
+        ((ψ : G →* G).comp e.toMonoidHom) (Set.mem_range_self k)⟩
+  invFun g :=
+    ⟨(extendHom r g.1 ((extendsToHom_iff r g.1).mpr g.2.2)).comp e.symm.toMonoidHom, by
+      intro x
+      obtain ⟨y, rfl⟩ := e.surjective x
+      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+      have hhom : (QuotientGroup.mk' N).comp
+          (extendHom r g.1 ((extendsToHom_iff r g.1).mpr g.2.2)) =
+          φ.comp ((QuotientGroup.mk' N).comp e.toMonoidHom) := by
+        refine PresentedGroup.ext fun i ↦ ?_
+        simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, extendHom_of,
+          MulEquiv.coe_toMonoidHom]
+        exact g.2.1 i
+      exact DFunLike.congr_fun hhom y⟩
+  left_inv ψ := by
+    ext x
+    obtain ⟨y, rfl⟩ := e.surjective x
+    have hhom : (extendHom r (fun i ↦ (ψ : G →* G) (e (PresentedGroup.of i)))
+        ((extendsToHom_iff r _).mpr fun k ↦
+          PaperLib.PresentedGroup.lift_of_eq_one ((ψ : G →* G).comp e.toMonoidHom)
+            (Set.mem_range_self k))) =
+        (ψ : G →* G).comp e.toMonoidHom := by
+      refine PresentedGroup.ext fun i ↦ ?_
+      simp
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    exact DFunLike.congr_fun hhom y
+  right_inv g := by
+    ext i
+    simp
+
+/-- Evaluating `liftEquivTuple` on a lift $\psi$ at generator $i \in \alpha$ returns
+$\psi(e(\mathrm{of}(i)))$. -/
+@[simp, grind =]
+theorem liftEquivTuple_apply (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N) (ψ : Lift N φ) (i : α) :
+    (liftEquivTuple r e N φ ψ : α → G) i = (ψ : G →* G) (e (PresentedGroup.of i)) :=
+  rfl
+
+/-- Evaluating the inverse of `liftEquivTuple` at a generator image $e(\mathrm{of}(i))$ recovers
+$g_i$. -/
+@[simp, grind =]
+theorem liftEquivTuple_symm_apply (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (φ : G ⧸ N →* G ⧸ N)
+    (g : {g : α → G //
+      (∀ i, (g i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N)) ∧
+        ∀ k, FreeGroup.lift g (r k) = 1})
+    (i : α) :
+    ((liftEquivTuple r e N φ).symm g : G →* G) (e (PresentedGroup.of i)) = g.1 i := by
+  change extendHom r g.1 ((extendsToHom_iff r g.1).mpr g.2.2)
+      (e.symm (e (PresentedGroup.of i))) = g.1 i
+  rw [e.symm_apply_apply, extendHom_of]
+
+/-- Specialization of `liftEquivTuple` directly to
+$G = \mathrm{PresentedGroup}(\mathrm{range}(r))$. -/
+def liftEquivTuplePresented (r : β → FreeGroup α)
+    (N : Subgroup (PresentedGroup (Set.range r))) [N.Normal]
+    (φ : PresentedGroup (Set.range r) ⧸ N →* PresentedGroup (Set.range r) ⧸ N) :
+    Lift N φ ≃
+      {g : α → PresentedGroup (Set.range r) //
+        (∀ i, (g i : PresentedGroup (Set.range r) ⧸ N) =
+          φ ((PresentedGroup.of i : PresentedGroup (Set.range r)) :
+            PresentedGroup (Set.range r) ⧸ N)) ∧
+          ∀ k, FreeGroup.lift g (r k) = 1} :=
+  liftEquivTuple r (MulEquiv.refl (PresentedGroup (Set.range r))) N φ
+
+end TupleCharacterization
+
+section ExponentMatrixAndCentralLifts
+
+variable {α β G : Type*} [Group G]
+
+/-- The relator exponent-sum matrix $M \in \mathrm{Matrix}(\beta, \alpha, \mathbb{Z})$ whose
+$(i, j)$-entry is the exponent sum of generator $j \in \alpha$ in relator $r_i$. -/
+noncomputable def relExpMatrix (r : β → FreeGroup α) : Matrix β α ℤ :=
+  Matrix.of fun i j ↦ FreeGroup.expSum j (r i)
+
+/-- Entrywise evaluation of `relExpMatrix`. -/
+@[simp, grind =]
+theorem relExpMatrix_apply (r : β → FreeGroup α) (i : β) (j : α) :
+    relExpMatrix r i j = FreeGroup.expSum j (r i) :=
+  rfl
+
+private lemma freeGroup_lift_mem_center {y : α → G} (hy : ∀ i, y i ∈ Subgroup.center G)
+    (u : FreeGroup α) :
+    FreeGroup.lift y u ∈ Subgroup.center G := by
+  induction u using FreeGroup.induction_on with
+  | one => simp
+  | of i => simpa using hy i
+  | inv_of i => simpa using Subgroup.inv_mem (Subgroup.center G) (hy i)
+  | mul u₁ u₂ ih₁ ih₂ =>
+    rw [map_mul]
+    exact Subgroup.mul_mem (Subgroup.center G) ih₁ ih₂
+
+/-- Evaluating `FreeGroup.lift` on a product $i \mapsto x_i y_i$ where every $y_i$ lies in the
+center of $G$ splits as `FreeGroup.lift x w * FreeGroup.lift y w`. -/
+theorem freeGroup_lift_mul_central {x y : α → G} (hy : ∀ i, y i ∈ Subgroup.center G)
+    (w : FreeGroup α) :
+    FreeGroup.lift (fun i ↦ x i * y i) w = FreeGroup.lift x w * FreeGroup.lift y w := by
+  induction w using FreeGroup.induction_on with
+  | one => simp
+  | of i => simp
+  | inv_of i =>
+    simp only [map_inv, FreeGroup.lift_apply_of, mul_inv_rev]
+    exact (Subgroup.mem_center_iff.mp
+      (Subgroup.inv_mem (Subgroup.center G) (hy i)) (x i)⁻¹).symm
+  | mul u₁ u₂ ih₁ ih₂ =>
+    simp only [map_mul, ih₁, ih₂]
+    have hc : FreeGroup.lift y u₁ * FreeGroup.lift x u₂ =
+        FreeGroup.lift x u₂ * FreeGroup.lift y u₁ :=
+      (Subgroup.mem_center_iff.mp (freeGroup_lift_mem_center hy u₁) (FreeGroup.lift x u₂)).symm
+    rw [mul_assoc, ← mul_assoc (FreeGroup.lift y u₁), hc, mul_assoc, ← mul_assoc]
+
+/-- Evaluating `FreeGroup.lift` on integer powers $i \mapsto z^{v_i}$ of a single group element $z$
+equals $z^{\sum_i \mathrm{expSum}_i(w) v_i}$. -/
+theorem freeGroup_lift_zpow [Fintype α] (z : G) (v : α → ℤ) (w : FreeGroup α) :
+    FreeGroup.lift (fun i ↦ z ^ v i) w = z ^ (∑ i : α, FreeGroup.expSum i w * v i) := by
+  have hsum : ∀ a : α, ∑ i : α, FreeGroup.expSum i (FreeGroup.of a) * v i = v a := by
+    intro a
+    classical
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro i _ hia
+      rw [FreeGroup.expSum_of_ne hia.symm, zero_mul]
+    · intro ha
+      exact (ha (Finset.mem_univ a)).elim
+  induction w using FreeGroup.induction_on with
+  | one => simp
+  | of a => simp [hsum a]
+  | inv_of a =>
+    simp only [map_inv, FreeGroup.lift_apply_of, FreeGroup.expSum_inv, neg_mul,
+      Finset.sum_neg_distrib, zpow_neg, hsum a]
+  | mul u₁ u₂ ih₁ ih₂ =>
+    simp only [map_mul, ih₁, ih₂, FreeGroup.expSum_mul, add_mul, Finset.sum_add_distrib, zpow_add]
+
+/-- Evaluating `FreeGroup.lift` on $i \mapsto x_i z^{v_i}$ for a central element
+$z \in Z(G)$ factors as `FreeGroup.lift x w * z ^ (∑ i, FreeGroup.expSum i w * v i)`. -/
+theorem freeGroup_lift_mul_central_zpow [Fintype α] {z : G} (hz : z ∈ Subgroup.center G)
+    (x : α → G) (v : α → ℤ) (w : FreeGroup α) :
+    FreeGroup.lift (fun i ↦ x i * z ^ v i) w =
+      FreeGroup.lift x w * z ^ (∑ i : α, FreeGroup.expSum i w * v i) := by
+  rw [freeGroup_lift_mul_central (fun i ↦ Subgroup.zpow_mem (Subgroup.center G) hz (v i)),
+    freeGroup_lift_zpow]
+
+end ExponentMatrixAndCentralLifts
+
+section ExampleOne
+
+/-- The two relator words $r_1(x_1, x_2) = x_1^2 x_2^{-1} x_1^{-5} x_2^{-1}$ and
+$r_2(x_1, x_2) = x_1 x_2^{-3} x_1^7$ in `FreeGroup (Fin 2)`. -/
+def example1Rels : Fin 2 → FreeGroup (Fin 2)
+  | 0 => FreeGroup.of 0 ^ (2 : ℤ) * (FreeGroup.of 1)⁻¹ *
+      FreeGroup.of 0 ^ (-5 : ℤ) * (FreeGroup.of 1)⁻¹
+  | 1 => FreeGroup.of 0 * FreeGroup.of 1 ^ (-3 : ℤ) * FreeGroup.of 0 ^ (7 : ℤ)
+
+/-- The relator exponent-sum matrix of `example1Rels` equals
+$\begin{pmatrix} -3 & -2 \\ 8 & -3 \end{pmatrix}$. -/
+theorem example1_relExpMatrix :
+    relExpMatrix example1Rels = Matrix.of ![![-3, -2], ![8, -3]] := by
+  ext i j
+  rcases i with ⟨_ | _ | _, hi⟩ <;> rcases j with ⟨_ | _ | _, hj⟩ <;>
+    simp [example1Rels] <;> omega
+
+end ExampleOne
+
+end
+
+public section
+
+section MatrixLifts
+
+variable {α β G : Type*} [Group G]
+
+/-- Casting an integer exponent to `ZMod (orderOf z)` and back preserves `z ^ k`. -/
+theorem zpow_cast_zmod_eq (z : G) {n : ℕ} (hn : orderOf z = n) (k : ℤ) :
+    z ^ (ZMod.cast (k : ZMod n) : ℤ) = z ^ k := by
+  subst hn
+  rw [zpow_eq_zpow_iff_modEq, ← ZMod.intCast_eq_intCast_iff, ZMod.intCast_zmod_cast]
+
+/-- Equality of integer powers $z^a = z^b$ in terms of `ZMod (orderOf z)`. -/
+theorem zpow_eq_zpow_iff_zmod (z : G) {n : ℕ} (hn : orderOf z = n) (a b : ℤ) :
+    z ^ a = z ^ b ↔ (a : ZMod n) = (b : ZMod n) := by
+  subst hn
+  rw [zpow_eq_zpow_iff_modEq, ZMod.intCast_eq_intCast_iff]
+
+private lemma zpow_eq_one_iff_zmod (z : G) {n : ℕ} (hn : orderOf z = n) (a : ℤ) :
+    z ^ a = 1 ↔ (a : ZMod n) = 0 := by
+  simpa using zpow_eq_zpow_iff_zmod z hn a 0
+
+/-- Rowwise evaluation of `(relExpMatrix r).map Int.cast *ᵥ v` over `ZMod n`. -/
+theorem mulVec_intCast_apply [Fintype α] (r : β → FreeGroup α) (n : ℕ)
+    (v : α → ZMod n) (k : β) :
+    ((relExpMatrix r).map Int.cast *ᵥ v) k =
+      ((∑ i : α, FreeGroup.expSum i (r k) * (ZMod.cast (v i) : ℤ) : ℤ) : ZMod n) := by
+  rw [Matrix.mulVec_apply_eq_sum, Int.cast_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [Matrix.map_apply, relExpMatrix_apply, Int.cast_mul, ZMod.intCast_zmod_cast]
+
+private lemma exists_zpow_eq_of_mk_eq (N : Subgroup G) [N.Normal] {z : G}
+    (hz : Subgroup.zpowers z = N) {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) :
+    ∃ m : ℤ, a * z ^ m = b := by
+  obtain ⟨y, hy, rfl⟩ := (QuotientGroup.mk'_eq_mk' N).mp hab
+  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hz ▸ hy)
+  exact ⟨m, rfl⟩
+
+private noncomputable def chooseZPow (N : Subgroup G) [N.Normal] {z : G}
+    (hz : Subgroup.zpowers z = N) {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) : ℤ :=
+  Classical.choose (exists_zpow_eq_of_mk_eq N hz hab)
+
+private lemma chooseZPow_spec (N : Subgroup G) [N.Normal] {z : G}
+    (hz : Subgroup.zpowers z = N) {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) :
+    a * z ^ chooseZPow N hz hab = b :=
+  Classical.choose_spec (exists_zpow_eq_of_mk_eq N hz hab)
+
+private lemma zmod_eq_of_mul_zpow_eq (z a : G) {n : ℕ} (hn : orderOf z = n) {m₁ m₂ : ℤ}
+    (h : a * z ^ m₁ = a * z ^ m₂) :
+    (m₁ : ZMod n) = (m₂ : ZMod n) :=
+  (zpow_eq_zpow_iff_zmod z hn m₁ m₂).mp (mul_left_cancel h)
+
+private lemma cyclic_relator_eq_one_iff [Fintype α] (r : β → FreeGroup α)
+    (N : Subgroup G) (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N)
+    (xbar : α → G) (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (v : α → ZMod (Nat.card N)) (k : β) :
+    FreeGroup.lift (fun i ↦ xbar i * z ^ (ZMod.cast (v i) : ℤ)) (r k) = 1 ↔
+      ((relExpMatrix r).map Int.cast *ᵥ v) k = (w k : ZMod (Nat.card N)) := by
+  have hz_center : z ∈ Subgroup.center G := hN_le (hz ▸ Subgroup.mem_zpowers z)
+  have hord : orderOf z = Nat.card N :=
+    (Nat.card_zpowers z).symm.trans (congrArg (fun S : Subgroup G ↦ Nat.card S) hz)
+  rw [freeGroup_lift_mul_central_zpow hz_center, hw k, ← zpow_add,
+    zpow_eq_one_iff_zmod z hord, mulVec_intCast_apply]
+  push_cast
+  rw [neg_add_eq_zero, eq_comm]
+
+/-- Characterization of homomorphic lifts of $\varphi : G/N \to^* G/N$ via matrix congruences
+modulo `#N` when $N = \langle z \rangle$ is a cyclic central subgroup of $G$. -/
+noncomputable def liftEquivMatrixZMod [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k)) :
+    Lift N φ ≃
+      {v : α → ZMod (Nat.card N) //
+        (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Nat.card N))} := by
+  have hord : orderOf z = Nat.card N :=
+    (Nat.card_zpowers z).symm.trans (congrArg (fun S : Subgroup G ↦ Nat.card S) hz)
+  let mkValidTuple :
+      {v : α → ZMod (Nat.card N) //
+        (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Nat.card N))} →
+      {g : α → G //
+        (∀ i, (g i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N)) ∧
+          ∀ k, FreeGroup.lift g (r k) = 1} := fun v ↦
+    ⟨fun i ↦ xbar i * z ^ (ZMod.cast (v.1 i) : ℤ),
+      fun i ↦ by
+        have hmem : z ^ (ZMod.cast (v.1 i) : ℤ) ∈ N := hz.le (Subgroup.zpow_mem_zpowers z _)
+        exact (((QuotientGroup.mk'_eq_mk' N).mpr ⟨_, hmem, rfl⟩).symm).trans (hxbar i),
+      fun k ↦ (cyclic_relator_eq_one_iff r N hN_le z hz xbar w hw v.1 k).mpr (congrFun v.2 k)⟩
+  let toFun : Lift N φ →
+      {v : α → ZMod (Nat.card N) //
+        (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Nat.card N))} := fun ψ ↦
+    let g := liftEquivTuple r e N φ ψ
+    let m : α → ℤ := fun i ↦ chooseZPow N hz ((hxbar i).trans (g.2.1 i).symm)
+    let v : α → ZMod (Nat.card N) := fun i ↦ (m i : ZMod (Nat.card N))
+    ⟨v, funext fun k ↦ by
+      have hcast : (fun i ↦ xbar i * z ^ (ZMod.cast (v i) : ℤ)) = g.1 := funext fun i ↦ by
+        dsimp [v]
+        rw [zpow_cast_zmod_eq z hord (m i), chooseZPow_spec]
+      rw [← cyclic_relator_eq_one_iff r N hN_le z hz xbar w hw v k, hcast]
+      exact g.2.2 k⟩
+  refine
+    { toFun := toFun
+      invFun := fun v ↦ (liftEquivTuple r e N φ).symm (mkValidTuple v)
+      left_inv := fun ψ ↦ by
+        have hcast : (mkValidTuple (toFun ψ)).1 = (liftEquivTuple r e N φ ψ).1 :=
+          funext fun i ↦ by
+            dsimp only [mkValidTuple, toFun]
+            rw [zpow_cast_zmod_eq z hord, chooseZPow_spec]
+        exact (congrArg (liftEquivTuple r e N φ).symm (Subtype.ext hcast)).trans
+          ((liftEquivTuple r e N φ).symm_apply_apply ψ)
+      right_inv := fun v ↦ by
+        ext i
+        dsimp only [toFun]
+        have hspec := chooseZPow_spec N hz
+          ((hxbar i).trans
+            ((liftEquivTuple r e N φ ((liftEquivTuple r e N φ).symm (mkValidTuple v))).2.1 i).symm)
+        have happ :
+            (liftEquivTuple r e N φ ((liftEquivTuple r e N φ).symm (mkValidTuple v))).1 i =
+              (mkValidTuple v).1 i :=
+          congrFun
+            (congrArg Subtype.val ((liftEquivTuple r e N φ).apply_symm_apply (mkValidTuple v))) i
+        have hmod := zmod_eq_of_mul_zpow_eq z (xbar i) hord (hspec.trans happ)
+        rw [ZMod.intCast_zmod_cast] at hmod
+        exact hmod }
+
+/-- Evaluating the inverse of `liftEquivMatrixZMod` at generator $e(\mathrm{of}(i))$ yields
+$\overline{x}_i z^{v_i}$. -/
+@[simp, grind =]
+theorem liftEquivMatrixZMod_symm_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (v : {v : α → ZMod (Nat.card N) //
+      (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Nat.card N))})
+    (i : α) :
+    ((liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).symm v : G →* G)
+        (e (PresentedGroup.of i)) =
+      xbar i * z ^ (ZMod.cast (v.1 i) : ℤ) := by
+  have hmem : ∀ j, (xbar j * z ^ (ZMod.cast (v.1 j) : ℤ) : G ⧸ N) =
+      φ (e (PresentedGroup.of j) : G ⧸ N) := fun j ↦
+    (((QuotientGroup.mk'_eq_mk' N).mpr
+      ⟨_, hz.le (Subgroup.zpow_mem_zpowers z _), rfl⟩).symm).trans (hxbar j)
+  have hrel : ∀ k, FreeGroup.lift (fun j ↦ xbar j * z ^ (ZMod.cast (v.1 j) : ℤ)) (r k) = 1 :=
+    fun k ↦ (cyclic_relator_eq_one_iff r N hN_le z hz xbar w hw v.1 k).mpr (congrFun v.2 k)
+  exact liftEquivTuple_symm_apply r e N φ ⟨_, hmem, hrel⟩ i
+
+/-- Recovering $\psi(e(\mathrm{of}(i)))$ from the solution vector of `liftEquivMatrixZMod`. -/
+theorem liftEquivMatrixZMod_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (ψ : Lift N φ) (i : α) :
+    xbar i *
+        z ^ (ZMod.cast ((liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw ψ).1 i) : ℤ) =
+      (ψ : G →* G) (e (PresentedGroup.of i)) := by
+  have h := liftEquivMatrixZMod_symm_apply r e N hN_le z hz φ xbar hxbar w hw
+    (liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw ψ) i
+  rw [(liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).symm_apply_apply] at h
+  exact h.symm
+
+/-- Characterization of homomorphic lifts of $\varphi : G/N \to^* G/N$ via integer matrix
+equations $M v = w$ when $N = \langle z \rangle$ is an infinite cyclic central subgroup of $G$. -/
+noncomputable def liftEquivMatrixInt [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Infinite N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k)) :
+    Lift N φ ≃ {v : α → ℤ // relExpMatrix r *ᵥ v = w} := by
+  have eZ : ZMod (Nat.card N) ≃+* ℤ := ZMod.ringEquivCongr Nat.card_eq_zero_of_infinite
+  have hmul : ∀ (v : α → ZMod (Nat.card N)) (k : β),
+      eZ (((relExpMatrix r).map Int.cast *ᵥ v) k) = (relExpMatrix r *ᵥ (eZ ∘ v)) k := by
+    intro v k
+    rw [Matrix.mulVec_apply_eq_sum, Matrix.mulVec_apply_eq_sum, map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [map_mul, Matrix.map_apply, map_intCast]
+    rfl
+  refine (liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).trans
+    { toFun := fun v ↦ ⟨eZ ∘ v.1, funext fun k ↦ by
+        rw [← hmul v.1 k, congrFun v.2 k, map_intCast]
+        rfl⟩
+      invFun := fun v ↦ ⟨eZ.symm ∘ v.1, funext fun k ↦ eZ.injective (by
+        have hcomp : eZ ∘ (eZ.symm ∘ v.1) = v.1 := funext fun i ↦ eZ.apply_symm_apply (v.1 i)
+        rw [hmul, hcomp, congrFun v.2 k, map_intCast]
+        rfl)⟩
+      left_inv := fun v ↦ by
+        ext i
+        exact eZ.symm_apply_apply (v.1 i)
+      right_inv := fun v ↦ by
+        ext i
+        exact eZ.apply_symm_apply (v.1 i) }
+
+/-- Evaluating the inverse of `liftEquivMatrixInt` at generator $e(\mathrm{of}(i))$ yields
+$\overline{x}_i z^{v_i}$. -/
+@[simp, grind =]
+theorem liftEquivMatrixInt_symm_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Infinite N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (v : {v : α → ℤ // relExpMatrix r *ᵥ v = w}) (i : α) :
+    ((liftEquivMatrixInt r e N hN_le z hz φ xbar hxbar w hw).symm v : G →* G)
+        (e (PresentedGroup.of i)) =
+      xbar i * z ^ v.1 i := by
+  have hord : orderOf z = 0 :=
+    (Nat.card_zpowers z).symm.trans
+      ((congrArg (fun S : Subgroup G ↦ Nat.card S) hz).trans Nat.card_eq_zero_of_infinite)
+  let eZ : ZMod (Nat.card N) ≃+* ℤ := ZMod.ringEquivCongr Nat.card_eq_zero_of_infinite
+  have hv_eq : ((relExpMatrix r).map Int.cast *ᵥ (eZ.symm ∘ v.1)) =
+      fun k ↦ (w k : ZMod (Nat.card N)) := funext fun k ↦ eZ.injective (by
+    rw [mulVec_intCast_apply, map_intCast, map_intCast]
+    dsimp only [Function.comp_apply]
+    have hsum : (∑ j : α, FreeGroup.expSum j (r k) * (ZMod.cast (eZ.symm (v.1 j)) : ℤ)) =
+        (relExpMatrix r *ᵥ v.1) k := by
+      rw [Matrix.mulVec_apply_eq_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [relExpMatrix_apply]
+      congr 1
+      have hcast : ((ZMod.cast (eZ.symm (v.1 j)) : ℤ) : ZMod (Nat.card N)) = eZ.symm (v.1 j) :=
+        ZMod.intCast_zmod_cast _
+      have heq : eZ ((ZMod.cast (eZ.symm (v.1 j)) : ℤ) : ZMod (Nat.card N)) = v.1 j := by
+        rw [hcast, eZ.apply_symm_apply]
+      rw [map_intCast] at heq
+      exact heq
+    rw [hsum, congrFun v.2 k])
+  change ((liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).symm
+      ⟨eZ.symm ∘ v.1, hv_eq⟩ : G →* G) (e (PresentedGroup.of i)) =
+    xbar i * z ^ v.1 i
+  rw [liftEquivMatrixZMod_symm_apply]
+  congr 1
+  rw [zpow_eq_zpow_iff_modEq, hord, Nat.cast_zero, Int.modEq_zero_iff]
+  have hcast : ((ZMod.cast (eZ.symm (v.1 i)) : ℤ) : ZMod (Nat.card N)) = eZ.symm (v.1 i) :=
+    ZMod.intCast_zmod_cast _
+  have heq : eZ ((ZMod.cast (eZ.symm (v.1 i)) : ℤ) : ZMod (Nat.card N)) = v.1 i := by
+    rw [hcast, eZ.apply_symm_apply]
+  rw [map_intCast] at heq
+  exact heq
+
+/-- Recovering $\psi(e(\mathrm{of}(i)))$ from the integer solution vector of
+`liftEquivMatrixInt`. -/
+theorem liftEquivMatrixInt_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Infinite N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (ψ : Lift N φ) (i : α) :
+    xbar i * z ^ ((liftEquivMatrixInt r e N hN_le z hz φ xbar hxbar w hw ψ).1 i) =
+      (ψ : G →* G) (e (PresentedGroup.of i)) := by
+  have h := liftEquivMatrixInt_symm_apply r e N hN_le z hz φ xbar hxbar w hw
+    (liftEquivMatrixInt r e N hN_le z hz φ xbar hxbar w hw ψ) i
+  rw [(liftEquivMatrixInt r e N hN_le z hz φ xbar hxbar w hw).symm_apply_apply] at h
+  exact h.symm
+
+/-- Characterization of homomorphic lifts of $\varphi : G/N \to^* G/N$ via matrix congruences
+modulo `#N` when $N = \langle z \rangle$ is a finite cyclic central subgroup of $G$. -/
+noncomputable def liftEquivMatrixFin [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Fintype N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k)) :
+    Lift N φ ≃
+      {v : α → ZMod (Fintype.card N) //
+        (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Fintype.card N))} := by
+  have eC : ZMod (Nat.card N) ≃+* ZMod (Fintype.card N) :=
+    ZMod.ringEquivCongr Nat.card_eq_fintype_card
+  have hmul : ∀ (v : α → ZMod (Nat.card N)) (k : β),
+      eC (((relExpMatrix r).map Int.cast *ᵥ v) k) =
+        (((relExpMatrix r).map Int.cast *ᵥ (eC ∘ v)) k) := fun v k ↦ by
+    rw [Matrix.mulVec_apply_eq_sum, Matrix.mulVec_apply_eq_sum, map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [map_mul, Matrix.map_apply, Matrix.map_apply, map_intCast]
+    rfl
+  refine (liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).trans
+    { toFun := fun v ↦ ⟨eC ∘ v.1, funext fun k ↦ by
+        rw [← hmul v.1 k, congrFun v.2 k, map_intCast]⟩
+      invFun := fun v ↦ ⟨eC.symm ∘ v.1, funext fun k ↦ eC.injective (by
+        have hcomp : eC ∘ (eC.symm ∘ v.1) = v.1 := funext fun i ↦ eC.apply_symm_apply (v.1 i)
+        rw [hmul, hcomp, congrFun v.2 k, map_intCast])⟩
+      left_inv := fun v ↦ by ext i; exact eC.symm_apply_apply (v.1 i)
+      right_inv := fun v ↦ by ext i; exact eC.apply_symm_apply (v.1 i) }
+
+/-- Evaluating the inverse of `liftEquivMatrixFin` at generator $e(\mathrm{of}(i))$ yields
+$\overline{x}_i z^{v_i}$. -/
+@[simp, grind =]
+theorem liftEquivMatrixFin_symm_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Fintype N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (v : {v : α → ZMod (Fintype.card N) //
+      (relExpMatrix r).map Int.cast *ᵥ v = fun k ↦ (w k : ZMod (Fintype.card N))})
+    (i : α) :
+    ((liftEquivMatrixFin r e N hN_le z hz φ xbar hxbar w hw).symm v : G →* G)
+        (e (PresentedGroup.of i)) =
+      xbar i * z ^ (ZMod.cast (v.1 i) : ℤ) := by
+  have hord : orderOf z = Fintype.card N :=
+    (Nat.card_zpowers z).symm.trans
+      ((congrArg (fun S : Subgroup G ↦ Nat.card S) hz).trans Nat.card_eq_fintype_card)
+  let eC : ZMod (Nat.card N) ≃+* ZMod (Fintype.card N) :=
+    ZMod.ringEquivCongr Nat.card_eq_fintype_card
+  have hv_eq : ((relExpMatrix r).map Int.cast *ᵥ (eC.symm ∘ v.1)) =
+      fun k ↦ (w k : ZMod (Nat.card N)) := funext fun k ↦ eC.injective (by
+    rw [Matrix.mulVec_apply_eq_sum, map_sum, map_intCast]
+    have hrhs : (w k : ZMod (Fintype.card N)) = ((relExpMatrix r).map Int.cast *ᵥ v.1) k :=
+      (congrFun v.2 k).symm
+    rw [hrhs, Matrix.mulVec_apply_eq_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [map_mul, Matrix.map_apply, Matrix.map_apply, map_intCast, Function.comp_apply,
+      eC.apply_symm_apply])
+  change ((liftEquivMatrixZMod r e N hN_le z hz φ xbar hxbar w hw).symm
+      ⟨eC.symm ∘ v.1, hv_eq⟩ : G →* G) (e (PresentedGroup.of i)) =
+    xbar i * z ^ (ZMod.cast (v.1 i) : ℤ)
+  rw [liftEquivMatrixZMod_symm_apply]
+  congr 1
+  rw [zpow_eq_zpow_iff_zmod z hord]
+  dsimp only [Function.comp_apply]
+  have hcast : ((ZMod.cast (eC.symm (v.1 i)) : ℤ) : ZMod (Nat.card N)) = eC.symm (v.1 i) :=
+    ZMod.intCast_zmod_cast _
+  have heq : eC ((ZMod.cast (eC.symm (v.1 i)) : ℤ) : ZMod (Nat.card N)) = v.1 i := by
+    rw [hcast, eC.apply_symm_apply]
+  rw [map_intCast] at heq
+  rw [heq, ZMod.intCast_zmod_cast]
+
+/-- Recovering $\psi(e(\mathrm{of}(i)))$ from the solution vector of `liftEquivMatrixFin`. -/
+theorem liftEquivMatrixFin_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] [Fintype N] (hN_le : N ≤ Subgroup.center G)
+    (z : G) (hz : Subgroup.zpowers z = N) (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : β → ℤ) (hw : ∀ k, FreeGroup.lift xbar (r k) = z ^ (-w k))
+    (ψ : Lift N φ) (i : α) :
+    xbar i *
+        z ^ (ZMod.cast ((liftEquivMatrixFin r e N hN_le z hz φ xbar hxbar w hw ψ).1 i) : ℤ) =
+      (ψ : G →* G) (e (PresentedGroup.of i)) := by
+  have h := liftEquivMatrixFin_symm_apply r e N hN_le z hz φ xbar hxbar w hw
+    (liftEquivMatrixFin r e N hN_le z hz φ xbar hxbar w hw ψ) i
+  rw [(liftEquivMatrixFin r e N hN_le z hz φ xbar hxbar w hw).symm_apply_apply] at h
+  exact h.symm
+
+private lemma freeGroup_lift_central_mul {x y : α → G} (hy : ∀ i, y i ∈ Subgroup.center G)
+    (w : FreeGroup α) :
+    FreeGroup.lift (fun i ↦ y i * x i) w = FreeGroup.lift y w * FreeGroup.lift x w := by
+  have hxy : (fun i ↦ y i * x i) = fun i ↦ x i * y i :=
+    funext fun i ↦ (Subgroup.mem_center_iff.mp (hy i) (x i)).symm
+  have hcomm :
+      FreeGroup.lift x w * FreeGroup.lift y w = FreeGroup.lift y w * FreeGroup.lift x w :=
+    Subgroup.mem_center_iff.mp (freeGroup_lift_mem_center hy w) (FreeGroup.lift x w)
+  rw [hxy, freeGroup_lift_mul_central hy, hcomm]
+
+private lemma list_ofFn_prod_eq_one {t : ℕ} (f : Fin t → G) (hf : ∀ s, f s = 1) :
+    (List.ofFn f).prod = 1 := by
+  induction t with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.ofFn_succ, List.prod_cons, hf 0, one_mul]
+    exact ih (fun s ↦ f s.succ) (fun s ↦ hf s.succ)
+
+/-- A `List.ofFn` product of elements in a subgroup `N` lies in `N`. -/
+theorem list_ofFn_prod_mem (N : Subgroup G) {t : ℕ} (f : Fin t → G)
+    (hf : ∀ s, f s ∈ N) :
+    (List.ofFn f).prod ∈ N := by
+  induction t with
+  | zero => exact N.one_mem
+  | succ n ih =>
+    rw [List.ofFn_succ, List.prod_cons]
+    exact N.mul_mem (hf 0) (ih (fun s ↦ f s.succ) (fun s ↦ hf s.succ))
+
+/-- A `List.ofFn` product equals `f s₀` when every other factor is `1`. -/
+theorem list_ofFn_prod_eq_single {t : ℕ} (f : Fin t → G) (s₀ : Fin t)
+    (hf : ∀ s, s ≠ s₀ → f s = 1) :
+    (List.ofFn f).prod = f s₀ := by
+  induction t with
+  | zero => exact Fin.elim0 s₀
+  | succ n ih =>
+    rw [List.ofFn_succ, List.prod_cons]
+    rcases Fin.eq_zero_or_eq_succ s₀ with rfl | ⟨s₀', rfl⟩
+    · rw [list_ofFn_prod_eq_one _ fun s ↦ hf s.succ (Fin.succ_ne_zero s), mul_one]
+    · rw [hf 0 (Fin.succ_ne_zero s₀').symm, one_mul]
+      exact ih (fun s ↦ f s.succ) s₀' fun s hs ↦ hf s.succ (fun h ↦ hs (Fin.succ_inj.mp h))
+
+/-- Evaluating `FreeGroup.lift` on $i \mapsto \prod_s z_s^{v_{s,i}}$ for central elements
+$z_s \in Z(G)$ factors as $\prod_s z_s^{\sum_i \mathrm{expSum}_i(w) v_{s,i}}$. -/
+theorem freeGroup_lift_list_prod_zpow [Fintype α] {t : ℕ} (z : Fin t → G)
+    (hz : ∀ s, z s ∈ Subgroup.center G) (v : Fin t → α → ℤ) (w : FreeGroup α) :
+    FreeGroup.lift (fun i ↦ (List.ofFn fun s : Fin t ↦ z s ^ v s i).prod) w =
+      (List.ofFn fun s : Fin t ↦ z s ^ (∑ i : α, FreeGroup.expSum i w * v s i)).prod := by
+  induction t with
+  | zero =>
+    have h1 : FreeGroup.lift (fun _ : α ↦ (1 : G)) = 1 := by ext i; simp
+    simpa using DFunLike.congr_fun h1 w
+  | succ n ih =>
+    simp_rw [List.ofFn_succ, List.prod_cons]
+    have hc : ∀ i, z 0 ^ v 0 i ∈ Subgroup.center G :=
+      fun i ↦ Subgroup.zpow_mem (Subgroup.center G) (hz 0) (v 0 i)
+    rw [freeGroup_lift_central_mul hc, freeGroup_lift_zpow,
+      ih (fun s ↦ z s.succ) (fun s ↦ hz s.succ) (fun s ↦ v s.succ)]
+
+/-- Multiplying two central `List.ofFn` power products adds exponents componentwise. -/
+theorem list_prod_zpow_mul_list_prod_zpow {t : ℕ} (z : Fin t → G)
+    (hz : ∀ s, z s ∈ Subgroup.center G) (a b : Fin t → ℤ) :
+    (List.ofFn fun s : Fin t ↦ z s ^ a s).prod *
+        (List.ofFn fun s : Fin t ↦ z s ^ b s).prod =
+      (List.ofFn fun s : Fin t ↦ z s ^ (a s + b s)).prod := by
+  induction t with
+  | zero => simp
+  | succ n ih =>
+    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ,
+      List.prod_cons, List.prod_cons, List.prod_cons]
+    have hc : Commute (List.ofFn fun s : Fin n ↦ z s.succ ^ a s.succ).prod (z 0 ^ b 0) :=
+      Subgroup.mem_center_iff.mp (Subgroup.zpow_mem (Subgroup.center G) (hz 0) (b 0)) _
+    rw [mul_assoc, ← mul_assoc (List.ofFn fun s : Fin n ↦ z s.succ ^ a s.succ).prod, hc.eq,
+      mul_assoc, ← mul_assoc (z 0 ^ a 0), zpow_add, mul_assoc,
+      ih (fun s ↦ z s.succ) (fun s ↦ hz s.succ) (fun s ↦ a s.succ) (fun s ↦ b s.succ),
+      ← mul_assoc]
+
+private lemma exists_list_prod_zpow_eq_of_mk_eq (N : Subgroup G) [N.Normal]
+    (hN_le : N ≤ Subgroup.center G) {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) :
+    ∃ c : Fin t → ℤ, a * (List.ofFn fun s : Fin t ↦ z s ^ c s).prod = b := by
+  have hz_center : ∀ s, z s ∈ Subgroup.center G := fun s ↦
+    hN_le (hz_gen ▸ le_iSup (fun s' ↦ Subgroup.zpowers (z s')) s (Subgroup.mem_zpowers (z s)))
+  let H : Subgroup G :=
+    { carrier := {y : G | ∃ c : Fin t → ℤ, y = (List.ofFn fun s : Fin t ↦ z s ^ c s).prod}
+      one_mem' := ⟨fun _ ↦ 0, (list_ofFn_prod_eq_one _ fun s ↦ zpow_zero (z s)).symm⟩
+      mul_mem' := by
+        rintro _ _ ⟨c₁, rfl⟩ ⟨c₂, rfl⟩
+        exact ⟨fun s ↦ c₁ s + c₂ s, list_prod_zpow_mul_list_prod_zpow z hz_center c₁ c₂⟩
+      inv_mem' := by
+        rintro _ ⟨c, rfl⟩
+        refine ⟨fun s ↦ -c s, inv_eq_of_mul_eq_one_right ?_⟩
+        rw [list_prod_zpow_mul_list_prod_zpow z hz_center]
+        exact list_ofFn_prod_eq_one _ fun s ↦ by simp }
+  have hle : N ≤ H := by
+    rw [hz_gen]
+    refine iSup_le fun s₀ y hy ↦ ?_
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
+    classical
+    refine ⟨fun s ↦ if s = s₀ then k else 0, ?_⟩
+    rw [list_ofFn_prod_eq_single (fun s ↦ z s ^ if s = s₀ then k else 0) s₀]
+    · simp
+    · intro s hs; simp [hs]
+  obtain ⟨y, hy, rfl⟩ := (QuotientGroup.mk'_eq_mk' N).mp hab
+  obtain ⟨c, rfl⟩ := hle hy
+  exact ⟨c, rfl⟩
+
+private noncomputable def chooseProdZPow (N : Subgroup G) [N.Normal]
+    (hN_le : N ≤ Subgroup.center G) {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) : Fin t → ℤ :=
+  Classical.choose (exists_list_prod_zpow_eq_of_mk_eq N hN_le z hz_gen hab)
+
+private lemma chooseProdZPow_spec (N : Subgroup G) [N.Normal]
+    (hN_le : N ≤ Subgroup.center G) {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    {a b : G} (hab : (a : G ⧸ N) = (b : G ⧸ N)) :
+    a * (List.ofFn fun s : Fin t ↦ z s ^ chooseProdZPow N hN_le z hz_gen hab s).prod = b :=
+  Classical.choose_spec (exists_list_prod_zpow_eq_of_mk_eq N hN_le z hz_gen hab)
+
+private lemma finset_univ_noncommProd_eq_list_ofFn {t : ℕ} (f : Fin t → G)
+    (hcomm : Set.Pairwise (Finset.univ : Finset (Fin t)) (Function.onFun Commute f)) :
+    Finset.univ.noncommProd f hcomm = (List.ofFn f).prod :=
+  (Multiset.noncommProd_coe (List.map f (List.finRange t))
+    (Finset.noncommProd_lemma Finset.univ f hcomm)).trans
+    (congrArg List.prod List.ofFn_eq_map.symm)
+
+/-- Uniqueness criterion for triviality of a product over an independent family of central cyclic
+subgroups. -/
+theorem list_prod_zpow_eq_one_iff {t : ℕ} (z : Fin t → G)
+    (hz : ∀ s, z s ∈ Subgroup.center G)
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (c : Fin t → ℤ) :
+    (List.ofFn fun s : Fin t ↦ z s ^ c s).prod = 1 ↔
+      ∀ s : Fin t, (c s : ZMod (orderOf (z s))) = 0 := by
+  refine ⟨fun h s ↦ ?_, fun h ↦ list_ofFn_prod_eq_one _ fun s ↦
+    (zpow_eq_one_iff_zmod (z s) rfl (c s)).mpr (h s)⟩
+  have hcomm : Set.Pairwise (Finset.univ : Finset (Fin t))
+      (Function.onFun Commute fun s : Fin t ↦ z s ^ c s) :=
+    fun s₁ _ s₂ _ _ ↦
+      (Subgroup.mem_center_iff.mp (Subgroup.zpow_mem (Subgroup.center G) (hz s₁) (c s₁))
+        (z s₂ ^ c s₂)).symm
+  have hnoncomm : (Finset.univ : Finset (Fin t)).noncommProd (fun s ↦ z s ^ c s) hcomm = 1 := by
+    rw [finset_univ_noncommProd_eq_list_ofFn]
+    exact h
+  have hmem : ∀ s ∈ (Finset.univ : Finset (Fin t)), z s ^ c s ∈ Subgroup.zpowers (z s) :=
+    fun s _ ↦ Subgroup.zpow_mem_zpowers (z s) (c s)
+  have h1 := Subgroup.eq_one_of_noncommProd_eq_one_of_iSupIndep
+    Finset.univ (fun s ↦ z s ^ c s) hcomm (fun s ↦ Subgroup.zpowers (z s)) hz_indep hmem hnoncomm
+    s (Finset.mem_univ s)
+  exact (zpow_eq_one_iff_zmod (z s) rfl (c s)).mp h1
+
+/-- Equality criterion for two products over an independent family of central cyclic subgroups. -/
+theorem list_prod_zpow_eq_list_prod_zpow_iff {t : ℕ} (z : Fin t → G)
+    (hz : ∀ s, z s ∈ Subgroup.center G)
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (a b : Fin t → ℤ) :
+    (List.ofFn fun s : Fin t ↦ z s ^ a s).prod =
+        (List.ofFn fun s : Fin t ↦ z s ^ b s).prod ↔
+      ∀ s : Fin t, (a s : ZMod (orderOf (z s))) = (b s : ZMod (orderOf (z s))) := by
+  have hinv : (List.ofFn fun s : Fin t ↦ z s ^ b s).prod⁻¹ =
+      (List.ofFn fun s : Fin t ↦ z s ^ (-b s)).prod := by
+    refine inv_eq_of_mul_eq_one_right ?_
+    rw [list_prod_zpow_mul_list_prod_zpow z hz]
+    exact list_ofFn_prod_eq_one _ fun s ↦ by simp
+  rw [← mul_inv_eq_one, hinv, list_prod_zpow_mul_list_prod_zpow z hz,
+    list_prod_zpow_eq_one_iff z hz hz_indep]
+  refine forall_congr' fun s ↦ ?_
+  push_cast
+  rw [add_neg_eq_zero]
+
+private lemma directProduct_relator_eq_one_iff [Fintype α] (r : β → FreeGroup α)
+    (N : Subgroup G) (hN_le : N ≤ Subgroup.center G) {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (xbar : α → G) (w : Fin t → β → ℤ)
+    (hw : ∀ k, FreeGroup.lift xbar (r k) = (List.ofFn fun s : Fin t ↦ z s ^ (-w s k)).prod)
+    (v : (s : Fin t) → α → ZMod (orderOf (z s))) (k : β) :
+    FreeGroup.lift
+        (fun i ↦ xbar i * (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v s i) : ℤ)).prod)
+        (r k) = 1 ↔
+      ∀ s, ((relExpMatrix r).map Int.cast *ᵥ v s) k = (w s k : ZMod (orderOf (z s))) := by
+  have hz_center : ∀ s, z s ∈ Subgroup.center G := fun s ↦
+    hN_le (hz_gen ▸ le_iSup (fun s' ↦ Subgroup.zpowers (z s')) s (Subgroup.mem_zpowers (z s)))
+  have hprod_center :
+      ∀ i, (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v s i) : ℤ)).prod ∈ Subgroup.center G :=
+    fun i ↦ list_ofFn_prod_mem (Subgroup.center G) _ fun s ↦
+      Subgroup.zpow_mem (Subgroup.center G) (hz_center s) _
+  rw [freeGroup_lift_mul_central hprod_center,
+    freeGroup_lift_list_prod_zpow z hz_center (fun s i ↦ (ZMod.cast (v s i) : ℤ)), hw k,
+    list_prod_zpow_mul_list_prod_zpow z hz_center, list_prod_zpow_eq_one_iff z hz_center hz_indep]
+  refine forall_congr' fun s ↦ ?_
+  rw [mulVec_intCast_apply]
+  push_cast
+  rw [neg_add_eq_zero, eq_comm]
+
+/-- Repaired non-cyclic central generalization: when $N = \prod_{s} \langle z_s \rangle$ is an
+internal direct product of cyclic central subgroups of $G$, homomorphic lifts of
+$\varphi : G/N \to^* G/N$ correspond bijectively to tuples $(v_s)_{s \in \mathrm{Fin}\,t}$
+solving the block system $M v_s \equiv w_s \pmod{\mathrm{orderOf}(z_s)}$ for each $s$. -/
+noncomputable def liftEquivDirectProductMatrix [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : Fin t → β → ℤ)
+    (hw : ∀ k, FreeGroup.lift xbar (r k) = (List.ofFn fun s : Fin t ↦ z s ^ (-w s k)).prod) :
+    Lift N φ ≃
+      {v : (s : Fin t) → α → ZMod (orderOf (z s)) //
+        ∀ s, (relExpMatrix r).map Int.cast *ᵥ v s = fun k ↦ (w s k : ZMod (orderOf (z s)))} := by
+  have hz_center : ∀ s, z s ∈ Subgroup.center G := fun s ↦
+    hN_le (hz_gen ▸ le_iSup (fun s' ↦ Subgroup.zpowers (z s')) s (Subgroup.mem_zpowers (z s)))
+  let mkValidTuple :
+      {v : (s : Fin t) → α → ZMod (orderOf (z s)) //
+        ∀ s, (relExpMatrix r).map Int.cast *ᵥ v s = fun k ↦ (w s k : ZMod (orderOf (z s)))} →
+      {g : α → G //
+        (∀ i, (g i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N)) ∧
+          ∀ k, FreeGroup.lift g (r k) = 1} := fun v ↦
+    ⟨fun i ↦ xbar i * (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v.1 s i) : ℤ)).prod,
+      fun i ↦ by
+        have hmem : (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v.1 s i) : ℤ)).prod ∈ N :=
+          list_ofFn_prod_mem N _ fun s ↦
+            hz_gen ▸ le_iSup (fun s' ↦ Subgroup.zpowers (z s')) s
+              (Subgroup.zpow_mem_zpowers (z s) _)
+        exact ((QuotientGroup.mk'_eq_mk' N).mpr ⟨_, hmem, rfl⟩).symm.trans (hxbar i),
+      fun k ↦ (directProduct_relator_eq_one_iff r N hN_le z hz_gen hz_indep xbar w hw
+        v.1 k).mpr fun s ↦ congrFun (v.2 s) k⟩
+  let toFun : Lift N φ →
+      {v : (s : Fin t) → α → ZMod (orderOf (z s)) //
+        ∀ s, (relExpMatrix r).map Int.cast *ᵥ v s = fun k ↦ (w s k : ZMod (orderOf (z s)))} :=
+    fun ψ ↦
+      let g := liftEquivTuple r e N φ ψ
+      let c : α → Fin t → ℤ := fun i ↦
+        chooseProdZPow N hN_le z hz_gen ((hxbar i).trans (g.2.1 i).symm)
+      let v : (s : Fin t) → α → ZMod (orderOf (z s)) := fun s i ↦
+        (c i s : ZMod (orderOf (z s)))
+      ⟨v, fun s ↦ funext fun k ↦ by
+        have hcast :
+            (fun i ↦
+              xbar i * (List.ofFn fun s' : Fin t ↦ z s' ^ (ZMod.cast (v s' i) : ℤ)).prod) =
+              g.1 :=
+          funext fun i ↦ by
+            have hprod :
+                (List.ofFn fun s' : Fin t ↦ z s' ^ (ZMod.cast (v s' i) : ℤ)).prod =
+                  (List.ofFn fun s' : Fin t ↦ z s' ^ c i s').prod :=
+              congrArg List.prod
+                (congrArg List.ofFn (funext fun s' ↦ zpow_cast_zmod_eq (z s') rfl (c i s')))
+            rw [hprod, chooseProdZPow_spec]
+        have hrel := g.2.2 k
+        rw [← hcast] at hrel
+        exact (directProduct_relator_eq_one_iff r N hN_le z hz_gen hz_indep xbar w hw v k).mp
+          hrel s⟩
+  refine
+    { toFun := toFun
+      invFun := fun v ↦ (liftEquivTuple r e N φ).symm (mkValidTuple v)
+      left_inv := fun ψ ↦ by
+        have hcast : (mkValidTuple (toFun ψ)).1 = (liftEquivTuple r e N φ ψ).1 :=
+          funext fun i ↦ by
+            dsimp only [mkValidTuple, toFun]
+            have hprod :
+                (List.ofFn fun s' : Fin t ↦
+                  z s' ^ (ZMod.cast (chooseProdZPow N hN_le z hz_gen
+                    ((hxbar i).trans ((liftEquivTuple r e N φ ψ).2.1 i).symm) s' :
+                    ZMod (orderOf (z s'))) : ℤ)).prod =
+                  (List.ofFn fun s' : Fin t ↦
+                    z s' ^ chooseProdZPow N hN_le z hz_gen
+                      ((hxbar i).trans ((liftEquivTuple r e N φ ψ).2.1 i).symm) s').prod :=
+              congrArg List.prod (congrArg List.ofFn
+                (funext fun s' ↦ zpow_cast_zmod_eq (z s') rfl _))
+            rw [hprod, chooseProdZPow_spec]
+        exact (congrArg (liftEquivTuple r e N φ).symm (Subtype.ext hcast)).trans
+          ((liftEquivTuple r e N φ).symm_apply_apply ψ)
+      right_inv := fun v ↦ by
+        ext s i
+        dsimp only [toFun]
+        have hspec := chooseProdZPow_spec N hN_le z hz_gen
+          ((hxbar i).trans
+            ((liftEquivTuple r e N φ ((liftEquivTuple r e N φ).symm (mkValidTuple v))).2.1 i).symm)
+        have happ :
+            (liftEquivTuple r e N φ ((liftEquivTuple r e N φ).symm (mkValidTuple v))).1 i =
+              (mkValidTuple v).1 i :=
+          congrFun
+            (congrArg Subtype.val ((liftEquivTuple r e N φ).apply_symm_apply (mkValidTuple v))) i
+        have hmod :=
+          (list_prod_zpow_eq_list_prod_zpow_iff z hz_center hz_indep _ _).mp
+            (mul_left_cancel (hspec.trans happ)) s
+        rw [ZMod.intCast_zmod_cast] at hmod
+        exact hmod }
+
+/-- Evaluating the inverse of `liftEquivDirectProductMatrix` at generator $e(\mathrm{of}(i))$
+yields $\overline{x}_i \prod_s z_s^{v_{s,i}}$. -/
+@[simp, grind =]
+theorem liftEquivDirectProductMatrix_symm_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : Fin t → β → ℤ)
+    (hw : ∀ k, FreeGroup.lift xbar (r k) = (List.ofFn fun s : Fin t ↦ z s ^ (-w s k)).prod)
+    (v : {v : (s : Fin t) → α → ZMod (orderOf (z s)) //
+      ∀ s, (relExpMatrix r).map Int.cast *ᵥ v s = fun k ↦ (w s k : ZMod (orderOf (z s)))})
+    (i : α) :
+    ((liftEquivDirectProductMatrix r e N hN_le z hz_gen hz_indep φ xbar hxbar w hw).symm v :
+        G →* G) (e (PresentedGroup.of i)) =
+      xbar i * (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v.1 s i) : ℤ)).prod := by
+  have hmem : ∀ j,
+      (xbar j * (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v.1 s j) : ℤ)).prod : G ⧸ N) =
+        φ (e (PresentedGroup.of j) : G ⧸ N) := fun j ↦
+    (((QuotientGroup.mk'_eq_mk' N).mpr ⟨_, list_ofFn_prod_mem N _ fun s ↦
+      hz_gen ▸ le_iSup (fun s' ↦ Subgroup.zpowers (z s')) s
+        (Subgroup.zpow_mem_zpowers (z s) _), rfl⟩).symm).trans (hxbar j)
+  have hrel : ∀ k, FreeGroup.lift
+      (fun j ↦ xbar j * (List.ofFn fun s : Fin t ↦ z s ^ (ZMod.cast (v.1 s j) : ℤ)).prod)
+      (r k) = 1 := fun k ↦
+    (directProduct_relator_eq_one_iff r N hN_le z hz_gen hz_indep xbar w hw v.1 k).mpr
+      fun s ↦ congrFun (v.2 s) k
+  exact liftEquivTuple_symm_apply r e N φ ⟨_, hmem, hrel⟩ i
+
+/-- Recovering $\psi(e(\mathrm{of}(i)))$ from the solution tuple of
+`liftEquivDirectProductMatrix`. -/
+theorem liftEquivDirectProductMatrix_apply [Fintype α]
+    (r : β → FreeGroup α) (e : PresentedGroup (Set.range r) ≃* G)
+    (N : Subgroup G) [N.Normal] (hN_le : N ≤ Subgroup.center G)
+    {t : ℕ} (z : Fin t → G)
+    (hz_gen : N = ⨆ s : Fin t, Subgroup.zpowers (z s))
+    (hz_indep : iSupIndep (fun s : Fin t ↦ Subgroup.zpowers (z s)))
+    (φ : G ⧸ N →* G ⧸ N)
+    (xbar : α → G) (hxbar : ∀ i, (xbar i : G ⧸ N) = φ (e (PresentedGroup.of i) : G ⧸ N))
+    (w : Fin t → β → ℤ)
+    (hw : ∀ k, FreeGroup.lift xbar (r k) = (List.ofFn fun s : Fin t ↦ z s ^ (-w s k)).prod)
+    (ψ : Lift N φ) (i : α) :
+    xbar i *
+        (List.ofFn fun s : Fin t ↦
+          z s ^ (ZMod.cast
+            ((liftEquivDirectProductMatrix r e N hN_le z hz_gen hz_indep φ xbar hxbar w hw ψ).1
+              s i) : ℤ)).prod =
+      (ψ : G →* G) (e (PresentedGroup.of i)) := by
+  have h := liftEquivDirectProductMatrix_symm_apply r e N hN_le z hz_gen hz_indep φ xbar hxbar
+    w hw (liftEquivDirectProductMatrix r e N hN_le z hz_gen hz_indep φ xbar hxbar w hw ψ) i
+  rw [(liftEquivDirectProductMatrix r e N hN_le z hz_gen hz_indep φ xbar hxbar
+    w hw).symm_apply_apply] at h
+  exact h.symm
+
+end MatrixLifts
+
+end
+
+end Papers.arxiv_1304_4632

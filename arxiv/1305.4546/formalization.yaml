@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1305.4546"
+  description: "Lean 4 formalization of \"Gröbner-Shirshov bases for some Lie algebras\" (arXiv:1305.4546)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gröbner-Shirshov bases for some Lie algebras"
+    authors:
+      - "Yuqun Chen"
+      - "Yu Li"
+      - "Qingyan Tang"
+    id: "https://arxiv.org/abs/1305.4546"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-PDDC"
+    license_url: "https://creativecommons.org/licenses/publicdomain/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1305.4546"
+    source_category: "arxiv"
+    arxiv: "1305.4546"
+    arxiv_version: "v1"
+    submitted_date: "2013-05-15"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None; commutative-ring GSB theorems assume [Nontrivial K] and Section 4 generalizes n > 2 to all n : ℕ (see README.md)."
+
+review:
+  status: "agent-reviewed"

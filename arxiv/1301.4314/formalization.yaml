@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1301.4314"
+  description: "Lean 4 formalization of \"Perturbation analysis for the generalized inverses with prescribed idempotents in Banach algebras\" (arXiv:1301.4314)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Perturbation analysis for the generalized inverses with prescribed idempotents in Banach algebras"
+    authors:
+      - "Jianbing Cao"
+      - "Yifeng Xue"
+    id: "https://arxiv.org/abs/1301.4314"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1301.4314"
+    source_category: "arxiv"
+    arxiv: "1301.4314"
+    arxiv_version: "v1"
+    submitted_date: "2013-01-18"
+    updated_date: "2026-06-03"
+    note: "source_tarball_sha256=1b33edc3659704b6ae575e97ad24972ef733f2bad4f4ef8ad7e0addcf1e33c26"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "cs.NA"
+    - "math.NA"
+    - "math.OA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

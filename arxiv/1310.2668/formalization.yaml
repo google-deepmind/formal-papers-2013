@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1310.2668"
+  description: "Lean 4 formalization of \"The Lumer-Phillips Theorem For Two--parameter $C_0$--semigroups\" (arXiv:1310.2668v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Lumer-Phillips Theorem For Two--parameter $C_0$--semigroups"
+    authors:
+      - "Rasoul Abazari"
+      - "Assadollah Niknam"
+      - "Mahmoud Hassani"
+    id: "https://arxiv.org/abs/1310.2668"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1310.2668"
+    source_category: "arxiv"
+    arxiv: "1310.2668"
+    arxiv_version: "v1"
+    submitted_date: "2013-10-09"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): open resolvent rays in Theorems 2.3 and 2.4, real Banach-space specialization, repaired hypotheses for Remark 2.1, and refutation plus Banach-space replacement for Example 2.5."
+
+review:
+  status: "agent-reviewed"

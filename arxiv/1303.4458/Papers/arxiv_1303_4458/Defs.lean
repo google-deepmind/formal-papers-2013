@@ -1,0 +1,648 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
+   (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
+   Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
+   README.md.
+-/
+
+public import PaperLib.Analysis.EquiangularTightFrame.Spark
+public import PaperLib.Combinatorics.SimpleGraph.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.Circulant
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Order.ConditionallyCompleteLattice.Finset
+
+/-!
+# Core Definitions for Phase Retrieval from Power Spectra of Masked Signals
+
+This module defines the discrete Fourier transform $F^*$ on $\mathbb{Z}_M$, complex sinusoids
+$f_m$, diagonal Fourier masks $D_k = \mathrm{diag}(\alpha_k^\ell)$, the modulation operator
+$E = \mathrm{diag}(e^{2\pi i \ell/M})$, the primitive cube root of unity
+$\omega = e^{2\pi i/3}$, the vertex frame $\Phi_V = \{D_k f_m\}$, the additive-combinatorial
+Fourier bias $\|A\|_u$, the circulant-Kronecker mask graph $G(K, A)$, the spectral gap
+$\mathrm{spg}(G)$, the masked-DFT ensemble, and injective intensity measurements up to
+global phase, together with basic regularity, Kronecker-circulant adjacency, Hilbert–Schmidt
+lifting, and relative reconstruction error definitions.
+
+## Main declarations
+
+- `dftStar`, `sinusoid`, `diagMask`, `modulationMatrix`, `omega3`, `signalInner`, `vertexFrame`:
+  discrete Fourier transform, sinusoids, diagonal masks, modulation operator, and vertex frame.
+- `fourierBias`: additive-combinatorial Fourier bias
+  $\|A\|_u = \max_{m \neq 0} |(F^*\mathbf{1}_A)(m)|$.
+- `maskGraph`, `isRegularOfDegree_maskGraph`, `adjMatrix_maskGraph_eq_kronecker`:
+  $(K|A|)$-regular graph on $\mathrm{Fin}\,K \times \mathbb{Z}_M$ with adjacency matrix
+  $J_K \otimes_k \mathrm{circ}(\mathbf{1}_A)$.
+- `spectralGap`: normalized adjacency spectral gap
+  $\mathrm{spg}(G) = \frac{1}{d}(\lambda_1 - \max_{i \neq 1} |\lambda_i|)$.
+- `maskEnsemble`, `HasInjectiveIntensities`, `normSq_signalInner_eq_trace`,
+  `relativePhaseError`: masked-DFT ensemble, injectivity of power spectra up to global phase,
+  PhaseLift Hilbert–Schmidt trace identity, and phase-invariant relative reconstruction error.
+
+## Source correspondence
+
+From `FourierMasks.tex` (`arXiv:1303.4458v1`):
+- Section 1 (`\section{Introduction}`, lines 67–78): `dftStar`, `sinusoid`, `diagMask`,
+  `signalInner`, `dftStar_conjTranspose_diagonal_mulVec`.
+- Section 2 (`\section{How to polarize Fourier masks}`,
+  lines 99–212): `omega3`, `vertexFrame`, `modulationMatrix`, `maskGraph`,
+  `isRegularOfDegree_maskGraph`, `fourierBias`, `adjMatrix_maskGraph_eq_kronecker`, `spectralGap`.
+- Section 3 (`\label{theorem.main result}`, line 460): `maskEnsemble`, `HasInjectiveIntensities`.
+- Section 4 (`\section{Numerical simulations}`, lines 570–677): `normSq_signalInner_eq_trace`,
+  `relativePhaseError`.
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+open Finset Matrix
+open scoped BigOperators ComplexConjugate Kronecker
+
+namespace Papers.arxiv_1303_4458
+
+/-! ### 1. Discrete Fourier Transform, Masks, Sinusoids, and Inner Products -/
+
+section SignalsAndMasks
+
+/-- The normalized adjoint discrete Fourier transform
+$F^* : (\mathbb{Z}_M \to \mathbb{C}) \to (\mathbb{Z}_M \to \mathbb{C})$ given by
+$(F^* x)(m) = \frac{1}{M} \sum_{m' \in \mathbb{Z}_M} x(m') e^{-2\pi i m m' / M}$. -/
+noncomputable def dftStar {M : ℕ} [NeZero M] (x : ZMod M → ℂ) (m : ZMod M) : ℂ :=
+  (1 / (M : ℂ)) * ∑ m' : ZMod M,
+    x m' * Complex.exp (-2 * Real.pi * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ))
+
+/-- Definitional equation for `dftStar`. -/
+theorem dftStar_def {M : ℕ} [NeZero M] (x : ZMod M → ℂ) (m : ZMod M) :
+    dftStar x m = (1 / (M : ℂ)) * ∑ m' : ZMod M,
+      x m' * Complex.exp (-2 * Real.pi * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ)) :=
+  rfl
+
+/-- The $m$-th complex sinusoid $f_m \in \mathbb{C}^{\mathbb{Z}_M}$ defined by
+$f_m(m') = \frac{1}{M} e^{2\pi i m m' / M}$. -/
+noncomputable def sinusoid (M : ℕ) (m m' : ZMod M) : ℂ :=
+  (1 / (M : ℂ)) *
+    Complex.exp (2 * Real.pi * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ))
+
+/-- Definitional equation for `sinusoid`. -/
+theorem sinusoid_def (M : ℕ) (m m' : ZMod M) :
+    sinusoid M m m' =
+      (1 / (M : ℂ)) *
+        Complex.exp (2 * Real.pi * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ)) :=
+  rfl
+
+/-- The diagonal mask matrix $D_\alpha = \mathrm{diag}(\alpha^\ell)_{\ell \in \mathbb{Z}_M}$
+generated by a complex scalar $\alpha \in \mathbb{C}$. -/
+def diagMask (M : ℕ) (α : ℂ) : Matrix (ZMod M) (ZMod M) ℂ :=
+  Matrix.diagonal fun ℓ : ZMod M ↦ α ^ ℓ.val
+
+/-- Definitional equation for `diagMask`. -/
+theorem diagMask_def (M : ℕ) (α : ℂ) :
+    diagMask M α = Matrix.diagonal fun ℓ : ZMod M ↦ α ^ ℓ.val :=
+  rfl
+
+@[simp]
+theorem diagMask_apply_self (M : ℕ) (α : ℂ) (ℓ : ZMod M) :
+    diagMask M α ℓ ℓ = α ^ ℓ.val := by
+  simp [diagMask_def]
+
+@[simp]
+theorem diagMask_apply_of_ne (M : ℕ) (α : ℂ) {ℓ ℓ' : ZMod M} (h : ℓ ≠ ℓ') :
+    diagMask M α ℓ ℓ' = 0 := by
+  simp [diagMask_def, h]
+
+/-- The diagonal modulation matrix $E = \mathrm{diag}(e^{2\pi i \ell / M})_{\ell \in
+\mathbb{Z}_M}$. -/
+noncomputable def modulationMatrix (M : ℕ) : Matrix (ZMod M) (ZMod M) ℂ :=
+  Matrix.diagonal fun ℓ : ZMod M ↦
+    Complex.exp (2 * Real.pi * Complex.I * (ℓ.val : ℂ) / (M : ℂ))
+
+/-- Definitional equation for `modulationMatrix`. -/
+theorem modulationMatrix_def (M : ℕ) :
+    modulationMatrix M = Matrix.diagonal fun ℓ : ZMod M ↦
+      Complex.exp (2 * Real.pi * Complex.I * (ℓ.val : ℂ) / (M : ℂ)) :=
+  rfl
+
+@[simp]
+theorem modulationMatrix_apply_self (M : ℕ) (ℓ : ZMod M) :
+    modulationMatrix M ℓ ℓ =
+      Complex.exp (2 * Real.pi * Complex.I * (ℓ.val : ℂ) / (M : ℂ)) := by
+  simp [modulationMatrix_def]
+
+@[simp]
+theorem modulationMatrix_apply_of_ne (M : ℕ) {ℓ ℓ' : ZMod M} (h : ℓ ≠ ℓ') :
+    modulationMatrix M ℓ ℓ' = 0 := by
+  simp [modulationMatrix_def, h]
+
+/-- The primitive cube root of unity $\omega = e^{2\pi i / 3}$. -/
+noncomputable def omega3 : ℂ :=
+  Complex.exp (2 * Real.pi * Complex.I / 3)
+
+/-- Definitional equation for `omega3`. -/
+theorem omega3_def : omega3 = Complex.exp (2 * Real.pi * Complex.I / 3) :=
+  rfl
+
+/-- Cube identity $\omega^3 = 1$ for $\omega = e^{2\pi i / 3}$. -/
+theorem omega3_cube : omega3 ^ 3 = 1 := by
+  rw [omega3_def, ← Complex.exp_nat_mul]
+  have h : (3 : ℕ) * (2 * ↑Real.pi * Complex.I / 3) = 2 * ↑Real.pi * Complex.I := by
+    push_cast
+    ring
+  rw [h, Complex.exp_two_pi_mul_I]
+
+/-- Non-triviality $\omega \neq 1$ for $\omega = e^{2\pi i / 3}$. -/
+theorem omega3_ne_one : omega3 ≠ 1 := by
+  rw [omega3_def, ne_eq, Complex.exp_eq_one_iff]
+  rintro ⟨n, hn⟩
+  have him : 2 * Real.pi / 3 = (n : ℝ) * (2 * Real.pi) := by
+    simpa [Complex.mul_im, Complex.div_ofNat_im] using congrArg Complex.im hn
+  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
+  have h3 : (3 : ℝ) * (n : ℝ) = 1 := by nlinarith
+  have h3z : (3 : ℤ) * n = 1 := by exact_mod_cast h3
+  omega
+
+/-- Conjugate identity $\overline{\omega} = \omega^2$ for $\omega = e^{2\pi i / 3}$. -/
+theorem star_omega3 : starRingEnd ℂ omega3 = omega3 ^ 2 := by
+  rw [omega3_def, ← Complex.exp_conj, ← Complex.exp_nat_mul]
+  have hconj : starRingEnd ℂ (2 * (↑Real.pi : ℂ) * Complex.I / 3) =
+      2 * (-↑Real.pi * Complex.I) / 3 := by
+    simp only [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I, map_ofNat]
+    ring
+  rw [hconj]
+  have heq : (2 : ℕ) * (2 * (↑Real.pi : ℂ) * Complex.I / 3) =
+      2 * (-↑Real.pi * Complex.I) / 3 + 2 * ↑Real.pi * Complex.I := by
+    push_cast
+    ring
+  rw [heq, Complex.exp_add, Complex.exp_two_pi_mul_I, mul_one]
+
+/-- Cyclotomic sum $1 + \omega + \omega^2 = 0$ for $\omega = e^{2\pi i / 3}$. -/
+theorem one_add_omega3_add_omega3_sq : 1 + omega3 + omega3 ^ 2 = 0 := by
+  have h := omega3_cube
+  have hfac : omega3 ^ 3 - 1 = (omega3 - 1) * (1 + omega3 + omega3 ^ 2) := by ring
+  rw [h, sub_self] at hfac
+  exact (mul_eq_zero.mp hfac.symm).resolve_left (sub_ne_zero.mpr omega3_ne_one)
+
+/-- The standard Hermitian inner product $\langle x, y \rangle = \sum_{m' \in \mathbb{Z}_M}
+x(m') \overline{y(m')}$ on $\mathbb{C}^{\mathbb{Z}_M}$, linear in the first argument and
+conjugate-linear in the second argument. -/
+def signalInner {M : ℕ} [NeZero M] (x y : ZMod M → ℂ) : ℂ :=
+  ∑ m' : ZMod M, x m' * starRingEnd ℂ (y m')
+
+/-- Definitional equation for `signalInner`. -/
+theorem signalInner_def {M : ℕ} [NeZero M] (x y : ZMod M → ℂ) :
+    signalInner x y = ∑ m' : ZMod M, x m' * starRingEnd ℂ (y m') :=
+  rfl
+
+@[simp]
+theorem signalInner_zero_left {M : ℕ} [NeZero M] (y : ZMod M → ℂ) : signalInner 0 y = 0 := by
+  simp [signalInner_def]
+
+@[simp]
+theorem signalInner_zero_right {M : ℕ} [NeZero M] (x : ZMod M → ℂ) : signalInner x 0 = 0 := by
+  simp [signalInner_def]
+
+theorem signalInner_add_left {M : ℕ} [NeZero M] (x₁ x₂ y : ZMod M → ℂ) :
+    signalInner (x₁ + x₂) y = signalInner x₁ y + signalInner x₂ y := by
+  simp [signalInner_def, add_mul, Finset.sum_add_distrib]
+
+theorem signalInner_add_right {M : ℕ} [NeZero M] (x y₁ y₂ : ZMod M → ℂ) :
+    signalInner x (y₁ + y₂) = signalInner x y₁ + signalInner x y₂ := by
+  simp [signalInner_def, mul_add, Finset.sum_add_distrib]
+
+theorem signalInner_smul_left {M : ℕ} [NeZero M] (c : ℂ) (x y : ZMod M → ℂ) :
+    signalInner (c • x) y = c * signalInner x y := by
+  simp [signalInner_def, mul_assoc, Finset.mul_sum]
+
+theorem signalInner_smul_right {M : ℕ} [NeZero M] (c : ℂ) (x y : ZMod M → ℂ) :
+    signalInner x (c • y) = starRingEnd ℂ c * signalInner x y := by
+  simp only [signalInner_def, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m' _ ↦ ?_
+  ring
+
+private lemma conjTranspose_diagonal_mulVec_apply {M : ℕ} [NeZero M]
+    (d x : ZMod M → ℂ) (m' : ZMod M) :
+    ((Matrix.diagonal d)ᴴ *ᵥ x) m' = starRingEnd ℂ (d m') * x m' := by
+  simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.diagonal_apply, apply_ite]
+
+private lemma diagonal_mulVec_apply {M : ℕ} [NeZero M]
+    (d x : ZMod M → ℂ) (m' : ZMod M) :
+    ((Matrix.diagonal d) *ᵥ x) m' = d m' * x m' := by
+  simp [Matrix.mulVec, dotProduct, Matrix.diagonal_apply]
+
+/-- For any diagonal mask $D = \mathrm{diag}(d)$, the masked DFT entry $(F^* D^* x)(m)$
+equals the inner product $\langle x, D f_m \rangle$. -/
+theorem dftStar_conjTranspose_diagonal_mulVec {M : ℕ} [NeZero M]
+    (d x : ZMod M → ℂ) (m : ZMod M) :
+    dftStar ((Matrix.diagonal d)ᴴ *ᵥ x) m =
+      signalInner x ((Matrix.diagonal d) *ᵥ sinusoid M m) := by
+  simp only [dftStar_def, signalInner_def, conjTranspose_diagonal_mulVec_apply,
+    diagonal_mulVec_apply, sinusoid_def, map_mul, map_div₀, map_one, Complex.conj_natCast,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m' _ ↦ ?_
+  rw [← Complex.exp_conj]
+  have hconj : starRingEnd ℂ
+      (2 * (↑Real.pi : ℂ) * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ)) =
+      -2 * (↑Real.pi : ℂ) * Complex.I * ((m.val * m'.val : ℕ) : ℂ) / (M : ℂ) := by
+    simp only [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I, map_natCast, map_ofNat]
+    ring
+  rw [hconj]
+  ring_nf
+
+/-- The $M \times (KM)$ vertex measurement matrix $\Phi_V$ whose $(k, m)$-th column is
+$D_k f_m$ (indexed on rows by `Fin M` via `Nat.cast`). -/
+noncomputable def vertexFrame (K M : ℕ) [NeZero M] (α : Fin K → ℂ) :
+    Matrix (Fin M) (Fin K × ZMod M) ℂ :=
+  Matrix.of fun ℓ p ↦ (diagMask M (α p.1) *ᵥ sinusoid M p.2) (ℓ.val : ZMod M)
+
+/-- Definitional equation for `vertexFrame`. -/
+theorem vertexFrame_def (K M : ℕ) [NeZero M] (α : Fin K → ℂ) :
+    vertexFrame K M α = Matrix.of fun ℓ p ↦
+      (diagMask M (α p.1) *ᵥ sinusoid M p.2) (ℓ.val : ZMod M) :=
+  rfl
+
+/-- Explicit entry formula for `vertexFrame`:
+$(\Phi_V)_{\ell, (k, m)} = \frac{1}{M} (\alpha_k e^{2\pi i m / M})^\ell$. -/
+theorem vertexFrame_apply (K M : ℕ) [NeZero M] (α : Fin K → ℂ)
+    (ℓ : Fin M) (k : Fin K) (m : ZMod M) :
+    vertexFrame K M α ℓ (k, m) =
+      (1 / (M : ℂ)) *
+        (α k * Complex.exp (2 * Real.pi * Complex.I * (m.val : ℂ) / (M : ℂ))) ^ (ℓ : ℕ) := by
+  have hval : ((ℓ.val : ZMod M)).val = (ℓ : ℕ) := ZMod.val_natCast_of_lt ℓ.isLt
+  simp only [vertexFrame_def, Matrix.of_apply, diagMask_def, Matrix.mulVec_diagonal,
+    sinusoid_def, hval, mul_pow, ← Complex.exp_nat_mul]
+  have hexp : ((ℓ : ℕ) : ℂ) * (2 * (↑Real.pi : ℂ) * Complex.I * (m.val : ℂ) / (M : ℂ)) =
+      2 * (↑Real.pi : ℂ) * Complex.I * ((m.val * (ℓ : ℕ) : ℕ) : ℂ) / (M : ℂ) := by
+    push_cast
+    ring
+  rw [hexp]
+  ring
+
+end SignalsAndMasks
+
+/-! ### 2. Fourier Bias, Mask Graph, Spectral Gap, and Mask Ensemble -/
+
+section GraphAndBias
+
+/-- The indicator function $\mathbf{1}_A : \mathbb{Z}_M \to \mathbb{C}$ of a finite subset
+$A \subseteq \mathbb{Z}_M$. -/
+def indicatorVec {M : ℕ} (A : Finset (ZMod M)) (m : ZMod M) : ℂ :=
+  if m ∈ A then 1 else 0
+
+/-- Definitional equation for `indicatorVec`. -/
+theorem indicatorVec_def {M : ℕ} (A : Finset (ZMod M)) (m : ZMod M) :
+    indicatorVec A m = if m ∈ A then 1 else 0 :=
+  rfl
+
+@[simp]
+theorem indicatorVec_of_mem {M : ℕ} {A : Finset (ZMod M)} {m : ZMod M} (hm : m ∈ A) :
+    indicatorVec A m = 1 := by
+  simp [indicatorVec_def, hm]
+
+@[simp]
+theorem indicatorVec_of_notMem {M : ℕ} {A : Finset (ZMod M)} {m : ZMod M} (hm : m ∉ A) :
+    indicatorVec A m = 0 := by
+  simp [indicatorVec_def, hm]
+
+/-- The additive-combinatorial Fourier bias $\|A\|_u := \max_{m \neq 0} |(F^* \mathbf{1}_A)(m)|$
+of a subset $A \subseteq \mathbb{Z}_M$ (returning `0` when $M = 1$). -/
+noncomputable def fourierBias {M : ℕ} [NeZero M] (A : Finset (ZMod M)) : ℝ :=
+  if h : (Finset.univ.erase (0 : ZMod M)).Nonempty then
+    (Finset.univ.erase (0 : ZMod M)).sup' h fun m ↦ ‖dftStar (indicatorVec A) m‖
+  else
+    0
+
+/-- Definitional equation for `fourierBias` when $1 < M$. -/
+theorem fourierBias_def_of_one_lt {M : ℕ} [NeZero M] (hM : 1 < M) (A : Finset (ZMod M)) :
+    fourierBias A =
+      (Finset.univ.erase (0 : ZMod M)).sup'
+        (by
+          have hcard : 1 < Fintype.card (ZMod M) := by simpa [ZMod.card] using hM
+          exact Finset.card_pos.mp (by
+            rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+            omega))
+        fun m ↦ ‖dftStar (indicatorVec A) m‖ := by
+  have hne : (Finset.univ.erase (0 : ZMod M)).Nonempty := by
+    have hcard : 1 < Fintype.card (ZMod M) := by simpa [ZMod.card] using hM
+    exact Finset.card_pos.mp (by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+      omega)
+  simp [fourierBias, hne]
+
+theorem fourierBias_nonneg {M : ℕ} [NeZero M] (A : Finset (ZMod M)) : 0 ≤ fourierBias A := by
+  unfold fourierBias
+  split_ifs with h
+  · obtain ⟨m, hm⟩ := h
+    exact le_trans (norm_nonneg _) (Finset.le_sup' (fun m ↦ ‖dftStar (indicatorVec A) m‖) hm)
+  · exact le_rfl
+
+theorem norm_dftStar_le_fourierBias {M : ℕ} [NeZero M] (A : Finset (ZMod M))
+    {m : ZMod M} (hm : m ≠ 0) :
+    ‖dftStar (indicatorVec A) m‖ ≤ fourierBias A := by
+  have hmem : m ∈ Finset.univ.erase (0 : ZMod M) := Finset.mem_erase.mpr ⟨hm, Finset.mem_univ m⟩
+  have hne : (Finset.univ.erase (0 : ZMod M)).Nonempty := ⟨m, hmem⟩
+  unfold fourierBias
+  rw [dite_eq_left]
+  exact Finset.le_sup' (fun m ↦ ‖dftStar (indicatorVec A) m‖) hmem
+
+theorem fourierBias_le_of_forall {M : ℕ} [NeZero M] (A : Finset (ZMod M)) {B : ℝ} (hB : 0 ≤ B)
+    (h : ∀ m : ZMod M, m ≠ 0 → ‖dftStar (indicatorVec A) m‖ ≤ B) :
+    fourierBias A ≤ B := by
+  unfold fourierBias
+  split_ifs with hne
+  · exact Finset.sup'_le hne _ fun m hm ↦ h m (Finset.mem_erase.mp hm).1
+  · exact hB
+
+/-- The mask graph $G(K, A)$ on vertex set $\mathrm{Fin}\,K \times \mathbb{Z}_M$ associated to a
+symmetric, zero-free subset $A \subseteq \mathbb{Z}_M$ (`Definition 4`), where $(k, m)$ and
+$(k', m')$ are adjacent iff $m' - m \in A$. -/
+def maskGraph (K M : ℕ) (A : Finset (ZMod M)) (h0 : (0 : ZMod M) ∉ A)
+    (hsym : ∀ a ∈ A, -a ∈ A) : SimpleGraph (Fin K × ZMod M) where
+  Adj p q := q.2 - p.2 ∈ A
+  symm := ⟨fun p q h ↦ by
+    have hneg : -(q.2 - p.2) ∈ A := hsym (q.2 - p.2) h
+    simpa [neg_sub] using hneg⟩
+  loopless := ⟨fun p h ↦ by
+    rw [sub_self] at h
+    exact h0 h⟩
+
+/-- Definitional adjacency characterization for `maskGraph`. -/
+@[simp]
+theorem maskGraph_adj_iff (K M : ℕ) (A : Finset (ZMod M)) (h0 : (0 : ZMod M) ∉ A)
+    (hsym : ∀ a ∈ A, -a ∈ A) (p q : Fin K × ZMod M) :
+    (maskGraph K M A h0 hsym).Adj p q ↔ q.2 - p.2 ∈ A :=
+  Iff.rfl
+
+/-- Constructive decidability of adjacency in `maskGraph K M A`. -/
+instance instDecidableRelMaskGraphAdj (K M : ℕ) [DecidableEq (ZMod M)] (A : Finset (ZMod M))
+    (h0 : (0 : ZMod M) ∉ A) (hsym : ∀ a ∈ A, -a ∈ A) :
+    DecidableRel (maskGraph K M A h0 hsym).Adj :=
+  fun p q ↦ decidable_of_iff (q.2 - p.2 ∈ A) (maskGraph_adj_iff K M A h0 hsym p q).symm
+
+/-- Every vertex of `maskGraph K M A` has degree $K |A|$, so `maskGraph` is $(K|A|)$-regular. -/
+theorem isRegularOfDegree_maskGraph (K M : ℕ) [NeZero M] (A : Finset (ZMod M))
+    (h0 : (0 : ZMod M) ∉ A) (hsym : ∀ a ∈ A, -a ∈ A)
+    [DecidableRel (maskGraph K M A h0 hsym).Adj] :
+    ∀ p : Fin K × ZMod M,
+      (maskGraph K M A h0 hsym).degree p = K * A.card := by
+  intro p
+  let e : (Fin K × A) ≃ (maskGraph K M A h0 hsym).neighborFinset p :=
+    { toFun := fun qa ↦ ⟨(qa.1, p.2 + qa.2.1), by
+        rw [SimpleGraph.mem_neighborFinset, maskGraph_adj_iff]
+        simp [qa.2.2]⟩
+      invFun := fun q ↦ ⟨q.1.1, ⟨q.1.2 - p.2, by
+        have hq := q.2
+        rw [SimpleGraph.mem_neighborFinset, maskGraph_adj_iff] at hq
+        exact hq⟩⟩
+      left_inv := fun qa ↦ by
+        ext <;> simp
+      right_inv := fun q ↦ by
+        ext <;> simp }
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← Fintype.card_coe]
+  calc Fintype.card ((maskGraph K M A h0 hsym).neighborFinset p)
+      = Fintype.card (Fin K × A) := (Fintype.card_congr e).symm
+    _ = K * A.card := by simp
+
+/-- The real adjacency matrix of `maskGraph K M A` equals the Kronecker product
+$J_K \otimes_k \mathrm{circ}(\mathbf{1}_A)$, where $J_K$ is the $K \times K$ all-ones
+matrix. -/
+theorem adjMatrix_maskGraph_eq_kronecker (K M : ℕ) (A : Finset (ZMod M))
+    (h0 : (0 : ZMod M) ∉ A) (hsym : ∀ a ∈ A, -a ∈ A)
+    [DecidableRel (maskGraph K M A h0 hsym).Adj] :
+    (maskGraph K M A h0 hsym).adjMatrix ℝ =
+      (Matrix.of fun _ _ : Fin K ↦ (1 : ℝ)) ⊗ₖ
+        Matrix.circulant fun m : ZMod M ↦ if m ∈ A then (1 : ℝ) else 0 := by
+  ext p q
+  simp only [SimpleGraph.adjMatrix_apply, maskGraph_adj_iff]
+  rw [Matrix.kronecker_apply, Matrix.of_apply, one_mul, Matrix.circulant_apply]
+  have hiff : q.2 - p.2 ∈ A ↔ p.2 - q.2 ∈ A := by
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · simpa [neg_sub] using hsym _ h
+    · simpa [neg_sub] using hsym _ h
+  by_cases h : q.2 - p.2 ∈ A
+  · simp [h, hiff.mp h]
+  · have h' : p.2 - q.2 ∉ A := fun hm ↦ h (hiff.mpr hm)
+    simp [h, h']
+
+/-- Nonemptiness of the complement of index `0` in `Fin (Fintype.card V)`
+when `1 < Fintype.card V`. -/
+theorem fin_univ_erase_zero_nonempty {V : Type*} [Fintype V] (hV : 1 < Fintype.card V) :
+    (Finset.univ.erase (⟨0, lt_trans zero_lt_one hV⟩ : Fin (Fintype.card V))).Nonempty := by
+  classical
+  have hcard :
+      0 < (Finset.univ.erase (⟨0, lt_trans zero_lt_one hV⟩ : Fin (Fintype.card V))).card := by
+    rw [Finset.card_erase_of_mem
+      (Finset.mem_univ (⟨0, lt_trans zero_lt_one hV⟩ : Fin (Fintype.card V))),
+      Finset.card_univ, Fintype.card_fin]
+    exact Nat.sub_pos_of_lt hV
+  exact Finset.card_pos.mp hcard
+
+/-- The normalized adjacency spectral gap $\mathrm{spg}(G) = \frac{1}{d}(\lambda_1 -
+\max_{i \neq 1} |\lambda_i|)$ of a finite simple graph $G$ with degree parameter `d` (where
+`G.adjEigenvalues` are the real adjacency eigenvalues sorted in nonincreasing order). -/
+noncomputable def spectralGap {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) : ℝ :=
+  if hV : 1 < Fintype.card V then
+    (1 / (d : ℝ)) *
+      (G.adjEigenvalues ⟨0, lt_trans zero_lt_one hV⟩ -
+        (Finset.univ.erase (⟨0, lt_trans zero_lt_one hV⟩ : Fin (Fintype.card V))).sup'
+          (fin_univ_erase_zero_nonempty hV) fun i ↦ |G.adjEigenvalues i|)
+  else
+    0
+
+/-- Definitional equation for `spectralGap` on a vertex set with `1 < Fintype.card V`. -/
+theorem spectralGap_def {V : Type*} [Fintype V] [DecidableEq V] (hV : 1 < Fintype.card V)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) :
+    spectralGap G d =
+      (1 / (d : ℝ)) *
+        (G.adjEigenvalues ⟨0, lt_trans zero_lt_one hV⟩ -
+          (Finset.univ.erase (⟨0, lt_trans zero_lt_one hV⟩ : Fin (Fintype.card V))).sup'
+            (fin_univ_erase_zero_nonempty hV) fun i ↦ |G.adjEigenvalues i|) := by
+  simp [spectralGap, hV]
+
+@[simp]
+theorem spectralGap_of_card_le_one {V : Type*} [Fintype V] [DecidableEq V]
+    (hV : Fintype.card V ≤ 1) (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) :
+    spectralGap G d = 0 := by
+  have hnot : ¬ (1 < Fintype.card V) := Nat.not_lt.mpr hV
+  simp [spectralGap, hnot]
+
+@[simp]
+theorem spectralGap_zero {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] :
+    spectralGap G 0 = 0 := by
+  by_cases hV : 1 < Fintype.card V
+  · simp [spectralGap_def hV]
+  · simp [spectralGap, hV]
+
+/-- The finite ensemble of Fourier masks $\{D_k\}_{k=0}^{K-1} \cup \{D_k + \omega^r E^{a}
+D_{k'}\}_{0 \le k' \le k < K,\, 0 \le r \le 2,\, a \in A}$ from Theorem 10. -/
+noncomputable def maskEnsemble (K M : ℕ) [NeZero M] (α : Fin K → ℂ) (A : Finset (ZMod M)) :
+    Finset (Matrix (ZMod M) (ZMod M) ℂ) :=
+  (Finset.univ.image fun k : Fin K ↦ diagMask M (α k)) ∪
+    (((Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1) ×ˢ
+        (Finset.univ : Finset (Fin 3)) ×ˢ A).image fun q ↦
+      diagMask M (α q.1.1) +
+        omega3 ^ (q.2.1 : ℕ) •
+          (Matrix.diagonal (fun ℓ : ZMod M ↦
+            Complex.exp (2 * Real.pi * Complex.I * ((q.2.2.val * ℓ.val : ℕ) : ℂ) / (M : ℂ))) *
+            diagMask M (α q.1.2)))
+
+/-- Definitional equation for `maskEnsemble`. -/
+theorem maskEnsemble_def (K M : ℕ) [NeZero M] (α : Fin K → ℂ) (A : Finset (ZMod M)) :
+    maskEnsemble K M α A =
+      (Finset.univ.image fun k : Fin K ↦ diagMask M (α k)) ∪
+        (((Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1) ×ˢ
+            (Finset.univ : Finset (Fin 3)) ×ˢ A).image fun q ↦
+          diagMask M (α q.1.1) +
+            omega3 ^ (q.2.1 : ℕ) •
+              (Matrix.diagonal (fun ℓ : ZMod M ↦
+                Complex.exp (2 * Real.pi * Complex.I * ((q.2.2.val * ℓ.val : ℕ) : ℂ) / (M : ℂ))) *
+                diagMask M (α q.1.2))) :=
+  rfl
+
+/-- Upper bound on the cardinality of `maskEnsemble K M α A`:
+$|\mathcal{M}| \le K + 3 \binom{K+1}{2} |A|$. -/
+theorem card_maskEnsemble_le (K M : ℕ) [NeZero M] (α : Fin K → ℂ) (A : Finset (ZMod M)) :
+    (maskEnsemble K M α A).card ≤ K + 3 * Nat.choose (K + 1) 2 * A.card := by
+  rw [maskEnsemble_def]
+  calc ((Finset.univ.image fun k : Fin K ↦ diagMask M (α k)) ∪ _).card
+      ≤ (Finset.univ.image fun k : Fin K ↦ diagMask M (α k)).card +
+          (((Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1) ×ˢ
+              (Finset.univ : Finset (Fin 3)) ×ˢ A).image _).card := Finset.card_union_le _ _
+    _ ≤ (Finset.univ : Finset (Fin K)).card +
+          ((Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1) ×ˢ
+              (Finset.univ : Finset (Fin 3)) ×ˢ A).card :=
+          Nat.add_le_add Finset.card_image_le Finset.card_image_le
+    _ = K + (Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1).card * 3 * A.card := by
+          simp [Finset.card_product, mul_assoc]
+    _ = K + 3 * (Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1).card * A.card := by
+          ring
+    _ ≤ K + 3 * Nat.choose (K + 1) 2 * A.card := by
+          refine Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ ?_)) _
+          have hcard : (Finset.univ.filter fun p : Fin K × Fin K ↦ p.2 ≤ p.1).card =
+              ∑ i : Fin K, (i.val + 1) := by
+            have hsum : ∑ i : Fin K, (i.val + 1) =
+                ((Finset.univ : Finset (Fin K)).sigma fun i : Fin K ↦
+                  Finset.univ.filter fun j : Fin K ↦ j ≤ i).card := by
+              rw [Finset.card_sigma]
+              refine Finset.sum_congr rfl fun i _ ↦ ?_
+              have hiic : (Finset.univ.filter fun j : Fin K ↦ j ≤ i) = Finset.Iic i := by
+                ext j
+                simp
+              rw [hiic, Fin.card_Iic]
+            rw [hsum]
+            refine Finset.card_bij (fun p _ ↦ ⟨p.1, p.2⟩) ?_ ?_ ?_
+            · intro p hp
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+              simp [hp]
+            · intro p₁ _ p₂ _ h
+              exact Prod.ext (congrArg Sigma.fst h)
+                (congrArg (fun s : Sigma fun _ : Fin K ↦ Fin K ↦ s.2) h)
+            · intro s hs
+              simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_univ, true_and] at hs
+              exact ⟨(s.1, s.2), by simp [hs], rfl⟩
+          rw [hcard]
+          clear α hcard
+          induction K with
+          | zero => simp
+          | succ n ih =>
+              rw [Fin.sum_univ_castSucc]
+              simp only [Fin.val_castSucc, Fin.val_last]
+              have hchoose : Nat.choose (n + 2) 2 = Nat.choose (n + 1) 2 + (n + 1) := by
+                rw [Nat.choose_succ_succ, Nat.choose_one_right]
+                ring
+              linarith
+
+/-- A collection of mask matrices $\mathcal{M} \subseteq \mathbb{C}^{M \times M}$ lends
+*injective intensity measurements* if whenever two signals $x, y \in \mathbb{C}^{\mathbb{Z}_M}$
+have identical power spectra $|(F^* D^* x)(m)|^2 = |(F^* D^* y)(m)|^2$ for all $D \in \mathcal{M}$
+and $m \in \mathbb{Z}_M$, there exists $\theta \in \mathbb{R}$ such that
+$y = e^{i\theta} x$. -/
+def HasInjectiveIntensities {M : ℕ} [NeZero M]
+    (masks : Finset (Matrix (ZMod M) (ZMod M) ℂ)) : Prop :=
+  ∀ x y : ZMod M → ℂ,
+    (∀ D ∈ masks, ∀ m : ZMod M,
+      ‖dftStar (Dᴴ *ᵥ x) m‖ ^ 2 = ‖dftStar (Dᴴ *ᵥ y) m‖ ^ 2) →
+    ∃ θ : ℝ, y = Complex.exp (θ * Complex.I) • x
+
+/-- Definitional equation for `HasInjectiveIntensities`. -/
+theorem hasInjectiveIntensities_def {M : ℕ} [NeZero M]
+    (masks : Finset (Matrix (ZMod M) (ZMod M) ℂ)) :
+    HasInjectiveIntensities masks =
+      (∀ x y : ZMod M → ℂ,
+        (∀ D ∈ masks, ∀ m : ZMod M,
+          ‖dftStar (Dᴴ *ᵥ x) m‖ ^ 2 = ‖dftStar (Dᴴ *ᵥ y) m‖ ^ 2) →
+        ∃ θ : ℝ, y = Complex.exp (θ * Complex.I) • x) :=
+  rfl
+
+/-- **PhaseLift Hilbert–Schmidt lifting identity** (Section 4): for any signal
+$x \in \mathbb{C}^{\mathbb{Z}_M}$ and measurement vector $\varphi \in \mathbb{C}^{\mathbb{Z}_M}$,
+$|\langle x, \varphi \rangle|^2 = \mathrm{Tr}((\varphi \varphi^*)(x x^*))$. -/
+theorem normSq_signalInner_eq_trace {M : ℕ} [NeZero M] (x φ : ZMod M → ℂ) :
+    (‖signalInner x φ‖ ^ 2 : ℂ) =
+      Matrix.trace
+        (Matrix.of (fun i j : ZMod M ↦ φ i * starRingEnd ℂ (φ j)) *
+          Matrix.of (fun i j : ZMod M ↦ x i * starRingEnd ℂ (x j))) := by
+  have hnorm : (‖signalInner x φ‖ ^ 2 : ℂ) =
+      signalInner x φ * starRingEnd ℂ (signalInner x φ) := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
+  rw [hnorm, signalInner_def]
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply, map_sum, map_mul,
+    RingHomCompTriple.comp_apply, RingHom.id_apply, Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  ac_rfl
+
+/-- Global-phase-invariant relative $\ell^2$ reconstruction error
+$\inf_{\theta \in \mathbb{R}} \|e^{i\theta}\hat{x} - x\|_2 / \|x\|_2$ from Section 4
+(with Euclidean norm on `EuclideanSpace ℂ (ZMod M)`). -/
+noncomputable def relativePhaseError {M : ℕ} [NeZero M] (x xhat : ZMod M → ℂ) : ℝ :=
+  ⨅ θ : ℝ,
+    ‖WithLp.toLp 2 (Complex.exp (θ * Complex.I) • xhat - x)‖ / ‖WithLp.toLp 2 x‖
+
+/-- Definitional equation for `relativePhaseError`. -/
+theorem relativePhaseError_def {M : ℕ} [NeZero M] (x xhat : ZMod M → ℂ) :
+    relativePhaseError x xhat =
+      ⨅ θ : ℝ,
+        ‖WithLp.toLp 2 (Complex.exp (θ * Complex.I) • xhat - x)‖ / ‖WithLp.toLp 2 x‖ :=
+  rfl
+
+/-- `relativePhaseError` is always nonnegative. -/
+theorem relativePhaseError_nonneg {M : ℕ} [NeZero M] (x xhat : ZMod M → ℂ) :
+    0 ≤ relativePhaseError x xhat :=
+  Real.iInf_nonneg fun _ ↦ div_nonneg (norm_nonneg _) (norm_nonneg _)
+
+/-- Exact recovery up to global phase ($y = e^{i\theta} x$) gives zero `relativePhaseError`. -/
+theorem relativePhaseError_eq_zero_of_eq_exp_smul {M : ℕ} [NeZero M]
+    {x xhat : ZMod M → ℂ} {θ : ℝ} (h : xhat = Complex.exp (θ * Complex.I) • x) :
+    relativePhaseError x xhat = 0 := by
+  refine le_antisymm ?_ (relativePhaseError_nonneg x xhat)
+  have hbdd : BddBelow (Set.range fun φ : ℝ ↦
+      ‖WithLp.toLp 2 (Complex.exp (φ * Complex.I) • xhat - x)‖ / ‖WithLp.toLp 2 x‖) :=
+    ⟨0, by rintro _ ⟨φ, rfl⟩; exact div_nonneg (norm_nonneg _) (norm_nonneg _)⟩
+  calc relativePhaseError x xhat
+      ≤ ‖WithLp.toLp 2 (Complex.exp (((-θ : ℝ) : ℂ) * Complex.I) • xhat - x)‖ /
+          ‖WithLp.toLp 2 x‖ := by
+        rw [relativePhaseError_def]
+        exact ciInf_le hbdd (-θ)
+    _ = 0 := by
+        have hcancel : Complex.exp (((-θ : ℝ) : ℂ) * Complex.I) • xhat - x = 0 := by
+          rw [h, smul_smul, ← Complex.exp_add]
+          have hexp : ((-θ : ℝ) : ℂ) * Complex.I + (θ : ℂ) * Complex.I = 0 := by
+            rw [Complex.ofReal_neg]
+            ring
+          rw [hexp, Complex.exp_zero, one_smul, sub_self]
+        rw [hcancel, WithLp.toLp_zero, norm_zero, zero_div]
+
+end GraphAndBias
+
+end Papers.arxiv_1303_4458

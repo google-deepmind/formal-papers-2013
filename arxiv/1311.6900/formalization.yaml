@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1311.6900"
+  description: "Lean 4 formalization of \"Discretely exact derivatives for hyperbolic PDE-constrained optimization problems discretized by the discontinuous Galerkin method\" (arXiv:1311.6900)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Discretely exact derivatives for hyperbolic PDE-constrained optimization problems discretized by the discontinuous Galerkin method"
+    authors:
+      - "Lucas C. Wilcox"
+      - "Georg Stadler"
+      - "Tan Bui-Thanh"
+      - "Omar Ghattas"
+    id: "https://arxiv.org/abs/1311.6900"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-PDDC"
+    license_url: "https://creativecommons.org/licenses/publicdomain/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1311.6900"
+    source_category: "arxiv"
+    arxiv: "1311.6900"
+    arxiv_version: "v1"
+    submitted_date: "2013-11-27"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=d2fb9c58d2aaf00a750eec4a95d01aeb69decbe6b28493fb4d20d129ceb42c4a"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

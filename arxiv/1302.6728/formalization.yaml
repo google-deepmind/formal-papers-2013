@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1302.6728"
+  description: "Lean 4 formalization of \"Estimations of the low dimensional homology of Lie algebras with large abelian ideals\" (arXiv:1302.6728)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Estimations of the low dimensional homology of Lie algebras with large abelian ideals"
+    authors:
+      - "Peyman Niroomand"
+      - "Francesco G. Russo"
+    id: "https://arxiv.org/abs/1302.6728"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2013
+    url: "https://arxiv.org/abs/1302.6728"
+    source_category: "arxiv"
+    arxiv: "1302.6728"
+    arxiv_version: "v2"
+    updated_date: "2013-12-16"
+    doi: "10.36045/bbms/1407765880"
+    venue: "Bull. Belgian Math. Soc. 21 (2014), 403-413"
+    note: "source_tarball_sha256=7df2a68bce3b5192274077aa770d6a7cb2310e26baaa6b1bd007f6b76b7ddbd5"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
