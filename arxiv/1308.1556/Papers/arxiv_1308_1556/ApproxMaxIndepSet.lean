@@ -19,6 +19,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_1308_1556.ThresholdAlgs
 
 /-!
 # Partition-Based Approximation Algorithm for Maximum Independent Set (Theorem 5.1)
@@ -29,15 +30,15 @@ non-degenerate concrete witnesses on `Fin 4` graphs exercising all main algorith
 - `approxBlockSize`: block size $k(n) = \max(1, \lfloor 2^{\sqrt{\log_2 n}} \rfloor)$.
 - `numBlocks`, `blockSize`, `blockEmb`: partition of `Fin n` into `⌈n / max 1 k⌉` consecutive
   disjoint vertex blocks of sizes at most `max 1 k`.
-- `partitionApproxMaxIndepSet`: computable `TimeM ℕ` algorithm solving Maximum Independent Set
-  exactly on each induced block via `branchingMaxIndepSet a b` and returning the largest
-  independent set found.
-- `partitionApproxMaxIndepSet_ratio`: deterministic validity and approximation ratio
+- `partitionApproxMaxIndepSet` and `partitionApproxAlg`: computable `TimeM ℕ` algorithms computing
+  the block size via `approxBlockSizeM`, solving Maximum Independent Set exactly on each induced
+  block via `branchingMaxIndepSet a b`, and returning the largest independent set found.
+- `partitionApproxAlg_ratio`: deterministic validity and approximation ratio
   `G.indepNum / ret.card ≤ 2 * n / 2 ^ √(log₂ n)` for every `n ≥ 1` and every graph `G` on `Fin n`.
 - `theorem_5_1` (`main.tex:599-647`): for any constant `0 < p < 1`, there exist rational parameters
-  `(a, b)` such that `partitionApproxMaxIndepSet a b (approxBlockSize n)` deterministically
-  achieves approximation ratio `2 * n / 2 ^ √(log₂ n)` on every graph `G` on `Fin n` (`n ≥ 1`)
-  and runs in expected polynomial time `O(n ^ d)` on `G(Fin n, p)`.
+  `(a, b)` such that `partitionApproxAlg a b` deterministically achieves approximation ratio
+  `2 * n / 2 ^ √(log₂ n)` on every graph `G` on `Fin n` (`n ≥ 1`) and runs in expected polynomial
+  time `O(n ^ d)` on `G(Fin n, p)`.
 - Concrete non-degenerate witnesses on the 4-cycle `cycle4Graph` and 4-path `path4Graph`.
 -/
 
@@ -102,6 +103,14 @@ def partitionApproxMaxIndepSet {n : ℕ} (a b k : ℕ) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] : TimeM ℕ (Finset (Fin n)) :=
   partitionApproxAux a b k G (numBlocks n k)
 
+/-- Self-contained computable partition-based approximation algorithm for Maximum Independent Set
+(Theorem 5.1, `main.tex:599-647`), computing the block size via `approxBlockSizeM` in `TimeM ℕ`. -/
+@[nospecialize]
+def partitionApproxAlg {n : ℕ} (a b : ℕ) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] : TimeM ℕ (Finset (Fin n)) := do
+  let k ← approxBlockSizeM n
+  partitionApproxMaxIndepSet a b k G
+
 /-! ### 2. Deterministic Validity and Approximation Ratio Guarantee -/
 
 /-- `partitionApproxAux` always returns an independent set in `G`. -/
@@ -133,6 +142,12 @@ theorem partitionApproxMaxIndepSet_isIndepSet {n : ℕ} (a b k : ℕ) (G : Simpl
     [DecidableRel G.Adj] :
     G.IsIndepSet ((partitionApproxMaxIndepSet a b k G).ret : Set (Fin n)) :=
   partitionApproxAux_isIndepSet a b k G (numBlocks n k)
+
+/-- `partitionApproxAlg` always returns an independent set in `G`. -/
+theorem partitionApproxAlg_isIndepSet {n : ℕ} (a b : ℕ) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] :
+    G.IsIndepSet ((partitionApproxAlg a b G).ret : Set (Fin n)) :=
+  partitionApproxMaxIndepSet_isIndepSet a b (approxBlockSizeM n).ret G
 
 private lemma partitionApproxAux_block_le {n : ℕ} (a b k : ℕ) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] {I : Finset (Fin n)} (hI : G.IsIndepSet (I : Set (Fin n))) (j : ℕ) :
@@ -483,27 +498,116 @@ theorem partitionApproxMaxIndepSet_ratio {n : ℕ} (hn1 : 1 ≤ n) (a b : ℕ)
     (le_div_iff₀ (by positivity)).mpr (numBlocks_mul_rpow_le hn1)
   exact h1.trans h2
 
+private lemma rpow_sqrt_logb_le_self {n : ℕ} (hn1 : 1 ≤ n) :
+    (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) ≤ (n : ℝ) := by
+  by_cases hn2 : n < 2
+  · have : n = 1 := by omega
+    subst this
+    simp
+  · push Not at hn2
+    have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
+    have hlog1 : (1 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
+      simpa using Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num) hnR
+    have hsqrt_le : Real.sqrt (Real.logb 2 (n : ℝ)) ≤ Real.logb 2 (n : ℝ) := by
+      refine Real.sqrt_le_iff.mpr ⟨by linarith, ?_⟩
+      nlinarith
+    calc
+      (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ))
+          ≤ (2 : ℝ) ^ Real.logb 2 (n : ℝ) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) hsqrt_le
+      _ = (n : ℝ) := Real.rpow_logb (by norm_num) (by norm_num) (by linarith)
+
+private lemma numBlocks_approxBlockSizeM_mul_rpow_le {n : ℕ} (hn1 : 1 ≤ n) :
+    (numBlocks n (approxBlockSizeM n).ret : ℝ) *
+        (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) ≤ 2 * (n : ℝ) := by
+  set k := (approxBlockSizeM n).ret
+  set x : ℝ := (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ))
+  have hx_le_k : x ≤ (k : ℝ) := rpow_sqrt_logb_le_approxBlockSizeM hn1
+  have hx_le_n : x ≤ (n : ℝ) := rpow_sqrt_logb_le_self hn1
+  have hx_pos : 0 < x := by positivity
+  have hk1 : 1 ≤ k := by
+    rw [show k = 2 ^ (Nat.sqrt (Nat.log2 n) + 1) from ret_approxBlockSizeM n]
+    exact Nat.one_le_pow _ _ (by norm_num)
+  have hmaxk : max 1 k = k := max_eq_right hk1
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
+  have hnb_le : (numBlocks n k : ℝ) ≤ (n : ℝ) / (k : ℝ) + 1 := by
+    have h1 : numBlocks n k * k ≤ n + k := by
+      dsimp only [numBlocks]
+      rw [hmaxk]
+      have hle := Nat.div_mul_le_self (n + k - 1) k
+      omega
+    have h1R : (numBlocks n k : ℝ) * (k : ℝ) ≤ (n : ℝ) + (k : ℝ) := by exact_mod_cast h1
+    have hdiv : (numBlocks n k : ℝ) ≤ ((n : ℝ) + (k : ℝ)) / (k : ℝ) :=
+      (le_div_iff₀ hk_pos).mpr h1R
+    rw [add_div, div_self (ne_of_gt hk_pos)] at hdiv
+    exact hdiv
+  have hxk : x / (k : ℝ) ≤ 1 := (div_le_one hk_pos).mpr hx_le_k
+  have hn_nn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+  calc
+    (numBlocks n k : ℝ) * x ≤ ((n : ℝ) / (k : ℝ) + 1) * x :=
+      mul_le_mul_of_nonneg_right hnb_le (le_of_lt hx_pos)
+    _ = (n : ℝ) * (x / (k : ℝ)) + x := by ring
+    _ ≤ (n : ℝ) * 1 + (n : ℝ) := by
+        have h1 : (n : ℝ) * (x / (k : ℝ)) ≤ (n : ℝ) * 1 :=
+          mul_le_mul_of_nonneg_left hxk hn_nn
+        linarith
+    _ = 2 * (n : ℝ) := by ring
+
+/-- Deterministic approximation ratio guarantee for `partitionApproxAlg` (`main.tex:635-640`):
+for every `n ≥ 1` and every graph `G` on `Fin n`, `partitionApproxAlg a b G` returns a nonempty
+independent set achieving approximation ratio at most `2 * n / 2 ^ √(log₂ n)`. -/
+theorem partitionApproxAlg_ratio {n : ℕ} (hn1 : 1 ≤ n) (a b : ℕ)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    1 ≤ (partitionApproxAlg a b G).ret.card ∧
+      (G.indepNum : ℝ) / ((partitionApproxAlg a b G).ret.card : ℝ) ≤
+        (2 * (n : ℝ)) / (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) := by
+  have hind1 : 1 ≤ G.indepNum := by
+    let s : Finset (Fin n) := {⟨0, hn1⟩}
+    have hs : G.IsIndepSet (s : Set (Fin n)) := by
+      intro x hx y hy hxy
+      simp only [s, Finset.coe_singleton, Set.mem_singleton_iff] at hx hy
+      exact absurd (hx.trans hy.symm) hxy
+    simpa [s] using hs.card_le_indepNum
+  have hret_eq : (partitionApproxAlg a b G).ret =
+      (partitionApproxMaxIndepSet a b (approxBlockSizeM n).ret G).ret := by
+    simp [partitionApproxAlg]
+  have hpig := indepNum_le_numBlocks_mul_partitionApprox a b (approxBlockSizeM n).ret G
+  rw [← hret_eq] at hpig
+  have hcard1 : 1 ≤ (partitionApproxAlg a b G).ret.card := by
+    by_contra h0
+    have hc0 : (partitionApproxAlg a b G).ret.card = 0 := by omega
+    rw [hc0, mul_zero] at hpig
+    omega
+  refine ⟨hcard1, ?_⟩
+  have hcard_pos : (0 : ℝ) < ((partitionApproxAlg a b G).ret.card : ℝ) := by
+    exact_mod_cast hcard1
+  have hpigR : (G.indepNum : ℝ) ≤
+      (numBlocks n (approxBlockSizeM n).ret : ℝ) * ((partitionApproxAlg a b G).ret.card : ℝ) := by
+    exact_mod_cast hpig
+  exact ((div_le_iff₀ hcard_pos).mpr hpigR).trans
+    ((le_div_iff₀ (by positivity)).mpr (numBlocks_approxBlockSizeM_mul_rpow_le hn1))
+
 /-! ### 3. Expected Polynomial Running Time (Theorem 5.1, `main.tex:599-647`) -/
 
-private lemma expectedNat_add {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
+private lemma expectedNat_add {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
     (c₁ c₂ : SimpleGraph V → ℕ) :
-    expectedNat p hp (fun G ↦ c₁ G + c₂ G) = expectedNat p hp c₁ + expectedNat p hp c₂ := by
+    expectedNat p (fun G ↦ c₁ G + c₂ G) = expectedNat p c₁ + expectedNat p c₂ := by
   rw [expectedNat_eq_sum_edgePMF, expectedNat_eq_sum_edgePMF, expectedNat_eq_sum_edgePMF,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun ω _ ↦ ?_
   push_cast
   ring
 
-private lemma expectedNat_const {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
-    (c : ℕ) : expectedNat p hp (fun _ : SimpleGraph V ↦ c) = (c : ℝ) := by
+private lemma expectedNat_const {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
+    (c : ℕ) : expectedNat p (fun _ : SimpleGraph V ↦ c) = (c : ℝ) := by
   rw [expectedNat_eq_sum_edgePMF, ← Finset.sum_mul, sum_toReal, one_mul]
 
-private lemma expectedNat_partitionApproxAux {n : ℕ} (p : ℝ≥0) (hp : p ≤ 1)
+private lemma expectedNat_partitionApproxAux {n : ℕ} (p : unitInterval)
     (a b k j : ℕ) :
-    expectedNat p hp (fun G : SimpleGraph (Fin n) ↦
+    expectedNat p (fun G : SimpleGraph (Fin n) ↦
         (@partitionApproxAux n a b k G (Classical.decRel G.Adj) j).time) =
       1 + ∑ r ∈ Finset.range j,
-        (expectedTime (n := blockSize n k r) p hp (branchingMaxIndepSet a b) +
+        (expectedTime (n := blockSize n k r) p (branchingMaxIndepSet a b) +
           ((blockSize n k r : ℝ) + 1)) := by
   induction j with
   | zero =>
@@ -536,110 +640,113 @@ private lemma expectedNat_partitionApproxAux {n : ℕ} (p : ℝ≥0) (hp : p ≤
     ring
 
 /-- **Theorem 5.1** (`main.tex:599-647`): Given a constant $p \in (0, 1)$, there exists a
-computable `TimeM ℕ` algorithm (`partitionApproxMaxIndepSet a b (approxBlockSize n)`) that
-deterministically computes a nonempty independent set in every graph $G$ on $\mathrm{Fin}\, n$
-($n \ge 1$) within approximation ratio $\frac{2n}{2^{\sqrt{\log_2 n}}}$, and runs in expected
-polynomial time on $G(\mathrm{Fin}\, n, p)$. -/
-theorem theorem_5_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
+computable `TimeM ℕ` algorithm (`partitionApproxAlg a b`) that computes `approxBlockSizeM n` in
+`TimeM ℕ`, deterministically finds a nonempty independent set in every graph $G$ on
+$\mathrm{Fin}\, n$ ($n \ge 1$) within approximation ratio $\frac{2n}{2^{\sqrt{\log_2 n}}}$, and
+runs in expected polynomial time on $G(\mathrm{Fin}\, n, p)$. -/
+theorem theorem_5_1 {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
     ∃ (a b : ℕ), 0 < a ∧ a < b ∧
       (∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        G.IsIndepSet ((partitionApproxMaxIndepSet a b (approxBlockSize n) G).ret : Set (Fin n))) ∧
+        G.IsIndepSet ((partitionApproxAlg a b G).ret : Set (Fin n))) ∧
       (∀ (n : ℕ), 1 ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        1 ≤ (partitionApproxMaxIndepSet a b (approxBlockSize n) G).ret.card ∧
-        (G.indepNum : ℝ) /
-            ((partitionApproxMaxIndepSet a b (approxBlockSize n) G).ret.card : ℝ) ≤
+        1 ≤ (partitionApproxAlg a b G).ret.card ∧
+        (G.indepNum : ℝ) / ((partitionApproxAlg a b G).ret.card : ℝ) ≤
           (2 * (n : ℝ)) / (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ))) ∧
       ∃ C > (0 : ℝ), ∃ d : ℕ, ∀ n : ℕ, 1 ≤ n →
-        expectedTime (n := n) p (by exact_mod_cast le_of_lt hp1)
-          (fun G _ ↦ partitionApproxMaxIndepSet a b (approxBlockSize n) G) ≤
+        expectedTime (n := n) p
+          (fun G _ ↦ partitionApproxAlg a b G) ≤
           C * (n : ℝ) ^ d := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
   obtain ⟨a, b, ha, hab, _, c, hc_pos, hth1⟩ := theorem_2_1 hp0 hp1
   refine ⟨a, b, ha, hab,
-    fun n G _ ↦ partitionApproxMaxIndepSet_isIndepSet a b (approxBlockSize n) G,
-    fun n hn1 G _ ↦ partitionApproxMaxIndepSet_ratio hn1 a b G,
-    36, by norm_num, Nat.ceil c + 2, ?_⟩
+    fun n G _ ↦ partitionApproxAlg_isIndepSet a b G,
+    fun n hn1 G _ ↦ partitionApproxAlg_ratio hn1 a b G,
+    46, by norm_num, 4 * Nat.ceil c + 2, ?_⟩
   intro n hn1
-  set k := approxBlockSize n
+  set k := (approxBlockSizeM n).ret
   set d₀ : ℕ := Nat.ceil c
   have hc_le_d0 : c ≤ (d₀ : ℝ) := Nat.le_ceil c
   have hn1R : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
   have hterm : ∀ r ∈ Finset.range (numBlocks n k),
-      expectedTime (n := blockSize n k r) p hp_le (branchingMaxIndepSet a b) +
-        ((blockSize n k r : ℝ) + 1) ≤ 35 * (n : ℝ) ^ (d₀ + 1) := by
+      expectedTime (n := blockSize n k r) p (branchingMaxIndepSet a b) +
+        ((blockSize n k r : ℝ) + 1) ≤ 35 * (n : ℝ) ^ (4 * d₀ + 1) := by
     intro r _
     set s := blockSize n k r
     have hs_le_n : s ≤ n := by
       dsimp only [s, blockSize]
       exact le_trans (min_le_right _ _) (Nat.sub_le _ _)
     have hs_le_k : s ≤ k := by
-      have hk1 : 1 ≤ k := le_max_left 1 _
+      have hk1 : 1 ≤ k := by
+        rw [show k = 2 ^ (Nat.sqrt (Nat.log2 n) + 1) from ret_approxBlockSizeM n]
+        exact Nat.one_le_pow _ _ (by norm_num)
       dsimp only [s, blockSize]
       exact le_trans (min_le_left _ _) (by rw [max_eq_right hk1])
-    have hs_exp : expectedTime (n := s) p hp_le (branchingMaxIndepSet a b) ≤
-        32 * (n : ℝ) ^ d₀ := by
+    have hs_exp : expectedTime (n := s) p (branchingMaxIndepSet a b) ≤
+        32 * (n : ℝ) ^ (4 * d₀) := by
       by_cases hs2 : s < 2
       · rw [expectedTime_eq_expectedNat]
-        refine expectedNat_le_const p hp_le _ _ fun G ↦ ?_
+        refine expectedNat_le_const p _ _ fun G ↦ ?_
         have hw := @time_branchingMaxIndepSet_worst_le s a b G (Classical.decRel G.Adj)
         have h4s : 8 * 4 ^ s ≤ 32 := by
           have : 4 ^ s ≤ 4 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
           omega
         have hwR : ((@branchingMaxIndepSet s a b G (Classical.decRel G.Adj)).time : ℝ) ≤ 32 := by
           exact_mod_cast le_trans hw h4s
-        have hnd0 : (1 : ℝ) ≤ (n : ℝ) ^ d₀ := one_le_pow₀ hn1R
+        have hnd0 : (1 : ℝ) ≤ (n : ℝ) ^ (4 * d₀) := one_le_pow₀ hn1R
         nlinarith
       · push Not at hs2
         have h2 := hth1 s hs2
         have hn2 : 2 ≤ n := le_trans hs2 hs_le_n
         have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
-        have hlogn_nn : 0 ≤ Real.logb 2 (n : ℝ) :=
-          Real.logb_nonneg (by norm_num) (by linarith)
-        have hx_ge1 : (1 : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) :=
-          Real.one_le_rpow (by norm_num) (Real.sqrt_nonneg _)
-        have hk_le_x : (k : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) := by
-          dsimp only [k, approxBlockSize]
-          by_cases hfl : Nat.floor ((2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ))) ≤ 1
-          · rw [max_eq_left hfl]
-            simpa using hx_ge1
-          · rw [max_eq_right (by omega)]
-            exact Nat.floor_le (by positivity)
+        have hlogn_ge1 : (1 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
+          simpa using Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num) hnR
+        have hlogn_nn : 0 ≤ Real.logb 2 (n : ℝ) := by linarith
+        have hk_le_x : (k : ℝ) ≤ 2 * (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) :=
+          approxBlockSizeM_le_two_mul_rpow hn1
+        have hk_le_pow : (k : ℝ) ≤ (2 : ℝ) ^ (1 + Real.sqrt (Real.logb 2 (n : ℝ))) := by
+          rw [Real.rpow_add (by norm_num), Real.rpow_one]
+          exact hk_le_x
         have hsR : (2 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs2
-        have hs_le_x : (s : ℝ) ≤ (2 : ℝ) ^ Real.sqrt (Real.logb 2 (n : ℝ)) :=
-          le_trans (by exact_mod_cast hs_le_k) hk_le_x
-        have hlogs_le : Real.logb 2 (s : ℝ) ≤ Real.sqrt (Real.logb 2 (n : ℝ)) := by
-          have h := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by linarith) hs_le_x
+        have hs_le_pow : (s : ℝ) ≤ (2 : ℝ) ^ (1 + Real.sqrt (Real.logb 2 (n : ℝ))) :=
+          le_trans (by exact_mod_cast hs_le_k) hk_le_pow
+        have hlogs_le : Real.logb 2 (s : ℝ) ≤ 1 + Real.sqrt (Real.logb 2 (n : ℝ)) := by
+          have h := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by linarith) hs_le_pow
           rwa [Real.logb_rpow (by norm_num) (by norm_num)] at h
         have hlogs_nn : 0 ≤ Real.logb 2 (s : ℝ) := Real.logb_nonneg (by norm_num) (by linarith)
-        have hlogsq : (Real.logb 2 (s : ℝ)) ^ 2 ≤ Real.logb 2 (n : ℝ) := by
-          calc
-            (Real.logb 2 (s : ℝ)) ^ 2 ≤ (Real.sqrt (Real.logb 2 (n : ℝ))) ^ 2 :=
-              pow_le_pow_left₀ hlogs_nn hlogs_le 2
-            _ = Real.logb 2 (n : ℝ) := Real.sq_sqrt hlogn_nn
-        have hbound_n : (2 : ℝ) ^ (c * (Real.logb 2 (s : ℝ)) ^ 2) ≤ (n : ℝ) ^ d₀ := by
+        have hlogsq : (Real.logb 2 (s : ℝ)) ^ 2 ≤ 4 * Real.logb 2 (n : ℝ) := by
+          have hsq1 : (Real.logb 2 (s : ℝ)) ^ 2 ≤ (1 + Real.sqrt (Real.logb 2 (n : ℝ))) ^ 2 :=
+            pow_le_pow_left₀ hlogs_nn hlogs_le 2
+          have hsq2 : (1 + Real.sqrt (Real.logb 2 (n : ℝ))) ^ 2 ≤
+              2 + 2 * (Real.sqrt (Real.logb 2 (n : ℝ))) ^ 2 := by
+            nlinarith [sq_nonneg (1 - Real.sqrt (Real.logb 2 (n : ℝ)))]
+          rw [Real.sq_sqrt hlogn_nn] at hsq2
+          linarith
+        have hbound_n : (2 : ℝ) ^ (c * (Real.logb 2 (s : ℝ)) ^ 2) ≤ (n : ℝ) ^ (4 * d₀) := by
           calc
             (2 : ℝ) ^ (c * (Real.logb 2 (s : ℝ)) ^ 2)
-                ≤ (2 : ℝ) ^ (c * Real.logb 2 (n : ℝ)) :=
+                ≤ (2 : ℝ) ^ (c * (4 * Real.logb 2 (n : ℝ))) :=
                   Real.rpow_le_rpow_of_exponent_le (by norm_num)
                     (mul_le_mul_of_nonneg_left hlogsq (le_of_lt hc_pos))
-            _ ≤ (2 : ℝ) ^ ((d₀ : ℝ) * Real.logb 2 (n : ℝ)) :=
-                  Real.rpow_le_rpow_of_exponent_le (by norm_num)
-                    (mul_le_mul_of_nonneg_right hc_le_d0 hlogn_nn)
-            _ = (2 : ℝ) ^ (Real.logb 2 (n : ℝ) * (d₀ : ℝ)) := by ring_nf
-            _ = ((2 : ℝ) ^ Real.logb 2 (n : ℝ)) ^ (d₀ : ℝ) := Real.rpow_mul (by norm_num) _ _
-            _ = (n : ℝ) ^ (d₀ : ℝ) := by
+            _ ≤ (2 : ℝ) ^ ((4 * d₀ : ℕ) * Real.logb 2 (n : ℝ)) := by
+                  refine Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_
+                  push_cast
+                  have hmul : 4 * c ≤ 4 * (d₀ : ℝ) := by linarith
+                  nlinarith [mul_le_mul_of_nonneg_right hmul hlogn_nn]
+            _ = (2 : ℝ) ^ (Real.logb 2 (n : ℝ) * ((4 * d₀ : ℕ) : ℝ)) := by ring_nf
+            _ = ((2 : ℝ) ^ Real.logb 2 (n : ℝ)) ^ ((4 * d₀ : ℕ) : ℝ) :=
+                  Real.rpow_mul (by norm_num) _ _
+            _ = (n : ℝ) ^ ((4 * d₀ : ℕ) : ℝ) := by
                   rw [Real.rpow_logb (by norm_num) (by norm_num) (by linarith)]
-            _ = (n : ℝ) ^ d₀ := Real.rpow_natCast _ _
-        have hnd0_nn : (0 : ℝ) ≤ (n : ℝ) ^ d₀ := by positivity
+            _ = (n : ℝ) ^ (4 * d₀) := Real.rpow_natCast _ _
+        have hnd0_nn : (0 : ℝ) ≤ (n : ℝ) ^ (4 * d₀) := by positivity
         linarith
-    have hpow_step : (n : ℝ) ^ d₀ ≤ (n : ℝ) ^ (d₀ + 1) :=
-      pow_le_pow_right₀ hn1R (Nat.le_succ d₀)
-    have hs_le_pow : (s : ℝ) ≤ (n : ℝ) ^ (d₀ + 1) := by
+    have hpow_step : (n : ℝ) ^ (4 * d₀) ≤ (n : ℝ) ^ (4 * d₀ + 1) :=
+      pow_le_pow_right₀ hn1R (Nat.le_succ _)
+    have hs_le_pow : (s : ℝ) ≤ (n : ℝ) ^ (4 * d₀ + 1) := by
       have hsR : (s : ℝ) ≤ (n : ℝ) := by exact_mod_cast hs_le_n
-      have hn_le : (n : ℝ) ≤ (n : ℝ) ^ (d₀ + 1) := by
-        simpa using pow_le_pow_right₀ hn1R (show 1 ≤ d₀ + 1 by omega)
+      have hn_le : (n : ℝ) ≤ (n : ℝ) ^ (4 * d₀ + 1) := by
+        simpa using pow_le_pow_right₀ hn1R (show 1 ≤ 4 * d₀ + 1 by omega)
       linarith
-    have h1_le_pow : (1 : ℝ) ≤ (n : ℝ) ^ (d₀ + 1) := one_le_pow₀ hn1R
+    have h1_le_pow : (1 : ℝ) ≤ (n : ℝ) ^ (4 * d₀ + 1) := one_le_pow₀ hn1R
     linarith
   have hnb_le_n : numBlocks n k ≤ n := by
     dsimp only [numBlocks]
@@ -647,24 +754,34 @@ theorem theorem_5_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
     have hmul : n + max 1 k ≤ max 1 k * n + 1 := by nlinarith
     exact Nat.div_le_of_le_mul (by omega)
   rw [expectedTime_eq_expectedNat]
-  change expectedNat p hp_le
-    (fun G ↦ (@partitionApproxAux n a b k G (Classical.decRel G.Adj) (numBlocks n k)).time) ≤ _
-  rw [expectedNat_partitionApproxAux]
+  have halg_time : (fun G : SimpleGraph (Fin n) ↦
+      (@partitionApproxAlg n a b G (Classical.decRel G.Adj)).time) =
+      fun G ↦ (approxBlockSizeM n).time +
+        (@partitionApproxAux n a b k G (Classical.decRel G.Adj) (numBlocks n k)).time := by
+    funext G
+    simp [partitionApproxAlg, partitionApproxMaxIndepSet, k]
+  rw [halg_time, expectedNat_add, expectedNat_const, expectedNat_partitionApproxAux]
   have hsum_le : ∑ r ∈ Finset.range (numBlocks n k),
-      (expectedTime (n := blockSize n k r) p hp_le (branchingMaxIndepSet a b) +
-        ((blockSize n k r : ℝ) + 1)) ≤ 35 * (n : ℝ) ^ (d₀ + 2) := by
+      (expectedTime (n := blockSize n k r) p (branchingMaxIndepSet a b) +
+        ((blockSize n k r : ℝ) + 1)) ≤ 35 * (n : ℝ) ^ (4 * d₀ + 2) := by
     calc
       ∑ r ∈ Finset.range (numBlocks n k),
-          (expectedTime (n := blockSize n k r) p hp_le (branchingMaxIndepSet a b) +
+          (expectedTime (n := blockSize n k r) p (branchingMaxIndepSet a b) +
             ((blockSize n k r : ℝ) + 1))
-          ≤ ∑ _r ∈ Finset.range (numBlocks n k), (35 * (n : ℝ) ^ (d₀ + 1)) :=
+          ≤ ∑ _r ∈ Finset.range (numBlocks n k), (35 * (n : ℝ) ^ (4 * d₀ + 1)) :=
             Finset.sum_le_sum hterm
-      _ = (numBlocks n k : ℝ) * (35 * (n : ℝ) ^ (d₀ + 1)) := by
+      _ = (numBlocks n k : ℝ) * (35 * (n : ℝ) ^ (4 * d₀ + 1)) := by
             rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      _ ≤ (n : ℝ) * (35 * (n : ℝ) ^ (d₀ + 1)) :=
+      _ ≤ (n : ℝ) * (35 * (n : ℝ) ^ (4 * d₀ + 1)) :=
             mul_le_mul_of_nonneg_right (by exact_mod_cast hnb_le_n) (by positivity)
-      _ = 35 * (n : ℝ) ^ (d₀ + 2) := by rw [pow_succ]; ring
-  have h1_le : (1 : ℝ) ≤ (n : ℝ) ^ (d₀ + 2) := one_le_pow₀ hn1R
+      _ = 35 * (n : ℝ) ^ (4 * d₀ + 2) := by rw [pow_succ]; ring
+  have hthr_le : ((approxBlockSizeM n).time : ℝ) ≤ 10 * (n : ℝ) ^ (4 * d₀ + 2) := by
+    have h1 : ((approxBlockSizeM n).time : ℝ) ≤ 4 * (n : ℝ) + 6 := by
+      exact_mod_cast time_approxBlockSizeM_le n
+    have hn_le_pow : (n : ℝ) ≤ (n : ℝ) ^ (4 * d₀ + 2) := by
+      simpa using pow_le_pow_right₀ hn1R (show 1 ≤ 4 * d₀ + 2 by omega)
+    nlinarith
+  have h1_le : (1 : ℝ) ≤ (n : ℝ) ^ (4 * d₀ + 2) := one_le_pow₀ hn1R
   linarith
 
 /-! ### 4. Concrete Non-Degenerate Witnesses -/
@@ -690,18 +807,16 @@ local instance instDecidableRelPath4GraphAdj : DecidableRel path4Graph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u.1 + 1 = v.1 ∨ v.1 + 1 = u.1))
 
 /-- Non-degenerate concrete witness for `branchingMaxIndepSet`, `paramIndepSetAlg`, and
-`partitionApproxMaxIndepSet` on `cycle4Graph`: `C₄` has independence number `2`,
-`branchingMaxIndepSet` finds a maximum independent set of size `2`, `paramIndepSetAlg` accepts
-`k = 2` and rejects `k = 3`, and `partitionApproxMaxIndepSet` returns a valid nonempty independent
-set achieving the ratio bound. -/
+`partitionApproxAlg` on `cycle4Graph`: `C₄` has independence number `2`, `branchingMaxIndepSet`
+finds a maximum independent set of size `2`, `paramIndepSetAlg` accepts `k = 2` and rejects `k = 3`,
+and `partitionApproxAlg` returns a valid nonempty independent set. -/
 theorem witness_indepSet_cycle4 :
     cycle4Graph.indepNum = 2 ∧
       (branchingMaxIndepSet 1 2 cycle4Graph).ret.card = 2 ∧
       (paramIndepSetAlg 1 2 cycle4Graph 2).ret = true ∧
       (paramIndepSetAlg 1 2 cycle4Graph 3).ret = false ∧
-      cycle4Graph.IsIndepSet
-        ((partitionApproxMaxIndepSet 1 2 (approxBlockSize 4) cycle4Graph).ret : Set (Fin 4)) ∧
-      1 ≤ (partitionApproxMaxIndepSet 1 2 (approxBlockSize 4) cycle4Graph).ret.card := by
+      cycle4Graph.IsIndepSet ((partitionApproxAlg 1 2 cycle4Graph).ret : Set (Fin 4)) ∧
+      1 ≤ (partitionApproxAlg 1 2 cycle4Graph).ret.card := by
   have hmax := branchingMaxIndepSet_correct 1 2 cycle4Graph
   have hcard_eq : (branchingMaxIndepSet 1 2 cycle4Graph).ret.card = cycle4Graph.indepNum :=
     cycle4Graph.maximumIndepSet_card_eq_indepNum _ hmax
@@ -766,18 +881,20 @@ theorem witness_indepSet_cycle4 :
       have hle := hs_ind.card_le_indepNum
       omega
   refine ⟨hind2, by omega, hpar2, hpar3,
-    partitionApproxMaxIndepSet_isIndepSet 1 2 (approxBlockSize 4) cycle4Graph,
-    (partitionApproxMaxIndepSet_ratio (by norm_num) 1 2 cycle4Graph).1⟩
+    partitionApproxAlg_isIndepSet 1 2 cycle4Graph,
+    (partitionApproxAlg_ratio (by norm_num) 1 2 cycle4Graph).1⟩
 
-/-- Non-degenerate concrete witness for `HasCommonSubgraph`, `bruteForceLCS`, and `thresholdLCS`
-on `cycle4Graph` and `path4Graph`: `C₄` and `P₄` share a common induced `P₃` (size `3`), are not
-isomorphic (no common induced subgraph of size `4`), and both `bruteForceLCS` and `thresholdLCS`
-return a largest common induced subgraph witness of length `3`. -/
+/-- Non-degenerate concrete witness for `HasCommonSubgraph`, `bruteForceLCS`, `thresholdLCS`, and
+`thresholdLCSComp` on `cycle4Graph` and `path4Graph`: `C₄` and `P₄` share a common induced `P₃`
+(size `3`), are not isomorphic (no common induced subgraph of size `4`), and `bruteForceLCS`,
+`thresholdLCS`, and `thresholdLCSComp` all return a largest common induced subgraph witness of
+length `3`. -/
 theorem witness_commonSubgraph_cycle4_path4 :
     HasCommonSubgraph cycle4Graph path4Graph 3 ∧
       ¬ HasCommonSubgraph cycle4Graph path4Graph 4 ∧
       (bruteForceLCS cycle4Graph path4Graph).ret.length = 3 ∧
-      (thresholdLCS 3 cycle4Graph path4Graph).ret.length = 3 := by
+      (thresholdLCS 3 cycle4Graph path4Graph).ret.length = 3 ∧
+      (thresholdLCSComp cycle4Graph path4Graph).ret.length = 3 := by
   have hiso3 : IsCommonSubgraphIso cycle4Graph path4Graph [(0, 0), (1, 1), (2, 2)] := by
     refine ⟨by decide, by decide, ?_⟩
     intro p₁ hp₁ p₂ hp₂
@@ -831,12 +948,17 @@ theorem witness_commonSubgraph_cycle4_path4 :
     exact hab (φ.injective (Subtype.ext (hfa1.trans hfb1.symm)))
   have hbf := bruteForceLCS_correct cycle4Graph path4Graph
   have hth := thresholdLCS_correct 3 cycle4Graph path4Graph
+  have hcomp := thresholdLCSComp_correct cycle4Graph path4Graph
   have hbf_le : (bruteForceLCS cycle4Graph path4Graph).ret.length ≤ 3 := by
     by_contra hgt
     exact hnot4 (hbf.1.hasCommonSubgraph.of_le (by omega))
   have hth_le : (thresholdLCS 3 cycle4Graph path4Graph).ret.length ≤ 3 := by
     by_contra hgt
     exact hnot4 (hth.1.hasCommonSubgraph.of_le (by omega))
-  exact ⟨hhas3, hnot4, le_antisymm hbf_le (hbf.2 3 hhas3), le_antisymm hth_le (hth.2 3 hhas3)⟩
+  have hcomp_le : (thresholdLCSComp cycle4Graph path4Graph).ret.length ≤ 3 := by
+    by_contra hgt
+    exact hnot4 (hcomp.1.hasCommonSubgraph.of_le (by omega))
+  exact ⟨hhas3, hnot4, le_antisymm hbf_le (hbf.2 3 hhas3), le_antisymm hth_le (hth.2 3 hhas3),
+    le_antisymm hcomp_le (hcomp.2 3 hhas3)⟩
 
 end Papers.arxiv_1308_1556

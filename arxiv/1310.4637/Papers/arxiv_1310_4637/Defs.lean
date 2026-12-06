@@ -73,39 +73,42 @@ Pochhammer polynomials over $\mathbb{Z}_p^k$.
 
 Source: Dae San Kim and Taekyun Kim, *Higher-Order Daehee numbers and polynomials*,
 `arXiv:1310.4637v1` (all declarations below live in `namespace Papers.arxiv_1310_4637`):
-- Equation (2): `PadicInt.hasSum_daeheePoly_gen` (at $k = 1$).
-- Equations (3)–(4): `PadicInt.volkenbornIntegral`,
-  `PadicInt.ContDiffOne.volkenbornIntegral_shift_sub` (re-used to prove Equation (9)).
-- Equation (5) (and unnumbered rising factorial display, lines 95–99):
+- Equation (2) (`eq:2`, `main.tex:61-63`): `PadicInt.hasSum_daeheePoly_gen` (at $k = 1$).
+- Equations (3)–(4) (`eq:3` at `main.tex:76-78`, `eq:4` at `main.tex:83-85`):
+  `PadicInt.volkenbornIntegral`, `PadicInt.ContDiffOne.volkenbornIntegral_shift_sub`
+  (imported from `PaperLib` and used to prove Equation (9)).
+- Equation (5) (`eq:5`, `main.tex:89-92`, and rising factorial display `main.tex:96-99`):
   `Nat.neg_one_pow_mul_signedStirlingFirst`,
   `Polynomial.eval_descPochhammer_eq_sum_signedStirlingFirst`,
   `Polynomial.eval_ascPochhammer_eq_neg_one_pow_descPochhammer`,
   `Polynomial.eval_ascPochhammer_eq_sum_signedStirlingFirst`,
   `Polynomial.eval_descPochhammer_eq_degenerateDescFactorial_one`.
-- Equation (6) (lines 105–106): `Padic.hasSum_stirlingSecond_exp_sub_one_pow`,
+- Equation (6) (`eq:6`, `main.tex:104-107`): `Padic.hasSum_stirlingSecond_exp_sub_one_pow`,
   `Padic.hasSum_stirlingSecond_shift_exp_sub_one_pow`.
-- Equation (7): `PadicInt.daeheeNumber`, `PadicInt.daeheeNumber_def`,
+- Equation (7) (`eq:7`, `main.tex:121-123`): `PadicInt.daeheeNumber`, `PadicInt.daeheeNumber_def`,
   `PadicInt.iteratedVolkenbornIntegrable_daeheeNumber`.
-- Equations (8)–(10): `Padic.daeheeGenKernel`,
-  `PadicInt.volkenbornIntegral_one_add_pow`, `PadicInt.volkenbornIntegral_one_add_pow_of_ne_zero`,
+- Equations (8)–(10) (`eq:8` at `main.tex:128-132`, `eq:9` at `main.tex:136-138`, `eq:10` at
+  `main.tex:142-144`): `Padic.daeheeGenKernel`, `PadicInt.volkenbornIntegral_one_add_pow`,
+  `PadicInt.volkenbornIntegral_one_add_pow_of_ne_zero`,
   `PadicInt.iteratedVolkenbornIntegral_one_add_pow`,
   `PadicInt.hasSum_daeheeNumber_gen_iteratedVolkenbornIntegral`,
   `PadicInt.hasSum_daeheeNumber_gen`.
-- Equation (16): `PadicInt.daeheePoly`, `PadicInt.daeheePoly_def`,
+- Equation (16) (`eq:16`, `main.tex:222-224`): `PadicInt.daeheePoly`, `PadicInt.daeheePoly_def`,
   `PadicInt.iteratedVolkenbornIntegrable_daeheePoly`,
   `PadicInt.daeheePoly_div_factorial_eq_iteratedVolkenbornIntegral_choose`.
-- Equation (18): `PadicInt.iteratedVolkenbornIntegral_one_add_pow_add`,
-  `PadicInt.hasSum_daeheePoly_gen`.
-- Equation (22) (line 299): `PadicInt.daeheeSecondNumber`, `PadicInt.daeheeSecondNumber_def`,
-  `PadicInt.iteratedVolkenbornIntegrable_daeheeSecondNumber`,
+- Equation (18) (`eq:18`, `main.tex:247-252`):
+  `PadicInt.iteratedVolkenbornIntegral_one_add_pow_add`, `PadicInt.hasSum_daeheePoly_gen`.
+- Equation (22) (`eq:22`, `main.tex:297-303`): `PadicInt.daeheeSecondNumber`,
+  `PadicInt.daeheeSecondNumber_def`, `PadicInt.iteratedVolkenbornIntegrable_daeheeSecondNumber`,
   `PadicInt.daeheeSecondNumber_eq_neg_one_pow_mul_daeheePoly`.
-- Equation (24): `Padic.daeheeSecondGenKernel`, `PadicInt.hasSum_daeheeSecondNumber_gen`.
-- Equation (27): `PadicInt.daeheeSecondPoly`, `PadicInt.daeheeSecondPoly_def`,
-  `PadicInt.iteratedVolkenbornIntegrable_daeheeSecondPoly`,
+- Equation (24) (`eq:24`, `main.tex:335-340`): `Padic.daeheeSecondGenKernel`,
+  `PadicInt.hasSum_daeheeSecondNumber_gen`.
+- Equation (27) (`eq:27`, `main.tex:367-369`): `PadicInt.daeheeSecondPoly`,
+  `PadicInt.daeheeSecondPoly_def`, `PadicInt.iteratedVolkenbornIntegrable_daeheeSecondPoly`,
   `PadicInt.daeheeSecondPoly_eq_neg_one_pow_mul_daeheePoly`,
   `PadicInt.neg_one_pow_mul_daeheeSecondPoly`.
-- Equation (30): `PadicInt.hasSum_daeheeSecondPoly_gen`.
-- Equation (35) (line 466):
+- Equation (30) (`eq:30`, `main.tex:391-396`): `PadicInt.hasSum_daeheeSecondPoly_gen`.
+- Equation (35) (`eq:35`, `main.tex:464-470`):
   `PadicInt.daeheeSecondPoly_div_factorial_eq_iteratedVolkenbornIntegral_choose`,
   `PadicInt.daeheeSecondPoly_div_factorial_eq_iteratedVolkenbornIntegral_choose_shift`.
 -/
@@ -147,16 +150,17 @@ theorem eval_ascPochhammer_eq_neg_one_pow_descPochhammer {R : Type*} [CommRing R
       eval_X, eval_natCast, ih, pow_succ]
     ring
 
-/-- Monomial expansion $(x)_n = \sum_{l=0}^{n} S_1(n, l)\, x^l$ of the evaluated falling Pochhammer
-polynomial over any commutative ring $R$. -/
+/-- Equation (5) (`eq:5`, `main.tex:89-92`): monomial expansion
+$(x)_n = \sum_{l=0}^{n} S_1(n, l)\, x^l$ of the evaluated falling Pochhammer polynomial over any
+commutative ring $R$. -/
 theorem eval_descPochhammer_eq_sum_signedStirlingFirst {R : Type*} [CommRing R] (n : ℕ) (x : R) :
     (descPochhammer R n).eval x =
       ∑ l ∈ Finset.range (n + 1), (Nat.signedStirlingFirst n l : R) * x ^ l := by
   rw [descPochhammer_eq_sum_C_signedStirlingFirst R n, eval_finsetSum]
   exact Finset.sum_congr rfl fun l _ ↦ by simp
 
-/-- Monomial expansion $x^{(n)} = \sum_{l=0}^{n} (-1)^{n - l} S_1(n, l)\, x^l$ of the evaluated
-rising Pochhammer polynomial over any commutative ring $R$. -/
+/-- Monomial expansion $x^{(n)} = \sum_{l=0}^{n} (-1)^{n - l} S_1(n, l)\, x^l$ (`main.tex:96-99`)
+of the evaluated rising Pochhammer polynomial over any commutative ring $R$. -/
 theorem eval_ascPochhammer_eq_sum_signedStirlingFirst {R : Type*} [CommRing R] (n : ℕ) (x : R) :
     (ascPochhammer R n).eval x =
       ∑ l ∈ Finset.range (n + 1),
@@ -176,7 +180,7 @@ namespace Padic
 
 open _root_.Padic
 
-/-- Analytic $p$-adic exponential generating series
+/-- Equation (6) (`eq:6`, `main.tex:104-107`): analytic $p$-adic exponential generating series
 $(e^t - 1)^n = \sum_{l=0}^{\infty} n!\, S_2(l, n) \frac{t^l}{l!}$ for Stirling numbers of the second
 kind on $\mathbb{C}_p$ inside $|t|_p < p^{-1/(p-1)}$. -/
 theorem hasSum_stirlingSecond_exp_sub_one_pow {p : ℕ} [Fact p.Prime] (n : ℕ) {t : ℂ_[p]}
@@ -200,9 +204,9 @@ theorem hasSum_stirlingSecond_exp_sub_one_pow {p : ℕ} [Fact p.Prime] (n : ℕ)
     PowerSeries.coeff_stirlingSecondPow, smul_eq_mul, map_div₀, map_natCast, map_natCast]
   ring
 
-/-- Shifted-index $p$-adic exponential generating series
-$(e^t - 1)^n = \sum_{l=0}^{\infty} \frac{n!}{(l + n)!} S_2(l + n, n)\, t^{l + n}$ on $\mathbb{C}_p$
-inside $|t|_p < p^{-1/(p-1)}$. -/
+/-- Equation (6) (`eq:6`, `main.tex:104-107`, shifted form): shifted-index $p$-adic exponential
+generating series $(e^t - 1)^n = \sum_{l=0}^{\infty} \frac{n!}{(l + n)!} S_2(l + n, n)\, t^{l + n}$
+on $\mathbb{C}_p$ inside $|t|_p < p^{-1/(p-1)}$. -/
 theorem hasSum_stirlingSecond_shift_exp_sub_one_pow {p : ℕ} [Fact p.Prime] (n : ℕ) {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) :
     HasSum (fun l : ℕ ↦ ((n.factorial : ℂ_[p]) / ((l + n).factorial : ℂ_[p])) *
@@ -274,8 +278,8 @@ theorem iteratedVolkenbornIntegrable_eval_sum (p : ℕ) [Fact p.Prime] (k : ℕ)
   rw [Polynomial.eval_eq_sum_range]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [zero_add]
 
-/-- The higher-order Daehee number of the first kind $D_n^{(k)} \in \mathbb{C}_p$, defined as the
-$k$-fold $p$-adic Volkenborn integral
+/-- Equation (7) (`eq:7`, `main.tex:121-123`): the higher-order Daehee number of the first kind
+$D_n^{(k)} \in \mathbb{C}_p$, defined as the $k$-fold $p$-adic Volkenborn integral
 $\int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (x_1 + \cdots + x_k)_n\,
 d\mu(x_1) \cdots d\mu(x_k)$. -/
 noncomputable def daeheeNumber (p : ℕ) [Fact p.Prime] (k n : ℕ) : ℂ_[p] :=
@@ -288,7 +292,8 @@ theorem daeheeNumber_def (p : ℕ) [Fact p.Prime] (k n : ℕ) :
       (descPochhammer ℂ_[p] n).eval (∑ j : Fin k, algebraMap ℚ_[p] ℂ_[p] (xs j : ℚ_[p])) := by
   rfl
 
-/-- The higher-order Daehee polynomial of the first kind $D_n^{(k)}(x) \in \mathbb{C}_p$, defined as
+/-- Equation (16) (`eq:16`, `main.tex:222-224`): the higher-order Daehee polynomial of the first
+kind $D_n^{(k)}(x) \in \mathbb{C}_p$, defined as
 $\int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (x_1 + \cdots + x_k + x)_n\,
 d\mu(x_1) \cdots d\mu(x_k)$. -/
 noncomputable def daeheePoly (p : ℕ) [Fact p.Prime] (k n : ℕ) (x : ℂ_[p]) : ℂ_[p] :=
@@ -302,8 +307,9 @@ theorem daeheePoly_def (p : ℕ) [Fact p.Prime] (k n : ℕ) (x : ℂ_[p]) :
         ((∑ j : Fin k, algebraMap ℚ_[p] ℂ_[p] (xs j : ℚ_[p])) + x) := by
   rfl
 
-/-- The higher-order Daehee number of the second kind $\widehat{D}_n^{(k)} \in \mathbb{C}_p$,
-defined as $(-1)^n \int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (-x_1 - \cdots - x_k)_n\,
+/-- Equation (22) (`eq:22`, `main.tex:297-303`): the higher-order Daehee number of the second kind
+$\widehat{D}_n^{(k)} \in \mathbb{C}_p$, defined as
+$(-1)^n \int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (-x_1 - \cdots - x_k)_n\,
 d\mu(x_1) \cdots d\mu(x_k)$. -/
 noncomputable def daeheeSecondNumber (p : ℕ) [Fact p.Prime] (k n : ℕ) : ℂ_[p] :=
   (-1 : ℂ_[p]) ^ n * PadicInt.iteratedVolkenbornIntegral k fun xs : Fin k → ℤ_[p] ↦
@@ -316,8 +322,9 @@ theorem daeheeSecondNumber_def (p : ℕ) [Fact p.Prime] (k n : ℕ) :
         (descPochhammer ℂ_[p] n).eval (-∑ j : Fin k, algebraMap ℚ_[p] ℂ_[p] (xs j : ℚ_[p])) := by
   rfl
 
-/-- The higher-order Daehee polynomial of the second kind $\widehat{D}_n^{(k)}(x) \in \mathbb{C}_p$,
-defined as $\int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (x_1 + \cdots + x_k - x)^{(n)}\,
+/-- Equation (27) (`eq:27`, `main.tex:367-369`): the higher-order Daehee polynomial of the second
+kind $\widehat{D}_n^{(k)}(x) \in \mathbb{C}_p$, defined as
+$\int_{\mathbb{Z}_p} \cdots \int_{\mathbb{Z}_p} (x_1 + \cdots + x_k - x)^{(n)}\,
 d\mu(x_1) \cdots d\mu(x_k)$. -/
 noncomputable def daeheeSecondPoly (p : ℕ) [Fact p.Prime] (k n : ℕ) (x : ℂ_[p]) : ℂ_[p] :=
   PadicInt.iteratedVolkenbornIntegral k fun xs : Fin k → ℤ_[p] ↦
@@ -422,7 +429,8 @@ theorem daeheeSecondPoly_div_factorial_eq_iteratedVolkenbornIntegral_choose (p :
   rw [Polynomial.eval_ascPochhammer_eq_neg_one_pow_descPochhammer, neg_sub,
     ringChoose_eq_eval_descPochhammer_div, div_eq_inv_mul]; ring
 
-/-- Shifted binomial-coefficient integral representation
+/-- Equation (35) (`eq:35`, `main.tex:464-470`): shifted binomial-coefficient integral
+representation
 $\frac{\widehat{D}_n^{(k)}(x)}{n!} = \int_{\mathbb{Z}_p^k}
 \binom{x_1 + \cdots + x_k - x + n - 1}{n}\, d\mu(x_1) \cdots d\mu(x_k)$ via `Ring.choose`. -/
 theorem daeheeSecondPoly_div_factorial_eq_iteratedVolkenbornIntegral_choose_shift (p : ℕ)
@@ -683,8 +691,9 @@ private lemma contDiffOne_degenerateExp_one_zero {p : ℕ} [Fact p.Prime] {t : �
 
 end GeneratingHelpers
 
-/-- Volkenborn integral formula $\int_{\mathbb{Z}_p} (1 + t)^x\, d\mu(x) = \frac{\log(1 + t)}{t}$
-(with removable value $1$ at $t = 0$) on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
+/-- Equation (9) (`eq:9`, `main.tex:136-138`): Volkenborn integral formula
+$\int_{\mathbb{Z}_p} (1 + t)^x\, d\mu(x) = \frac{\log(1 + t)}{t}$ (with removable value $1$ at
+$t = 0$) on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem volkenbornIntegral_one_add_pow {p : ℕ} [Fact p.Prime] {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) :
     PadicInt.volkenbornIntegral
@@ -709,8 +718,9 @@ theorem volkenbornIntegral_one_add_pow {p : ℕ} [Fact p.Prime] {t : ℂ_[p]}
     rw [volkenbornIntegral_congr (g := f) (fun x ↦ by simp [f]), eq_div_iff ht0]
     linear_combination hshift
 
-/-- Nonzero specialization $\int_{\mathbb{Z}_p} (1 + t)^x\, d\mu(x) = \frac{\log(1 + t)}{t}$ for
-$t \ne 0$ with $|t|_p < p^{-1/(p-1)}$. -/
+/-- Equation (9) (`eq:9`, `main.tex:136-138`, nonzero case):
+$\int_{\mathbb{Z}_p} (1 + t)^x\, d\mu(x) = \frac{\log(1 + t)}{t}$ for $t \ne 0$ with
+$|t|_p < p^{-1/(p-1)}$. -/
 theorem volkenbornIntegral_one_add_pow_of_ne_zero {p : ℕ} [Fact p.Prime] {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) (ht0 : t ≠ 0) :
     PadicInt.volkenbornIntegral
@@ -718,7 +728,7 @@ theorem volkenbornIntegral_one_add_pow_of_ne_zero {p : ℕ} [Fact p.Prime] {t : 
       Padic.degLog (1 : ℂ_[p]) t / t := by
   rw [volkenbornIntegral_one_add_pow ht, Padic.daeheeGenKernel_of_ne_zero ht0]
 
-/-- $k$-fold Volkenborn integral evaluation
+/-- Equation (18) (`eq:18`, `main.tex:247-252`, integral step): $k$-fold Volkenborn integral
 $\int_{\mathbb{Z}_p^k} (1 + t)^{x_1 + \cdots + x_k + x}\, d\mu(x_1) \cdots d\mu(x_k) =
 \left(\frac{\log(1 + t)}{t}\right)^k (1 + t)^x$ for $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
 theorem iteratedVolkenbornIntegral_one_add_pow_add {p : ℕ} [Fact p.Prime] (k : ℕ) {x t : ℂ_[p]}
@@ -747,9 +757,10 @@ theorem iteratedVolkenbornIntegral_one_add_pow_add {p : ℕ} [Fact p.Prime] (k :
   simp only [g, volkenbornIntegral_one_add_pow ht, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]; ring
 
-/-- $k$-fold Volkenborn integral evaluation
-$\int_{\mathbb{Z}_p^k} (1 + t)^{x_1 + \cdots + x_k}\, d\mu(x_1) \cdots d\mu(x_k) =
-\left(\frac{\log(1 + t)}{t}\right)^k$ for $|t|_p < p^{-1/(p-1)}$. -/
+/-- Equations (8) and (10) (`eq:8` at `main.tex:128-132`, `eq:10` at `main.tex:142-144`): $k$-fold
+Volkenborn integral evaluation $\int_{\mathbb{Z}_p^k} (1 + t)^{x_1 + \cdots + x_k}\,
+d\mu(x_1) \cdots d\mu(x_k) = \left(\frac{\log(1 + t)}{t}\right)^k$ for
+$|t|_p < p^{-1/(p-1)}$. -/
 theorem iteratedVolkenbornIntegral_one_add_pow {p : ℕ} [Fact p.Prime] (k : ℕ) {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) :
     PadicInt.iteratedVolkenbornIntegral k
@@ -899,9 +910,9 @@ private lemma daeheePolySeries_eq (p : ℕ) [Fact p.Prime] (k : ℕ) (x : ℂ_[p
 
 end DaeheeSeriesHelpers
 
-/-- Convergent $p$-adic exponential generating series
-$\sum_{n=0}^{\infty} D_n^{(k)}(x) \frac{t^n}{n!} =
-\left(\frac{\log(1 + t)}{t}\right)^k (1 + t)^x$ on $\mathbb{C}_p$ whenever
+/-- Equations (2) and (18) (`eq:2` at `main.tex:61-63` for $k = 1$, `eq:18` at `main.tex:247-252`):
+convergent $p$-adic exponential generating series $\sum_{n=0}^{\infty} D_n^{(k)}(x) \frac{t^n}{n!}
+= \left(\frac{\log(1 + t)}{t}\right)^k (1 + t)^x$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
 theorem hasSum_daeheePoly_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {x t : ℂ_[p]}
     (h : max 1 ‖x‖ * ‖t‖ < Padic.expRadius p) :
@@ -936,7 +947,7 @@ theorem hasSum_daeheePoly_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {x t : ℂ_[p]}
   refine (hDk_r.hasSum ht_r).congr_fun fun n ↦ ?_
   simp only [daeheePolySeries, PowerSeries.coeff_mk]; ring
 
-/-- Convergent $p$-adic exponential generating series
+/-- Equation (10) (`eq:10`, `main.tex:142-144`): convergent $p$-adic exponential generating series
 $\sum_{n=0}^{\infty} D_n^{(k)} \frac{t^n}{n!} = \left(\frac{\log(1 + t)}{t}\right)^k$ on
 $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem hasSum_daeheeNumber_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {t : ℂ_[p]}
@@ -946,7 +957,7 @@ theorem hasSum_daeheeNumber_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {t : ℂ_[p]}
   simpa only [daeheePoly_zero, Padic.degenerateExp_zero_arg, mul_one] using
     hasSum_daeheePoly_gen k (show max 1 ‖(0 : ℂ_[p])‖ * ‖t‖ < Padic.expRadius p by simpa using ht)
 
-/-- Integral-form generating series
+/-- Equation (8) (`eq:8`, `main.tex:128-132`): integral-form generating series
 $\sum_{n=0}^{\infty} D_n^{(k)} \frac{t^n}{n!} =
 \int_{\mathbb{Z}_p^k} (1 + t)^{x_1 + \cdots + x_k}\, d\mu(x_1) \cdots d\mu(x_k)$ on $\mathbb{C}_p$
 for $|t|_p < p^{-1/(p-1)}$. -/
@@ -960,7 +971,7 @@ theorem hasSum_daeheeNumber_gen_iteratedVolkenbornIntegral {p : ℕ} [Fact p.Pri
   rw [iteratedVolkenbornIntegral_one_add_pow k ht]
   exact hasSum_daeheeNumber_gen k ht
 
-/-- Convergent $p$-adic exponential generating series
+/-- Equation (30) (`eq:30`, `main.tex:391-396`): convergent $p$-adic exponential generating series
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)}(x) \frac{t^n}{n!} =
 \left(\frac{(1 - t)\log(1 - t)}{-t}\right)^k (1 - t)^x$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
@@ -991,7 +1002,7 @@ theorem hasSum_daeheeSecondPoly_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {x t : �
   refine h1.congr_fun fun n ↦ ?_
   rw [daeheeSecondPoly_eq_neg_one_pow_mul_daeheePoly, neg_eq_neg_one_mul t, mul_pow]; ring
 
-/-- Convergent $p$-adic exponential generating series
+/-- Equation (24) (`eq:24`, `main.tex:335-340`): convergent $p$-adic exponential generating series
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)} \frac{t^n}{n!} =
 \left(\frac{(1 - t)\log(1 - t)}{-t}\right)^k$ on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem hasSum_daeheeSecondNumber_gen {p : ℕ} [Fact p.Prime] (k : ℕ) {t : ℂ_[p]}

@@ -23,6 +23,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Papers.arxiv_1308_1556.DegreeConcentration
+import Papers.arxiv_1308_1556.ThresholdAlgs
 
 /-!
 # Largest Common Induced Subgraph in Random Graphs (Lemmas 4.1–4.2 and Theorem 4.1)
@@ -32,17 +33,17 @@ Formalizes Section 4 of `arXiv:1308.1556` (`main.tex:429-581`):
 - `isIsoZipM`, `findCommonSubgraphOfSizeM`, `searchUpToM`, `bruteForceLCS`: computable
   `TimeM ℕ` enumeration algorithms for testing common induced subgraphs of fixed size `l` and
   computing a largest common induced subgraph of `G` (on `Fin n`) and `H` (on `Fin m`).
-- `lemma_4_1` (`\label{lm3}`, `main.tex:429-461`): `bruteForceLCS` computes a largest common
+- `lemma_4_1` (`main.tex:429-461`): `bruteForceLCS` computes a largest common
   induced subgraph in time `O(m ^ 2 * 2 ^ m * n ^ m) ≤ 2 ^ (h * m * log₂ n)` for all `n ≥ 2` and
   `1 ≤ m ≤ n`.
 - `lcsThreshold`: common-subgraph size threshold `⌈n ^ (1 / 2) * (log₂ n) ^ (2 / 3)⌉`.
-- `lemma_4_2` (`\label{lm4}`, `main.tex:463-509`): for independent Erdős–Rényi random graphs
+- `lemma_4_2` (`main.tex:463-509`): for independent Erdős–Rényi random graphs
   `G(Fin n, p)` and `H(Fin m, q)` (`0 < p, q < 1`, `m ≤ n`), the probability of sharing a common
   induced subgraph of size `lcsThreshold n` is at most `2 ^ (-μ * n * (log₂ n) ^ (4 / 3))` for a
   constant `μ > 0` depending only on `p` and `q`.
-- `thresholdLCS` and `theorem_4_1` (`\label{th4}`, `main.tex:515-581`): thresholded enumeration
-  algorithm finding a largest common induced subgraph of `G(Fin n, p)` and `H(Fin m, q)` (`m ≤ n`)
-  in expected time `2 ^ (O(n ^ (1 / 2) * (log₂ n) ^ (5 / 3)))`.
+- `thresholdLCS`, `thresholdLCSComp`, and `theorem_4_1` (`main.tex:515-581`): computable
+  thresholded enumeration algorithm finding a largest common induced subgraph of `G(Fin n, p)` and
+  `H(Fin m, q)` (`m ≤ n`) in expected time `2 ^ (O(n ^ (1 / 2) * (log₂ n) ^ (5 / 3)))`.
 -/
 
 public section
@@ -50,7 +51,7 @@ public section
 namespace Papers.arxiv_1308_1556
 
 open Cslib.Algorithms.Lean Cslib.Probability.PMF
-open scoped BigOperators ENNReal NNReal
+open scoped BigOperators ENNReal NNReal unitInterval
 
 /-! ### 1. Computable Common-Subgraph Isomorphism Testing and Enumeration -/
 
@@ -333,7 +334,7 @@ theorem time_findCommonSubgraphOfSizeM_le {n m l : ℕ} (hl1 : 1 ≤ l) (hlm : l
     (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     (findCommonSubgraphOfSizeM G H l).time ≤
-      17 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
+      27 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
   simp only [findCommonSubgraphOfSizeM, TimeM.time_bind]
   have hch1 := time_chooseListsM_le l (List.finRange n)
   have hch2 := time_chooseListsM_le l (List.finRange m)
@@ -350,7 +351,7 @@ theorem time_findCommonSubgraphOfSizeM_le {n m l : ℕ} (hl1 : 1 ≤ l) (hlm : l
           return if ok then some (S₁.zip P) else none) ps)
         (chooseListsM l (List.finRange m)).ret)
       (chooseListsM l (List.finRange n)).ret).time ≤
-      n.choose l * (m.choose l * (7 * l.factorial * l ^ 2)) := by
+      n.choose l * (m.choose l * (15 * l.factorial * l ^ 2)) := by
     rw [← hlen1]
     refine time_findFirstM_le _ _ _ fun S₁ hS₁ ↦ ?_
     have hS₁_len : S₁.length = l := length_mem_chooseListsM l (List.finRange n) S₁ hS₁
@@ -372,16 +373,16 @@ theorem time_findCommonSubgraphOfSizeM_le {n m l : ℕ} (hl1 : 1 ≤ l) (hlm : l
         hS₁_len, hP_len, min_self, pow_two]
       linarith
     have hfac_pos : 1 ≤ l.factorial := Nat.factorial_pos l
-    have hsq : 2 * (l + 1) + (1 + 2 * l ^ 2) ≤ 7 * l ^ 2 := by nlinarith
-    have hmul : 2 * (l + 1) * l.factorial + l.factorial * (1 + 2 * l ^ 2) ≤
-        7 * l.factorial * l ^ 2 := by
-      have : 2 * (l + 1) * l.factorial + l.factorial * (1 + 2 * l ^ 2) =
-          l.factorial * (2 * (l + 1) + (1 + 2 * l ^ 2)) := by ring
+    have hsq : 3 * (l + 1) ^ 2 + (1 + 2 * l ^ 2) ≤ 15 * l ^ 2 := by nlinarith
+    have hmul : 3 * (l + 1) ^ 2 * l.factorial + l.factorial * (1 + 2 * l ^ 2) ≤
+        15 * l.factorial * l ^ 2 := by
+      have : 3 * (l + 1) ^ 2 * l.factorial + l.factorial * (1 + 2 * l ^ 2) =
+          l.factorial * (3 * (l + 1) ^ 2 + (1 + 2 * l ^ 2)) := by ring
       rw [this]
       calc
-        l.factorial * (2 * (l + 1) + (1 + 2 * l ^ 2)) ≤ l.factorial * (7 * l ^ 2) :=
+        l.factorial * (3 * (l + 1) ^ 2 + (1 + 2 * l ^ 2)) ≤ l.factorial * (15 * l ^ 2) :=
           Nat.mul_le_mul_left _ hsq
-        _ = 7 * l.factorial * l ^ 2 := by ring
+        _ = 15 * l.factorial * l ^ 2 := by ring
     omega
   have hc1_pos : 1 ≤ n.choose l := Nat.choose_pos (le_trans hlm hmn)
   have hc2_pos : 1 ≤ m.choose l := Nat.choose_pos hlm
@@ -398,26 +399,26 @@ theorem time_findCommonSubgraphOfSizeM_le {n m l : ℕ} (hl1 : 1 ≤ l) (hlm : l
       _ ≤ n.choose l * m.choose l * l.factorial :=
         Nat.mul_le_mul (Nat.mul_le_mul_right _ hc1_pos) hfac_pos
   have hprod_pos : 1 ≤ n.choose l * m.choose l * l.factorial := le_trans hc1_pos hprod1
-  have hl3 : l + 3 ≤ 4 * l ^ 2 := by nlinarith
-  have hpre : ((l + 3) * n.choose l + 1) + ((l + 3) * m.choose l + 1) ≤
-      10 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
-    have h1 : (l + 3) * n.choose l ≤ 4 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by
+  have hl3 : 2 * l + 3 ≤ 5 * l ^ 2 := by nlinarith
+  have hpre : ((2 * l + 3) * n.choose l + 1) + ((2 * l + 3) * m.choose l + 1) ≤
+      12 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
+    have h1 : (2 * l + 3) * n.choose l ≤ 5 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by
       calc
-        (l + 3) * n.choose l ≤ (4 * l ^ 2) * (n.choose l * m.choose l * l.factorial) :=
+        (2 * l + 3) * n.choose l ≤ (5 * l ^ 2) * (n.choose l * m.choose l * l.factorial) :=
           Nat.mul_le_mul hl3 hprod1
-        _ = 4 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by ring
-    have h2 : (l + 3) * m.choose l ≤ 4 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by
+        _ = 5 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by ring
+    have h2 : (2 * l + 3) * m.choose l ≤ 5 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by
       calc
-        (l + 3) * m.choose l ≤ (4 * l ^ 2) * (n.choose l * m.choose l * l.factorial) :=
+        (2 * l + 3) * m.choose l ≤ (5 * l ^ 2) * (n.choose l * m.choose l * l.factorial) :=
           Nat.mul_le_mul hl3 hprod2
-        _ = 4 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by ring
+        _ = 5 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by ring
     have h3 : 2 ≤ 2 * (n.choose l * m.choose l * l.factorial) * l ^ 2 := by
       have hpos : 1 ≤ n.choose l * m.choose l * l.factorial * l ^ 2 :=
         Nat.mul_pos hprod_pos hl_sq
       nlinarith
     linarith
-  have houter' : n.choose l * (m.choose l * (7 * l.factorial * l ^ 2)) =
-      7 * n.choose l * m.choose l * l.factorial * l ^ 2 := by ring
+  have houter' : n.choose l * (m.choose l * (15 * l.factorial * l ^ 2)) =
+      15 * n.choose l * m.choose l * l.factorial * l ^ 2 := by ring
   linarith
 
 /-- Search common induced subgraphs of sizes `1, ..., k` in increasing order and return the
@@ -461,15 +462,15 @@ theorem time_searchUpToM_le {n m k : ℕ} (hkm : k ≤ m) (hmn : m ≤ n)
     (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     (searchUpToM G H k).time ≤
-      1 + ∑ l ∈ Finset.Icc 1 k, 17 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
+      1 + ∑ l ∈ Finset.Icc 1 k, 27 * n.choose l * m.choose l * l.factorial * l ^ 2 := by
   induction k with
   | zero => simp [searchUpToM]
   | succ k ih =>
     have hprev := ih (le_trans (Nat.le_succ k) hkm)
     have hcur := time_findCommonSubgraphOfSizeM_le (show 1 ≤ k + 1 by omega) hkm hmn G H
-    have hsum : ∑ l ∈ Finset.Icc 1 (k + 1), 17 * n.choose l * m.choose l * l.factorial * l ^ 2 =
-        (∑ l ∈ Finset.Icc 1 k, 17 * n.choose l * m.choose l * l.factorial * l ^ 2) +
-          17 * n.choose (k + 1) * m.choose (k + 1) * (k + 1).factorial * (k + 1) ^ 2 := by
+    have hsum : ∑ l ∈ Finset.Icc 1 (k + 1), 27 * n.choose l * m.choose l * l.factorial * l ^ 2 =
+        (∑ l ∈ Finset.Icc 1 k, 27 * n.choose l * m.choose l * l.factorial * l ^ 2) +
+          27 * n.choose (k + 1) * m.choose (k + 1) * (k + 1).factorial * (k + 1) ^ 2 := by
       have hIcc : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
         ext x
         simp only [Finset.mem_Icc, Finset.mem_insert]
@@ -508,11 +509,11 @@ private lemma choose_mul_factorial_le_pow (n l : ℕ) : n.choose l * l.factorial
 theorem time_bruteForceLCS_le {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
     (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
-    (bruteForceLCS G H).time ≤ 18 * m ^ 2 * 2 ^ m * n ^ m := by
+    (bruteForceLCS G H).time ≤ 28 * m ^ 2 * 2 ^ m * n ^ m := by
   have hsum := time_searchUpToM_le (le_refl m) hmn G H
   have hterm : ∀ l ∈ Finset.Icc 1 m,
-      17 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
-        17 * m ^ 2 * n ^ m * m.choose l := by
+      27 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
+        27 * m ^ 2 * n ^ m * m.choose l := by
     intro l hl
     rw [Finset.mem_Icc] at hl
     have hcf : n.choose l * l.factorial ≤ n ^ m :=
@@ -520,9 +521,9 @@ theorem time_bruteForceLCS_le {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
         (Nat.pow_le_pow_right (le_trans hm1 hmn) hl.2)
     have hsq : l ^ 2 ≤ m ^ 2 := Nat.pow_le_pow_left hl.2 2
     calc
-      17 * n.choose l * m.choose l * l.factorial * l ^ 2
-          = 17 * l ^ 2 * (n.choose l * l.factorial) * m.choose l := by ring
-      _ ≤ 17 * m ^ 2 * n ^ m * m.choose l :=
+      27 * n.choose l * m.choose l * l.factorial * l ^ 2
+          = 27 * l ^ 2 * (n.choose l * l.factorial) * m.choose l := by ring
+      _ ≤ 27 * m ^ 2 * n ^ m * m.choose l :=
           Nat.mul_le_mul_right _ (Nat.mul_le_mul (Nat.mul_le_mul_left _ hsq) hcf)
   have hch_sum : ∑ l ∈ Finset.Icc 1 m, m.choose l ≤ 2 ^ m := by
     calc
@@ -534,14 +535,14 @@ theorem time_bruteForceLCS_le {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
             rw [Finset.mem_range]
             omega
       _ = 2 ^ m := Nat.sum_range_choose m
-  have hbound : ∑ l ∈ Finset.Icc 1 m, 17 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
-      17 * m ^ 2 * 2 ^ m * n ^ m := by
+  have hbound : ∑ l ∈ Finset.Icc 1 m, 27 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
+      27 * m ^ 2 * 2 ^ m * n ^ m := by
     calc
-      ∑ l ∈ Finset.Icc 1 m, 17 * n.choose l * m.choose l * l.factorial * l ^ 2
-          ≤ ∑ l ∈ Finset.Icc 1 m, 17 * m ^ 2 * n ^ m * m.choose l := Finset.sum_le_sum hterm
-      _ = 17 * m ^ 2 * n ^ m * ∑ l ∈ Finset.Icc 1 m, m.choose l := (Finset.mul_sum _ _ _).symm
-      _ ≤ 17 * m ^ 2 * n ^ m * 2 ^ m := Nat.mul_le_mul_left _ hch_sum
-      _ = 17 * m ^ 2 * 2 ^ m * n ^ m := by ring
+      ∑ l ∈ Finset.Icc 1 m, 27 * n.choose l * m.choose l * l.factorial * l ^ 2
+          ≤ ∑ l ∈ Finset.Icc 1 m, 27 * m ^ 2 * n ^ m * m.choose l := Finset.sum_le_sum hterm
+      _ = 27 * m ^ 2 * n ^ m * ∑ l ∈ Finset.Icc 1 m, m.choose l := (Finset.mul_sum _ _ _).symm
+      _ ≤ 27 * m ^ 2 * n ^ m * 2 ^ m := Nat.mul_le_mul_left _ hch_sum
+      _ = 27 * m ^ 2 * 2 ^ m * n ^ m := by ring
   have h1 : 1 ≤ m ^ 2 * 2 ^ m * n ^ m := by
     have hm2 : 1 ≤ m ^ 2 := by nlinarith
     have h2m : 1 ≤ 2 ^ m := Nat.one_le_two_pow
@@ -551,13 +552,13 @@ theorem time_bruteForceLCS_le {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
   linarith
 
 private lemma bruteForce_poly_le_rpow {n m : ℕ} (hn2 : 2 ≤ n) (hm1 : 1 ≤ m) (hmn : m ≤ n) :
-    18 * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ≤
+    28 * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ≤
       (2 : ℝ) ^ (9 * (m : ℝ) * Real.logb 2 (n : ℝ)) := by
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   have hn1R : (1 : ℝ) ≤ (n : ℝ) := by linarith
   have hmR : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn
-  have h18 : (18 : ℝ) ≤ (n : ℝ) ^ (5 * m) := by
-    have h1 : (18 : ℝ) ≤ (2 : ℝ) ^ 5 := by norm_num
+  have h28 : (28 : ℝ) ≤ (n : ℝ) ^ (5 * m) := by
+    have h1 : (28 : ℝ) ≤ (2 : ℝ) ^ 5 := by norm_num
     have h2 : (2 : ℝ) ^ 5 ≤ (n : ℝ) ^ 5 := pow_le_pow_left₀ (by norm_num) hnR 5
     have h3 : (n : ℝ) ^ 5 ≤ (n : ℝ) ^ (5 * m) := pow_le_pow_right₀ hn1R (by omega)
     linarith
@@ -566,7 +567,7 @@ private lemma bruteForce_poly_le_rpow {n m : ℕ} (hn2 : 2 ≤ n) (hm1 : 1 ≤ m
     have h2 : (n : ℝ) ^ 2 ≤ (n : ℝ) ^ (2 * m) := pow_le_pow_right₀ hn1R (by omega)
     linarith
   have h2m : (2 : ℝ) ^ m ≤ (n : ℝ) ^ m := pow_le_pow_left₀ (by norm_num) hnR m
-  have hprod : 18 * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ≤ (n : ℝ) ^ (9 * m) := by
+  have hprod : 28 * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ≤ (n : ℝ) ^ (9 * m) := by
     have hpow : (n : ℝ) ^ (5 * m) * (n : ℝ) ^ (2 * m) * (n : ℝ) ^ m * (n : ℝ) ^ m =
         (n : ℝ) ^ (9 * m) := by
       rw [← pow_add, ← pow_add, ← pow_add]; congr 1; omega
@@ -580,7 +581,7 @@ private lemma bruteForce_poly_le_rpow {n m : ℕ} (hn2 : 2 ≤ n) (hm1 : 1 ≤ m
     congr 1; push_cast; ring
   linarith
 
-/-- **Lemma 4.1** (`\label{lm3}`, `main.tex:429-461`): The largest common induced subgraph problem
+/-- **Lemma 4.1** (`main.tex:429-461`): The largest common induced subgraph problem
 can be solved deterministically by `bruteForceLCS` in computation time
 `O(m ^ 2 * 2 ^ m * n ^ m) ≤ 2 ^ (h * m * log₂ n)`, where `C > 0` and `h > 0` are universal
 constants independent of `n` and `m` (valid for all `n ≥ 2` and `1 ≤ m ≤ n`). -/
@@ -595,7 +596,7 @@ theorem lemma_4_1 :
           ((bruteForceLCS G H).time : ℝ) ≤ C * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ∧
           C * (m : ℝ) ^ 2 * (2 : ℝ) ^ m * (n : ℝ) ^ m ≤
             (2 : ℝ) ^ (h * (m : ℝ) * Real.logb 2 (n : ℝ)) := by
-  refine ⟨18, by norm_num, 9, by norm_num, fun _ _ G H _ _ ↦ bruteForceLCS_correct G H, ?_⟩
+  refine ⟨28, by norm_num, 9, by norm_num, fun _ _ G H _ _ ↦ bruteForceLCS_correct G H, ?_⟩
   intro n m hn2 hm1 hmn G H _ _
   exact ⟨by exact_mod_cast time_bruteForceLCS_le hm1 hmn G H, bruteForce_poly_le_rpow hn2 hm1 hmn⟩
 
@@ -603,87 +604,85 @@ theorem lemma_4_1 :
 
 /-- Exact probability that two independent Erdős–Rényi random graphs on `Fin k` are equal:
 `(p * q + (1 - p) * (1 - q)) ^ (k.choose 2)`. -/
-theorem prob_eq_erdosRenyiProd {k : ℕ} (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1) :
-    ((erdosRenyiProdPMF (Fin k) (Fin k) p q hp hq).toOuterMeasure
+theorem prob_eq_erdosRenyiProd {k : ℕ} (p q : unitInterval) :
+    ((erdosRenyiProdPMF (Fin k) (Fin k) p q).toOuterMeasure
       {GH : SimpleGraph (Fin k) × SimpleGraph (Fin k) | GH.1 = GH.2}).toReal =
       ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))) ^ (k.choose 2) := by
   classical
-  let e := Equiv.prodCongr (edgeBoolEquiv (Fin k)) (edgeBoolEquiv (Fin k))
-  have henn : (erdosRenyiProdPMF (Fin k) (Fin k) p q hp hq).toOuterMeasure
+  let e := Equiv.prodCongr (SimpleGraph.edgeBoolEquiv (Fin k)) (SimpleGraph.edgeBoolEquiv (Fin k))
+  have hs_nn : 0 ≤ (p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ)) := by
+    have := p.2.1; have := p.2.2; have := q.2.1; have := q.2.2; positivity
+  have henn : (erdosRenyiProdPMF (Fin k) (Fin k) p q).toOuterMeasure
       {GH : SimpleGraph (Fin k) × SimpleGraph (Fin k) | GH.1 = GH.2} =
-      ((p : ℝ≥0∞) * (q : ℝ≥0∞) + (1 - (p : ℝ≥0∞)) * (1 - (q : ℝ≥0∞))) ^ (k.choose 2) := by
+      (ENNReal.ofReal ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ)))) ^ (k.choose 2) := by
     rw [PMF.toOuterMeasure_apply, ← e.tsum_eq, tsum_fintype, Fintype.sum_prod_type]
     have hterm : ∀ ω₁ ω₂ : {e : Sym2 (Fin k) // ¬ e.IsDiag} → Bool,
         Set.indicator {GH : SimpleGraph (Fin k) × SimpleGraph (Fin k) | GH.1 = GH.2}
-          (erdosRenyiProdPMF (Fin k) (Fin k) p q hp hq) (e (ω₁, ω₂)) =
-          if ω₁ = ω₂ then edgePMF (Fin k) p hp ω₁ * edgePMF (Fin k) q hq ω₂ else 0 := by
+          (erdosRenyiProdPMF (Fin k) (Fin k) p q) (e (ω₁, ω₂)) =
+          if ω₁ = ω₂ then edgePMF (Fin k) p ω₁ * edgePMF (Fin k) q ω₂ else 0 := by
       intro ω₁ ω₂
       have heq : (e (ω₁, ω₂)).1 = (e (ω₁, ω₂)).2 ↔ ω₁ = ω₂ :=
-        (edgeBoolEquiv (Fin k)).injective.eq_iff
+        (SimpleGraph.edgeBoolEquiv (Fin k)).injective.eq_iff
       by_cases h : ω₁ = ω₂
       · rw [Set.indicator_of_mem (show (e (ω₁, ω₂)).1 = (e (ω₁, ω₂)).2 from heq.mpr h),
           ite_eq_left h, erdosRenyiProdPMF_apply]
-        exact congrArg₂ (· * ·) (erdosRenyiPMF_apply_edgeBoolEquiv p hp ω₁)
-          (erdosRenyiPMF_apply_edgeBoolEquiv q hq ω₂)
+        exact congrArg₂ (· * ·) (erdosRenyiPMF_apply_edgeBoolEquiv p ω₁)
+          (erdosRenyiPMF_apply_edgeBoolEquiv q ω₂)
       · rw [Set.indicator_of_notMem (show ¬ (e (ω₁, ω₂)).1 = (e (ω₁, ω₂)).2 from mt heq.mp h),
           ite_eq_right h]
     simp_rw [hterm]
     have hdiag : (∑ ω₁ : {e : Sym2 (Fin k) // ¬ e.IsDiag} → Bool,
         ∑ ω₂ : {e : Sym2 (Fin k) // ¬ e.IsDiag} → Bool,
-          if ω₁ = ω₂ then edgePMF (Fin k) p hp ω₁ * edgePMF (Fin k) q hq ω₂ else 0) =
+          if ω₁ = ω₂ then edgePMF (Fin k) p ω₁ * edgePMF (Fin k) q ω₂ else 0) =
         ∑ ω₁ : {e : Sym2 (Fin k) // ¬ e.IsDiag} → Bool,
-          edgePMF (Fin k) p hp ω₁ * edgePMF (Fin k) q hq ω₁ := by
+          edgePMF (Fin k) p ω₁ * edgePMF (Fin k) q ω₁ := by
       refine Finset.sum_congr rfl fun ω₁ _ ↦ ?_
       rw [Finset.sum_ite_eq Finset.univ ω₁
-        (fun ω₂ ↦ edgePMF (Fin k) p hp ω₁ * edgePMF (Fin k) q hq ω₂)]
+        (fun ω₂ ↦ edgePMF (Fin k) p ω₁ * edgePMF (Fin k) q ω₂)]
       simp only [Finset.mem_univ, ↓reduceIte]
     rw [hdiag]
     have hfactor : ∀ ω : {e : Sym2 (Fin k) // ¬ e.IsDiag} → Bool,
-        edgePMF (Fin k) p hp ω * edgePMF (Fin k) q hq ω =
+        edgePMF (Fin k) p ω * edgePMF (Fin k) q ω =
           ∏ x : {e : Sym2 (Fin k) // ¬ e.IsDiag},
-            (bernoulliPMF p hp (ω x) * bernoulliPMF q hq (ω x)) := by
+            (bernoulliPMF p (ω x) * bernoulliPMF q (ω x)) := by
       intro ω
       rw [edgePMF_eq_pi, edgePMF_eq_pi, pi_apply, pi_apply, ← Finset.prod_mul_distrib]
     simp_rw [hfactor]
     rw [← Fintype.prod_sum
       (fun (_ : {e : Sym2 (Fin k) // ¬ e.IsDiag}) (b : Bool) ↦
-        bernoulliPMF p hp b * bernoulliPMF q hq b)]
+        bernoulliPMF p b * bernoulliPMF q b)]
     have hbool : ∀ _ : {e : Sym2 (Fin k) // ¬ e.IsDiag},
-        (∑ b : Bool, bernoulliPMF p hp b * bernoulliPMF q hq b) =
-          (p : ℝ≥0∞) * (q : ℝ≥0∞) + (1 - (p : ℝ≥0∞)) * (1 - (q : ℝ≥0∞)) := by
+        (∑ b : Bool, bernoulliPMF p b * bernoulliPMF q b) =
+          ENNReal.ofReal ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))) := by
       intro _
       rw [Fintype.sum_bool, bernoulliPMF_true, bernoulliPMF_true,
-        bernoulliPMF_false, bernoulliPMF_false]
+        bernoulliPMF_false, bernoulliPMF_false,
+        ← ENNReal.ofReal_mul p.2.1, ← ENNReal.ofReal_mul (sub_nonneg.mpr p.2.2),
+        ← ENNReal.ofReal_add (mul_nonneg p.2.1 q.2.1)
+          (mul_nonneg (sub_nonneg.mpr p.2.2) (sub_nonneg.mpr q.2.2))]
     trans (∏ _ : {e : Sym2 (Fin k) // ¬ e.IsDiag},
-        ((p : ℝ≥0∞) * (q : ℝ≥0∞) + (1 - (p : ℝ≥0∞)) * (1 - (q : ℝ≥0∞))))
+        ENNReal.ofReal ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))))
     · exact Finset.prod_congr rfl fun x _ ↦ hbool x
     rw [Finset.prod_const, Finset.card_univ, Sym2.card_subtype_not_diag, Fintype.card_fin]
-  rw [henn, ENNReal.toReal_pow, ENNReal.toReal_add
-    (ENNReal.mul_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top)
-    (ENNReal.mul_ne_top (ENNReal.sub_ne_top ENNReal.one_ne_top)
-      (ENNReal.sub_ne_top ENNReal.one_ne_top)),
-    ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.coe_toReal, ENNReal.coe_toReal,
-    ENNReal.toReal_sub_of_le (ENNReal.coe_le_one_iff.mpr hp) ENNReal.one_ne_top,
-    ENNReal.toReal_sub_of_le (ENNReal.coe_le_one_iff.mpr hq) ENNReal.one_ne_top,
-    ENNReal.toReal_one, ENNReal.coe_toReal, ENNReal.coe_toReal]
+  rw [henn, ENNReal.toReal_pow, ENNReal.toReal_ofReal hs_nn]
 
 /-- Exact probability that two fixed `k`-vertex induced subgraphs of independent random graphs
 `G(Fin n, p)` and `H(Fin m, q)` coincide under given embeddings `f : Fin k ↪ Fin n` and
 `g : Fin k ↪ Fin m`. -/
-theorem prob_comap_eq_erdosRenyiProd {n m k : ℕ} (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1)
+theorem prob_comap_eq_erdosRenyiProd {n m k : ℕ} (p q : unitInterval)
     (f : Fin k ↪ Fin n) (g : Fin k ↪ Fin m) :
-    ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure
+    ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
       {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) | GH.1.comap f = GH.2.comap g}).toReal =
       ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))) ^ (k.choose 2) := by
   have hpre : {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) | GH.1.comap f = GH.2.comap g} =
       (fun GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) ↦ (GH.1.comap f, GH.2.comap g)) ⁻¹'
         {GH : SimpleGraph (Fin k) × SimpleGraph (Fin k) | GH.1 = GH.2} := rfl
-  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiProdPMF_map_comap p q hp hq f g]
-  exact prob_eq_erdosRenyiProd p q hp hq
+  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiProdPMF_map_comap p q f g]
+  exact prob_eq_erdosRenyiProd p q
 
 /-- Union-bound probability estimate for `HasCommonSubgraph G H k` (`main.tex:489-490`). -/
-theorem prob_hasCommonSubgraph_le {n m k : ℕ} (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1) :
-    ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure
+theorem prob_hasCommonSubgraph_le {n m k : ℕ} (p q : unitInterval) :
+    ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
       {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) | HasCommonSubgraph GH.1 GH.2 k}).toReal ≤
       (n.choose k : ℝ) * (m.choose k : ℝ) * (k.factorial : ℝ) *
         ((p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))) ^ (k.choose 2) := by
@@ -723,27 +722,27 @@ theorem prob_hasCommonSubgraph_le {n m k : ℕ} (p q : ℝ≥0) (hp : p ≤ 1) (
         simp [π]
       rw [h1i, h1j, h2i, h2j]
       exact (φ.map_rel_iff' (a := e₁ i) (b := e₁ j)).symm
-  have hunion : ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure
+  have hunion : ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
       {GH | HasCommonSubgraph GH.1 GH.2 k}).toReal ≤
-      ∑ t ∈ idx, ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure (ev t)).toReal := by
+      ∑ t ∈ idx, ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure (ev t)).toReal := by
     have h1 := MeasureTheory.measure_mono
-      (μ := (erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure) hsub
+      (μ := (erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure) hsub
     have h2 := MeasureTheory.measure_biUnion_finset_le
-      (μ := (erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure) idx ev
+      (μ := (erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure) idx ev
     have h3 := ENNReal.toReal_mono
       (ENNReal.sum_ne_top.mpr fun _ _ ↦ toOuterMeasure_ne_top _ _) (h1.trans h2)
     rwa [ENNReal.toReal_sum (fun _ _ ↦ toOuterMeasure_ne_top _ _)] at h3
   have hterm : ∀ t ∈ idx,
-      ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure (ev t)).toReal =
-        s ^ (k.choose 2) := fun t _ ↦ prob_comap_eq_erdosRenyiProd p q hp hq _ _
+      ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure (ev t)).toReal =
+        s ^ (k.choose 2) := fun t _ ↦ prob_comap_eq_erdosRenyiProd p q _ _
   have hcard : idx.card = n.choose k * m.choose k * k.factorial := by
     simp only [idx, Finset.card_product, Finset.card_attach, Finset.card_univ, Fintype.card_perm,
       Fintype.card_fin, C₁, C₂, Finset.card_powersetCard]
     ring
   calc
-    ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure
+    ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
         {GH | HasCommonSubgraph GH.1 GH.2 k}).toReal
-        ≤ ∑ t ∈ idx, ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure (ev t)).toReal :=
+        ≤ ∑ t ∈ idx, ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure (ev t)).toReal :=
           hunion
     _ = ∑ _t ∈ idx, s ^ (k.choose 2) := Finset.sum_congr rfl hterm
     _ = (idx.card : ℝ) * s ^ (k.choose 2) := by rw [Finset.sum_const, nsmul_eq_mul]
@@ -752,104 +751,86 @@ theorem prob_hasCommonSubgraph_le {n m k : ℕ} (p q : ℝ≥0) (hp : p ≤ 1) (
 
 /-- Common-subgraph size threshold $k(n) = \lceil n^{1/2} \log_2^{2/3} n \rceil$ from Lemma 4.2
 and Theorem 4.1 (`main.tex:468, 528`). -/
+@[expose]
 noncomputable def lcsThreshold (n : ℕ) : ℕ :=
   Nat.ceil ((n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3))
 
 private lemma one_le_logb_two {n : ℕ} (hn2 : 2 ≤ n) : (1 : ℝ) ≤ Real.logb 2 (n : ℝ) := by
-  have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
-  have := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num) hnR
-  simpa using this
+  simpa using Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num)
+    (by exact_mod_cast hn2 : (2 : ℝ) ≤ (n : ℝ))
 
-private lemma two_le_lcsThreshold {n : ℕ} (hn2 : 2 ≤ n) : 2 ≤ lcsThreshold n := by
+/-- For `n ≥ 2`, `lcsThreshold n` is at least `2`. -/
+theorem two_le_lcsThreshold {n : ℕ} (hn2 : 2 ≤ n) : 2 ≤ lcsThreshold n := by
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   have hlog23 : (1 : ℝ) ≤ (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3) :=
     Real.one_le_rpow (one_le_logb_two hn2) (by positivity)
   have hsqrt : (1 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 2) := Real.one_lt_rpow (by linarith) (by norm_num)
-  have hgt1 : (1 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3) := by
-    nlinarith
-  have hceil_gt : (1 : ℕ) < lcsThreshold n := (Nat.lt_ceil).mpr (by simpa using hgt1)
+  have hceil_gt : (1 : ℕ) < lcsThreshold n :=
+    (Nat.lt_ceil).mpr (by simpa using (by nlinarith : (1 : ℝ) < _))
   omega
 
-private lemma lcsThreshold_le_two_mul {n : ℕ} (hn2 : 2 ≤ n) :
+/-- For `n ≥ 2`, `lcsThreshold n` is at most `2 * n ^ (1 / 2) * (log₂ n) ^ (2 / 3)`. -/
+theorem lcsThreshold_le_two_mul {n : ℕ} (hn2 : 2 ≤ n) :
     (lcsThreshold n : ℝ) ≤
       2 * ((n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3)) := by
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   have hlog23 : (1 : ℝ) ≤ (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3) :=
     Real.one_le_rpow (one_le_logb_two hn2) (by positivity)
   have hsqrt : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) := Real.one_le_rpow (by linarith) (by norm_num)
-  have hx1 : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3) := by
-    nlinarith
-  have hlt : (lcsThreshold n : ℝ) <
-      (n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3) + 1 :=
-    Nat.ceil_lt_add_one (by linarith)
-  linarith
+  have hlt := Nat.ceil_lt_add_one
+    (by nlinarith : (0 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((2 : ℝ) / 3))
+  change (lcsThreshold n : ℝ) < _ + 1 at hlt
+  nlinarith
 
 private lemma half_le_log_two : (1 : ℝ) / 2 ≤ Real.log 2 := by
   have h1 : (1 : ℝ) / 2 ≤ Real.exp (-(1 : ℝ) / 2) := by
-    have := Real.add_one_le_exp (-(1 : ℝ) / 2)
-    linarith
-  have h2 : Real.exp ((1 : ℝ) / 2) ≤ 2 := by
-    rw [neg_div, Real.exp_neg] at h1
-    have hinv := inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 2) h1
-    simpa using hinv
-  exact (Real.le_log_iff_exp_le (by norm_num)).mpr h2
+    linarith [Real.add_one_le_exp (-(1 : ℝ) / 2)]
+  rw [neg_div, Real.exp_neg] at h1
+  exact (Real.le_log_iff_exp_le (by norm_num)).mpr
+    (by simpa using inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 2) h1)
 
 private lemma logb_two_le_eight_rpow_quarter {n : ℕ} (hn2 : 2 ≤ n) :
     Real.logb 2 (n : ℝ) ≤ 8 * (n : ℝ) ^ ((1 : ℝ) / 4) := by
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by
-    have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
-    linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hlog_pow : Real.log ((n : ℝ) ^ ((1 : ℝ) / 4)) ≤ (n : ℝ) ^ ((1 : ℝ) / 4) := by
-    have hpos : (0 : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 4) := Real.rpow_pos_of_pos hn_pos _
-    linarith [Real.log_le_sub_one_of_pos hpos]
+    linarith [Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hn_pos ((1 : ℝ) / 4))]
   rw [Real.log_rpow hn_pos] at hlog_pow
-  have hlog_le : Real.log (n : ℝ) ≤ 4 * (n : ℝ) ^ ((1 : ℝ) / 4) := by linarith
-  have hlog2 : (1 : ℝ) / 2 ≤ Real.log 2 := half_le_log_two
   rw [Real.logb]
   have hdiv : Real.log (n : ℝ) / Real.log 2 ≤ (4 * (n : ℝ) ^ ((1 : ℝ) / 4)) / ((1 : ℝ) / 2) :=
-    div_le_div₀ (by positivity) hlog_le (by norm_num) hlog2
+    div_le_div₀ (by positivity) (by linarith) (by norm_num) half_le_log_two
   linarith
 
 private lemma choose_two_ge_quarter_sq {k : ℕ} (hk2 : 2 ≤ k) :
     (k : ℝ) ^ 2 / 4 ≤ (k.choose 2 : ℝ) := by
   have hnat : k ^ 2 ≤ 4 * k.choose 2 := by
     rw [Nat.choose_two_right]
-    have heven : 2 ∣ k * (k - 1) := Nat.even_mul_pred_self k |>.two_dvd
-    have hmul : 2 * (k * (k - 1) / 2) = k * (k - 1) := Nat.mul_div_cancel' heven
-    have h4 : 4 * (k * (k - 1) / 2) = 2 * (k * (k - 1)) := by omega
-    rw [h4]
-    have hge : k ≤ 2 * (k - 1) := by omega
-    have hprod : k * k ≤ k * (2 * (k - 1)) := Nat.mul_le_mul_left k hge
-    calc
-      k ^ 2 = k * k := by ring
-      _ ≤ k * (2 * (k - 1)) := hprod
-      _ = 2 * (k * (k - 1)) := by ring
+    have hmul : 2 * (k * (k - 1) / 2) = k * (k - 1) :=
+      Nat.mul_div_cancel' (Nat.even_mul_pred_self k).two_dvd
+    have hprod : k * k ≤ k * (2 * (k - 1)) := Nat.mul_le_mul_left k (by omega)
+    nlinarith [show k ^ 2 = k * k by ring]
   have hR : (k : ℝ) ^ 2 ≤ 4 * (k.choose 2 : ℝ) := by exact_mod_cast hnat
   linarith
 
 private lemma choose_le_pow_self_cs (n k : ℕ) : n.choose k ≤ n ^ k := by
   have h := choose_mul_factorial_le_pow n k
-  have hpos : 1 ≤ k.factorial := Nat.factorial_pos k
-  have hle : n.choose k * 1 ≤ n.choose k * k.factorial := Nat.mul_le_mul_left _ hpos
+  have hle : n.choose k * 1 ≤ n.choose k * k.factorial :=
+    Nat.mul_le_mul_left _ (Nat.factorial_pos k)
   omega
 
-private lemma prob_hasCommonSubgraph_lt_one_uniform {p q : ℝ≥0}
+private lemma prob_hasCommonSubgraph_lt_one_uniform {p q : unitInterval}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1)
     {N₀ : ℕ} (hN0 : 2 ≤ N₀) :
     ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧
       ∀ (n m : ℕ), 2 ≤ n → n < N₀ → m ≤ n →
-        ((erdosRenyiProdPMF (Fin n) (Fin m) p q
-          (by exact_mod_cast le_of_lt hp1) (by exact_mod_cast le_of_lt hq1)).toOuterMeasure
+        ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
           {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) |
             HasCommonSubgraph GH.1 GH.2 (lcsThreshold n)}).toReal ≤ 1 - δ := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
-  have hq_le : q ≤ 1 := by exact_mod_cast le_of_lt hq1
   set δ : ℝ := (p : ℝ) ^ (N₀ ^ 2) * (1 - (q : ℝ)) ^ (N₀ ^ 2)
   have hδ_pos : 0 < δ := by
     have h1q : 0 < 1 - (q : ℝ) := by linarith
     positivity
   have hδ_lt1 : δ < 1 := by
-    have h1q_le : 1 - (q : ℝ) ≤ 1 := by linarith
+    have h1q_le : 1 - (q : ℝ) ≤ 1 := by linarith [q.2.1]
     have hp_pow_lt : (p : ℝ) ^ (N₀ ^ 2) < 1 :=
       pow_lt_one₀ (le_of_lt hp0) hp1 (by nlinarith)
     have hq_pow_le : (1 - (q : ℝ)) ^ (N₀ ^ 2) ≤ 1 := pow_le_one₀ (by linarith) h1q_le
@@ -866,7 +847,7 @@ private lemma prob_hasCommonSubgraph_lt_one_uniform {p q : ℝ≥0}
       huv
     have hbot := (φ.map_rel_iff' (a := ⟨u, hu⟩) (b := ⟨v, hv⟩)).mpr hadj
     exact hbot
-  let μ := erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le
+  let μ := erdosRenyiProdPMF (Fin n) (Fin m) p q
   let A : Set (SimpleGraph (Fin n) × SimpleGraph (Fin m)) :=
     {GH | HasCommonSubgraph GH.1 GH.2 (lcsThreshold n)}
   let pt : SimpleGraph (Fin n) × SimpleGraph (Fin m) := (⊤, ⊥)
@@ -895,19 +876,21 @@ private lemma prob_hasCommonSubgraph_lt_one_uniform {p q : ℝ≥0}
   have hpt_eq : (μ.toOuterMeasure {pt}).toReal =
       (p : ℝ) ^ (n.choose 2) * (1 - (q : ℝ)) ^ (m.choose 2) := by
     rw [PMF.toOuterMeasure_apply_singleton]
-    have h1 : μ pt = erdosRenyiPMF (Fin n) p hp_le ⊤ * erdosRenyiPMF (Fin m) q hq_le ⊥ :=
-      erdosRenyiProdPMF_apply p q hp_le hq_le pt
-    have htop_eq : (⊤ : SimpleGraph (Fin n)) = edgeBoolEquiv (Fin n) (fun _ ↦ true) := by
-      ext u v; simp [edgeBoolEquiv_adj]
-    have hbot_eq : (⊥ : SimpleGraph (Fin m)) = edgeBoolEquiv (Fin m) (fun _ ↦ false) := by
-      ext u v; simp [edgeBoolEquiv_adj]
+    have h1 : μ pt = SimpleGraph.erdosRenyiPMF (Fin n) p ⊤ *
+        SimpleGraph.erdosRenyiPMF (Fin m) q ⊥ :=
+      erdosRenyiProdPMF_apply p q pt
+    have htop_eq : (⊤ : SimpleGraph (Fin n)) =
+        SimpleGraph.edgeBoolEquiv (Fin n) (fun _ ↦ true) := by
+      ext u v; simp [SimpleGraph.edgeBoolEquiv_adj]
+    have hbot_eq : (⊥ : SimpleGraph (Fin m)) =
+        SimpleGraph.edgeBoolEquiv (Fin m) (fun _ ↦ false) := by
+      ext u v; simp [SimpleGraph.edgeBoolEquiv_adj]
     rw [h1, htop_eq, hbot_eq, erdosRenyiPMF_apply_edgeBoolEquiv, erdosRenyiPMF_apply_edgeBoolEquiv,
       edgePMF_eq_pi, edgePMF_eq_pi, pi_apply, pi_apply]
     simp only [bernoulliPMF_true, bernoulliPMF_false, Finset.prod_const, Finset.card_univ,
       Sym2.card_subtype_not_diag, Fintype.card_fin]
-    rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_pow, ENNReal.coe_toReal,
-      ENNReal.toReal_sub_of_le (ENNReal.coe_le_one_iff.mpr hq_le) ENNReal.one_ne_top,
-      ENNReal.toReal_one, ENNReal.coe_toReal]
+    rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_pow,
+      ENNReal.toReal_ofReal p.2.1, ENNReal.toReal_ofReal (sub_nonneg.mpr q.2.2)]
   have hch_n : n.choose 2 ≤ N₀ ^ 2 := by
     have : n.choose 2 ≤ n ^ 2 := choose_le_pow_self_cs n 2
     exact this.trans (Nat.pow_le_pow_left (le_of_lt hnN) 2)
@@ -920,25 +903,22 @@ private lemma prob_hasCommonSubgraph_lt_one_uniform {p q : ℝ≥0}
     have h1 : (p : ℝ) ^ (N₀ ^ 2) ≤ (p : ℝ) ^ (n.choose 2) :=
       pow_le_pow_of_le_one (le_of_lt hp0) (le_of_lt hp1) hch_n
     have h2 : (1 - (q : ℝ)) ^ (N₀ ^ 2) ≤ (1 - (q : ℝ)) ^ (m.choose 2) :=
-      pow_le_pow_of_le_one (by linarith) (by linarith) hch_m
+      pow_le_pow_of_le_one (by linarith) (by linarith [q.2.1]) hch_m
     exact mul_le_mul h1 h2 (by positivity) (by positivity)
   linarith
 
-/-- **Lemma 4.2** (`\label{lm4}`, `main.tex:463-509`): Given two independent Erdős–Rényi random
+/-- **Lemma 4.2** (`main.tex:463-509`): Given two independent Erdős–Rényi random
 graphs $G(\mathrm{Fin}\, n, p)$ and $H(\mathrm{Fin}\, m, q)$ with constants $p, q \in (0, 1)$ and
 $m \le n$, the probability that $G$ and $H$ share a common induced subgraph of size
 $k = \lceil n^{1/2} \log_2^{2/3} n \rceil$ is at most $2^{-\mu n \log_2^{4/3} n}$, where $\mu > 0$
 depends only on $p$ and $q$. -/
-theorem lemma_4_2 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
+theorem lemma_4_2 {p q : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
     (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
     ∃ μ > (0 : ℝ), ∀ (n m : ℕ), m ≤ n →
-      ((erdosRenyiProdPMF (Fin n) (Fin m) p q
-        (by exact_mod_cast le_of_lt hp1) (by exact_mod_cast le_of_lt hq1)).toOuterMeasure
+      ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
         {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) |
           HasCommonSubgraph GH.1 GH.2 (lcsThreshold n)}).toReal ≤
         (2 : ℝ) ^ (-(μ * (n : ℝ) * (Real.logb 2 (n : ℝ)) ^ ((4 : ℝ) / 3))) := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
-  have hq_le : q ≤ 1 := by exact_mod_cast le_of_lt hq1
   set s : ℝ := (p : ℝ) * (q : ℝ) + (1 - (p : ℝ)) * (1 - (q : ℝ))
   have hs_pos : 0 < s := by
     have h1p : 0 < 1 - (p : ℝ) := by linarith
@@ -979,7 +959,7 @@ theorem lemma_4_2 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
       · simp
       · simp [Real.zero_rpow (by norm_num : ((4 : ℝ) / 3) ≠ 0)]
     rw [mul_assoc, hzero, mul_zero, neg_zero, Real.rpow_zero]
-    have hle1 : (erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le).toOuterMeasure
+    have hle1 : (erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure
         {GH | HasCommonSubgraph GH.1 GH.2 (lcsThreshold n)} ≤ 1 :=
       (MeasureTheory.measure_mono (Set.subset_univ _)).trans
         (le_of_eq (by rw [PMF.toOuterMeasure_apply, Set.indicator_univ, PMF.tsum_coe]))
@@ -1021,7 +1001,7 @@ theorem lemma_4_2 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
         mul_le_mul hμle hprod_le (by positivity) (le_of_lt hμs_pos)
       linarith
     calc
-      ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le).toOuterMeasure _).toReal
+      ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure _).toReal
           ≤ 1 - δ := h1
       _ = (2 : ℝ) ^ (Real.logb 2 (1 - δ)) :=
           (Real.rpow_logb (by norm_num) (by norm_num) h1δ_pos).symm
@@ -1035,7 +1015,7 @@ theorem lemma_4_2 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
     set L : ℝ := Real.logb 2 (n : ℝ)
     have hL1 : 1 ≤ L := one_le_logb_two hn2
     have hL_pos : 0 < L := by linarith
-    have hub := prob_hasCommonSubgraph_le (n := n) (m := m) (k := k) p q hp_le hq_le
+    have hub := prob_hasCommonSubgraph_le (n := n) (m := m) (k := k) p q
     have hpre_nat : n.choose k * m.choose k * k.factorial ≤ n ^ (2 * k) := by
       have h1 : n.choose k ≤ n ^ k := choose_le_pow_self_cs n k
       have h2 : m.choose k * k.factorial ≤ m ^ k := choose_mul_factorial_le_pow m k
@@ -1136,7 +1116,7 @@ theorem lemma_4_2 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
         _ = (α / 8) * (n : ℝ) * L ^ ((4 : ℝ) / 3) := by rw [hssq]
     have hμ_le : μ ≤ α / 8 := min_le_left _ _
     calc
-      ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le).toOuterMeasure _).toReal
+      ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure _).toReal
           ≤ (n.choose k : ℝ) * (m.choose k : ℝ) * (k.factorial : ℝ) * s ^ (k.choose 2) := hub
       _ ≤ (2 : ℝ) ^ (4 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) *
             (2 : ℝ) ^ (-(α / 4 * (n : ℝ) * L ^ ((4 : ℝ) / 3))) :=
@@ -1197,57 +1177,41 @@ private lemma time_searchUpToM_le_pow {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k ≤
   have hkn : k ≤ n := le_trans hkm hmn
   have hsum := time_searchUpToM_le hkm hmn G H
   have hterm : ∀ l ∈ Finset.Icc 1 k,
-      17 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤ 17 * k ^ 2 * n ^ (2 * k) := by
-    intro l hl
-    rw [Finset.mem_Icc] at hl
+      27 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤ 27 * k ^ 2 * n ^ (2 * k) := by
+    intro l hl; rw [Finset.mem_Icc] at hl
     have h1 : n.choose l ≤ n ^ k :=
       (choose_le_pow_self_cs n l).trans (Nat.pow_le_pow_right (by omega) hl.2)
-    have h2 : m.choose l * l.factorial ≤ n ^ k :=
-      (choose_mul_factorial_le_pow m l).trans
-        ((Nat.pow_le_pow_left hmn l).trans (Nat.pow_le_pow_right (by omega) hl.2))
+    have h2 : m.choose l * l.factorial ≤ n ^ k := (choose_mul_factorial_le_pow m l).trans
+      ((Nat.pow_le_pow_left hmn l).trans (Nat.pow_le_pow_right (by omega) hl.2))
     have h3 : l ^ 2 ≤ k ^ 2 := Nat.pow_le_pow_left hl.2 2
-    calc
-      17 * n.choose l * m.choose l * l.factorial * l ^ 2
-          = 17 * l ^ 2 * (n.choose l * (m.choose l * l.factorial)) := by ring
-      _ ≤ 17 * k ^ 2 * (n ^ k * n ^ k) :=
-          Nat.mul_le_mul (Nat.mul_le_mul_left _ h3) (Nat.mul_le_mul h1 h2)
-      _ = 17 * k ^ 2 * n ^ (2 * k) := by rw [← pow_add]; ring
-  have hnat : (searchUpToM G H k).time ≤ 18 * k ^ 3 * n ^ (2 * k) := by
-    have hcard : (Finset.Icc 1 k).card = k := by simp
-    have h1 : ∑ l ∈ Finset.Icc 1 k, 17 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
-        17 * k ^ 3 * n ^ (2 * k) := by
-      calc
-        ∑ l ∈ Finset.Icc 1 k, 17 * n.choose l * m.choose l * l.factorial * l ^ 2
-            ≤ ∑ _l ∈ Finset.Icc 1 k, 17 * k ^ 2 * n ^ (2 * k) := Finset.sum_le_sum hterm
-        _ = k * (17 * k ^ 2 * n ^ (2 * k)) := by rw [Finset.sum_const, hcard, smul_eq_mul]
-        _ = 17 * k ^ 3 * n ^ (2 * k) := by ring
+    rw [show 27 * n.choose l * m.choose l * l.factorial * l ^ 2 =
+      27 * l ^ 2 * (n.choose l * (m.choose l * l.factorial)) by ring]
+    exact (Nat.mul_le_mul (Nat.mul_le_mul_left 27 h3) (Nat.mul_le_mul h1 h2)).trans_eq
+      (by rw [← pow_add]; ring_nf)
+  have hnat : (searchUpToM G H k).time ≤ 28 * k ^ 3 * n ^ (2 * k) := by
+    have h1 : ∑ l ∈ Finset.Icc 1 k, 27 * n.choose l * m.choose l * l.factorial * l ^ 2 ≤
+        27 * k ^ 3 * n ^ (2 * k) :=
+      (Finset.sum_le_sum hterm).trans (by
+        rw [Finset.sum_const, show (Finset.Icc 1 k).card = k by simp, smul_eq_mul]; ring_nf; rfl)
     have hpos : 1 ≤ k ^ 3 * n ^ (2 * k) :=
       Nat.mul_pos (Nat.one_le_pow _ _ (by omega)) (Nat.one_le_pow _ _ (by omega))
     linarith
-  have h18k3 : 18 * k ^ 3 ≤ n ^ (4 * k) := by
-    have h18 : 18 ≤ n ^ 5 := le_trans (by norm_num : 18 ≤ 2 ^ 5) (Nat.pow_le_pow_left hn2 5)
+  have h28k3 : 28 * k ^ 3 ≤ n ^ (4 * k) := by
+    have h28 : 28 ≤ n ^ 5 := le_trans (by norm_num : 28 ≤ 2 ^ 5) (Nat.pow_le_pow_left hn2 5)
     have hk3 : k ^ 3 ≤ n ^ 3 := Nat.pow_le_pow_left hkn 3
-    calc
-      18 * k ^ 3 ≤ n ^ 5 * n ^ 3 := Nat.mul_le_mul h18 hk3
-      _ = n ^ 8 := by rw [← pow_add]
-      _ ≤ n ^ (4 * k) := Nat.pow_le_pow_right (by omega) (by omega)
+    have h4k : n ^ 8 ≤ n ^ (4 * k) := Nat.pow_le_pow_right (by omega) (by omega)
+    exact (Nat.mul_le_mul h28 hk3).trans (by rw [← pow_add]; exact h4k)
   have htot_nat : (searchUpToM G H k).time ≤ n ^ (6 * k) := by
-    calc
-      (searchUpToM G H k).time ≤ 18 * k ^ 3 * n ^ (2 * k) := hnat
-      _ ≤ n ^ (4 * k) * n ^ (2 * k) := Nat.mul_le_mul_right _ h18k3
-      _ = n ^ (6 * k) := by rw [← pow_add]; congr 1; omega
+    have hpow : n ^ (4 * k) * n ^ (2 * k) = n ^ (6 * k) := by rw [← pow_add]; congr 1; omega
+    exact hnat.trans ((Nat.mul_le_mul_right _ h28k3).trans_eq hpow)
   have hR : ((searchUpToM G H k).time : ℝ) ≤ (n : ℝ) ^ (6 * k) := by exact_mod_cast htot_nat
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by
-    have : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
-    linarith
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hlog : (n : ℝ) ^ (6 * k) = (2 : ℝ) ^ (6 * (k : ℝ) * Real.logb 2 (n : ℝ)) := by
     have hnr : (n : ℝ) = (2 : ℝ) ^ (Real.logb 2 (n : ℝ)) :=
       (Real.rpow_logb (by norm_num) (by norm_num) hn_pos).symm
     conv_lhs => rw [hnr]
     rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
-    congr 1
-    push_cast
-    ring
+    congr 1; push_cast; ring
   linarith
 
 private lemma time_thresholdLCS_good {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m) (hmn : m ≤ n)
@@ -1257,23 +1221,15 @@ private lemma time_thresholdLCS_good {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m)
   have hnone : (findCommonSubgraphOfSizeM G H k).ret = none := by
     cases h : (findCommonSubgraphOfSizeM G H k).ret with
     | none => rfl
-    | some _ =>
-      have hsome : (findCommonSubgraphOfSizeM G H k).ret.isSome = true := by simp [h]
-      exact absurd ((findCommonSubgraphOfSizeM_isSome_iff G H k).mp hsome) hnot
+    | some _ => exact absurd ((findCommonSubgraphOfSizeM_isSome_iff G H k).mp (by simp [h])) hnot
   have htime_eq : (thresholdLCS k G H).time = (searchUpToM G H k).time := by
     have hnotle : ¬ m ≤ k := by omega
-    unfold thresholdLCS
-    rw [ite_eq_right hnotle]
-    simp only [TimeM.time_bind, hnone]
+    unfold thresholdLCS; rw [ite_eq_right hnotle]; simp only [TimeM.time_bind, hnone]
     have hk_eq : k = (k - 1) + 1 := by omega
-    conv_rhs => rw [hk_eq]
-    simp only [searchUpToM, TimeM.time_bind]
+    conv_rhs => rw [hk_eq]; simp only [searchUpToM, TimeM.time_bind]
     have hnone' : (findCommonSubgraphOfSizeM G H (k - 1 + 1)).ret = none := by
       simpa [← hk_eq] using hnone
-    rw [hnone']
-    simp only [TimeM.time_pure, add_zero]
-    rw [← hk_eq]
-    omega
+    rw [hnone', TimeM.time_pure, add_zero, ← hk_eq]; omega
   rw [htime_eq]
   exact time_searchUpToM_le_pow hk2 (le_of_lt hkm) hmn G H
 
@@ -1284,12 +1240,11 @@ private lemma time_thresholdLCS_worst {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m
   have hn2 : 2 ≤ n := le_trans hk2 (le_trans (le_of_lt hkm) hmn)
   have hm1 : 1 ≤ m := by omega
   have hnotle : ¬ m ≤ k := by omega
+  have hk_eq : k = (k - 1) + 1 := by omega
   have hfind_le : ((findCommonSubgraphOfSizeM G H k).time : ℝ) ≤
       (2 : ℝ) ^ (6 * (k : ℝ) * Real.logb 2 (n : ℝ)) := by
     have hstep : (findCommonSubgraphOfSizeM G H k).time ≤ (searchUpToM G H k).time := by
-      have hk_eq : k = (k - 1) + 1 := by omega
-      conv_rhs => rw [hk_eq]
-      simp only [searchUpToM, TimeM.time_bind]
+      conv_rhs => rw [hk_eq]; simp only [searchUpToM, TimeM.time_bind]
       cases (findCommonSubgraphOfSizeM G H (k - 1 + 1)).ret <;>
         simp only [TimeM.time_pure, add_zero, ← hk_eq] <;> omega
     exact le_trans (by exact_mod_cast hstep) (time_searchUpToM_le_pow hk2 (le_of_lt hkm) hmn G H)
@@ -1299,9 +1254,7 @@ private lemma time_thresholdLCS_worst {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m
   have hsub_le : ((searchUpToM G H (k - 1)).time : ℝ) ≤
       (2 : ℝ) ^ (6 * (k : ℝ) * Real.logb 2 (n : ℝ)) := by
     have hstep : (searchUpToM G H (k - 1)).time ≤ (searchUpToM G H k).time := by
-      have hk_eq : k = (k - 1) + 1 := by omega
-      conv_rhs => rw [hk_eq]
-      simp only [searchUpToM, TimeM.time_bind]
+      conv_rhs => rw [hk_eq]; simp only [searchUpToM, TimeM.time_bind]
       cases (findCommonSubgraphOfSizeM G H (k - 1 + 1)).ret <;>
         simp only [TimeM.time_pure, add_zero] <;> omega
     exact le_trans (by exact_mod_cast hstep) (time_searchUpToM_le_pow hk2 (le_of_lt hkm) hmn G H)
@@ -1311,13 +1264,11 @@ private lemma time_thresholdLCS_worst {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m
   have hsum_le : ((thresholdLCS k G H).time : ℝ) ≤
       (2 : ℝ) ^ (12 * (n : ℝ) * Real.logb 2 (n : ℝ)) +
         (2 : ℝ) ^ (12 * (n : ℝ) * Real.logb 2 (n : ℝ)) := by
-    unfold thresholdLCS
-    rw [ite_eq_right hnotle]
-    simp only [TimeM.time_bind]
-    have h6_le_12 : (2 : ℝ) ^ (6 * (k : ℝ) * Real.logb 2 (n : ℝ)) ≤
+    unfold thresholdLCS; rw [ite_eq_right hnotle]; simp only [TimeM.time_bind]
+    have h6 : (2 : ℝ) ^ (6 * (k : ℝ) * Real.logb 2 (n : ℝ)) ≤
         (2 : ℝ) ^ (12 * (n : ℝ) * Real.logb 2 (n : ℝ)) :=
       Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
-    have h9_le_12 : (2 : ℝ) ^ (9 * (m : ℝ) * Real.logb 2 (n : ℝ)) ≤
+    have h9 : (2 : ℝ) ^ (9 * (m : ℝ) * Real.logb 2 (n : ℝ)) ≤
         (2 : ℝ) ^ (12 * (n : ℝ) * Real.logb 2 (n : ℝ)) :=
       Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
     cases (findCommonSubgraphOfSizeM G H k).ret <;> push_cast <;> linarith
@@ -1330,155 +1281,208 @@ private lemma time_thresholdLCS_worst {n m k : ℕ} (hk2 : 2 ≤ k) (hkm : k < m
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   nlinarith
 
-/-- **Theorem 4.1** (`\label{th4}`, `main.tex:515-581`): Given two independent Erdős–Rényi random
-graphs $G(\mathrm{Fin}\, n, p)$ and $H(\mathrm{Fin}\, m, q)$ with constants $p, q \in (0, 1)$ and
-$m \le n$, the computable `TimeM ℕ` algorithm `thresholdLCS (lcsThreshold n)` finds a largest
-common induced subgraph of $G$ and $H$ in expected time $2^{O(n^{1/2} \log_2^{5/3} n)}$ for all
-$n \ge 2$ and $m \le n$. -/
-theorem theorem_4_1 {p q : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
+/-- Self-contained computable thresholded algorithm for Largest Common Induced Subgraph
+(Theorem 4.1, `main.tex:523-545`), computing the threshold via `lcsThresholdM` in `TimeM ℕ`. -/
+@[nospecialize]
+def thresholdLCSComp {n m : ℕ} (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
+    [DecidableRel G.Adj] [DecidableRel H.Adj] : TimeM ℕ (List (Fin n × Fin m)) := do
+  let k ← lcsThresholdM n
+  thresholdLCS k G H
+
+/-- Deterministic correctness of `thresholdLCSComp`. -/
+theorem thresholdLCSComp_correct {n m : ℕ} (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
+    [DecidableRel G.Adj] [DecidableRel H.Adj] :
+    IsLargestCommonSubgraph G H (thresholdLCSComp G H).ret :=
+  thresholdLCS_correct (lcsThresholdM n).ret G H
+
+private lemma two_rpow_add_le {a b x : ℝ} (ha : a ≤ (2 : ℝ) ^ x) (hb : b ≤ (2 : ℝ) ^ x) :
+    a + b ≤ (2 : ℝ) ^ (1 + x) := by
+  have htwo : (2 : ℝ) ^ x + (2 : ℝ) ^ x = (2 : ℝ) ^ (1 + x) := by
+    rw [← two_mul, Real.rpow_add (by norm_num), Real.rpow_one]
+  linarith
+
+/-- **Theorem 4.1** (`main.tex:515-581`): Given two independent Erdős–Rényi random graphs
+$G(\mathrm{Fin}\, n, p)$ and $H(\mathrm{Fin}\, m, q)$ with constants $p, q \in (0, 1)$ and
+$m \le n$, the computable `TimeM ℕ` algorithm `thresholdLCSComp` finds a largest common induced
+subgraph of $G$ and $H$ in expected time $2^{O(n^{1/2} \log_2^{5/3} n)}$ for all $n \ge 2$ and
+$m \le n$. -/
+theorem theorem_4_1 {p q : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1)
     (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
     (∀ (n m : ℕ) (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
       [DecidableRel G.Adj] [DecidableRel H.Adj],
-      IsLargestCommonSubgraph G H (thresholdLCS (lcsThreshold n) G H).ret) ∧
+      IsLargestCommonSubgraph G H (thresholdLCSComp G H).ret) ∧
     ∃ c > (0 : ℝ), ∀ (n m : ℕ), 2 ≤ n → m ≤ n →
-      expectedTimeProd (n := n) (m := m) p q
-        (by exact_mod_cast le_of_lt hp1) (by exact_mod_cast le_of_lt hq1)
-        (thresholdLCS (lcsThreshold n)) ≤
+      expectedTimeProd (n := n) (m := m) p q thresholdLCSComp ≤
         (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * (Real.logb 2 (n : ℝ)) ^ ((5 : ℝ) / 3)) := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
-  have hq_le : q ≤ 1 := by exact_mod_cast le_of_lt hq1
   obtain ⟨μ, hμ_pos, hlm4⟩ := lemma_4_2 hp0 hp1 hq0 hq1
-  set N₁ : ℕ := max 2 (Nat.ceil ((2 : ℝ) ^ ((13 / μ) ^ 3)))
-  have hN1_ge2 : 2 ≤ N₁ := le_max_left _ _
+  set N₁ : ℕ := max 2 (Nat.ceil ((2 : ℝ) ^ ((14 / μ) ^ 3)))
   have hN1_pos : (0 : ℝ) < (N₁ : ℝ) := by
-    have : (2 : ℝ) ≤ (N₁ : ℝ) := by exact_mod_cast hN1_ge2
-    linarith
-  set c : ℝ := max 18 (13 * (N₁ : ℝ) * Real.logb 2 (N₁ : ℝ))
-  have hc_pos : 0 < c := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
-  refine ⟨fun n _ G H _ _ ↦ thresholdLCS_correct (lcsThreshold n) G H, c, hc_pos, ?_⟩
+    have : 2 ≤ N₁ := le_max_left _ _; exact_mod_cast (by omega : 0 < N₁)
+  set c : ℝ := max 56 (14 * (N₁ : ℝ) * Real.logb 2 (N₁ : ℝ))
+  refine ⟨fun n _ G H _ _ ↦ thresholdLCSComp_correct G H, c,
+    lt_of_lt_of_le (by norm_num) (le_max_left _ _), ?_⟩
   intro n m hn2 hmn
-  set k := lcsThreshold n
-  have hk2 : 2 ≤ k := two_le_lcsThreshold hn2
+  set k := (lcsThresholdM n).ret
+  have hge_lcs : lcsThreshold n ≤ k := ceil_le_ret_lcsThresholdM hn2
+  have hk2 : 2 ≤ k := le_trans (two_le_lcsThreshold hn2) hge_lcs
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   set L : ℝ := Real.logb 2 (n : ℝ)
   have hL1 : 1 ≤ L := one_le_logb_two hn2
   have hL_pos : 0 < L := by linarith
-  have hbase_ge1 : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
-    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) := Real.one_le_rpow (by linarith) (by norm_num)
-    have h2 : (1 : ℝ) ≤ L ^ ((5 : ℝ) / 3) := Real.one_le_rpow hL1 (by norm_num)
-    nlinarith
-  have hkL : (k : ℝ) * L ≤ 2 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
-    have hk_le := lcsThreshold_le_two_mul hn2
+  have hbase_ge1 : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) :=
+    one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by linarith) (by norm_num))
+      (Real.one_le_rpow hL1 (by norm_num))
+  have hkL : (k : ℝ) * L ≤ 6 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
+    have hk_le := ret_lcsThresholdM_le_six_mul hn2
     have hLpow : L ^ ((2 : ℝ) / 3) * L = L ^ ((5 : ℝ) / 3) := by
-      calc
-        L ^ ((2 : ℝ) / 3) * L = L ^ ((2 : ℝ) / 3) * L ^ (1 : ℝ) := by rw [Real.rpow_one]
+      calc L ^ ((2 : ℝ) / 3) * L = L ^ ((2 : ℝ) / 3) * L ^ (1 : ℝ) := by rw [Real.rpow_one]
         _ = L ^ (((2 : ℝ) / 3) + 1) := (Real.rpow_add hL_pos _ _).symm
         _ = L ^ ((5 : ℝ) / 3) := by norm_num
-    calc
-      (k : ℝ) * L ≤ (2 * ((n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((2 : ℝ) / 3))) * L :=
-        mul_le_mul_of_nonneg_right hk_le (le_of_lt hL_pos)
-      _ = 2 * (n : ℝ) ^ ((1 : ℝ) / 2) * (L ^ ((2 : ℝ) / 3) * L) := by ring
-      _ = 2 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by rw [hLpow]
+    calc (k : ℝ) * L ≤ (6 * ((n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((2 : ℝ) / 3))) * L :=
+          mul_le_mul_of_nonneg_right hk_le (le_of_lt hL_pos)
+      _ = 6 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
+          rw [mul_assoc, mul_assoc, hLpow]; ring
+  have hthr_time : ((lcsThresholdM n).time : ℝ) ≤ (2 : ℝ) ^ (5 * L) :=
+    time_lcsThresholdM_le_rpow5L hn2
+  have hL_le_base : L ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
+    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ ((1 : ℝ) / 2) := Real.one_le_rpow (by linarith) (by norm_num)
+    have h2 : L ≤ L ^ ((5 : ℝ) / 3) := by
+      calc L = L ^ (1 : ℝ) := (Real.rpow_one L).symm
+        _ ≤ L ^ ((5 : ℝ) / 3) := Real.rpow_le_rpow_of_exponent_le hL1 (by norm_num)
+    nlinarith
+  have hc56 : (56 : ℝ) ≤ c := le_max_left _ _
+  have hcomp_worst : ∀ (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
+      [DecidableRel G.Adj] [DecidableRel H.Adj], k < m →
+      ((thresholdLCSComp G H).time : ℝ) ≤ (2 : ℝ) ^ (14 * (n : ℝ) * L) := by
+    intro G H _ _ hkm
+    have htime : ((thresholdLCSComp G H).time : ℝ) =
+        ((lcsThresholdM n).time : ℝ) + ((thresholdLCS k G H).time : ℝ) := by
+      simp [thresholdLCSComp, k]
+    have h5L13 : ((lcsThresholdM n).time : ℝ) ≤ (2 : ℝ) ^ (13 * (n : ℝ) * L) :=
+      hthr_time.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
+    have hsum := two_rpow_add_le h5L13 (time_thresholdLCS_worst hk2 hkm hmn G H)
+    have hle14 : (2 : ℝ) ^ (1 + 13 * (n : ℝ) * L) ≤ (2 : ℝ) ^ (14 * (n : ℝ) * L) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+    linarith only [htime, hsum, hle14]
   by_cases hm0 : m = 0
   · subst hm0
-    refine expectedTimeProd_le_const p q hp_le hq_le _ _ fun G H _ _ ↦ ?_
-    have ht1 : (thresholdLCS k G H).time = 1 := by
-      simp [thresholdLCS, bruteForceLCS, searchUpToM]
-    rw [ht1, Nat.cast_one]
-    exact Real.one_le_rpow (by norm_num) (by positivity)
+    refine expectedTimeProd_le_const p q _ _ fun G H _ _ ↦ ?_
+    have ht : ((thresholdLCSComp G H).time : ℝ) = ((lcsThresholdM n).time : ℝ) + 1 := by
+      simp [thresholdLCSComp, thresholdLCS, bruteForceLCS, searchUpToM]
+    have h5L := hthr_time.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith) :
+      (2 : ℝ) ^ (5 * L) ≤ (2 : ℝ) ^ (36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)))
+    have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ (36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+      Real.one_le_rpow (by norm_num) (by positivity)
+    have hsum := two_rpow_add_le h5L h1
+    have hfin : (2 : ℝ) ^ (1 + 36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) ≤
+        (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+    linarith only [ht, hsum, hfin]
   have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm0
   by_cases hmk : m ≤ k
-  · refine expectedTimeProd_le_const p q hp_le hq_le _ _ fun G H _ _ ↦ ?_
+  · refine expectedTimeProd_le_const p q _ _ fun G H _ _ ↦ ?_
     have hbf_eq : thresholdLCS k G H = bruteForceLCS G H := by
       unfold thresholdLCS; rw [ite_eq_left hmk]
-    rw [hbf_eq]
+    have htime : ((thresholdLCSComp G H).time : ℝ) =
+        ((lcsThresholdM n).time : ℝ) + ((bruteForceLCS G H).time : ℝ) := by
+      simp only [thresholdLCSComp, TimeM.time_bind, Nat.cast_add]
+      rw [show thresholdLCS (lcsThresholdM n).ret G H = bruteForceLCS G H from hbf_eq]
     have hcast : ((bruteForceLCS G H).time : ℝ) ≤ (2 : ℝ) ^ (9 * (m : ℝ) * L) :=
       le_trans (by exact_mod_cast time_bruteForceLCS_le hm1 hmn G H)
         (bruteForce_poly_le_rpow hn2 hm1 hmn)
-    refine hcast.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
     have hmkR : (m : ℝ) ≤ (k : ℝ) := by exact_mod_cast hmk
-    have hc18 : (18 : ℝ) ≤ c := le_max_left _ _
-    have h9 : 9 * (m : ℝ) * L ≤ 18 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by nlinarith
-    have h18c : 18 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) ≤
-        c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by
-      have hpos : 0 ≤ (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3) := by positivity
-      nlinarith
-    linarith
+    have h9_le : ((bruteForceLCS G H).time : ℝ) ≤
+        (2 : ℝ) ^ (54 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+      hcast.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
+    have h5_le : ((lcsThresholdM n).time : ℝ) ≤
+        (2 : ℝ) ^ (54 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+      hthr_time.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
+    have hsum := two_rpow_add_le h5_le h9_le
+    have hfin : (2 : ℝ) ^ (1 + 54 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) ≤
+        (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+      Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+    linarith only [htime, hsum, hfin]
   have hkm : k < m := Nat.lt_of_not_le hmk
   by_cases hsmall : n < N₁
-  · refine expectedTimeProd_le_const p q hp_le hq_le _ _ fun G H _ _ ↦ ?_
-    have hw := time_thresholdLCS_worst hk2 hkm hmn G H
-    refine hw.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
+  · refine expectedTimeProd_le_const p q _ _ fun G H _ _ ↦ ?_
+    refine (hcomp_worst G H hkm).trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
     have hnN : (n : ℝ) ≤ (N₁ : ℝ) := by exact_mod_cast le_of_lt hsmall
     have hLN : L ≤ Real.logb 2 (N₁ : ℝ) :=
       Real.logb_le_logb_of_le (by norm_num) (by linarith) hnN
-    have h13 : 13 * (n : ℝ) * L ≤ 13 * (N₁ : ℝ) * Real.logb 2 (N₁ : ℝ) := by
-      have hL0 : 0 ≤ L := le_of_lt hL_pos
-      have hN0 : 0 ≤ (N₁ : ℝ) := le_of_lt hN1_pos
-      nlinarith
-    have hcN : 13 * (N₁ : ℝ) * Real.logb 2 (N₁ : ℝ) ≤ c := le_max_right _ _
+    have hcN : 14 * (N₁ : ℝ) * Real.logb 2 (N₁ : ℝ) ≤ c := le_max_right _ _
+    have hL0 : 0 ≤ L := le_of_lt hL_pos
+    have hN0 : 0 ≤ (N₁ : ℝ) := le_of_lt hN1_pos
     nlinarith
   · push Not at hsmall
     let bad : Set (SimpleGraph (Fin n) × SimpleGraph (Fin m)) :=
       {GH | HasCommonSubgraph GH.1 GH.2 k}
-    have hadd := expectedTimeProd_le_add_mul_prob p q hp_le hq_le (thresholdLCS k) bad
-      (A := (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)))
-      (B := (2 : ℝ) ^ (13 * (n : ℝ) * L))
+    have hadd := expectedTimeProd_le_add_mul_prob p q thresholdLCSComp bad
+      (A := (2 : ℝ) ^ (37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)))
+      (B := (2 : ℝ) ^ (14 * (n : ℝ) * L))
       (by positivity)
-      (fun G H _ _ hnot ↦ (time_thresholdLCS_good hk2 hkm hmn G H hnot).trans
-        (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)))
-      (fun G H _ _ ↦ time_thresholdLCS_worst hk2 hkm hmn G H)
-    have hprob := hlm4 n m hmn
-    have hexp_nonpos : 13 * (n : ℝ) * L - μ * (n : ℝ) * L ^ ((4 : ℝ) / 3) ≤ 0 := by
-      have hceil : Nat.ceil ((2 : ℝ) ^ ((13 / μ) ^ 3)) ≤ n := le_trans (le_max_right _ _) hsmall
-      have hn_ge : (2 : ℝ) ^ ((13 / μ) ^ 3) ≤ (n : ℝ) :=
-        le_trans (Nat.le_ceil _) (by exact_mod_cast hceil)
-      have hL_ge : (13 / μ) ^ 3 ≤ L := by
+      (fun G H _ _ hnot ↦ by
+        have hg : ((thresholdLCS k G H).time : ℝ) ≤
+            (2 : ℝ) ^ (36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+          (time_thresholdLCS_good hk2 hkm hmn G H hnot).trans
+            (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
+        have h5L : ((lcsThresholdM n).time : ℝ) ≤
+            (2 : ℝ) ^ (36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+          hthr_time.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
+        have htime : ((thresholdLCSComp G H).time : ℝ) =
+            ((lcsThresholdM n).time : ℝ) + ((thresholdLCS k G H).time : ℝ) := by
+          simp [thresholdLCSComp, k]
+        have hsum := two_rpow_add_le h5L hg
+        have hle37 : (2 : ℝ) ^ (1 + 36 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) ≤
+            (2 : ℝ) ^ (37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
+        linarith only [htime, hsum, hle37])
+      (fun G H _ _ ↦ hcomp_worst G H hkm)
+    let μp := erdosRenyiProdPMF (Fin n) (Fin m) p q
+    have hsub : bad ⊆ {GH : SimpleGraph (Fin n) × SimpleGraph (Fin m) |
+        HasCommonSubgraph GH.1 GH.2 (lcsThreshold n)} :=
+      fun _ hGH ↦ hGH.of_le hge_lcs
+    have hprob : (μp.toOuterMeasure bad).toReal ≤
+        (2 : ℝ) ^ (-(μ * (n : ℝ) * L ^ ((4 : ℝ) / 3))) :=
+      (ENNReal.toReal_mono (toOuterMeasure_ne_top _ _)
+        (MeasureTheory.measure_mono (μ := μp.toOuterMeasure) hsub)).trans (hlm4 n m hmn)
+    have hexp_nonpos : 14 * (n : ℝ) * L - μ * (n : ℝ) * L ^ ((4 : ℝ) / 3) ≤ 0 := by
+      have hn_ge : (2 : ℝ) ^ ((14 / μ) ^ 3) ≤ (n : ℝ) :=
+        le_trans (Nat.le_ceil _) (by exact_mod_cast le_trans (le_max_right _ _) hsmall)
+      have hL_ge : (14 / μ) ^ 3 ≤ L := by
         have h := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hn_ge
         rwa [Real.logb_rpow (by norm_num) (by norm_num)] at h
-      have hL13 : 13 / μ ≤ L ^ ((1 : ℝ) / 3) := by
+      have hL14 : 14 / μ ≤ L ^ ((1 : ℝ) / 3) := by
         have hpow := Real.rpow_le_rpow (by positivity) hL_ge (by norm_num : (0 : ℝ) ≤ 1 / 3)
-        have hlhs : ((13 / μ) ^ 3) ^ ((1 : ℝ) / 3) = 13 / μ := by
+        have hlhs : ((14 / μ) ^ 3) ^ ((1 : ℝ) / 3) = 14 / μ := by
           rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]; norm_num
         linarith
-      have h13_le : 13 ≤ μ * L ^ ((1 : ℝ) / 3) := by
-        have := (div_le_iff₀ hμ_pos).mp hL13
-        linarith
+      have h14_le : 14 ≤ μ * L ^ ((1 : ℝ) / 3) := by
+        rw [mul_comm]; exact (div_le_iff₀ hμ_pos).mp hL14
       have hLsplit : L ^ ((4 : ℝ) / 3) = L * L ^ ((1 : ℝ) / 3) := by
-        calc
-          L ^ ((4 : ℝ) / 3) = L ^ ((1 : ℝ) + (1 : ℝ) / 3) := by norm_num
+        calc L ^ ((4 : ℝ) / 3) = L ^ ((1 : ℝ) + (1 : ℝ) / 3) := by norm_num
           _ = L ^ (1 : ℝ) * L ^ ((1 : ℝ) / 3) := Real.rpow_add hL_pos 1 _
           _ = L * L ^ ((1 : ℝ) / 3) := by rw [Real.rpow_one]
       rw [hLsplit]
       have hnL_pos : 0 ≤ (n : ℝ) * L := by positivity
       nlinarith
-    have hsecond : (2 : ℝ) ^ (13 * (n : ℝ) * L) *
-        ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le).toOuterMeasure bad).toReal ≤ 1 := by
-      calc
-        (2 : ℝ) ^ (13 * (n : ℝ) * L) *
-            ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp_le hq_le).toOuterMeasure bad).toReal
-            ≤ (2 : ℝ) ^ (13 * (n : ℝ) * L) * (2 : ℝ) ^ (-(μ * (n : ℝ) * L ^ ((4 : ℝ) / 3))) :=
+    have hsecond : (2 : ℝ) ^ (14 * (n : ℝ) * L) * (μp.toOuterMeasure bad).toReal ≤ 1 := by
+      calc (2 : ℝ) ^ (14 * (n : ℝ) * L) * (μp.toOuterMeasure bad).toReal
+            ≤ (2 : ℝ) ^ (14 * (n : ℝ) * L) * (2 : ℝ) ^ (-(μ * (n : ℝ) * L ^ ((4 : ℝ) / 3))) :=
               mul_le_mul_of_nonneg_left hprob (by positivity)
-        _ = (2 : ℝ) ^ (13 * (n : ℝ) * L - μ * (n : ℝ) * L ^ ((4 : ℝ) / 3)) := by
+        _ = (2 : ℝ) ^ (14 * (n : ℝ) * L - μ * (n : ℝ) * L ^ ((4 : ℝ) / 3)) := by
               rw [← Real.rpow_add (by norm_num), sub_eq_add_neg]
         _ ≤ (2 : ℝ) ^ (0 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_nonpos
         _ = 1 := Real.rpow_zero 2
-    have hone_le : (1 : ℝ) ≤ (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+    have hone_le : (1 : ℝ) ≤ (2 : ℝ) ^ (37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
       Real.one_le_rpow (by norm_num) (by positivity)
-    have hsum : (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) + 1 ≤
-        (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) := by
-      have htwo : (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) +
-          (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) =
-          (2 : ℝ) ^ (1 + 12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) := by
-        rw [← two_mul, Real.rpow_add (by norm_num), Real.rpow_one]
-      have hc18 : (18 : ℝ) ≤ c := le_max_left _ _
-      calc
-        (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) + 1
-            ≤ (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) +
-              (2 : ℝ) ^ (12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) := by linarith
-        _ = (2 : ℝ) ^ (1 + 12 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) := htwo
-        _ ≤ (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith)
-    linarith
+    calc expectedTimeProd (n := n) (m := m) p q thresholdLCSComp
+          ≤ (2 : ℝ) ^ (37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) +
+              (2 : ℝ) ^ (14 * (n : ℝ) * L) * (μp.toOuterMeasure bad).toReal := hadd
+      _ ≤ (2 : ℝ) ^ (37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) + 1 :=
+            add_le_add le_rfl hsecond
+      _ ≤ (2 : ℝ) ^ (1 + 37 * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+            two_rpow_add_le le_rfl hone_le
+      _ ≤ (2 : ℝ) ^ (c * (n : ℝ) ^ ((1 : ℝ) / 2) * L ^ ((5 : ℝ) / 3)) :=
+            Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith only [hc56, hbase_ge1])
 
 end Papers.arxiv_1308_1556

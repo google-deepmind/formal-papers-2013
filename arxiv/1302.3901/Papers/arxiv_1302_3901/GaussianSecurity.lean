@@ -73,12 +73,14 @@ open scoped NNReal ENNReal ProbabilityTheory
 
 /-- Zero-mean Gaussian law `N(0, 4 k T_eff R Δf)` of the Johnson voltage noise across bandwidth
 `Δf` for resistor `R` at effective temperature `T_eff` (Eq. (1), `paper.md:52`). -/
-@[expose] noncomputable def kljnNoiseLaw (k T_eff Δf R : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kljnNoiseLaw
+    (k T_eff Δf R : ℝ) : Measure ℝ :=
   gaussianReal 0 (johnsonVoltageVariance k T_eff R Δf).toNNReal
 
 /-- Continuous linear map `(uA, uB) ↦ (U_c, I_c)` realizing Kirchhoff's Loop Law on `ℝ × ℝ`
 (Eqs. (10)–(11), `paper.md:144–145`). -/
-@[expose] noncomputable def kirchhoffChannelMap (R_A R_B : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kirchhoffChannelMap
+    (R_A R_B : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   ContinuousLinearMap.prod
     ((R_B / (R_A + R_B)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
       (R_A / (R_A + R_B)) • ContinuousLinearMap.snd ℝ ℝ ℝ)
@@ -87,7 +89,8 @@ open scoped NNReal ENNReal ProbabilityTheory
 
 /-- Canonical joint probability distribution of `(U_c, I_c)` on `ℝ × ℝ` produced by independent
 Johnson voltage noise generators across resistors `R_A` and `R_B`. -/
-@[expose] noncomputable def kljnChannelLaw (k T_eff Δf R_A R_B : ℝ) : Measure (ℝ × ℝ) :=
+@[expose, nolint defsWithUnderscore] noncomputable def kljnChannelLaw
+    (k T_eff Δf R_A R_B : ℝ) : Measure (ℝ × ℝ) :=
   ((kljnNoiseLaw k T_eff Δf R_A).prod (kljnNoiseLaw k T_eff Δf R_B)).map
     (kirchhoffChannelMap R_A R_B)
 

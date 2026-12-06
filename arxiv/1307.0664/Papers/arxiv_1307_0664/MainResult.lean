@@ -67,8 +67,7 @@ In `arXiv:1307.0664v1` (Section 3, Theorem 3.1, lines 443–485):
    $\varepsilon_1, \varepsilon_2 \ge 0$ at line 443, omitting the existential quantifier
    $\exists a \in \mathbb{R}$ at line 471, and writing $\varepsilon_n$ for $\varepsilon_1$ at line
    475; cf. lines 802–803) are resolved in `exists_modifiedEntropy_approx_of_pos` and
-   `stability_modifiedEntropyOneDim`. See `Papers/arxiv_1307_0664/README.md`
-   (`## Formalization Notes`).
+   `stability_modifiedEntropyOneDim`. See `README.md ## Formalization Notes`.
 -/
 
 public section
@@ -649,10 +648,11 @@ theorem exists_modifiedEntropy_approx_of_neg_apply_one {α ε₁ ε₂ : ℝ} (h
         ftilde x y z - φ₁ (x + y + z) by dsimp [ftilde]; ring]
     linarith [hbound, hε₂]
 
-/-- Negative-degree ($\alpha < 0$) stability of the one-dimensional modified entropy equation: if
-$f : \mathbb{R}^3 \to \mathbb{R}$ satisfies `IsApproxModifiedEntropyOneDim α ε₁ f` on
-$\mathbb{R}_{++}^3$ and `IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then there
-exist $a \in \mathbb{R}$ and $\varphi_1 : \mathbb{R} \to \mathbb{R}$ such that
+/-- Negative-degree ($\alpha < 0$) branch of Theorem 3.1 (`main.tex:442-462`, `arXiv:1307.0664v1`,
+Eqs. (3.1)–(3.2)): if $f : \mathbb{R}^3 \to \mathbb{R}$ satisfies
+`IsApproxModifiedEntropyOneDim α ε₁ f` on $\mathbb{R}_{++}^3$ and
+`IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then there exist $a \in \mathbb{R}$
+and $\varphi_1 : \mathbb{R} \to \mathbb{R}$ such that
 $$|f(x, y, z) - (a x^\alpha + a y^\alpha + a z^\alpha + \varphi_1(x + y + z))|
   \le 2 \varepsilon_1 + 3 \varepsilon_2$$
 for all $x, y, z > 0$. -/
@@ -666,10 +666,11 @@ theorem exists_modifiedEntropy_approx_of_neg {α ε₁ ε₂ : ℝ} (hα : α < 
   obtain ⟨a, φ₁, -, hbound⟩ := exists_modifiedEntropy_approx_of_neg_apply_one hα hε₂ hf_eq hf_sym
   exact ⟨a, φ₁, hbound⟩
 
-/-- Zero-degree ($\alpha = 0$) stability of the one-dimensional modified entropy equation: if
-$f : \mathbb{R}^3 \to \mathbb{R}$ satisfies `IsApproxModifiedEntropyOneDim 0 ε₁ f` on
-$\mathbb{R}_{++}^3$ and `IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then there
-exists $\varphi_2 : \mathbb{R} \to \mathbb{R}$ such that
+/-- Zero-degree ($\alpha = 0$) branch of Theorem 3.1 (`main.tex:442-454`, `main.tex:464-469`,
+`arXiv:1307.0664v1`, Eqs. (3.1)–(3.2)): if $f : \mathbb{R}^3 \to \mathbb{R}$ satisfies
+`IsApproxModifiedEntropyOneDim 0 ε₁ f` on $\mathbb{R}_{++}^3$ and
+`IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then there exists
+$\varphi_2 : \mathbb{R} \to \mathbb{R}$ such that
 $$|f(x, y, z) - \varphi_2(x + y + z)| \le 191 \varepsilon_1 + 1263 \varepsilon_2$$
 for all $x, y, z > 0$. -/
 theorem exists_modifiedEntropy_approx_of_zero {ε₁ ε₂ : ℝ}
@@ -844,12 +845,12 @@ private lemma exists_cube_slice_approx {n : ℕ} {η₁ ε₂ : ℝ} (hε₂ : 0
   rw [show ψ (x + y + z) = ψ s from rfl, hψs, abs_le]
   constructor <;> linarith
 
-/-- Positive-degree ($0 < \alpha \neq 1$) stability of the one-dimensional modified entropy
-equation on bounded cubes $(0, n]^3$ ($n \ge 1$): if $f : \mathbb{R}^3 \to \mathbb{R}$ satisfies
-`IsApproxModifiedEntropyOneDim α ε₁ f` on $\mathbb{R}_{++}^3$ and
-`IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then there exist a uniform constant
-$a \in \mathbb{R}$ and, for every positive integer $n \ge 1$, a function
-$\psi_n : \mathbb{R} \to \mathbb{R}$ such that
+/-- Positive-degree ($0 < \alpha \neq 1$) branch of Theorem 3.1 (`main.tex:442-454`,
+`main.tex:471-484`, `arXiv:1307.0664v1`, Eqs. (3.1)–(3.2)) on bounded cubes $(0, n]^3$
+($n \ge 1$): if $f : \mathbb{R}^3 \to \mathbb{R}$ satisfies `IsApproxModifiedEntropyOneDim α ε₁ f`
+on $\mathbb{R}_{++}^3$ and `IsApproxSymmetricTernaryOnNonneg ε₂ f` on $\mathbb{R}_+^3$, then
+there exist a uniform constant $a \in \mathbb{R}$ and, for every positive integer $n \ge 1$, a
+function $\psi_n : \mathbb{R} \to \mathbb{R}$ such that
 $$|f(x, y, z) - (a x^\alpha + a y^\alpha + a z^\alpha + \psi_n(x + y + z))|
   \le c_n(\alpha) \varepsilon_1 + d_n(\alpha) \varepsilon_2$$
 for all $x, y, z \in (0, n]$. -/
@@ -945,7 +946,8 @@ theorem exists_modifiedEntropy_approx_of_pos {α ε₁ ε₂ : ℝ} (hα : 0 < �
       ftilde x y z - ψ (x + y + z) by dsimp [ftilde]; ring]
   exact (hψ x hx y hy z hz).trans hcoef_bound
 
-/-- Combined main stability theorem for the one-dimensional modified entropy equation across all
+/-- Main stability theorem for the one-dimensional modified entropy equation (Theorem 3.1,
+`main.tex:442-485`, `arXiv:1307.0664v1`, Eqs. (3.1)–(3.2)) across all
 $\alpha \in \mathbb{R} \setminus \{1\}$:
 - if $\alpha < 0$, $f$ is globally approximated on $\mathbb{R}_{++}^3$ within
   $2\varepsilon_1 + 3\varepsilon_2$ by $(x, y, z) \mapsto a x^\alpha + a y^\alpha + a z^\alpha +

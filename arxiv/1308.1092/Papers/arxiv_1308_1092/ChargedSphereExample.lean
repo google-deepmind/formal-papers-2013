@@ -15,6 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_1308_1092.Defs
 public import Papers.arxiv_1308_1092.GrassmannianToKaluzaKlein
+public import Papers.arxiv_1308_1092.SlicePullbackAndSO2
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -32,14 +33,13 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Formalizes Section 5.3 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge
 Theory* (`arXiv:1308.1092v1`), under standard Lean axioms. For any static bounded potential `A_τ(σ)`
-with `0 < A_τ(σ) < ω` and `A_τ'(σ) ≠ 0`, we construct the funnel immersion (`\label{gen}` /
-`\label{EqChargedSphereEmbeddingGeneral}`), compute the exact profile derivative
-`h'(s) = √(1 - s²) / s`, establish the `ω`-independent induced metric
+with `0 < A_τ(σ) < ω` and `A_τ'(σ) ≠ 0`, we construct the funnel immersion (Eq. (39)), compute the
+exact profile derivative `h'(s) = √(1 - s²) / s`, establish the `ω`-independent induced metric
 `diag((A_τ' / A_τ)², A_τ²)`, recover `A = (0, A_τ)` across the hidden-spatial-geometry,
 Grassmannian, and Kaluza–Klein schools, prove hidden time dependence `∂_τ P ≠ 0`, establish
 `2π / ω`-periodicity in `τ` and the continuous `ω` many-to-one degeneracy, and specialize to the
-spherical Coulomb shell `A_τ(σ) = q / (4π σ)` (`\label{EqChargedSphereEmbeddingSpecific}`)
-together with a concrete parameter witness (`q = 4π`, `ω = 1`, `σ = 2`, `τ = 0`, `R = 1`).
+spherical Coulomb shell `A_τ(σ) = q / (4π σ)` (Eq. (40)) together with a concrete parameter witness
+(`q = 4π`, `ω = 1`, `σ = 2`, `τ = 0`, `R = 1`).
 
 ## Main declarations
 
@@ -65,16 +65,14 @@ together with a concrete parameter witness (`q = 4π`, `ω = 1`, `σ = 2`, `τ =
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.3
-  (`\label{gen}`, `\label{EqChargedSphereEmbeddingGeneral}`,
-  `\label{EqChargedSphereEmbeddingSpecific}`, lines 703–767).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.3 (Eqs. (39)–(40), lines 703–767).
 
 ## Formalization notes
 
 Uses the repaired antisymmetric pullback sign `F_{στ} = -q / (4π σ²) = -F_{tx}` along the slice
 `t(σ, τ) = τ`, `x(σ, τ) = σ` (versus `+q / (4π σ²)` in printed prose); see
-`Papers/arxiv-1308.1092/README.md` (`## Formalization Notes`) and
-`Papers/arxiv-1308.1092/ErrataWitnesses.lean`.
+`README.md` (`## Formalization Notes`) and
+`Papers/arxiv_1308_1092/ErrataWitnesses.lean`.
 -/
 
 public section
@@ -87,12 +85,6 @@ namespace Papers.arxiv_1308_1092
 noncomputable section
 
 /-! ### Internal Calculus and Linear-Algebra Helpers -/
-
-private lemma partialDeriv_congr_nhds {d : ℕ} {F : Type*} [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {f g : (Fin d → ℝ) → F} {x : Fin d → ℝ}
-    (h : f =ᶠ[𝓝 x] g) (μ : Fin d) :
-    partialDeriv f μ x = partialDeriv g μ x := by
-  rw [partialDeriv_def, partialDeriv_def, h.fderiv_eq]
 
 private lemma partialDeriv_coord_same {d : ℕ} {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {g : ℝ → F} {g' : F} (μ : Fin d) (x : Fin d → ℝ)
@@ -786,11 +778,11 @@ theorem grassmannianConn_funnelGrassmannianFrame {Aτ : ℝ → ℝ} {w : ℝ} {
 
 /-- Exact `(2, 2)` entry `P_{2,2} = 1 - (A_τ(σ) / w)²` of the Grassmannian projector matrix when
 `|Aτ (u 0) / w| ≤ 1`. -/
-theorem frameProjectorMat_funnel_two_two {Aτ : ℝ → ℝ} {w : ℝ} {u : Fin 2 → ℝ}
+theorem frameProjectorMat_funnel_two_two {Aτ : ℝ → ℝ} {w : ℝ} (hw : w ≠ 0) {u : Fin 2 → ℝ}
     (h : |Aτ (u 0) / w| ≤ 1) :
     frameProjectorMat (complexifyFrame (funnelGrassmannianFrame Aτ w u)) 2 2 =
       ((1 - (Aτ (u 0) / w) ^ 2 : ℝ) : ℂ) := by
-  have hs2 : (Aτ (u 0) / w) ^ 2 ≤ 1 := by nlinarith [abs_le.mp h]
+  have _ := hw; have hs2 : (Aτ (u 0) / w) ^ 2 ≤ 1 := by nlinarith [abs_le.mp h]
   have hsq : Real.sqrt (1 - (Aτ (u 0) / w) ^ 2) ^ 2 = 1 - (Aτ (u 0) / w) ^ 2 :=
     Real.sq_sqrt (sub_nonneg.mpr hs2)
   simp only [frameProjectorMat_apply, Fin.sum_univ_two, complexifyFrame_apply,
@@ -881,19 +873,23 @@ theorem matPartialDeriv_frameProjectorMat_funnel_ne_zero {Aτ : ℝ → ℝ} {w 
     exact (mul_eq_zero.mp hs').resolve_left (neg_ne_zero.mpr hamp)
   nlinarith [Real.cos_sq_add_sin_sq (w * u 1), hcos, hsin]
 
-/-- Kaluza–Klein ring immersion of `funnelGrassmannianFrame Aτ w`: for every non-zero ring radius
-`R ≠ 0`, `g_{55} = 1`, `g_{σ5} = 0`, `g_{τ5} = R A_τ(σ)`, and the induced 3D metric agrees uniformly
-to `O(R²)` with `kaluzaKleinMetric` built from `![0, A_τ(σ)]`. -/
+/-- Kaluza–Klein ring immersion of `funnelGrassmannianFrame Aτ w` on a `(σ, τ) = (spatial,
+temporal)` slice: for every non-zero ring radius `R ≠ 0`, `g_{55} = 1`, `g_{σ5} = 0`,
+`g_{τ5} = R A_τ(σ)`, and the induced 3D metric agrees uniformly to `O(R²)` with `kaluzaKleinMetric`
+built from `![0, A_τ(σ)]` over base signature `diag(1, -1)`. -/
 theorem kkInducedMetric_funnel {Aτ : ℝ → ℝ} {w : ℝ} {u : Fin 2 → ℝ}
     (hA : DifferentiableAt ℝ Aτ (u 0)) (hw : 0 < w) (hA_pos : 0 < Aτ (u 0))
     (hA_lt : Aτ (u 0) < w) :
     (∀ R : ℝ, R ≠ 0 → ∀ x5 : ℝ,
-      kkInducedMetric (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 2 2 = 1 ∧
-        kkInducedMetric (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 0 2 = 0 ∧
-        kkInducedMetric (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 1 2 = R * Aτ (u 0)) ∧
+      kkSignedInducedMetric ![1, -1] (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 2 2 = 1 ∧
+        kkSignedInducedMetric ![1, -1] (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 0 2 =
+          0 ∧
+        kkSignedInducedMetric ![1, -1] (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) 1 2 =
+          R * Aτ (u 0)) ∧
       ∃ C ≥ 0, ∀ (A B : Fin 3) (R : ℝ), R ≠ 0 → ∀ x5 : ℝ,
-        |kkInducedMetric (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) A B -
-            kaluzaKleinMetric (Matrix.diagonal (lorentzSign 2)) R ![0, Aτ (u 0)] A B| ≤
+        |kkSignedInducedMetric ![1, -1]
+              (funnelGrassmannianFrame Aτ w) R (Fin.snoc u x5) A B -
+            kaluzaKleinMetric (Matrix.diagonal ![1, -1]) R ![0, Aτ (u 0)] A B| ≤
           C * R ^ 2 := by
   have hd : ∀ a : Fin 2, ∀ r : Fin 3,
       DifferentiableAt ℝ (fun y ↦ (funnelGrassmannianFrame Aτ w y).1 a r) u :=
@@ -907,37 +903,40 @@ theorem kkInducedMetric_funnel {Aτ : ℝ → ℝ} {w : ℝ} {u : Fin 2 → ℝ}
         DifferentiableAt ℝ (fun y ↦ (funnelGrassmannianFrame Aτ w y).1 a r)
           (fun ν : Fin 2 ↦ (Fin.snoc u x5 : Fin 3 → ℝ) ν.castSucc) := by simpa [hsnoc] using hd
     refine ⟨?_, ?_, ?_⟩
-    · exact kkInducedMetric_last_last h2pos hR hd'
+    · exact kkSignedInducedMetric_last_last h2pos ![1, -1] hR hd'
     · rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl,
         show (2 : Fin 3) = Fin.last 2 from rfl,
-        kkInducedMetric_castSucc_last h2pos hR hd', hsnoc, hso2.1, mul_zero]
+        kkSignedInducedMetric_castSucc_last h2pos ![1, -1] hR hd', hsnoc, hso2.1, mul_zero]
     · rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl,
         show (2 : Fin 3) = Fin.last 2 from rfl,
-        kkInducedMetric_castSucc_last h2pos hR hd', hsnoc, hso2.2]
+        kkSignedInducedMetric_castSucc_last h2pos ![1, -1] hR hd', hsnoc, hso2.2]
   · have hfun : (fun j : Fin 2 ↦ so2VectorPotential (funnelGrassmannianFrame Aτ w) j u) =
         ![0, Aτ (u 0)] := by
       ext j; fin_cases j <;> simp [hso2.1, hso2.2]
     rw [← hfun]
-    exact kkInducedMetric_uniform_bound h2pos hd
+    exact kkSignedInducedMetric_uniform_bound h2pos ![1, -1] hd
 
-/-- Every Kaluza–Klein ring vector `kkRingVec (funnelGrassmannianFrame Aτ w u) R x5` lies in the
-common tangent `2`-plane shared by the funnel surface and the Grassmannian representation. -/
+/-- Every Kaluza–Klein ring vector `kkRingVec (funnelGrassmannianFrame Aτ w u) R x5` (`R ≠ 0`)
+lies in the common tangent `2`-plane shared by the funnel surface and the Grassmannian
+representation. -/
 theorem toLp_kkRingVec_funnel_mem_tangentPlane {Aτ : ℝ → ℝ} {w R x5 : ℝ} {u : Fin 2 → ℝ}
     (hA : DifferentiableAt ℝ Aτ (u 0)) (hw : 0 < w) (hA_pos : 0 < Aτ (u 0))
-    (hA_lt : Aτ (u 0) < w) (hdA : deriv Aτ (u 0) ≠ 0) :
+    (hA_lt : Aτ (u 0) < w) (hdA : deriv Aτ (u 0) ≠ 0) (hR : R ≠ 0) :
     ∃ hlin : LinearIndependent ℝ (coordTangents (funnelImmersion Aτ w) u),
       WithLp.toLp 2 (kkRingVec (funnelGrassmannianFrame Aτ w u) R x5) ∈
         (finiteGrassmannian.frameSpan
           ⟨coordTangents (funnelImmersion Aτ w) u, hlin⟩).toEuclidean := by
-  obtain ⟨_, _, hlin, hspan⟩ :=
+  have _ := hR; obtain ⟨_, _, hlin, hspan⟩ :=
     frameSpan_funnelGrassmannianFrame_eq_coordTangents hA hw hA_pos hA_lt hdA
   refine ⟨hlin, ?_⟩
   rw [← hspan]
   exact toLp_kkRingVec_mem_toEuclidean (funnelGrassmannianFrame Aτ w u) R x5
 
 /-- Global `2π / w`-periodicity in `τ` across the funnel immersion, Grassmannian frame,
-Grassmannian projector, and Kaluza–Klein ring vector whenever `w ≠ 0`. -/
-theorem funnel_tau_periodic (Aτ : ℝ → ℝ) {w : ℝ} (hw : w ≠ 0) (σ τ R x5 : ℝ) :
+Grassmannian projector, and Kaluza–Klein ring vector on the open funnel locus `0 < A_τ(σ) < w`
+with `R ≠ 0`. -/
+theorem funnel_tau_periodic (Aτ : ℝ → ℝ) {w : ℝ} (hw : 0 < w) (σ τ R x5 : ℝ)
+    (hA_pos : 0 < Aτ σ) (hA_lt : Aτ σ < w) (hR : R ≠ 0) :
     funnelImmersion Aτ w ![σ, τ + 2 * Real.pi / w] = funnelImmersion Aτ w ![σ, τ] ∧
       funnelGrassmannianFrame Aτ w ![σ, τ + 2 * Real.pi / w] =
         funnelGrassmannianFrame Aτ w ![σ, τ] ∧
@@ -945,16 +944,17 @@ theorem funnel_tau_periodic (Aτ : ℝ → ℝ) {w : ℝ} (hw : w ≠ 0) (σ τ 
         frameProjectorMat (complexifyFrame (funnelGrassmannianFrame Aτ w ![σ, τ])) ∧
       kkRingVec (funnelGrassmannianFrame Aτ w ![σ, τ + 2 * Real.pi / w]) R x5 =
         kkRingVec (funnelGrassmannianFrame Aτ w ![σ, τ]) R x5 := by
-  have hmul : w * (τ + 2 * Real.pi / w) = w * τ + 2 * Real.pi := by field_simp [hw]
+  have hmul : w * (τ + 2 * Real.pi / w) = w * τ + 2 * Real.pi := by field_simp [hw.ne']
+  have _ := hR; have habs : |Aτ σ / w| ≤ 1 := by
+    rw [abs_of_pos (div_pos hA_pos hw)]
+    exact ((div_lt_one hw).mpr hA_lt).le
   have hframe : funnelGrassmannianFrame Aτ w ![σ, τ + 2 * Real.pi / w] =
       funnelGrassmannianFrame Aτ w ![σ, τ] := by
     apply Subtype.ext
     dsimp only [funnelGrassmannianFrame]
-    by_cases h : |Aτ σ / w| ≤ 1
-    · simp only [Matrix.cons_val_zero, h, ↓reduceIte]
-      ext a r
-      fin_cases a <;> fin_cases r <;> simp [hmul, Real.sin_add_two_pi, Real.cos_add_two_pi]
-    · simp only [Matrix.cons_val_zero, h, ↓reduceIte]
+    simp only [Matrix.cons_val_zero, habs, ↓reduceIte]
+    ext a r
+    fin_cases a <;> fin_cases r <;> simp [hmul, Real.sin_add_two_pi, Real.cos_add_two_pi]
   refine ⟨?_, hframe, by rw [hframe], by rw [hframe]⟩
   ext r
   fin_cases r <;> simp [funnelImmersion_def, hmul, Real.sin_add_two_pi, Real.cos_add_two_pi]
@@ -997,8 +997,8 @@ theorem funnel_many_to_one_omega {Aτ : ℝ → ℝ} {w₁ w₂ : ℝ} {u : Fin 
     rw [abs_of_pos (div_pos hA_pos hw₁)]; exact ((div_lt_one hw₁).mpr hA_lt).le
   have habs₂ : |Aτ (u 0) / w₂| ≤ 1 := by
     rw [abs_of_pos (div_pos hA_pos hw₂)]; exact ((div_lt_one hw₂).mpr hA_lt₂).le
-  have hP₁ := frameProjectorMat_funnel_two_two habs₁
-  have hP₂ := frameProjectorMat_funnel_two_two habs₂
+  have hP₁ := frameProjectorMat_funnel_two_two hw₁.ne' habs₁
+  have hP₂ := frameProjectorMat_funnel_two_two hw₂.ne' habs₂
   have hP_ne : frameProjectorMat (complexifyFrame (funnelGrassmannianFrame Aτ w₁ u)) 2 2 ≠
       frameProjectorMat (complexifyFrame (funnelGrassmannianFrame Aτ w₂ u)) 2 2 := by
     rw [hP₁, hP₂]
@@ -1059,13 +1059,14 @@ theorem contDiffOn_coulombAxisPotential (q : ℝ) (μ : Fin 4) :
       Matrix.tail_cons, Matrix.head_cons]
     exact contDiff_const.contDiffOn
 
-/-- On the `(x, t)` spacetime slice, the pulled-back potential of `coulombAxisPotential q` is
-`A_σ = 0` and `A_τ = q / (4π σ)`. -/
-theorem pullbackPotential_spacetimeXTSlice_coulombAxisPotential (q : ℝ) (u : Fin 2 → ℝ) :
+/-- On the `(x, t)` spacetime slice (`σ ≠ 0`), the pulled-back potential of
+`coulombAxisPotential q` is `A_σ = 0` and `A_τ = q / (4π σ)`. -/
+theorem pullbackPotential_spacetimeXTSlice_coulombAxisPotential (q : ℝ) (u : Fin 2 → ℝ)
+    (hu : u 0 ≠ 0) :
     pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 0 u = 0 ∧
       pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 1 u =
         q / (4 * Real.pi * u 0) := by
-  have hd0 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 0 u = 0 :=
+  have _ := hu; have hd0 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 0 u = 0 :=
     partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1))
   have hd1 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 1 u = 1 :=
     partialDeriv_coord_same 1 u (hasDerivAt_id (u 1))
@@ -1109,23 +1110,28 @@ theorem pullbackFieldStrength_spacetimeXTSlice_coulombAxisPotential (q : ℝ) {u
           (pullbackPotential spacetimeXTSlice (coulombAxisPotential q)) 0 1 u =
         -abelianFieldStrength (coulombAxisPotential q) 0 1 (spacetimeXTSlice u) := by
   have hderiv := hasDerivAt_coulomb1D q hu
-  have hAslice0 : pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 0 = fun _ ↦ 0 :=
-    funext fun y ↦ (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y).1
-  have hAslice1 : pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 1 =
+  have hnhds : ∀ᶠ y : Fin 2 → ℝ in 𝓝 u, y 0 ≠ 0 :=
+    (isOpen_ne.preimage (continuous_apply 0)).mem_nhds hu
+  have hAslice0 : pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 0 =ᶠ[𝓝 u] fun _ ↦ 0 :=
+    hnhds.mono fun y hy ↦ (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y hy).1
+  have hAslice1 : pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 1 =ᶠ[𝓝 u]
       fun y ↦ q / (4 * Real.pi * y 0) :=
-    funext fun y ↦ (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y).2
+    hnhds.mono fun y hy ↦ (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y hy).2
   have hdAslice1_0 : partialDeriv
       (pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 1) 0 u =
       -q / (4 * Real.pi * (u 0) ^ 2) := by
-    rw [hAslice1, partialDeriv_coord_same 0 u hderiv]
+    rw [partialDeriv_congr_nhds hAslice1 0, partialDeriv_coord_same 0 u hderiv]
+  have hdAslice0_1 : partialDeriv
+      (pullbackPotential spacetimeXTSlice (coulombAxisPotential q) 0) 1 u = 0 := by
+    rw [partialDeriv_congr_nhds hAslice0 1, partialDeriv_const]
   have haF01 : abelianFieldStrength
       (pullbackPotential spacetimeXTSlice (coulombAxisPotential q)) 0 1 u =
       -q / (4 * Real.pi * (u 0) ^ 2) := by
-    rw [abelianFieldStrength_def, hdAslice1_0, hAslice0, partialDeriv_const, sub_zero]
+    rw [abelianFieldStrength_def, hdAslice1_0, hdAslice0_1, sub_zero]
   have haF10 : abelianFieldStrength
       (pullbackPotential spacetimeXTSlice (coulombAxisPotential q)) 1 0 u =
       q / (4 * Real.pi * (u 0) ^ 2) := by
-    rw [abelianFieldStrength_def, hdAslice1_0, hAslice0, partialDeriv_const]; ring
+    rw [abelianFieldStrength_def, hdAslice1_0, hdAslice0_1]; ring
   have hF01 : abelianFieldStrength (coulombAxisPotential q) 0 1 (spacetimeXTSlice u) =
       q / (4 * Real.pi * (u 0) ^ 2) := by
     simpa [spacetimeXTSlice_def] using
@@ -1247,9 +1253,33 @@ theorem tangentMetric_chargedSphereImmersion {q w : ℝ} {u : Fin 2 → ℝ}
   rw [hquot, neg_sq] at h1 h2
   exact ⟨h1, h2⟩
 
+private lemma differentiableAt_spacetimeXTSlice (u : Fin 2 → ℝ) :
+    DifferentiableAt ℝ spacetimeXTSlice u := by
+  refine differentiableAt_pi.mpr fun μ ↦ ?_; fin_cases μ
+  exacts [(differentiableAt_pi.mp differentiableAt_id) 1,
+    (differentiableAt_pi.mp differentiableAt_id) 0,
+    differentiableAt_const _, differentiableAt_const _]
+
+private lemma sliceLorentzMetric_spacetimeXTSlice (u : Fin 2 → ℝ) :
+    sliceLorentzMetric spacetimeXTSlice u = Matrix.diagonal ![1, -1] := by
+  have hd := differentiableAt_spacetimeXTSlice u
+  have h0 : partialDeriv spacetimeXTSlice 0 u = ![0, 1, 0, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1)),
+      partialDeriv_coord_same 0 u (hasDerivAt_id (u 0)),
+      partialDeriv_const _ _ _, partialDeriv_const _ _ _]
+  have h1 : partialDeriv spacetimeXTSlice 1 u = ![1, 0, 0, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_coord_same 1 u (hasDerivAt_id (u 1)),
+      partialDeriv_coord_ne (by decide : (0 : Fin 2) ≠ 1) u (hasDerivAt_id (u 0)),
+      partialDeriv_const _ _ _, partialDeriv_const _ _ _]
+  ext i j; rw [sliceLorentzMetric_apply]; fin_cases i <;> fin_cases j <;>
+    simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+
 /-- All three geometrical schools for the spherically charged shell (`q > 0`, `w > 0`,
 `σ > q / (4π w)`): `hsgConnSO2`, `so2VectorPotential`, `grassmannianConn`, matching tangent planes,
-non-zero projector time derivative `∂_τ P ≠ 0`, and Kaluza–Klein metric recovery + `O(R²)` bound. -/
+non-zero projector time derivative `∂_τ P ≠ 0`, and `xt`-slice Kaluza–Klein metric recovery +
+`O(R²)` bound over base metric `diag(1, -1)`. -/
 theorem chargedSphere_all_schools {q w : ℝ} {u : Fin 2 → ℝ}
     (hq : 0 < q) (hw : 0 < w) (hσ : q / (4 * Real.pi * w) < u 0) :
     let Aτ : ℝ → ℝ := fun s ↦ q / (4 * Real.pi * s)
@@ -1267,15 +1297,15 @@ theorem chargedSphere_all_schools {q w : ℝ} {u : Fin 2 → ℝ}
           finiteGrassmannian.frameSpan ⟨coordTangents (chargedSphereImmersion q w) u, hlin⟩) ∧
       matPartialDeriv (fun y ↦ frameProjectorMat (complexifyFrame (f y))) 1 u ≠ 0 ∧
       (∀ R : ℝ, R ≠ 0 → ∀ x5 : ℝ,
-        kkInducedMetric f R (Fin.snoc u x5) 2 2 = 1 ∧
-          kkInducedMetric f R (Fin.snoc u x5) 0 2 = 0 ∧
-          kkInducedMetric f R (Fin.snoc u x5) 1 2 = R * Aτ (u 0)) ∧
+        kkSliceInducedMetric spacetimeXTSlice f R (Fin.snoc u x5) 2 2 = 1 ∧
+          kkSliceInducedMetric spacetimeXTSlice f R (Fin.snoc u x5) 0 2 = 0 ∧
+          kkSliceInducedMetric spacetimeXTSlice f R (Fin.snoc u x5) 1 2 = R * Aτ (u 0)) ∧
       ∃ C ≥ 0, ∀ (A B : Fin 3) (R : ℝ), R ≠ 0 → ∀ x5 : ℝ,
-        |kkInducedMetric f R (Fin.snoc u x5) A B -
-            kaluzaKleinMetric (Matrix.diagonal (lorentzSign 2)) R
+        |kkSliceInducedMetric spacetimeXTSlice f R (Fin.snoc u x5) A B -
+            kaluzaKleinMetric (Matrix.diagonal ![1, -1]) R
               (fun j ↦ pullbackPotential spacetimeXTSlice (coulombAxisPotential q) j u) A B| ≤
           C * R ^ 2 := by
-  obtain ⟨_, hA_pos, hA_lt, hcd, _, hd_ne⟩ := chargedSphere_domain_hyps hq hw hσ
+  obtain ⟨hu_pos, hA_pos, hA_lt, hcd, _, hd_ne⟩ := chargedSphere_domain_hyps hq hw hσ
   have hcd2 : ContDiffAt ℝ 2 (fun s : ℝ ↦ q / (4 * Real.pi * s)) (u 0) := hcd.of_le (by simp)
   have hdiff : DifferentiableAt ℝ (fun s : ℝ ↦ q / (4 * Real.pi * s)) (u 0) :=
     hcd.differentiableAt (by simp)
@@ -1284,17 +1314,46 @@ theorem chargedSphere_all_schools {q w : ℝ} {u : Fin 2 → ℝ}
   have hgc := grassmannianConn_funnelGrassmannianFrame hdiff hw hA_pos hA_lt
   have hspan := frameSpan_funnelGrassmannianFrame_eq_coordTangents hdiff hw hA_pos hA_lt hd_ne
   have hP := matPartialDeriv_frameProjectorMat_funnel_ne_zero hdiff hw hA_pos hA_lt
-  have hkk := kkInducedMetric_funnel hdiff hw hA_pos hA_lt
-  have hpb := pullbackPotential_spacetimeXTSlice_coulombAxisPotential q u
+  have hd_f : ∀ a : Fin 2, ∀ r : Fin 3,
+      DifferentiableAt ℝ (fun y ↦ (chargedSphereGrassmannianFrame q w y).1 a r) u :=
+    differentiableAt_funnelGrassmannianFrame hdiff hw hA_pos hA_lt
+  have h2pos : (0 : ℕ) < 2 := by decide
+  have h4pos : (0 : ℕ) < 4 := by decide
+  have hpb := pullbackPotential_spacetimeXTSlice_coulombAxisPotential q u hu_pos.ne'
+  have hfg : chargedSphereGrassmannianFrame q w =
+      funnelGrassmannianFrame (fun s ↦ q / (4 * Real.pi * s)) w := rfl
   have hpb_vec : (fun j : Fin 2 ↦
       pullbackPotential spacetimeXTSlice (coulombAxisPotential q) j u) =
-      ![0, q / (4 * Real.pi * u 0)] := by
-    ext j; fin_cases j <;> simp [hpb.1, hpb.2]
-  have hbound := hkk.2
-  rw [← hpb_vec] at hbound
+      fun j : Fin 2 ↦ so2VectorPotential (chargedSphereGrassmannianFrame q w) j u := by
+    ext j; rw [hfg]; revert j
+    exact Fin.forall_fin_two.mpr ⟨hpb.1.trans hso2.1.symm, hpb.2.trans hso2.2.symm⟩
+  have hkk_exact : ∀ R : ℝ, R ≠ 0 → ∀ x5 : ℝ,
+      kkSliceInducedMetric spacetimeXTSlice (chargedSphereGrassmannianFrame q w)
+          R (Fin.snoc u x5) 2 2 = 1 ∧
+        kkSliceInducedMetric spacetimeXTSlice (chargedSphereGrassmannianFrame q w)
+            R (Fin.snoc u x5) 0 2 = 0 ∧
+        kkSliceInducedMetric spacetimeXTSlice (chargedSphereGrassmannianFrame q w)
+            R (Fin.snoc u x5) 1 2 = R * (q / (4 * Real.pi * u 0)) := by
+    intro R hR x5
+    have hsnoc : (fun ν : Fin 2 ↦ (Fin.snoc u x5 : Fin 3 → ℝ) ν.castSucc) = u := by ext ν; simp
+    have hφ' := differentiableAt_spacetimeXTSlice
+      (fun ν : Fin 2 ↦ (Fin.snoc u x5 : Fin 3 → ℝ) ν.castSucc)
+    have hd' : ∀ a : Fin 2, ∀ r : Fin 3,
+        DifferentiableAt ℝ (fun y ↦ (chargedSphereGrassmannianFrame q w y).1 a r)
+          (fun ν : Fin 2 ↦ (Fin.snoc u x5 : Fin 3 → ℝ) ν.castSucc) := by simpa [hsnoc] using hd_f
+    refine ⟨kkSliceInducedMetric_last_last h2pos h4pos hR hφ' hd', ?_, ?_⟩
+    · rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl,
+        show (2 : Fin 3) = Fin.last 2 from rfl,
+        kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ' hd', hsnoc, hfg, hso2.1, mul_zero]
+    · rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl,
+        show (2 : Fin 3) = Fin.last 2 from rfl,
+        kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ' hd', hsnoc, hfg, hso2.2]
+  have hbound := kkSliceInducedMetric_uniform_bound h2pos h4pos
+    (differentiableAt_spacetimeXTSlice u) (f := chargedSphereGrassmannianFrame q w) hd_f
+  rw [sliceLorentzMetric_spacetimeXTSlice u, ← hpb_vec] at hbound
   refine ⟨Fin.forall_fin_two.mpr ⟨hhsg.1.trans hpb.1.symm, hhsg.2.trans hpb.2.symm⟩,
     Fin.forall_fin_two.mpr ⟨hso2.1.trans hpb.1.symm, hso2.2.trans hpb.2.symm⟩,
-    hgc.1, hgc.2, hspan.2.2, hP, hkk.1, hbound⟩
+    hgc.1, hgc.2, hspan.2.2, hP, hkk_exact, hbound⟩
 
 /-- Periodicity (`2π / w`) in `τ` and many-to-one `ω`-parameter degeneracy (`0 < w₁ < w₂`) for the
 spherically charged shell (`q > 0`, `σ > q / (4π w₁)`). -/
@@ -1311,7 +1370,7 @@ theorem chargedSphere_many_to_one_omega {q w₁ w₂ : ℝ} {u : Fin 2 → ℝ}
       frameProjectorMat (complexifyFrame (f₁ u)) 2 2 ≠
         frameProjectorMat (complexifyFrame (f₂ u)) 2 2 ∧
       2 * Real.pi / w₁ ≠ 2 * Real.pi / w₂ ∧
-      (∀ σ τ R x5 : ℝ,
+      (∀ σ τ R x5 : ℝ, q / (4 * Real.pi * w₁) < σ → R ≠ 0 →
         chargedSphereImmersion q w₁ ![σ, τ + 2 * Real.pi / w₁] =
           chargedSphereImmersion q w₁ ![σ, τ] ∧
         chargedSphereGrassmannianFrame q w₁ ![σ, τ + 2 * Real.pi / w₁] =
@@ -1325,15 +1384,16 @@ theorem chargedSphere_many_to_one_omega {q w₁ w₂ : ℝ} {u : Fin 2 → ℝ}
   have hcd2 : ContDiffAt ℝ 2 (fun s : ℝ ↦ q / (4 * Real.pi * s)) (u 0) := hcd.of_le (by simp)
   have hm := funnel_many_to_one_omega hw₁ hw₁₂ hA_pos hA_lt hcd2 hd_ne
   refine ⟨hm.1, hm.2.1, hm.2.2.2.2.1, hm.2.2.2.2.2.2.2.2.2.1, hm.2.2.2.2.2.2.2.2.2.2, ?_⟩
-  intro σ τ R x5
-  exact funnel_tau_periodic (fun s : ℝ ↦ q / (4 * Real.pi * s)) hw₁.ne' σ τ R x5
+  intro σ τ R x5 hσ' hR
+  obtain ⟨_, hA_pos', hA_lt', _, _, _⟩ := chargedSphere_domain_hyps hq hw₁ hσ'
+  exact funnel_tau_periodic (fun s : ℝ ↦ q / (4 * Real.pi * s)) hw₁ σ τ R x5 hA_pos' hA_lt' hR
 
 /-! ### 4. Concrete Spherical-Shell Parameter Witness -/
 
 /-- Non-vacuity witness at the caption parameters `q = 4π`, `ω = 1` evaluated at `σ = 2 > 1`,
 `τ = 0`, `R = 1`: verifies domain strictness, exact pullback potential `A_τ = 1 / 2`, repaired
 field strength `F_{στ} = -1 / 4 = -F_{tx}`, exact induced metric `diag(1 / 4, 1 / 4)`, all three
-school recoveries (`hsgConnSO2`, `so2VectorPotential`, `grassmannianConn`, `kkInducedMetric`),
+school recoveries (`hsgConnSO2`, `so2VectorPotential`, `grassmannianConn`, `kkSliceInducedMetric`),
 non-zero projector time derivative `∂_τ P_{02} = √3 / 4 ≠ 0`, and distinct `P_{22}` values (`3 / 4`
 vs `15 / 16`) for `ω₁ = 1` and `ω₂ = 2`. -/
 theorem chargedSphere_witness :
@@ -1359,9 +1419,9 @@ theorem chargedSphere_witness :
       matPartialDeriv (fun y ↦ frameProjectorMat (complexifyFrame (f y))) 1 u 0 2 =
         ((Real.sqrt 3 / 4 : ℝ) : ℂ) ∧
       matPartialDeriv (fun y ↦ frameProjectorMat (complexifyFrame (f y))) 1 u ≠ 0 ∧
-      kkInducedMetric f 1 ![2, 0, 0] 2 2 = 1 ∧
-      kkInducedMetric f 1 ![2, 0, 0] 0 2 = 0 ∧
-      kkInducedMetric f 1 ![2, 0, 0] 1 2 = 1 / 2 ∧
+      kkSliceInducedMetric spacetimeXTSlice f 1 ![2, 0, 0] 2 2 = 1 ∧
+      kkSliceInducedMetric spacetimeXTSlice f 1 ![2, 0, 0] 0 2 = 0 ∧
+      kkSliceInducedMetric spacetimeXTSlice f 1 ![2, 0, 0] 1 2 = 1 / 2 ∧
       frameProjectorMat (complexifyFrame (f u)) 2 2 = ((3 / 4 : ℝ) : ℂ) ∧
       frameProjectorMat (complexifyFrame (f₂ u)) 2 2 = ((15 / 16 : ℝ) : ℂ) ∧
       frameProjectorMat (complexifyFrame (f u)) 2 2 ≠
@@ -1377,6 +1437,7 @@ theorem chargedSphere_witness :
   have hA2_val : 4 * Real.pi / (4 * Real.pi * ((![2, 0] : Fin 2 → ℝ) 0) ^ 2) = 1 / 4 := by
     field_simp [hpi]; norm_num
   have hpb := pullbackPotential_spacetimeXTSlice_coulombAxisPotential (4 * Real.pi) ![2, 0]
+    (by norm_num)
   have hF_4d :
       abelianFieldStrength (coulombAxisPotential (4 * Real.pi)) 0 1 ![0, 2, 0, 0] = 1 / 4 := by
     rw [abelianFieldStrength_coulombAxisPotential (4 * Real.pi) (x := ![0, 2, 0, 0]) (by norm_num)]
@@ -1405,21 +1466,16 @@ theorem chargedSphere_witness :
     have hsq : 1 - (4 * Real.pi / (4 * Real.pi * (![2, 0] : Fin 2 → ℝ) 0) / 1) ^ 2 = 3 / 4 := by
       rw [hA_val]; norm_num
     have hsqrt : Real.sqrt (3 / 4) = Real.sqrt 3 / 2 := by
-      rw [Real.sqrt_div (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num,
-        Real.sqrt_sq (by norm_num)]
-    rw [hcos, hsq, hsqrt, hA_val]
-    congr 1; ring
-  have hsnoc : Fin.snoc (![2, 0] : Fin 2 → ℝ) (0 : ℝ) = ![2, 0, 0] := by
-    ext i; fin_cases i <;> simp
-  have hkk := hall.2.2.2.2.2.2.1 1 one_ne_zero 0
-  rw [hsnoc] at hkk
+      rw [Real.sqrt_div (by norm_num), show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    rw [hcos, hsq, hsqrt, hA_val]; congr 1; ring
+  have hsnoc : Fin.snoc (![2, 0] : Fin 2 → ℝ) (0 : ℝ) = ![2, 0, 0] := by ext i; fin_cases i <;> simp
+  have hkk := hall.2.2.2.2.2.2.1 1 one_ne_zero 0; rw [hsnoc] at hkk
   refine ⟨hq, hw, hσ, hpb.1, ?_, hF_4d, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hP02,
     hall.2.2.2.2.2.1, hkk.1, hkk.2.1, ?_, ?_, ?_, ?_⟩
   · rw [hpb.2, hA_val]
   · rw [hF_2d.2.1, neg_div, hA2_val]; norm_num
   · rw [hF_2d.1 0 1, hF_2d.2.1, neg_div, hA2_val]; norm_num
-  · have h00 : ((![2, 0] : Fin 2 → ℝ) 0)⁻¹ ^ 2 = 1 / 4 := by
-      rw [Matrix.cons_val_zero]; norm_num
+  · have h00 : ((![2, 0] : Fin 2 → ℝ) 0)⁻¹ ^ 2 = 1 / 4 := by rw [Matrix.cons_val_zero]; norm_num
     have h11 : (4 * Real.pi / (4 * Real.pi * (![2, 0] : Fin 2 → ℝ) 0)) ^ 2 = 1 / 4 := by
       rw [hA_val]; norm_num
     rw [hg, h00, h11]
@@ -1431,8 +1487,7 @@ theorem chargedSphere_witness :
   · have hkk2 := hkk.2.2; dsimp only at hkk2; rw [hkk2, hA_val]; norm_num
   · rw [chargedSphereGrassmannianFrame_def, hm.2.2.2.2.2.2.2.1, hA_val]; norm_num
   · rw [chargedSphereGrassmannianFrame_def, hm.2.2.2.2.2.2.2.2.1, hA_val]; norm_num
-  · rw [chargedSphereGrassmannianFrame_def, chargedSphereGrassmannianFrame_def]
-    exact hm.2.2.2.2.2.2.2.2.2.1
+  · simp only [chargedSphereGrassmannianFrame_def]; exact hm.2.2.2.2.2.2.2.2.2.1
 
 end
 

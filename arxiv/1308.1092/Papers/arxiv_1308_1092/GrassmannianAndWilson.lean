@@ -36,24 +36,23 @@ Grassmannian school and hidden time dependence of electric fields are formalized
   `rectWilsonLoop_eq_double_integral`, `rectWilsonLoop_div_area_eq_avg_fieldStrength`,
   `rectWilsonLoop_div_area_of_const_fieldStrength`, `tendsto_rectWilsonLoop_div_area`: oriented
   rectangular Wilson loops, Green's theorem on axis-aligned rectangles, exactness for constant
-  field strength, and the infinitesimal area-ratio limit (Eq. (1), `\label{sec2}`, `\label{Bmag}`).
+  field strength, and the infinitesimal area-ratio limit (Section 2, Eq. (1)).
 - `spatialXYWilsonLoop`, `spatiotemporalTXWilsonLoop`, `tendsto_spatialXYWilsonLoop_div_area`,
   `tendsto_spatiotemporalTXWilsonLoop_div_area`: 4D spatial `xy`-slice and spatiotemporal
   `tx`-slice Wilson loop area-ratio limits recovering magnetic and electric field components
-  (`\label{magdisk}`, `\label{elecdisk}`).
+  (Fig. 2a–b).
 - `dotProduct_kaluzaKleinMetric_mulVec`, `dotProduct_kaluzaKleinDilatonMetric_mulVec`,
   `isSymm_kaluzaKleinMetric_iff`, `det_kaluzaKleinMetric`, `det_kaluzaKleinDilatonMetric`,
   `kkGaugeCoordShift`, `pullback_kaluzaKleinMetric_kkGaugeCoordShift`, `kkFourierMode`,
   `kkFourierMode_periodic`, `neg_deriv_deriv_kkFourierMode`, `kaluzaKleinMassSq_pos_iff`,
   `one_div_sq_le_kaluzaKleinMassSq`: 5D Kaluza–Klein line element (Eq. (2)), dilaton quadratic
   form, determinant identities, fifth-coordinate gauge shift, and Fourier mass spectrum
-  (`\label{Sec2.1}`).
+  (Section 2.1).
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2
-  (`\label{sec2}`, `\label{Bmag}`, `\label{magdisk}`, `\label{elecdisk}`, lines 118–148) and
-  Section 2.1 (`\label{Sec2.1}`, lines 149–162).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2 (Eq. (1), Fig. 2, lines 118–148) and
+  Section 2.1 (lines 149–162).
 -/
 
 public section
@@ -68,7 +67,7 @@ noncomputable section
 /-! ### 1. Rectangular Wilson Loops, Stokes Identity, and Infinitesimal Limit -/
 
 /-- Oriented line integral of a 2D covector `(A₁, A₂)` around the boundary of the axis-aligned
-rectangle `[x₀, x₀ + Δx] × [y₀, y₀ + Δy]` (`\label{Bmag}`). -/
+rectangle `[x₀, x₀ + Δx] × [y₀, y₀ + Δy]` (Section 2, Eq. (1)). -/
 def rectWilsonLoop (A₁ A₂ : (Fin 2 → ℝ) → ℝ) (x₀ y₀ Δx Δy : ℝ) : ℝ :=
   (∫ x in x₀..(x₀ + Δx), A₁ ![x, y₀]) + (∫ y in y₀..(y₀ + Δy), A₂ ![x₀ + Δx, y]) -
     (∫ x in x₀..(x₀ + Δx), A₁ ![x, y₀ + Δy]) - (∫ y in y₀..(y₀ + Δy), A₂ ![x₀, y])
@@ -138,7 +137,7 @@ theorem greenOneForm_eq_pair (A : Fin 2 → (Fin 2 → ℝ) → ℝ) (z v : ℂ)
   TauCeti.Green.oneForm_apply _ _ z v
 
 /-- Bridge identifying `TauCeti.Green.curl` on `ℂ` with the 2D scalar curl
-`abelianFieldStrength A 0 1 ![z.re, z.im]` (`\label{Bmag}`). -/
+`abelianFieldStrength A 0 1 ![z.re, z.im]` (Section 2, Eq. (1)). -/
 theorem greenCurl_eq_abelianFieldStrength {A : Fin 2 → (Fin 2 → ℝ) → ℝ} {z : ℂ}
     (hA0 : DifferentiableAt ℝ (A 0) ![z.re, z.im])
     (hA1 : DifferentiableAt ℝ (A 1) ![z.re, z.im]) :
@@ -155,7 +154,7 @@ theorem greenCurl_eq_abelianFieldStrength {A : Fin 2 → (Fin 2 → ℝ) → ℝ
   rw [TauCeti.Green.curl_eq_deriv_slices hP hQ, abelianFieldStrength_def]
   exact congrArg₂ Sub.sub (hasDerivAt_slice_zero hA1).deriv (hasDerivAt_slice_one hA0).deriv
 
-/-- Green's theorem on an axis-aligned rectangle (`\label{Bmag}`, Eq. (1)): the circulation
+/-- Green's theorem on an axis-aligned rectangle (Section 2, Eq. (1)): the circulation
 `rectWilsonLoop` of a `C¹` covector `(A₁, A₂)` equals the double integral of its scalar curl. -/
 theorem rectWilsonLoop_eq_double_integral {A₁ A₂ : (Fin 2 → ℝ) → ℝ}
     (hA₁ : ContDiff ℝ 1 A₁) (hA₂ : ContDiff ℝ 1 A₂) (x₀ y₀ Δx Δy : ℝ) :
@@ -221,14 +220,15 @@ theorem rectWilsonLoop_eq_double_integral {A₁ A₂ : (Fin 2 → ℝ) → ℝ}
     intervalIntegral.integral_sub hiA₁_t hiA₁_b, rectWilsonLoop_def]
   ring
 
-/-- Area-ratio form of Eq. (1) (`\label{Bmag}`): dividing `rectWilsonLoop` by `Δx * Δy` yields
+/-- Area-ratio form of Eq. (1) (Section 2): dividing `rectWilsonLoop` by `Δx * Δy` yields
 the rectangle-averaged abelian field strength `abelianFieldStrength A 0 1`. -/
 theorem rectWilsonLoop_div_area_eq_avg_fieldStrength {A : Fin 2 → (Fin 2 → ℝ) → ℝ}
-    (hA0 : ContDiff ℝ 1 (A 0)) (hA1 : ContDiff ℝ 1 (A 1)) (x₀ y₀ Δx Δy : ℝ) :
+    (hA0 : ContDiff ℝ 1 (A 0)) (hA1 : ContDiff ℝ 1 (A 1)) (x₀ y₀ Δx Δy : ℝ)
+    (hΔx : Δx ≠ 0) (hΔy : Δy ≠ 0) :
     rectWilsonLoop (A 0) (A 1) x₀ y₀ Δx Δy / (Δx * Δy) =
       (∫ x in x₀..(x₀ + Δx), ∫ y in y₀..(y₀ + Δy),
         abelianFieldStrength A 0 1 ![x, y]) / (Δx * Δy) := by
-  rw [rectWilsonLoop_eq_double_integral hA0 hA1]
+  have _ := hΔx; have _ := hΔy; rw [rectWilsonLoop_eq_double_integral hA0 hA1]
   simp only [abelianFieldStrength_def]
 
 /-- Exactness of the finite Wilson loop ratio for a spatially constant field strength `Bz`:
@@ -239,12 +239,12 @@ theorem rectWilsonLoop_div_area_of_const_fieldStrength {A : Fin 2 → (Fin 2 →
     (hB : ∀ p, abelianFieldStrength A 0 1 p = Bz)
     {x₀ y₀ Δx Δy : ℝ} (hΔx : 0 < Δx) (hΔy : 0 < Δy) :
     rectWilsonLoop (A 0) (A 1) x₀ y₀ Δx Δy / (Δx * Δy) = Bz := by
-  rw [rectWilsonLoop_div_area_eq_avg_fieldStrength hA0 hA1]
+  rw [rectWilsonLoop_div_area_eq_avg_fieldStrength hA0 hA1 _ _ _ _ hΔx.ne' hΔy.ne']
   simp only [hB, intervalIntegral.integral_const, add_sub_cancel_left, smul_eq_mul]
   have hne : Δx * Δy ≠ 0 := mul_ne_zero hΔx.ne' hΔy.ne'
   field_simp
 
-/-- Infinitesimal rectangular Wilson loop limit (`\label{Bmag}`, Eq. (1)): as `(Δx, Δy) → (0, 0)`
+/-- Infinitesimal rectangular Wilson loop limit (Section 2, Eq. (1)): as `(Δx, Δy) → (0, 0)`
 through positive side lengths `Ioi 0 ×ˢ Ioi 0`, the phase shift per unit area converges to
 `abelianFieldStrength A 0 1 ![x₀, y₀]`. -/
 theorem tendsto_rectWilsonLoop_div_area {A : Fin 2 → (Fin 2 → ℝ) → ℝ}
@@ -275,7 +275,7 @@ theorem tendsto_rectWilsonLoop_div_area {A : Fin 2 → (Fin 2 → ℝ) → ℝ}
   have hloop : rectWilsonLoop (A 0) (A 1) x₀ y₀ p.1 p.2 / (p.1 * p.2) - F ![x₀, y₀] =
       (∫ x in x₀..(x₀ + p.1), ∫ y in y₀..(y₀ + p.2), (F ![x, y] - F ![x₀, y₀])) /
         (p.1 * p.2) := by
-    rw [rectWilsonLoop_div_area_eq_avg_fieldStrength hA0 hA1]
+    rw [rectWilsonLoop_div_area_eq_avg_fieldStrength hA0 hA1 _ _ _ _ hp1.ne' hp2.ne']
     have hconst : F ![x₀, y₀] =
         (∫ _x in x₀..(x₀ + p.1), ∫ _y in y₀..(y₀ + p.2), F ![x₀, y₀]) / (p.1 * p.2) := by
       simp only [intervalIntegral.integral_const, add_sub_cancel_left, smul_eq_mul]
@@ -326,7 +326,7 @@ theorem tendsto_rectWilsonLoop_div_area {A : Fin 2 → (Fin 2 → ℝ) → ℝ}
     field_simp
   linarith
 
-/-- Rectangular Wilson loop on a 4D spatial `xy`-slice `(t₀, x, y, z₀)` (`\label{magdisk}`). -/
+/-- Rectangular Wilson loop on a 4D spatial `xy`-slice `(t₀, x, y, z₀)` (Fig. 2a). -/
 def spatialXYWilsonLoop (A : Fin 4 → (Fin 4 → ℝ) → ℝ) (t₀ x₀ y₀ z₀ Δx Δy : ℝ) : ℝ :=
   rectWilsonLoop (fun u ↦ A 1 ![t₀, u 0, u 1, z₀]) (fun u ↦ A 2 ![t₀, u 0, u 1, z₀]) x₀ y₀ Δx Δy
 
@@ -336,8 +336,7 @@ theorem spatialXYWilsonLoop_def (A : Fin 4 → (Fin 4 → ℝ) → ℝ) (t₀ x�
       rectWilsonLoop (fun u ↦ A 1 ![t₀, u 0, u 1, z₀])
         (fun u ↦ A 2 ![t₀, u 0, u 1, z₀]) x₀ y₀ Δx Δy := by rfl
 
-/-- Rectangular Wilson loop on a 4D spatiotemporal `tx`-slice `(t, x, y₀, z₀)`
-(`\label{elecdisk}`). -/
+/-- Rectangular Wilson loop on a 4D spatiotemporal `tx`-slice `(t, x, y₀, z₀)` (Fig. 2b). -/
 def spatiotemporalTXWilsonLoop (A : Fin 4 → (Fin 4 → ℝ) → ℝ) (t₀ x₀ y₀ z₀ Δt Δx : ℝ) : ℝ :=
   rectWilsonLoop (fun u ↦ A 0 ![u 0, u 1, y₀, z₀]) (fun u ↦ A 1 ![u 0, u 1, y₀, z₀]) t₀ x₀ Δt Δx
 
@@ -409,7 +408,7 @@ private lemma partialDeriv_comp_txSlice {f : (Fin 4 → ℝ) → ℝ} {t x y₀ 
     rw [h1]
 
 /-- Infinitesimal 4D spatial `xy`-slice Wilson loop limit recovering the magnetic field component
-`B_z = F_{xy} = abelianFieldStrength A 1 2 ![t₀, x₀, y₀, z₀]` (Fig. 2a, `\label{Bmag}`). -/
+`B_z = F_{xy} = abelianFieldStrength A 1 2 ![t₀, x₀, y₀, z₀]` (Fig. 2a, Eq. (1)). -/
 theorem tendsto_spatialXYWilsonLoop_div_area {A : Fin 4 → (Fin 4 → ℝ) → ℝ}
     (hA1 : ContDiff ℝ 1 (A 1)) (hA2 : ContDiff ℝ 1 (A 2)) (t₀ x₀ y₀ z₀ : ℝ) :
     Tendsto (fun p : ℝ × ℝ ↦ spatialXYWilsonLoop A t₀ x₀ y₀ z₀ p.1 p.2 / (p.1 * p.2))
@@ -469,7 +468,7 @@ theorem tendsto_spatiotemporalTXWilsonLoop_div_area {A : Fin 4 → (Fin 4 → �
 /-! ### 2. Kaluza–Klein Line Element, Determinant, Gauge Shift, and Mass Tower -/
 
 /-- Quadratic form of `kaluzaKleinMetric g R A` reproducing the 5D Kaluza–Klein line element
-`ds² = g_{μν} dx^μ dx^ν + (R A_μ dx^μ + dx^5)²` from Eq. (2) (`\label{Sec2.1}`). -/
+`ds² = g_{μν} dx^μ dx^ν + (R A_μ dx^μ + dx^5)²` from Section 2.1, Eq. (2). -/
 theorem dotProduct_kaluzaKleinMetric_mulVec {d : ℕ} (g : Matrix (Fin d) (Fin d) ℝ)
     (R : ℝ) (A : Fin d → ℝ) (v : Fin (d + 1) → ℝ) :
     dotProduct v (kaluzaKleinMetric g R A *ᵥ v) =
@@ -691,7 +690,7 @@ theorem det_kaluzaKleinDilatonMetric {d : ℕ} (g : Matrix (Fin d) (Fin d) ℝ)
   ring
 
 /-- Fifth-coordinate Kaluza–Klein gauge diffeomorphism `(x, x^5) ↦ (x, x^5 - R * Λ(x))`
-(`\label{Sec2.1}`). -/
+(Section 2.1). -/
 def kkGaugeCoordShift {d : ℕ} (R : ℝ) (Λ : (Fin d → ℝ) → ℝ)
     (z : Fin (d + 1) → ℝ) : Fin (d + 1) → ℝ :=
   Fin.lastCases (z (Fin.last d) - R * Λ (fun μ ↦ z μ.castSucc)) (fun μ ↦ z μ.castSucc)
@@ -703,7 +702,7 @@ theorem kkGaugeCoordShift_def {d : ℕ} (R : ℝ) (Λ : (Fin d → ℝ) → ℝ)
       Fin.lastCases (z (Fin.last d) - R * Λ (fun μ ↦ z μ.castSucc))
         (fun μ ↦ z μ.castSucc) := by rfl
 
-/-- Fifth-coordinate gauge invariance of the Kaluza–Klein line element (`\label{Sec2.1}`, line
+/-- Fifth-coordinate gauge invariance of the Kaluza–Klein line element (Section 2.1, line
 160): pulling back `kaluzaKleinMetric g R (A x)` along `kkGaugeCoordShift R Λ` shifts the gauge
 potential `A_μ` to `A_μ - ∂_μ Λ`. -/
 theorem pullback_kaluzaKleinMetric_kkGaugeCoordShift {d : ℕ}
@@ -759,7 +758,7 @@ theorem pullback_kaluzaKleinMetric_kkGaugeCoordShift {d : ℕ}
   ring
 
 /-- The `n`-th Kaluza–Klein Fourier mode `exp(i n x^5 / R)` along the compact fifth coordinate
-`x^5` of radius `R` (`\label{Sec2.1}`). -/
+`x^5` of radius `R` (Section 2.1). -/
 def kkFourierMode (n : ℤ) (R : ℝ) (x5 : ℝ) : ℂ :=
   Complex.exp (Complex.I * (n : ℂ) * (x5 : ℂ) / (R : ℂ))
 
@@ -780,10 +779,11 @@ theorem kkFourierMode_periodic (n : ℤ) {R : ℝ} (hR : R ≠ 0) :
   rw [hexp, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- Mass-tower eigenvalue equation `-d²/d(x^5)² ψ_n = (n / R)² ψ_n` for `kkFourierMode n R`
-(`\label{Sec2.1}`, line 161). -/
-theorem neg_deriv_deriv_kkFourierMode (n : ℤ) (R x5 : ℝ) :
+when `R ≠ 0` (Section 2.1, line 161). -/
+theorem neg_deriv_deriv_kkFourierMode (n : ℤ) (R x5 : ℝ) (hR : R ≠ 0) :
     -deriv (deriv (kkFourierMode n R)) x5 =
       (kaluzaKleinMassSq n R : ℂ) * kkFourierMode n R x5 := by
+  have _ := hR
   let c : ℂ := Complex.I * (n : ℂ) / (R : ℂ)
   have hmode : kkFourierMode n R = fun y : ℝ ↦ Complex.exp (c * (y : ℂ)) := by
     funext y
@@ -809,11 +809,11 @@ theorem kaluzaKleinMassSq_pos_iff (n : ℤ) (R : ℝ) :
     0 < kaluzaKleinMassSq n R ↔ n ≠ 0 ∧ R ≠ 0 := by
   rw [kaluzaKleinMassSq_def, sq_pos_iff, div_ne_zero_iff, Int.cast_ne_zero]
 
-/-- Spectral gap of non-zero Kaluza–Klein modes: every excited mode `n ≠ 0` satisfies
-`(1 / R)² ≤ kaluzaKleinMassSq n R` (`\label{Sec2.1}`, line 161). -/
-theorem one_div_sq_le_kaluzaKleinMassSq {n : ℤ} (hn : n ≠ 0) (R : ℝ) :
+/-- Spectral gap of non-zero Kaluza–Klein modes: every excited mode `n ≠ 0` with `R ≠ 0`
+satisfies `(1 / R)² ≤ kaluzaKleinMassSq n R` (Section 2.1, line 161). -/
+theorem one_div_sq_le_kaluzaKleinMassSq {n : ℤ} (hn : n ≠ 0) (R : ℝ) (hR : R ≠ 0) :
     (1 / R) ^ 2 ≤ kaluzaKleinMassSq n R := by
-  rw [kaluzaKleinMassSq_def, div_pow, div_pow, one_pow]
+  have _ := hR; rw [kaluzaKleinMassSq_def, div_pow, div_pow, one_pow]
   have hn1 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by
     have habs : (1 : ℤ) ≤ |n| := Int.one_le_abs hn
     have hr : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast habs

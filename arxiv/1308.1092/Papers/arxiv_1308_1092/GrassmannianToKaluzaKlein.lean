@@ -39,7 +39,7 @@ of the immersed Kaluza–Klein surface under local `SO(2)` frame rotations.
 ## Main declarations
 
 - `kkRingVec`, `kkImmersion`, `kkDilatonImmersion`: Kaluza–Klein internal ring vector, full
-  `(d + 1) → (d + N)` Lorentzian immersion (`\label{EqKKEmbedding}`), and variable-radius dilaton
+  `(d + 1) → (d + N)` Lorentzian immersion (Eq. (12)), and variable-radius dilaton
   immersion (`R ↦ R Φ(x)`).
 - `partialDeriv_kkImmersion_castSucc`, `partialDeriv_kkImmersion_last`,
   `fderiv_kkImmersion_injective`: Coordinate tangent vectors (Eqs. (13)–(14)) and injectivity of
@@ -47,7 +47,7 @@ of the immersed Kaluza–Klein surface under local `SO(2)` frame rotations.
 - `kkInducedMetric`, `kkInducedMetric_last_last`, `kkInducedMetric_castSucc_last`,
   `kkInducedMetric_castSucc_castSucc`, `kkInducedMetric_castSucc_castSucc_eq_kaluzaKleinMetric_add`,
   `kkInducedMetric_uniform_bound`, `kkInducedMetric_four`: Exact induced `(d + 1)`-dimensional
-  Lorentzian metric (`\label{Eqgmu5}`), normal-projection remainder formula, uniform `O(R²)`
+  Lorentzian metric (Eq. (11)), normal-projection remainder formula, uniform `O(R²)`
   agreement with `kaluzaKleinMetric`, and `d = 4` specialization.
 - `kkDilatonInducedMetric`, `kkDilatonInducedMetric_last_last`,
   `kkDilatonInducedMetric_castSucc_last`, `kkDilatonInducedMetric_uniform_bound`: Exact induced
@@ -59,9 +59,8 @@ of the immersed Kaluza–Klein surface under local `SO(2)` frame rotations.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 3
-  (`\label{sec3}`, `\label{Eqgmu5}`, `\label{EqKKEmbedding}`, lines 309–375) and Section 6
-  (line 782).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 3 (Eqs. (11)–(12), lines 309–375) and
+  Section 6 (line 782).
 -/
 
 public section
@@ -144,7 +143,7 @@ theorem kkRingVec_periodic {N : ℕ} (f : finiteOrthonormalFrame ℝ 2 N) {R : �
   simp [kkRingVec_apply, hdiv, Real.cos_add_two_pi, Real.sin_add_two_pi]
 
 /-- Kaluza–Klein immersion `(x, x^5) ↦ (x, kkRingVec (f x) R x^5)` from `(d + 1)`-dimensional
-Kaluza–Klein space into `(d + N)`-dimensional Lorentzian space (`\label{EqKKEmbedding}`). -/
+Kaluza–Klein space into `(d + N)`-dimensional Lorentzian space (Section 3, Eq. (12)). -/
 def kkImmersion {d N : ℕ} (f : (Fin d → ℝ) → finiteOrthonormalFrame ℝ 2 N) (R : ℝ)
     (z : Fin (d + 1) → ℝ) : Fin (d + N) → ℝ :=
   Fin.append (fun μ : Fin d ↦ z μ.castSucc)
@@ -945,7 +944,7 @@ theorem kkInducedMetric_last_last {d N : ℕ} (hd : 0 < d)
     kkInducedMetric f R z (Fin.last d) (Fin.last d) = 1 := by
   simpa using kkDilatonInducedMetric_last_last hd hR hf (differentiableAt_const (1 : ℝ))
 
-/-- Exact `(μ, 5)` component `g̃_{μ5} = R A_μ(x)` of `kkInducedMetric` (`\label{Eqgmu5}`),
+/-- Exact `(μ, 5)` component `g̃_{μ5} = R A_μ(x)` of `kkInducedMetric` (Section 3, Eq. (11)),
 independent of `x^5` (the Kaluza–Klein cylinder condition). -/
 theorem kkInducedMetric_castSucc_last {d N : ℕ} (hd : 0 < d)
     {f : (Fin d → ℝ) → finiteOrthonormalFrame ℝ 2 N} {R : ℝ} (hR : R ≠ 0)

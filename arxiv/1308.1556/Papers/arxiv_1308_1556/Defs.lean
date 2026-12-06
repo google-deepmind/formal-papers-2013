@@ -18,6 +18,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Sym.Card
+public import PaperLib.Combinatorics.SimpleGraph.RandomGraph
+public import PaperLib.Probability.Combinatorics.ExponentialRandomGraph
 
 import CslibFrontier.Probability.PMF.Map
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -31,12 +33,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Core Definitions for `arXiv:1308.1556`
 
-Defines the Erdős–Rényi random graph distribution $G(V, p)$ as a discrete `PMF (SimpleGraph V)`
-over finite simple graphs via `Cslib.Probability.PMF.pi` and a Bernoulli coin `PMF Bool`,
-establishes its induced-subgraph marginal law and expectation interface, defines common induced
-subgraphs and their executable witnesses, and provides computable `Cslib.Algorithms.Lean.TimeM ℕ`
-graph primitives (adjacency queries, degree computation, subset/permutation enumeration, and
-brute-force maximum independent set) with exact correctness and step-count guarantees.
+Bridges `PaperLib`'s Erdős–Rényi random graph distribution `SimpleGraph.erdosRenyiPMF` and
+`SimpleGraph.edgeBoolEquiv` (`edgeBoolEquiv_adj`, `edgeBoolEquiv_mem_edgeSet`) to a
+`Cslib.Probability.PMF.pi` product representation for concentration inequalities, establishes
+induced-subgraph marginal laws and expectation interfaces
+(`expectedNat`, `expectedTime`, `expectedTimeProd`), defines common induced subgraphs and their
+executable witnesses, and provides computable `Cslib.Algorithms.Lean.TimeM ℕ` graph primitives
+(adjacency queries, degree computation, subset/permutation enumeration, and brute-force maximum
+independent set) with exact correctness and step-count guarantees.
 
 Reference: Yinglei Song, *On the Independent Set and Common Subgraph Problems in Random Graphs*,
 `arXiv:1308.1556` (2013), Sections 2–5.
@@ -47,112 +51,85 @@ public section
 namespace Papers.arxiv_1308_1556
 
 open Cslib.Algorithms.Lean Cslib.Probability.PMF
-open scoped BigOperators ENNReal NNReal
+open scoped BigOperators ENNReal NNReal unitInterval
 
 /-! ### 1. Erdős–Rényi Random Graph Distribution -/
 
 /-- Bernoulli distribution on `Bool` returning `true` with probability `p` and `false` with
 probability `1 - p`. -/
-noncomputable def bernoulliPMF (p : ℝ≥0) (hp : p ≤ 1) : PMF Bool :=
-  PMF.ofFintype (fun b ↦ if b then (p : ℝ≥0∞) else 1 - (p : ℝ≥0∞)) (by
+noncomputable def bernoulliPMF (p : unitInterval) : PMF Bool :=
+  PMF.ofFintype (fun b ↦ if b then ENNReal.ofReal (p : ℝ) else ENNReal.ofReal (1 - (p : ℝ))) (by
     rw [Fintype.sum_bool]
     simp only [↓reduceIte, Bool.false_eq_true]
-    exact add_tsub_cancel_of_le (ENNReal.coe_le_one_iff.mpr hp))
+    rw [← ENNReal.ofReal_add p.2.1 (sub_nonneg.mpr p.2.2)]
+    simp)
 
 /-- Point mass of `bernoulliPMF` at `true`. -/
 @[simp]
-theorem bernoulliPMF_true (p : ℝ≥0) (hp : p ≤ 1) :
-    bernoulliPMF p hp true = (p : ℝ≥0∞) := by
+theorem bernoulliPMF_true (p : unitInterval) :
+    bernoulliPMF p true = ENNReal.ofReal (p : ℝ) := by
   simp [bernoulliPMF]
 
 /-- Point mass of `bernoulliPMF` at `false`. -/
 @[simp]
-theorem bernoulliPMF_false (p : ℝ≥0) (hp : p ≤ 1) :
-    bernoulliPMF p hp false = 1 - (p : ℝ≥0∞) := by
+theorem bernoulliPMF_false (p : unitInterval) :
+    bernoulliPMF p false = ENNReal.ofReal (1 - (p : ℝ)) := by
   simp [bernoulliPMF]
 
 /-- Real-valued probability of `true` under `bernoulliPMF`. -/
-theorem bernoulliPMF_true_toReal (p : ℝ≥0) (hp : p ≤ 1) :
-    (bernoulliPMF p hp true).toReal = (p : ℝ) := by
-  simp [bernoulliPMF]
+theorem bernoulliPMF_true_toReal (p : unitInterval) :
+    (bernoulliPMF p true).toReal = (p : ℝ) := by
+  rw [bernoulliPMF_true, ENNReal.toReal_ofReal p.2.1]
 
 /-- Real-valued probability of `false` under `bernoulliPMF`. -/
-theorem bernoulliPMF_false_toReal (p : ℝ≥0) (hp : p ≤ 1) :
-    (bernoulliPMF p hp false).toReal = 1 - (p : ℝ) := by
-  rw [bernoulliPMF_false, ENNReal.toReal_sub_of_le (ENNReal.coe_le_one_iff.mpr hp)
-    ENNReal.one_ne_top, ENNReal.toReal_one, ENNReal.coe_toReal]
+theorem bernoulliPMF_false_toReal (p : unitInterval) :
+    (bernoulliPMF p false).toReal = 1 - (p : ℝ) := by
+  rw [bernoulliPMF_false, ENNReal.toReal_ofReal (sub_nonneg.mpr p.2.2)]
 
-/-- Canonical bijection between Boolean assignments on non-diagonal unordered vertex pairs and
-simple graphs on `V`. -/
-noncomputable def edgeBoolEquiv (V : Type*) :
-    ({e : Sym2 V // ¬ e.IsDiag} → Bool) ≃ SimpleGraph V where
-  toFun ω :=
-    { Adj := fun u v ↦ ∃ h : u ≠ v, ω ⟨s(u, v), Sym2.mk_isDiag_iff.not.mpr h⟩ = true
-      symm := ⟨fun _ _ ⟨h, hω⟩ ↦ ⟨h.symm, by simpa only [Sym2.eq_swap] using hω⟩⟩
-      loopless := ⟨fun _ ⟨h, _⟩ ↦ h rfl⟩ }
-  invFun G e := @decide (e.1 ∈ G.edgeSet) (Classical.propDecidable _)
-  left_inv ω := by
-    ext ⟨e, he⟩
-    induction e using Sym2.ind with
-    | _ u v =>
-      have huv : u ≠ v := Sym2.mk_isDiag_iff.not.mp he
-      cases hval : ω ⟨s(u, v), he⟩ <;> simp [huv, hval]
-  right_inv G := by
-    ext u v
-    by_cases huv : u = v
-    · subst huv
-      simp [SimpleGraph.irrefl]
-    · classical
-      simp [huv]
-
-/-- Adjacency characterization for `edgeBoolEquiv`. -/
-@[simp]
+/-- Adjacency characterization for `SimpleGraph.edgeBoolEquiv`. -/
 theorem edgeBoolEquiv_adj (V : Type*) (ω : {e : Sym2 V // ¬ e.IsDiag} → Bool) (u v : V) :
-    (edgeBoolEquiv V ω).Adj u v ↔
-      ∃ h : u ≠ v, ω ⟨s(u, v), Sym2.mk_isDiag_iff.not.mpr h⟩ = true := by
-  rfl
+    (SimpleGraph.edgeBoolEquiv V ω).Adj u v ↔
+      ∃ h : u ≠ v, ω ⟨s(u, v), Sym2.mk_isDiag_iff.not.mpr h⟩ = true :=
+  SimpleGraph.edgeBoolEquiv_adj V ω u v
 
-/-- Edge-set membership characterization for `edgeBoolEquiv`. -/
-@[simp]
+/-- Edge-set membership characterization for `SimpleGraph.edgeBoolEquiv`. -/
 theorem edgeBoolEquiv_mem_edgeSet (V : Type*) (ω : {e : Sym2 V // ¬ e.IsDiag} → Bool)
     (e : {e : Sym2 V // ¬ e.IsDiag}) :
-    e.1 ∈ (edgeBoolEquiv V ω).edgeSet ↔ ω e = true := by
-  rcases e with ⟨e, he⟩
-  induction e using Sym2.ind with
-  | _ u v =>
-    simp [edgeBoolEquiv, Sym2.mk_isDiag_iff.not.mp he]
+    e.1 ∈ (SimpleGraph.edgeBoolEquiv V ω).edgeSet ↔ ω e = true :=
+  SimpleGraph.edgeBoolEquiv_mem_edgeSet V ω e
 
-/-- The number of edges of `edgeBoolEquiv V ω` equals the count of `true` coordinates of `ω`. -/
+/-- The number of edges of `SimpleGraph.edgeBoolEquiv V ω` equals the count of `true`
+coordinates of `ω`. -/
 theorem card_edgeFinset_edgeBoolEquiv {V : Type*} [Fintype V] [DecidableEq V]
     (ω : {e : Sym2 V // ¬ e.IsDiag} → Bool)
-    [DecidableRel (edgeBoolEquiv V ω).Adj] :
-    ((edgeBoolEquiv V ω).edgeFinset.card : ℝ) =
+    [DecidableRel (SimpleGraph.edgeBoolEquiv V ω).Adj] :
+    ((SimpleGraph.edgeBoolEquiv V ω).edgeFinset.card : ℝ) =
       ∑ e : {e : Sym2 V // ¬ e.IsDiag}, if ω e = true then (1 : ℝ) else 0 := by
-  have hcard : (edgeBoolEquiv V ω).edgeFinset.card =
+  have hcard : (SimpleGraph.edgeBoolEquiv V ω).edgeFinset.card =
       (Finset.univ.filter fun e : {e : Sym2 V // ¬ e.IsDiag} ↦ ω e = true).card := by
-    refine Finset.card_bij (fun e he ↦ ⟨e, (edgeBoolEquiv V ω).not_isDiag_of_mem_edgeSet
+    refine Finset.card_bij (fun e he ↦ ⟨e, (SimpleGraph.edgeBoolEquiv V ω).not_isDiag_of_mem_edgeSet
       (SimpleGraph.mem_edgeFinset.mp he)⟩) ?_ ?_ ?_
     · intro e he
       rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, (edgeBoolEquiv_mem_edgeSet V ω _).mp
+      exact ⟨Finset.mem_univ _, (SimpleGraph.edgeBoolEquiv_mem_edgeSet V ω _).mp
         (SimpleGraph.mem_edgeFinset.mp he)⟩
     · intro e₁ _ e₂ _ h
       exact congrArg Subtype.val h
     · rintro ⟨e, hnd⟩ he
       rw [Finset.mem_filter] at he
-      exact ⟨e, SimpleGraph.mem_edgeFinset.mpr ((edgeBoolEquiv_mem_edgeSet V ω ⟨e, hnd⟩).mpr he.2),
-        rfl⟩
+      exact ⟨e, SimpleGraph.mem_edgeFinset.mpr
+        ((SimpleGraph.edgeBoolEquiv_mem_edgeSet V ω ⟨e, hnd⟩).mpr he.2), rfl⟩
   rw [hcard, Finset.sum_boole]
 
 /-- Independent homogeneous Bernoulli product distribution on non-diagonal pairs of `V`. -/
-noncomputable def edgePMF (V : Type*) [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1) :
+noncomputable def edgePMF (V : Type*) [Fintype V] [DecidableEq V] (p : unitInterval) :
     PMF ({e : Sym2 V // ¬ e.IsDiag} → Bool) :=
-  Cslib.Probability.PMF.pi (fun _ : {e : Sym2 V // ¬ e.IsDiag} ↦ bernoulliPMF p hp)
+  Cslib.Probability.PMF.pi (fun _ : {e : Sym2 V // ¬ e.IsDiag} ↦ bernoulliPMF p)
 
 /-- Product characterization of `edgePMF`. -/
-theorem edgePMF_eq_pi (V : Type*) [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1) :
-    edgePMF V p hp =
-      Cslib.Probability.PMF.pi (fun _ : {e : Sym2 V // ¬ e.IsDiag} ↦ bernoulliPMF p hp) := by
+theorem edgePMF_eq_pi (V : Type*) [Fintype V] [DecidableEq V] (p : unitInterval) :
+    edgePMF V p =
+      Cslib.Probability.PMF.pi (fun _ : {e : Sym2 V // ¬ e.IsDiag} ↦ bernoulliPMF p) := by
   rfl
 
 /-- Vertex degree of `v` in `G` without requiring a decidability instance, equal to `G.degree v`
@@ -167,57 +144,100 @@ theorem graphDeg_eq_degree {V : Type*} (G : SimpleGraph V) (v : V)
   rw [graphDeg, Nat.card_eq_fintype_card, SimpleGraph.degree, SimpleGraph.neighborFinset,
     Set.toFinset_card]
 
-/-- The Erdős–Rényi random graph distribution $G(V, p)$ on `SimpleGraph V`, where each unordered
-pair of distinct vertices is independently included as an edge with probability `p`. -/
-noncomputable def erdosRenyiPMF (V : Type*) [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1) :
-    PMF (SimpleGraph V) :=
-  (edgePMF V p hp).map (edgeBoolEquiv V)
+/-- Equivalence between `PaperLib`'s `SimpleGraph.erdosRenyiPMF` and the product Bernoulli
+representation `(edgePMF V p).map (SimpleGraph.edgeBoolEquiv V)`. -/
+theorem erdosRenyiPMF_eq_map_edgePMF {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval) :
+    SimpleGraph.erdosRenyiPMF V p = (edgePMF V p).map (SimpleGraph.edgeBoolEquiv V) := by
+  classical
+  ext G
+  obtain ⟨ω, rfl⟩ := (SimpleGraph.edgeBoolEquiv V).surjective G
+  refine (ENNReal.toReal_eq_toReal_iff' (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)).mp ?_
+  have hmap : ((edgePMF V p).map (SimpleGraph.edgeBoolEquiv V))
+      (SimpleGraph.edgeBoolEquiv V ω) = edgePMF V p ω := by
+    rw [PMF.map_apply, tsum_eq_single ω]
+    · simp
+    · intro ω' hne
+      have : SimpleGraph.edgeBoolEquiv V ω ≠ SimpleGraph.edgeBoolEquiv V ω' :=
+        fun h ↦ hne ((SimpleGraph.edgeBoolEquiv V).injective h).symm
+      simp [this]
+  rw [hmap, SimpleGraph.erdosRenyiPMF_toReal_apply, edgePMF_eq_pi, pi_apply, ENNReal.toReal_prod]
+  have hcoord : ∀ e : {e : Sym2 V // ¬ e.IsDiag},
+      (bernoulliPMF p (ω e)).toReal = if ω e = true then (p : ℝ) else 1 - (p : ℝ) := fun e ↦ by
+    cases h : ω e
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      exact bernoulliPMF_false_toReal p
+    · simp only [↓reduceIte]
+      exact bernoulliPMF_true_toReal p
+  simp_rw [hcoord]
+  set S : Finset {e : Sym2 V // ¬ e.IsDiag} :=
+    Finset.univ.filter fun e : {e : Sym2 V // ¬ e.IsDiag} ↦ ω e = true
+  have hprod : (∏ e : {e : Sym2 V // ¬ e.IsDiag},
+      if ω e = true then (p : ℝ) else 1 - (p : ℝ)) =
+      (p : ℝ) ^ S.card * (1 - (p : ℝ)) ^ (Sᶜ : Finset _).card := by
+    rw [← Finset.prod_mul_prod_compl S (fun e ↦ if ω e = true then (p : ℝ) else 1 - (p : ℝ))]
+    congr 1
+    · rw [← Finset.prod_const (b := (p : ℝ))]
+      refine Finset.prod_congr rfl fun e he ↦ ?_
+      simp [(Finset.mem_filter.mp he).2]
+    · rw [← Finset.prod_const (b := 1 - (p : ℝ))]
+      refine Finset.prod_congr rfl fun e he ↦ ?_
+      have hne : ω e ≠ true := fun h ↦
+        (Finset.mem_compl.mp he) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+      simp [hne]
+  have hcard : (SimpleGraph.edgeBoolEquiv V ω).edgeFinset.card = S.card := by
+    have hr := card_edgeFinset_edgeBoolEquiv ω
+    rw [Finset.sum_boole] at hr
+    exact Nat.cast_inj.mp hr
+  rw [hprod, Finset.card_compl, Sym2.card_subtype_not_diag, ← hcard]
 
 /-- Joint distribution of two independent Erdős–Rényi random graphs $G(V, p)$ and $H(U, q)$. -/
 noncomputable def erdosRenyiProdPMF (V U : Type*) [Fintype V] [DecidableEq V]
-    [Fintype U] [DecidableEq U] (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1) :
+    [Fintype U] [DecidableEq U] (p q : unitInterval) :
     PMF (SimpleGraph V × SimpleGraph U) :=
-  (erdosRenyiPMF V p hp).bind fun G ↦ (erdosRenyiPMF U q hq).map fun H ↦ (G, H)
+  (SimpleGraph.erdosRenyiPMF V p).bind fun G ↦ (SimpleGraph.erdosRenyiPMF U q).map fun H ↦ (G, H)
 
-/-- Event probability under `erdosRenyiPMF` pulls back along `edgeBoolEquiv` to `edgePMF`. -/
+/-- Event probability under `SimpleGraph.erdosRenyiPMF` pulls back along
+`SimpleGraph.edgeBoolEquiv` to `edgePMF`. -/
 theorem erdosRenyiPMF_toOuterMeasure {V : Type*} [Fintype V] [DecidableEq V]
-    (p : ℝ≥0) (hp : p ≤ 1) (A : Set (SimpleGraph V)) :
-    (erdosRenyiPMF V p hp).toOuterMeasure A =
-      (edgePMF V p hp).toOuterMeasure ((edgeBoolEquiv V) ⁻¹' A) := by
+    (p : unitInterval) (A : Set (SimpleGraph V)) :
+    (SimpleGraph.erdosRenyiPMF V p).toOuterMeasure A =
+      (edgePMF V p).toOuterMeasure ((SimpleGraph.edgeBoolEquiv V) ⁻¹' A) := by
   classical
-  rw [erdosRenyiPMF, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply]
-  rw [← (edgeBoolEquiv V).tsum_eq]
+  rw [erdosRenyiPMF_eq_map_edgePMF, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply]
+  rw [← (SimpleGraph.edgeBoolEquiv V).tsum_eq]
   refine tsum_congr fun ω ↦ ?_
-  by_cases h : edgeBoolEquiv V ω ∈ A
+  by_cases h : SimpleGraph.edgeBoolEquiv V ω ∈ A
   · simp [h]
   · simp [h]
 
-/-- Point mass of `edgeBoolEquiv V ω` under `erdosRenyiPMF` equals `edgePMF V p hp ω`. -/
+/-- Point mass of `SimpleGraph.edgeBoolEquiv V ω` under `SimpleGraph.erdosRenyiPMF` equals
+`edgePMF V p ω`. -/
 theorem erdosRenyiPMF_apply_edgeBoolEquiv {V : Type*} [Fintype V] [DecidableEq V]
-    (p : ℝ≥0) (hp : p ≤ 1) (ω : {e : Sym2 V // ¬ e.IsDiag} → Bool) :
-    erdosRenyiPMF V p hp (edgeBoolEquiv V ω) = edgePMF V p hp ω := by
+    (p : unitInterval) (ω : {e : Sym2 V // ¬ e.IsDiag} → Bool) :
+    SimpleGraph.erdosRenyiPMF V p (SimpleGraph.edgeBoolEquiv V ω) = edgePMF V p ω := by
   classical
-  rw [erdosRenyiPMF, PMF.map_apply, tsum_eq_single ω]
+  rw [erdosRenyiPMF_eq_map_edgePMF, PMF.map_apply, tsum_eq_single ω]
   · simp
   · intro ω' hne
-    have : edgeBoolEquiv V ω ≠ edgeBoolEquiv V ω' :=
-      fun h ↦ hne ((edgeBoolEquiv V).injective h).symm
+    have : SimpleGraph.edgeBoolEquiv V ω ≠ SimpleGraph.edgeBoolEquiv V ω' :=
+      fun h ↦ hne ((SimpleGraph.edgeBoolEquiv V).injective h).symm
     simp [this]
 
 /-- Point mass of a pair `(G, H)` under `erdosRenyiProdPMF` is the product of marginals. -/
 theorem erdosRenyiProdPMF_apply {V U : Type*} [Fintype V] [DecidableEq V]
-    [Fintype U] [DecidableEq U] (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1)
+    [Fintype U] [DecidableEq U] (p q : unitInterval)
     (GH : SimpleGraph V × SimpleGraph U) :
-    erdosRenyiProdPMF V U p q hp hq GH =
-      erdosRenyiPMF V p hp GH.1 * erdosRenyiPMF U q hq GH.2 :=
-  bind_map_prodMk_apply (erdosRenyiPMF V p hp) (fun _ ↦ erdosRenyiPMF U q hq) GH
+    erdosRenyiProdPMF V U p q GH =
+      SimpleGraph.erdosRenyiPMF V p GH.1 * SimpleGraph.erdosRenyiPMF U q GH.2 :=
+  bind_map_prodMk_apply (SimpleGraph.erdosRenyiPMF V p) (fun _ ↦ SimpleGraph.erdosRenyiPMF U q) GH
 
 private theorem erdosRenyiProdPMF_eq_map_edge {V U : Type*} [Fintype V] [DecidableEq V]
-    [Fintype U] [DecidableEq U] (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1) :
-    erdosRenyiProdPMF V U p q hp hq =
-      ((edgePMF V p hp).bind fun ω₁ ↦ (edgePMF U q hq).map fun ω₂ ↦ (ω₁, ω₂)).map
-        (Equiv.prodCongr (edgeBoolEquiv V) (edgeBoolEquiv U)) := by
-  rw [erdosRenyiProdPMF, erdosRenyiPMF, erdosRenyiPMF, PMF.map_bind, PMF.bind_map]
+    [Fintype U] [DecidableEq U] (p q : unitInterval) :
+    erdosRenyiProdPMF V U p q =
+      ((edgePMF V p).bind fun ω₁ ↦ (edgePMF U q).map fun ω₂ ↦ (ω₁, ω₂)).map
+        (Equiv.prodCongr (SimpleGraph.edgeBoolEquiv V) (SimpleGraph.edgeBoolEquiv U)) := by
+  rw [erdosRenyiProdPMF, erdosRenyiPMF_eq_map_edgePMF, erdosRenyiPMF_eq_map_edgePMF,
+    PMF.map_bind, PMF.bind_map]
   congr 1
   funext ω₁
   dsimp only [Function.comp_apply]
@@ -225,46 +245,63 @@ private theorem erdosRenyiProdPMF_eq_map_edge {V U : Type*} [Fintype V] [Decidab
   rfl
 
 /-- Real-valued expectation of a non-negative `ℕ`-valued cost function on `G(V, p)`. -/
-noncomputable def expectedNat {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
+noncomputable def expectedNat {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
     (cost : SimpleGraph V → ℕ) : ℝ :=
-  ∑' G : SimpleGraph V, (erdosRenyiPMF V p hp G).toReal * (cost G : ℝ)
+  ∑' G : SimpleGraph V, (SimpleGraph.erdosRenyiPMF V p G).toReal * (cost G : ℝ)
+
+/-- Definitional unfolding of `expectedNat`. -/
+theorem expectedNat_eq {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
+    (cost : SimpleGraph V → ℕ) :
+    expectedNat p cost =
+      ∑' G : SimpleGraph V, (SimpleGraph.erdosRenyiPMF V p G).toReal * (cost G : ℝ) := by
+  rfl
 
 /-- Real-valued expected computation time of a `TimeM ℕ` algorithm on `G(Fin n, p)`. -/
-noncomputable def expectedTime {n : ℕ} {α : Type*} (p : ℝ≥0) (hp : p ≤ 1)
+noncomputable def expectedTime {n : ℕ} {α : Type*} (p : unitInterval)
     (alg : (G : SimpleGraph (Fin n)) → [DecidableRel G.Adj] → TimeM ℕ α) : ℝ :=
-  expectedNat p hp (fun G ↦ (@alg G (Classical.decRel G.Adj)).time)
+  expectedNat p (fun G ↦ (@alg G (Classical.decRel G.Adj)).time)
 
 /-- Semantic unfolding of `expectedTime` in terms of `expectedNat`. -/
-theorem expectedTime_eq_expectedNat {n : ℕ} {α : Type*} (p : ℝ≥0) (hp : p ≤ 1)
+theorem expectedTime_eq_expectedNat {n : ℕ} {α : Type*} (p : unitInterval)
     (alg : (G : SimpleGraph (Fin n)) → [DecidableRel G.Adj] → TimeM ℕ α) :
-    expectedTime p hp alg = expectedNat p hp (fun G ↦ (@alg G (Classical.decRel G.Adj)).time) := by
+    expectedTime p alg = expectedNat p (fun G ↦ (@alg G (Classical.decRel G.Adj)).time) := by
   rfl
 
 /-- Real-valued expected computation time of a two-graph `TimeM ℕ` algorithm on independent random
 graphs `(G(Fin n, p), H(Fin m, q))`. -/
-noncomputable def expectedTimeProd {n m : ℕ} {α : Type*}
-    (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1)
+noncomputable def expectedTimeProd {n m : ℕ} {α : Type*} (p q : unitInterval)
     (alg : (G : SimpleGraph (Fin n)) → (H : SimpleGraph (Fin m)) →
       [DecidableRel G.Adj] → [DecidableRel H.Adj] → TimeM ℕ α) : ℝ :=
   ∑' GH : SimpleGraph (Fin n) × SimpleGraph (Fin m),
-    (erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq GH).toReal *
+    (erdosRenyiProdPMF (Fin n) (Fin m) p q GH).toReal *
       ((@alg GH.1 GH.2 (Classical.decRel GH.1.Adj) (Classical.decRel GH.2.Adj)).time : ℝ)
+
+/-- Definitional unfolding of `expectedTimeProd`. -/
+theorem expectedTimeProd_eq {n m : ℕ} {α : Type*} (p q : unitInterval)
+    (alg : (G : SimpleGraph (Fin n)) → (H : SimpleGraph (Fin m)) →
+      [DecidableRel G.Adj] → [DecidableRel H.Adj] → TimeM ℕ α) :
+    expectedTimeProd p q alg =
+      ∑' GH : SimpleGraph (Fin n) × SimpleGraph (Fin m),
+        (erdosRenyiProdPMF (Fin n) (Fin m) p q GH).toReal *
+          ((@alg GH.1 GH.2 (Classical.decRel GH.1.Adj)
+            (Classical.decRel GH.2.Adj)).time : ℝ) := by
+  rfl
 
 /-- Pointwise real upper bound on two-graph algorithm time yields the same bound on
 `expectedTimeProd`. -/
-theorem expectedTimeProd_le_const {n m : ℕ} {α : Type*} (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1)
+theorem expectedTimeProd_le_const {n m : ℕ} {α : Type*} (p q : unitInterval)
     (alg : (G : SimpleGraph (Fin n)) → (H : SimpleGraph (Fin m)) →
       [DecidableRel G.Adj] → [DecidableRel H.Adj] → TimeM ℕ α)
     (B : ℝ)
     (h : ∀ (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
       [DecidableRel G.Adj] [DecidableRel H.Adj], ((alg G H).time : ℝ) ≤ B) :
-    expectedTimeProd p q hp hq alg ≤ B := by
+    expectedTimeProd p q alg ≤ B := by
   classical
-  let μ := (edgePMF (Fin n) p hp).bind fun ω₁ ↦ (edgePMF (Fin m) q hq).map fun ω₂ ↦ (ω₁, ω₂)
-  let e := Equiv.prodCongr (edgeBoolEquiv (Fin n)) (edgeBoolEquiv (Fin m))
+  let μ := (edgePMF (Fin n) p).bind fun ω₁ ↦ (edgePMF (Fin m) q).map fun ω₂ ↦ (ω₁, ω₂)
+  let e := Equiv.prodCongr (SimpleGraph.edgeBoolEquiv (Fin n)) (SimpleGraph.edgeBoolEquiv (Fin m))
   let cost : SimpleGraph (Fin n) × SimpleGraph (Fin m) → ℕ :=
     fun GH ↦ (@alg GH.1 GH.2 (Classical.decRel GH.1.Adj) (Classical.decRel GH.2.Adj)).time
-  have htsum : expectedTimeProd p q hp hq alg =
+  have htsum : expectedTimeProd p q alg =
       ∑ ω, (μ ω).toReal * (cost (e ω) : ℝ) := by
     rw [expectedTimeProd, erdosRenyiProdPMF_eq_map_edge]
     exact tsum_toReal_map_mul_natCast μ e cost
@@ -273,8 +310,7 @@ theorem expectedTimeProd_le_const {n m : ℕ} {α : Type*} (p q : ℝ≥0) (hp :
 
 /-- Indicator-split upper bound for `expectedTimeProd`: if `time ≤ A` outside `bad` and
 `time ≤ B` everywhere, then `expectedTimeProd ≤ A + B * P(bad)` (for `0 ≤ A`). -/
-theorem expectedTimeProd_le_add_mul_prob {n m : ℕ} {α : Type*}
-    (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1)
+theorem expectedTimeProd_le_add_mul_prob {n m : ℕ} {α : Type*} (p q : unitInterval)
     (alg : (G : SimpleGraph (Fin n)) → (H : SimpleGraph (Fin m)) →
       [DecidableRel G.Adj] → [DecidableRel H.Adj] → TimeM ℕ α)
     (bad : Set (SimpleGraph (Fin n) × SimpleGraph (Fin m))) {A B : ℝ}
@@ -283,18 +319,18 @@ theorem expectedTimeProd_le_add_mul_prob {n m : ℕ} {α : Type*}
       [DecidableRel G.Adj] [DecidableRel H.Adj], (G, H) ∉ bad → ((alg G H).time : ℝ) ≤ A)
     (hall : ∀ (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
       [DecidableRel G.Adj] [DecidableRel H.Adj], ((alg G H).time : ℝ) ≤ B) :
-    expectedTimeProd p q hp hq alg ≤
-      A + B * ((erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure bad).toReal := by
+    expectedTimeProd p q alg ≤
+      A + B * ((erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure bad).toReal := by
   classical
-  let μ := (edgePMF (Fin n) p hp).bind fun ω₁ ↦ (edgePMF (Fin m) q hq).map fun ω₂ ↦ (ω₁, ω₂)
-  let e := Equiv.prodCongr (edgeBoolEquiv (Fin n)) (edgeBoolEquiv (Fin m))
+  let μ := (edgePMF (Fin n) p).bind fun ω₁ ↦ (edgePMF (Fin m) q).map fun ω₂ ↦ (ω₁, ω₂)
+  let e := Equiv.prodCongr (SimpleGraph.edgeBoolEquiv (Fin n)) (SimpleGraph.edgeBoolEquiv (Fin m))
   let cost : SimpleGraph (Fin n) × SimpleGraph (Fin m) → ℕ :=
     fun GH ↦ (@alg GH.1 GH.2 (Classical.decRel GH.1.Adj) (Classical.decRel GH.2.Adj)).time
-  have htsum : expectedTimeProd p q hp hq alg =
+  have htsum : expectedTimeProd p q alg =
       ∑ ω, (μ ω).toReal * (cost (e ω) : ℝ) := by
     rw [expectedTimeProd, erdosRenyiProdPMF_eq_map_edge]
     exact tsum_toReal_map_mul_natCast μ e cost
-  have hprob : (erdosRenyiProdPMF (Fin n) (Fin m) p q hp hq).toOuterMeasure bad =
+  have hprob : (erdosRenyiProdPMF (Fin n) (Fin m) p q).toOuterMeasure bad =
       μ.toOuterMeasure (e ⁻¹' bad) := by
     rw [erdosRenyiProdPMF_eq_map_edge, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply,
       ← e.tsum_eq]
@@ -333,64 +369,71 @@ theorem expectedTimeProd_le_add_mul_prob {n m : ℕ} {α : Type*}
 
 /-- `expectedNat` pushed back to the finite space of edge-indicator functions. -/
 theorem expectedNat_eq_sum_edgePMF {V : Type*} [Fintype V] [DecidableEq V]
-    (p : ℝ≥0) (hp : p ≤ 1) (cost : SimpleGraph V → ℕ) :
-    expectedNat p hp cost =
+    (p : unitInterval) (cost : SimpleGraph V → ℕ) :
+    expectedNat p cost =
       ∑ ω : {e : Sym2 V // ¬ e.IsDiag} → Bool,
-        (edgePMF V p hp ω).toReal * (cost (edgeBoolEquiv V ω) : ℝ) :=
-  tsum_toReal_map_mul_natCast (edgePMF V p hp) (edgeBoolEquiv V) cost
+        (edgePMF V p ω).toReal * (cost (SimpleGraph.edgeBoolEquiv V ω) : ℝ) := by
+  rw [expectedNat, erdosRenyiPMF_eq_map_edgePMF]
+  exact tsum_toReal_map_mul_natCast (edgePMF V p) (SimpleGraph.edgeBoolEquiv V) cost
 
 /-- `expectedNat` is monotone in pointwise cost bounds. -/
-theorem expectedNat_le_of_le {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
+theorem expectedNat_le_of_le {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
     {c₁ c₂ : SimpleGraph V → ℕ} (h : ∀ G, (c₁ G : ℝ) ≤ (c₂ G : ℝ)) :
-    expectedNat p hp c₁ ≤ expectedNat p hp c₂ := by
+    expectedNat p c₁ ≤ expectedNat p c₂ := by
   rw [expectedNat_eq_sum_edgePMF, expectedNat_eq_sum_edgePMF]
   exact Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left (h _) ENNReal.toReal_nonneg
 
 /-- Pointwise real upper bound on `cost` gives the same bound on `expectedNat`. -/
-theorem expectedNat_le_const {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
+theorem expectedNat_le_const {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
     (cost : SimpleGraph V → ℕ) (B : ℝ) (h : ∀ G, (cost G : ℝ) ≤ B) :
-    expectedNat p hp cost ≤ B := by
+    expectedNat p cost ≤ B := by
   rw [expectedNat_eq_sum_edgePMF]
-  exact sum_mul_le (edgePMF V p hp) (fun ω ↦ (cost (edgeBoolEquiv V ω) : ℝ)) B (fun ω ↦ h _)
+  exact sum_mul_le (edgePMF V p) (fun ω ↦ (cost (SimpleGraph.edgeBoolEquiv V ω) : ℝ)) B
+    (fun ω ↦ h _)
 
 /-- Pointwise real upper bound `cost G ≤ f G` transferred to a finite sum over `edgePMF`. -/
-theorem expectedNat_le_sum_real {V : Type*} [Fintype V] [DecidableEq V] (p : ℝ≥0) (hp : p ≤ 1)
+theorem expectedNat_le_sum_real {V : Type*} [Fintype V] [DecidableEq V] (p : unitInterval)
     (cost : SimpleGraph V → ℕ) (f : SimpleGraph V → ℝ) (h : ∀ G, (cost G : ℝ) ≤ f G) :
-    expectedNat p hp cost ≤
+    expectedNat p cost ≤
       ∑ ω : {e : Sym2 V // ¬ e.IsDiag} → Bool,
-        (edgePMF V p hp ω).toReal * f (edgeBoolEquiv V ω) := by
+        (edgePMF V p ω).toReal * f (SimpleGraph.edgeBoolEquiv V ω) := by
   rw [expectedNat_eq_sum_edgePMF]
   exact Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left (h _) ENNReal.toReal_nonneg
 
 /-- Indicator-split upper bound: if `cost G ≤ A` outside `bad` and `cost G ≤ B` everywhere,
-then `expectedNat p hp cost ≤ A + B * P(bad)` (for `0 ≤ A`). -/
+then `expectedNat p cost ≤ A + B * P(bad)` (for `0 ≤ A`). -/
 theorem expectedNat_le_add_mul_prob {V : Type*} [Fintype V] [DecidableEq V]
-    (p : ℝ≥0) (hp : p ≤ 1) (cost : SimpleGraph V → ℕ) (bad : Set (SimpleGraph V)) {A B : ℝ}
+    (p : unitInterval) (cost : SimpleGraph V → ℕ) (bad : Set (SimpleGraph V)) {A B : ℝ}
     (hA : 0 ≤ A) (hgood : ∀ G, G ∉ bad → (cost G : ℝ) ≤ A) (hall : ∀ G, (cost G : ℝ) ≤ B) :
-    expectedNat p hp cost ≤ A + B * ((erdosRenyiPMF V p hp).toOuterMeasure bad).toReal := by
+    expectedNat p cost ≤
+      A + B * ((SimpleGraph.erdosRenyiPMF V p).toOuterMeasure bad).toReal := by
   classical
   rw [expectedNat_eq_sum_edgePMF, erdosRenyiPMF_toOuterMeasure, toOuterMeasure_apply_toReal]
   have hterm : ∀ ω : {e : Sym2 V // ¬ e.IsDiag} → Bool,
-      (edgePMF V p hp ω).toReal * (cost (edgeBoolEquiv V ω) : ℝ) ≤
-        (edgePMF V p hp ω).toReal * A +
-          B * (if ω ∈ (edgeBoolEquiv V) ⁻¹' bad then (edgePMF V p hp ω).toReal else 0) := by
+      (edgePMF V p ω).toReal * (cost (SimpleGraph.edgeBoolEquiv V ω) : ℝ) ≤
+        (edgePMF V p ω).toReal * A +
+          B * (if ω ∈ (SimpleGraph.edgeBoolEquiv V) ⁻¹' bad
+            then (edgePMF V p ω).toReal else 0) := by
     intro ω
-    have hμ : 0 ≤ (edgePMF V p hp ω).toReal := ENNReal.toReal_nonneg
-    by_cases hω : edgeBoolEquiv V ω ∈ bad
+    have hμ : 0 ≤ (edgePMF V p ω).toReal := ENNReal.toReal_nonneg
+    by_cases hω : SimpleGraph.edgeBoolEquiv V ω ∈ bad
     · simp only [Set.mem_preimage, hω, ↓reduceIte]
-      have hc : (cost (edgeBoolEquiv V ω) : ℝ) ≤ B := hall _
+      have hc : (cost (SimpleGraph.edgeBoolEquiv V ω) : ℝ) ≤ B := hall _
       nlinarith
     · simp only [Set.mem_preimage, hω, ↓reduceIte, mul_zero, add_zero]
       exact mul_le_mul_of_nonneg_left (hgood _ hω) hμ
   calc
-    ∑ ω, (edgePMF V p hp ω).toReal * (cost (edgeBoolEquiv V ω) : ℝ)
-        ≤ ∑ ω, ((edgePMF V p hp ω).toReal * A +
-            B * (if ω ∈ (edgeBoolEquiv V) ⁻¹' bad then (edgePMF V p hp ω).toReal else 0)) :=
+    ∑ ω, (edgePMF V p ω).toReal * (cost (SimpleGraph.edgeBoolEquiv V ω) : ℝ)
+        ≤ ∑ ω, ((edgePMF V p ω).toReal * A +
+            B * (if ω ∈ (SimpleGraph.edgeBoolEquiv V) ⁻¹' bad
+              then (edgePMF V p ω).toReal else 0)) :=
           Finset.sum_le_sum fun ω _ ↦ hterm ω
-    _ = (∑ ω, (edgePMF V p hp ω).toReal) * A +
-          B * ∑ ω, (if ω ∈ (edgeBoolEquiv V) ⁻¹' bad then (edgePMF V p hp ω).toReal else 0) := by
+    _ = (∑ ω, (edgePMF V p ω).toReal) * A +
+          B * ∑ ω, (if ω ∈ (SimpleGraph.edgeBoolEquiv V) ⁻¹' bad
+            then (edgePMF V p ω).toReal else 0) := by
           rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
-    _ = A + B * ∑ ω, (if ω ∈ (edgeBoolEquiv V) ⁻¹' bad then (edgePMF V p hp ω).toReal else 0) := by
+    _ = A + B * ∑ ω, (if ω ∈ (SimpleGraph.edgeBoolEquiv V) ⁻¹' bad
+          then (edgePMF V p ω).toReal else 0) := by
           rw [sum_toReal, one_mul]
 
 /-- Restriction of a product PMF along an injection of index sets recovers the restricted product
@@ -479,8 +522,8 @@ theorem pi_map_comp_embedding {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι�
 /-- Induced-subgraph marginal law: pulling back $G(V, p)$ along any vertex embedding
 $f : W \hookrightarrow V$ yields the Erdős–Rényi distribution $G(W, p)$. -/
 theorem erdosRenyiPMF_map_comap {V W : Type*} [Fintype V] [DecidableEq V]
-    [Fintype W] [DecidableEq W] (p : ℝ≥0) (hp : p ≤ 1) (f : W ↪ V) :
-    (erdosRenyiPMF V p hp).map (fun G ↦ G.comap f) = erdosRenyiPMF W p hp := by
+    [Fintype W] [DecidableEq W] (p : unitInterval) (f : W ↪ V) :
+    (SimpleGraph.erdosRenyiPMF V p).map (fun G ↦ G.comap f) = SimpleGraph.erdosRenyiPMF W p := by
   let g : {e : Sym2 W // ¬ e.IsDiag} ↪ {e : Sym2 V // ¬ e.IsDiag} :=
     { toFun := fun ⟨e, hnd⟩ ↦ ⟨e.map f, by
         induction e using Sym2.ind with
@@ -489,46 +532,47 @@ theorem erdosRenyiPMF_map_comap {V W : Type*} [Fintype V] [DecidableEq V]
       inj' := by
         rintro ⟨e₁, _⟩ ⟨e₂, _⟩ h
         exact Subtype.ext (Sym2.map.injective f.injective (congrArg Subtype.val h)) }
-  have hcomm : (fun G : SimpleGraph V ↦ G.comap f) ∘ edgeBoolEquiv V =
-      edgeBoolEquiv W ∘ (fun ω i ↦ ω (g i)) := by
+  have hcomm : (fun G : SimpleGraph V ↦ G.comap f) ∘ SimpleGraph.edgeBoolEquiv V =
+      SimpleGraph.edgeBoolEquiv W ∘ (fun ω i ↦ ω (g i)) := by
     funext ω
     ext u v
-    simp only [Function.comp_apply, SimpleGraph.comap_adj, edgeBoolEquiv_adj]
+    simp only [Function.comp_apply, SimpleGraph.comap_adj, SimpleGraph.edgeBoolEquiv_adj]
     constructor
     · rintro ⟨h, hω⟩
       exact ⟨fun huv ↦ h (congrArg f huv), hω⟩
     · rintro ⟨h, hω⟩
       exact ⟨f.injective.ne h, hω⟩
-  rw [erdosRenyiPMF, PMF.map_comp, hcomm, ← PMF.map_comp, erdosRenyiPMF]
+  rw [erdosRenyiPMF_eq_map_edgePMF, PMF.map_comp, hcomm, ← PMF.map_comp,
+    erdosRenyiPMF_eq_map_edgePMF]
   congr 1
-  exact pi_map_comp_embedding (fun _ ↦ bernoulliPMF p hp) g
+  exact pi_map_comp_embedding (fun _ ↦ bernoulliPMF p) g
 
 /-- Joint induced-subgraph marginal law: pulling back two independent Erdős–Rényi random graphs
 along vertex embeddings `f : W₁ ↪ V` and `g : W₂ ↪ U` yields independent Erdős–Rényi random graphs
 on `W₁` and `W₂`. -/
 theorem erdosRenyiProdPMF_map_comap {V U W₁ W₂ : Type*} [Fintype V] [DecidableEq V]
     [Fintype U] [DecidableEq U] [Fintype W₁] [DecidableEq W₁] [Fintype W₂] [DecidableEq W₂]
-    (p q : ℝ≥0) (hp : p ≤ 1) (hq : q ≤ 1) (f : W₁ ↪ V) (g : W₂ ↪ U) :
-    (erdosRenyiProdPMF V U p q hp hq).map (fun GH ↦ (GH.1.comap f, GH.2.comap g)) =
-      erdosRenyiProdPMF W₁ W₂ p q hp hq := by
+    (p q : unitInterval) (f : W₁ ↪ V) (g : W₂ ↪ U) :
+    (erdosRenyiProdPMF V U p q).map (fun GH ↦ (GH.1.comap f, GH.2.comap g)) =
+      erdosRenyiProdPMF W₁ W₂ p q := by
   rw [erdosRenyiProdPMF, PMF.map_bind]
   have hinner : ∀ G : SimpleGraph V,
-      ((erdosRenyiPMF U q hq).map (fun H ↦ (G, H))).map
+      ((SimpleGraph.erdosRenyiPMF U q).map (fun H ↦ (G, H))).map
           (fun GH : SimpleGraph V × SimpleGraph U ↦ (GH.1.comap f, GH.2.comap g)) =
-        (erdosRenyiPMF W₂ q hq).map (fun H' ↦ (G.comap f, H')) := by
+        (SimpleGraph.erdosRenyiPMF W₂ q).map (fun H' ↦ (G.comap f, H')) := by
     intro G
-    rw [PMF.map_comp, ← erdosRenyiPMF_map_comap q hq g, PMF.map_comp]
+    rw [PMF.map_comp, ← erdosRenyiPMF_map_comap q g, PMF.map_comp]
     rfl
   simp_rw [hinner]
-  rw [erdosRenyiProdPMF, ← erdosRenyiPMF_map_comap p hp f, PMF.bind_map]
+  rw [erdosRenyiProdPMF, ← erdosRenyiPMF_map_comap p f, PMF.bind_map]
   rfl
 
 /-- Expectation of a cost evaluated on an induced subgraph `G.comap f` equals the expectation on
 the smaller Erdős–Rényi random graph `G(W, p)`. -/
 theorem expectedNat_comap {V W : Type*} [Fintype V] [DecidableEq V]
-    [Fintype W] [DecidableEq W] (p : ℝ≥0) (hp : p ≤ 1)
+    [Fintype W] [DecidableEq W] (p : unitInterval)
     (f : W ↪ V) (cost : SimpleGraph W → ℕ) :
-    expectedNat p hp (fun G : SimpleGraph V ↦ cost (G.comap f)) = expectedNat p hp cost := by
+    expectedNat p (fun G : SimpleGraph V ↦ cost (G.comap f)) = expectedNat p cost := by
   let g : {e : Sym2 W // ¬ e.IsDiag} ↪ {e : Sym2 V // ¬ e.IsDiag} :=
     { toFun := fun ⟨e, hnd⟩ ↦ ⟨e.map f, by
         induction e using Sym2.ind with
@@ -538,26 +582,27 @@ theorem expectedNat_comap {V W : Type*} [Fintype V] [DecidableEq V]
         rintro ⟨e₁, _⟩ ⟨e₂, _⟩ h
         exact Subtype.ext (Sym2.map.injective f.injective (congrArg Subtype.val h)) }
   have hcomm : ∀ ω : {e : Sym2 V // ¬ e.IsDiag} → Bool,
-      (edgeBoolEquiv V ω).comap f = edgeBoolEquiv W (fun i ↦ ω (g i)) := by
+      (SimpleGraph.edgeBoolEquiv V ω).comap f = SimpleGraph.edgeBoolEquiv W (fun i ↦ ω (g i)) := by
     intro ω
     ext u v
-    simp only [SimpleGraph.comap_adj, edgeBoolEquiv_adj]
+    simp only [SimpleGraph.comap_adj, SimpleGraph.edgeBoolEquiv_adj]
     constructor
     · rintro ⟨h, hω⟩
       exact ⟨fun huv ↦ h (congrArg f huv), hω⟩
     · rintro ⟨h, hω⟩
       exact ⟨f.injective.ne h, hω⟩
   rw [expectedNat_eq_sum_edgePMF, expectedNat_eq_sum_edgePMF]
-  have hmap : (edgePMF V p hp).map (fun ω i ↦ ω (g i)) = edgePMF W p hp :=
-    pi_map_comp_embedding (fun _ ↦ bernoulliPMF p hp) g
-  have htsum := tsum_toReal_map_mul_natCast (edgePMF V p hp) (fun ω i ↦ ω (g i))
-    (fun ω₁ ↦ cost (edgeBoolEquiv W ω₁))
+  have hmap : (edgePMF V p).map (fun ω i ↦ ω (g i)) = edgePMF W p :=
+    pi_map_comp_embedding (fun _ ↦ bernoulliPMF p) g
+  have htsum := tsum_toReal_map_mul_natCast (edgePMF V p) (fun ω i ↦ ω (g i))
+    (fun ω₁ ↦ cost (SimpleGraph.edgeBoolEquiv W ω₁))
   rw [hmap, tsum_fintype] at htsum
   calc
-    ∑ ω, (edgePMF V p hp ω).toReal * (cost ((edgeBoolEquiv V ω).comap f) : ℝ)
-        = ∑ ω, (edgePMF V p hp ω).toReal * (cost (edgeBoolEquiv W (fun i ↦ ω (g i))) : ℝ) := by
+    ∑ ω, (edgePMF V p ω).toReal * (cost ((SimpleGraph.edgeBoolEquiv V ω).comap f) : ℝ)
+        = ∑ ω, (edgePMF V p ω).toReal *
+            (cost (SimpleGraph.edgeBoolEquiv W (fun i ↦ ω (g i))) : ℝ) := by
           refine Finset.sum_congr rfl fun ω _ ↦ by rw [hcomm ω]
-    _ = ∑ ω₁, (edgePMF W p hp ω₁).toReal * (cost (edgeBoolEquiv W ω₁) : ℝ) := htsum.symm
+    _ = ∑ ω₁, (edgePMF W p ω₁).toReal * (cost (SimpleGraph.edgeBoolEquiv W ω₁) : ℝ) := htsum.symm
 
 /-! ### 2. Common Induced Subgraphs and Executable Witnesses -/
 
@@ -1034,8 +1079,56 @@ theorem time_bruteForceIndepSetM_le {n : ℕ} (G : SimpleGraph (Fin n)) [Decidab
   change (bruteForceIndepAuxM G [] S).time ≤ _
   omega
 
+/-- Prepend `x` to each list in `Ls`, charging `1` tick per list. -/
+def mapConsM {α : Type*} (x : α) : List (List α) → TimeM ℕ (List (List α))
+  | [] => pure []
+  | L :: Ls => do
+    ✓
+    let rest ← mapConsM x Ls
+    return ((x :: L) :: rest)
+
+/-- Result of `mapConsM`. -/
+@[simp]
+theorem ret_mapConsM {α : Type*} (x : α) (Ls : List (List α)) :
+    (mapConsM x Ls).ret = Ls.map (x :: ·) := by
+  induction Ls with
+  | nil => simp [mapConsM]
+  | cons L Ls ih => simp [mapConsM, ih]
+
+/-- Time cost of `mapConsM`. -/
+@[simp]
+theorem time_mapConsM {α : Type*} (x : α) (Ls : List (List α)) :
+    (mapConsM x Ls).time = Ls.length := by
+  induction Ls with
+  | nil => simp [mapConsM]
+  | cons L Ls ih => simp [mapConsM, ih]; omega
+
+/-- Concatenate two lists, charging `1` tick per element of the first list. -/
+def appendM {α : Type*} : List α → List α → TimeM ℕ (List α)
+  | [], ys => pure ys
+  | x :: xs, ys => do
+    ✓
+    let rest ← appendM xs ys
+    return (x :: rest)
+
+/-- Result of `appendM`. -/
+@[simp]
+theorem ret_appendM {α : Type*} (xs ys : List α) :
+    (appendM xs ys).ret = xs ++ ys := by
+  induction xs with
+  | nil => simp [appendM]
+  | cons x xs ih => simp [appendM, ih]
+
+/-- Time cost of `appendM`. -/
+@[simp]
+theorem time_appendM {α : Type*} (xs ys : List α) :
+    (appendM xs ys).time = xs.length := by
+  induction xs with
+  | nil => simp [appendM]
+  | cons x xs ih => simp [appendM, ih]; omega
+
 /-- Generate all `k`-element sublists of `S` in `TimeM ℕ`, splitting only when `0 < k < S.length`
-so the recursion tree has at most `2 * S.length.choose k` nodes. -/
+and explicitly accounting for intermediate `mapConsM` and `appendM` ticks. -/
 def chooseListsM {α : Type*} (k : ℕ) (S : List α) : TimeM ℕ (List (List α)) :=
   if k = 0 then
     do ✓ return [[]]
@@ -1050,7 +1143,8 @@ def chooseListsM {α : Type*} (k : ℕ) (S : List α) : TimeM ℕ (List (List α
       ✓
       let withX ← chooseListsM (k - 1) xs
       let withoutX ← chooseListsM k xs
-      return (withX.map (x :: ·) ++ withoutX)
+      let mapped ← mapConsM x withX
+      appendM mapped withoutX
 termination_by S.length
 
 /-- Every list returned by `chooseListsM k S` has length `k`. -/
@@ -1070,7 +1164,7 @@ theorem length_mem_chooseListsM {α : Type*} (k : ℕ) (S : List α) :
       subst hL
       exact heq
     · intro L hL
-      simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_append, List.mem_map] at hL
+      simp only [TimeM.ret_bind, ret_appendM, ret_mapConsM, List.mem_append, List.mem_map] at hL
       rcases hL with ⟨L', hL', rfl⟩ | hL
       · have := ih (k - 1) L' hL'
         simp only [List.length_cons]
@@ -1094,7 +1188,7 @@ theorem sublist_mem_chooseListsM {α : Type*} (k : ℕ) (S : List α) :
       subst hL
       exact List.Sublist.refl _
     · intro L hL
-      simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_append, List.mem_map] at hL
+      simp only [TimeM.ret_bind, ret_appendM, ret_mapConsM, List.mem_append, List.mem_map] at hL
       rcases hL with ⟨L', hL', rfl⟩ | hL
       · exact (ih (k - 1) L' hL').cons_cons x
       · exact (ih k L hL).cons x
@@ -1121,7 +1215,7 @@ theorem mem_chooseListsM_of_sublist {α : Type*} {k : ℕ} {S L : List α}
     · have := h.length_le
       simp only [List.length_cons] at heq
       omega
-    · simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_append, List.mem_map]
+    · simp only [TimeM.ret_bind, ret_appendM, ret_mapConsM, List.mem_append, List.mem_map]
       exact Or.inr (ih hlen)
   | @cons_cons l₁ l₂ a h ih =>
     unfold chooseListsM
@@ -1133,7 +1227,7 @@ theorem mem_chooseListsM_of_sublist {α : Type*} {k : ℕ} {S L : List α}
     · simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_singleton]
       have hlen_eq : l₁.length = l₂.length := by simp at heq hlen; omega
       exact congrArg (a :: ·) (h.eq_of_length hlen_eq)
-    · simp only [TimeM.ret_bind, TimeM.ret_pure, List.mem_append, List.mem_map]
+    · simp only [TimeM.ret_bind, ret_appendM, ret_mapConsM, List.mem_append, List.mem_map]
       left
       exact ⟨l₁, ih (by simp at hlen; omega), rfl⟩
 
@@ -1157,15 +1251,15 @@ theorem length_chooseListsM {α : Type*} (k : ℕ) (S : List α) :
     · subst h0; simp
     · simpa using (Nat.choose_eq_zero_of_lt hlt).symm
     · simp [heq]
-    · simp only [TimeM.ret_bind, TimeM.ret_pure, List.length_append, List.length_map, ih,
-        List.length_cons]
+    · simp only [TimeM.ret_bind, ret_appendM, ret_mapConsM, List.length_append, List.length_map,
+        ih, List.length_cons]
       cases k with
       | zero => exact absurd rfl h0
       | succ k' => simp [Nat.choose_succ_succ]
 
 /-- Exact time upper bound for `chooseListsM k S` when `k ≤ S.length`. -/
 theorem time_chooseListsM_le_of_le {α : Type*} {k : ℕ} {S : List α} (hk : k ≤ S.length) :
-    (chooseListsM k S).time + 1 ≤ (k + 3) * S.length.choose k := by
+    (chooseListsM k S).time + 1 ≤ (2 * k + 3) * S.length.choose k := by
   induction S generalizing k with
   | nil =>
     have hk0 : k = 0 := by simp only [List.length_nil, Nat.le_zero] at hk; exact hk
@@ -1177,24 +1271,27 @@ theorem time_chooseListsM_le_of_le {α : Type*} {k : ℕ} {S : List α} (hk : k 
     split_ifs with h0 hlt heq
     · subst h0; simp
     · omega
-    · simp [heq]
-    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero, List.length_cons]
+    · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure, add_zero, heq,
+        Nat.choose_self, mul_one]
+      omega
+    · simp only [TimeM.time_bind, TimeM.time_tick, time_mapConsM, time_appendM, ret_mapConsM,
+        List.length_map, List.length_cons]
       cases k with
       | zero => exact absurd rfl h0
       | succ k' =>
-        simp only [Nat.add_sub_cancel]
+        simp only [Nat.add_sub_cancel, length_chooseListsM]
         have hk1 : k' ≤ xs.length := by simp only [List.length_cons] at hk; omega
         have hk2 : k' + 1 ≤ xs.length := by simp only [List.length_cons] at hk heq; omega
         have h1 := ih hk1
         have h2 := ih hk2
-        have hle : (k' + 3) * xs.length.choose k' ≤ (k' + 1 + 3) * xs.length.choose k' :=
-          Nat.mul_le_mul_right _ (by omega)
         rw [Nat.choose_succ_succ, Nat.succ_eq_add_one, mul_add]
+        have hmul1 : (2 * k' + 3) * xs.length.choose k' + 2 * xs.length.choose k' =
+            (2 * (k' + 1) + 3) * xs.length.choose k' := by ring
         omega
 
 /-- Uniform time upper bound for `chooseListsM k S`. -/
 theorem time_chooseListsM_le {α : Type*} (k : ℕ) (S : List α) :
-    (chooseListsM k S).time ≤ (k + 3) * S.length.choose k + 1 := by
+    (chooseListsM k S).time ≤ (2 * k + 3) * S.length.choose k + 1 := by
   by_cases hk : k ≤ S.length
   · have h := time_chooseListsM_le_of_le hk
     omega
@@ -1203,13 +1300,14 @@ theorem time_chooseListsM_le {α : Type*} (k : ℕ) (S : List α) :
     have hlt : S.length < k := by omega
     simp [hk0, hlt]
 
-/-- Insert an element `x` at every position in a list `L`, charging `L.length + 1` ticks. -/
+/-- Insert an element `x` at every position in a list `L`, accounting for `mapConsM` ticks. -/
 def insertEverywhereM {α : Type*} (x : α) : List α → TimeM ℕ (List (List α))
   | [] => do ✓ return [[x]]
   | y :: ys => do
     ✓
     let rest ← insertEverywhereM x ys
-    return ((x :: y :: ys) :: rest.map (y :: ·))
+    let mapped ← mapConsM y rest
+    return ((x :: y :: ys) :: mapped)
 
 /-- Length of `insertEverywhereM`. -/
 @[simp]
@@ -1222,12 +1320,22 @@ theorem length_insertEverywhereM {α : Type*} (x : α) (L : List α) :
 /-- Time of `insertEverywhereM`. -/
 @[simp]
 theorem time_insertEverywhereM {α : Type*} (x : α) (L : List α) :
-    (insertEverywhereM x L).time = L.length + 1 := by
+    (insertEverywhereM x L).time = (L.length + 1) * (L.length + 2) / 2 := by
   induction L with
   | nil => simp [insertEverywhereM]
   | cons y ys ih =>
-    simp [insertEverywhereM, ih]
+    simp only [insertEverywhereM, TimeM.time_bind, TimeM.time_tick, time_mapConsM,
+      TimeM.time_pure, add_zero, length_insertEverywhereM, List.length_cons, ih]
+    rw [show (ys.length + 1 + 1) * (ys.length + 1 + 2) =
+        (ys.length + 1) * (ys.length + 2) + 2 * (ys.length + 2) by ring,
+      Nat.add_mul_div_left _ _ (by decide)]
     omega
+
+/-- Time bound of `insertEverywhereM`: `≤ (L.length + 1) ^ 2`. -/
+theorem time_insertEverywhereM_le {α : Type*} (x : α) (L : List α) :
+    (insertEverywhereM x L).time ≤ (L.length + 1) ^ 2 := by
+  rw [time_insertEverywhereM]
+  exact Nat.div_le_of_le_mul (by nlinarith)
 
 /-- Every output of `insertEverywhereM x L` is a permutation of `x :: L`. -/
 theorem perm_of_mem_insertEverywhereM {α : Type*} {x : α} {L P : List α}
@@ -1238,7 +1346,7 @@ theorem perm_of_mem_insertEverywhereM {α : Type*} {x : α} {L P : List α}
     subst h
     exact List.Perm.refl _
   | cons y ys ih =>
-    simp only [insertEverywhereM, TimeM.ret_bind, TimeM.ret_pure, List.mem_cons,
+    simp only [insertEverywhereM, TimeM.ret_bind, ret_mapConsM, TimeM.ret_pure, List.mem_cons,
       List.mem_map] at h
     rcases h with rfl | ⟨Q, hQ, rfl⟩
     · exact List.Perm.refl _
@@ -1267,16 +1375,17 @@ theorem exists_mem_insertEverywhereM {α : Type*} {x : α} {L P : List α}
         exact (hP.trans hmid).cons_inv
       obtain ⟨Q, hQ, hmem⟩ := ih hP'
       refine ⟨y :: Q, (hQ.cons y).trans (List.perm_middle (a := y) (l₁ := L₁) (l₂ := L₂)).symm, ?_⟩
-      simp only [insertEverywhereM, TimeM.ret_bind, TimeM.ret_pure, List.mem_cons, List.mem_map]
+      simp only [insertEverywhereM, TimeM.ret_bind, ret_mapConsM, TimeM.ret_pure, List.mem_cons,
+        List.mem_map]
       exact Or.inr ⟨ys, hmem, rfl⟩
 
-/-- Map a timed function over a list and concatenate outputs. -/
+/-- Map a timed function over a list and concatenate outputs via `appendM`. -/
 def flatMapM {α β : Type*} (f : α → TimeM ℕ (List β)) : List α → TimeM ℕ (List β)
   | [] => pure []
   | a :: as => do
     let bs ← f a
     let rest ← flatMapM f as
-    return (bs ++ rest)
+    appendM bs rest
 
 /-- Membership in `flatMapM`. -/
 theorem mem_flatMapM {α β : Type*} (f : α → TimeM ℕ (List β)) (xs : List α) (b : β) :
@@ -1294,10 +1403,12 @@ theorem length_flatMapM {α β : Type*} (f : α → TimeM ℕ (List β)) (xs : L
 
 /-- Time of `flatMapM`. -/
 theorem time_flatMapM {α β : Type*} (f : α → TimeM ℕ (List β)) (xs : List α) :
-    (flatMapM f xs).time = (xs.map fun a ↦ (f a).time).sum := by
+    (flatMapM f xs).time = (xs.map fun a ↦ (f a).time + (f a).ret.length).sum := by
   induction xs with
   | nil => simp [flatMapM]
-  | cons a as ih => simp [flatMapM, ih]
+  | cons a as ih =>
+    simp only [flatMapM, TimeM.time_bind, time_appendM, ih, List.map_cons, List.sum_cons]
+    omega
 
 /-- Generate all `L.length!` permutations of a list `L` in `TimeM ℕ`. -/
 def permsM {α : Type*} : List α → TimeM ℕ (List (List α))
@@ -1348,24 +1459,39 @@ theorem length_permsM {α : Type*} (L : List α) :
       exact hconst _ (List.getElem_mem _)
     rw [hmap, List.sum_replicate, smul_eq_mul, ih, mul_comm]
 
-/-- Time upper bound for `permsM L`: `≤ 2 * (L.length + 1) * L.length!`. -/
+/-- Time upper bound for `permsM L`: `≤ 3 * (L.length + 1) ^ 2 * L.length!`. -/
 theorem time_permsM_le {α : Type*} (L : List α) :
-    (permsM L).time ≤ 2 * (L.length + 1) * L.length.factorial := by
+    (permsM L).time ≤ 3 * (L.length + 1) ^ 2 * L.length.factorial := by
   induction L with
   | nil => simp [permsM]
   | cons x xs ih =>
     simp only [permsM, TimeM.time_bind, TimeM.time_tick, time_flatMapM, List.length_cons,
       Nat.factorial_succ]
-    have hconst : ∀ Q ∈ (permsM xs).ret, (insertEverywhereM x Q).time = xs.length + 1 := by
+    have hconst : ∀ Q ∈ (permsM xs).ret,
+        (insertEverywhereM x Q).time + (insertEverywhereM x Q).ret.length ≤
+          2 * (xs.length + 1) ^ 2 := by
       intro Q hQ
-      rw [time_insertEverywhereM, (perm_of_mem_permsM hQ).length_eq]
-    have hmap : ((permsM xs).ret.map fun Q ↦ (insertEverywhereM x Q).time) =
-        List.replicate (permsM xs).ret.length (xs.length + 1) := by
-      refine List.ext_getElem (by simp) fun i hi _ ↦ ?_
-      simp only [List.getElem_map, List.getElem_replicate]
-      exact hconst _ (List.getElem_mem _)
-    rw [hmap, List.sum_replicate, smul_eq_mul, length_permsM]
-    have hfac : 1 ≤ xs.length.factorial := Nat.factorial_pos _
+      have ht := time_insertEverywhereM_le x Q
+      have hl := length_insertEverywhereM x Q
+      have hq : Q.length = xs.length := (perm_of_mem_permsM hQ).length_eq
+      rw [hq] at ht hl
+      nlinarith
+    have hsum : ((permsM xs).ret.map fun Q ↦
+        (insertEverywhereM x Q).time + (insertEverywhereM x Q).ret.length).sum ≤
+        (permsM xs).ret.length * (2 * (xs.length + 1) ^ 2) := by
+      have h0 := List.sum_le_length_nsmul
+        ((permsM xs).ret.map fun Q ↦
+          (insertEverywhereM x Q).time + (insertEverywhereM x Q).ret.length)
+        (2 * (xs.length + 1) ^ 2)
+        (fun _ ha ↦ by rcases List.mem_map.mp ha with ⟨Q, hQ, rfl⟩; exact hconst Q hQ)
+      rwa [List.length_map, smul_eq_mul] at h0
+    rw [length_permsM] at hsum
+    have hsq1 : 1 ≤ (xs.length + 1) ^ 2 * xs.length.factorial :=
+      Nat.mul_pos (Nat.succ_pos _) (Nat.factorial_pos _)
+    have hcoeff : 6 * (xs.length + 1) ^ 2 * xs.length.factorial ≤
+        3 * (xs.length + 1 + 1) ^ 2 * ((xs.length + 1) * xs.length.factorial) := by
+      have : 2 * (xs.length + 1) ≤ (xs.length + 1 + 1) ^ 2 := by nlinarith
+      nlinarith
     nlinarith
 
 end Papers.arxiv_1308_1556

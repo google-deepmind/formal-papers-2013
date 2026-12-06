@@ -68,16 +68,20 @@ low-index evaluations, and a joint intended-domain non-degeneracy benchmark on $
 
 Source: Dae San Kim and Taekyun Kim, *Higher-Order Daehee numbers and polynomials*,
 `arXiv:1310.4637v1` (all declarations below live in `namespace Papers.arxiv_1310_4637`):
-- Equation (34) (lines 443–447): `PadicInt.neg_one_pow_daeheePoly_div_factorial_eq_sum_range`,
+- Equation (34) (`eq:34`, `main.tex:442-449`):
+  `PadicInt.neg_one_pow_daeheePoly_div_factorial_eq_sum_range`,
   `PadicInt.neg_one_pow_daeheeNumber_div_factorial_eq_sum_range`.
-- Theorem 12 (and Equation (34), line 448):
+- Theorem 12 (`thm:12`, `main.tex:453-460`, derived from Equation (34), `eq:34`,
+  `main.tex:442-449`):
   `PadicInt.neg_one_pow_daeheePoly_div_factorial_eq_sum_Icc`,
   `PadicInt.neg_one_pow_daeheeNumber_div_factorial_eq_sum_Icc`,
   `PadicInt.neg_one_pow_daeheePoly_zero_ne_sum_Icc`,
   `PadicInt.theorem_twelve_counterexample_zero_three`.
-- Equation (35) (lines 465–468): `PadicInt.daeheeSecondPoly_div_factorial_eq_sum_range`,
+- Equation (35) (`eq:35`, `main.tex:464-470`):
+  `PadicInt.daeheeSecondPoly_div_factorial_eq_sum_range`,
   `PadicInt.daeheeSecondNumber_div_factorial_eq_sum_range`.
-- Equation (36) (and Equation (35), line 469):
+- Equation (36) (`eq:36`, `main.tex:474-476`, derived from Equation (35), `eq:35`,
+  `main.tex:464-470`):
   `PadicInt.daeheeSecondPoly_div_factorial_eq_sum_Icc`,
   `PadicInt.daeheeSecondNumber_div_factorial_eq_sum_Icc`,
   `PadicInt.daeheeSecondPoly_zero_ne_sum_Icc`,
@@ -85,13 +89,14 @@ Source: Dae San Kim and Taekyun Kim, *Higher-Order Daehee numbers and polynomial
 
 ## Formalization notes
 
-In Theorem 12 and Equation (36) of `arXiv:1310.4637v1`, passing from the $0 \le m \le n$
-Chu–Vandermonde sums in Equations (34) and (35) to sums indexed over $1 \le m \le n$ omits the
-$m = 0$ summand via $\binom{n - 1}{n} = 0$, which holds only for $n \ge 1$. Under the stated
-assumption $n \in \mathbb{Z}_{\ge 0}$, at $n = 0$ the left-hand side of both identities equals $1$
-whereas the sum over $1 \le m \le 0$ is empty (`0`); retaining the $m = 0$ generalized-binomial
-summand $\binom{n - 1}{n - m}$ holds unconditionally for all $n \in \mathbb{N}$, and the
-$1 \le m \le n$ formulas hold for all $n \ge 1$.
+In Theorem 12 (`thm:12`, `main.tex:453-460`) and Equation (36) (`eq:36`, `main.tex:474-476`) of
+`arXiv:1310.4637v1`, passing from the $0 \le m \le n$ Chu–Vandermonde sums in Equations (34) and
+(35) (`eq:34`, `eq:35`) to sums indexed over $1 \le m \le n$ omits the $m = 0$ summand via
+$\binom{n - 1}{n} = 0$, which holds only for $n \ge 1$. Under the stated assumption
+$n \in \mathbb{Z}_{\ge 0}$, at $n = 0$ the left-hand side of both identities equals $1$ whereas the
+sum over $1 \le m \le 0$ is empty (`0`); retaining the $m = 0$ generalized-binomial summand
+$\binom{n - 1}{n - m}$ holds unconditionally for all $n \in \mathbb{N}$, and the $1 \le m \le n$
+formulas hold for all $n \ge 1$.
 -/
 
 public section
@@ -182,9 +187,10 @@ private lemma ringChoose_add_natCast_sub_one {R : Type*} [CommRing R] [BinomialR
 
 end ConversionHelpers
 
-/-- Unconditional Chu–Vandermonde conversion expressing $(-1)^n \frac{D_n^{(k)}(x)}{n!}$ as a
-generalized-binomial linear combination of $\widehat{D}_m^{(k)}(-x)$ over $0 \le m \le n$, valid for
-all $n, k \in \mathbb{N}$ (including $n = 0$) and all $x \in \mathbb{C}_p$. -/
+/-- Equation (34) (`eq:34`, `main.tex:442-449`; unconditional repair of Theorem 12, `thm:12`,
+`main.tex:453-460`): Chu–Vandermonde conversion expressing $(-1)^n \frac{D_n^{(k)}(x)}{n!}$ as a
+generalized-binomial linear combination of $\widehat{D}_m^{(k)}(-x)$ over $0 \le m \le n$, valid
+for all $n, k \in \mathbb{N}$ (including $n = 0$) and all $x \in \mathbb{C}_p$. -/
 theorem neg_one_pow_daeheePoly_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prime] (n k : ℕ)
     (x : ℂ_[p]) :
     (-1 : ℂ_[p]) ^ n * (PadicInt.daeheePoly p k n x / (n.factorial : ℂ_[p])) =
@@ -218,8 +224,9 @@ theorem neg_one_pow_daeheePoly_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prim
     rw [hsec, ← mul_assoc, ← mul_pow]; norm_num
   rw [hinv]; ring
 
-/-- Unconditional Chu–Vandermonde conversion expressing $\frac{\widehat{D}_n^{(k)}(x)}{n!}$ as a
-generalized-binomial linear combination of $D_m^{(k)}(-x)$ over $0 \le m \le n$, valid for all
+/-- Equation (35) (`eq:35`, `main.tex:464-470`; unconditional repair of Equation (36), `eq:36`,
+`main.tex:474-476`): Chu–Vandermonde conversion expressing $\frac{\widehat{D}_n^{(k)}(x)}{n!}$ as
+a generalized-binomial linear combination of $D_m^{(k)}(-x)$ over $0 \le m \le n$, valid for all
 $n, k \in \mathbb{N}$ (including $n = 0$) and all $x \in \mathbb{C}_p$. -/
 theorem daeheeSecondPoly_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prime] (n k : ℕ)
     (x : ℂ_[p]) :
@@ -244,9 +251,9 @@ theorem daeheeSecondPoly_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prime] (n 
     ← daeheePoly_div_factorial_eq_iteratedVolkenbornIntegral_choose]
   ring
 
-/-- Specialization at $x = 0$ expressing $(-1)^n \frac{D_n^{(k)}}{n!}$ in terms of second-kind
-higher-order Daehee numbers $\widehat{D}_m^{(k)}$ over $0 \le m \le n$ for all
-$n, k \in \mathbb{N}$. -/
+/-- Equation (34) (`eq:34`, `main.tex:442-449`, specialization at $x = 0$): expresses
+$(-1)^n \frac{D_n^{(k)}}{n!}$ in terms of second-kind higher-order Daehee numbers
+$\widehat{D}_m^{(k)}$ over $0 \le m \le n$ for all $n, k \in \mathbb{N}$. -/
 theorem neg_one_pow_daeheeNumber_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prime] (n k : ℕ) :
     (-1 : ℂ_[p]) ^ n * (PadicInt.daeheeNumber p k n / (n.factorial : ℂ_[p])) =
       ∑ m ∈ Finset.range (n + 1),
@@ -255,8 +262,9 @@ theorem neg_one_pow_daeheeNumber_div_factorial_eq_sum_range (p : ℕ) [Fact p.Pr
   simpa only [neg_zero, daeheePoly_zero, daeheeSecondPoly_zero] using
     neg_one_pow_daeheePoly_div_factorial_eq_sum_range p n k 0
 
-/-- Specialization at $x = 0$ expressing $\frac{\widehat{D}_n^{(k)}}{n!}$ in terms of first-kind
-higher-order Daehee numbers $D_m^{(k)}$ over $0 \le m \le n$ for all $n, k \in \mathbb{N}$. -/
+/-- Equation (35) (`eq:35`, `main.tex:464-470`, specialization at $x = 0$): expresses
+$\frac{\widehat{D}_n^{(k)}}{n!}$ in terms of first-kind higher-order Daehee numbers $D_m^{(k)}$
+over $0 \le m \le n$ for all $n, k \in \mathbb{N}$. -/
 theorem daeheeSecondNumber_div_factorial_eq_sum_range (p : ℕ) [Fact p.Prime] (n k : ℕ) :
     PadicInt.daeheeSecondNumber p k n / (n.factorial : ℂ_[p]) =
       ∑ m ∈ Finset.range (n + 1),
@@ -280,9 +288,10 @@ private lemma ringChoose_natCast_sub_one {p : ℕ} [Fact p.Prime] {n : ℕ} (hn 
   have hsub : (n : ℤ) - 1 = ((n - 1 : ℕ) : ℤ) := by omega
   rw [hsub, Ring.choose_natCast, Int.cast_natCast]
 
-/-- Positive-index conversion identity expressing $(-1)^n \frac{D_n^{(k)}(x)}{n!}$ as a binomial
-sum of $(-1)^m \widehat{D}_m^{(k)}(-x)$ over $1 \le m \le n$ for every $n \ge 1$,
-$k \in \mathbb{N}$, and $x \in \mathbb{C}_p$. -/
+/-- Theorem 12 (`thm:12`, `main.tex:453-460`; Equation (34), `eq:34`, `main.tex:442-449`):
+positive-index conversion identity expressing $(-1)^n \frac{D_n^{(k)}(x)}{n!}$ as a binomial sum
+of $(-1)^m \widehat{D}_m^{(k)}(-x)$ over $1 \le m \le n$ for every $n \ge 1$, $k \in \mathbb{N}$,
+and $x \in \mathbb{C}_p$. -/
 theorem neg_one_pow_daeheePoly_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime] {n : ℕ}
     (hn : 1 ≤ n) (k : ℕ) (x : ℂ_[p]) :
     (-1 : ℂ_[p]) ^ n * (PadicInt.daeheePoly p k n x / (n.factorial : ℂ_[p])) =
@@ -298,7 +307,8 @@ theorem neg_one_pow_daeheePoly_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime]
   rw [hzero, zero_add]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [ringChoose_natCast_sub_one hn m]
 
-/-- Positive-index conversion identity expressing $\frac{\widehat{D}_n^{(k)}(x)}{n!}$ as a binomial
+/-- Equation (36) (`eq:36`, `main.tex:474-476`; Equation (35), `eq:35`, `main.tex:464-470`):
+positive-index conversion identity expressing $\frac{\widehat{D}_n^{(k)}(x)}{n!}$ as a binomial
 sum of $D_m^{(k)}(-x)$ over $1 \le m \le n$ for every $n \ge 1$, $k \in \mathbb{N}$, and
 $x \in \mathbb{C}_p$. -/
 theorem daeheeSecondPoly_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime] {n : ℕ}
@@ -316,7 +326,8 @@ theorem daeheeSecondPoly_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime] {n : 
   rw [hzero, zero_add]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [ringChoose_natCast_sub_one hn m]
 
-/-- Positive-index number conversion $(-1)^n \frac{D_n^{(k)}}{n!} =
+/-- Theorem 12 (`thm:12`, `main.tex:453-460`, specialization at $x = 0$): positive-index number
+conversion $(-1)^n \frac{D_n^{(k)}}{n!} =
 \sum_{m=1}^n \frac{\binom{n - 1}{n - m}}{m!} (-1)^m \widehat{D}_m^{(k)}$ for $n \ge 1$ and
 $k \in \mathbb{N}$. -/
 theorem neg_one_pow_daeheeNumber_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime] {n : ℕ}
@@ -328,7 +339,8 @@ theorem neg_one_pow_daeheeNumber_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prim
   simpa only [neg_zero, daeheePoly_zero, daeheeSecondPoly_zero] using
     neg_one_pow_daeheePoly_div_factorial_eq_sum_Icc p hn k 0
 
-/-- Positive-index number conversion $\frac{\widehat{D}_n^{(k)}}{n!} =
+/-- Equation (36) (`eq:36`, `main.tex:474-476`, specialization at $x = 0$): positive-index number
+conversion $\frac{\widehat{D}_n^{(k)}}{n!} =
 \sum_{m=1}^n \frac{\binom{n - 1}{n - m}}{m!} D_m^{(k)}$ for $n \ge 1$ and $k \in \mathbb{N}$. -/
 theorem daeheeSecondNumber_div_factorial_eq_sum_Icc (p : ℕ) [Fact p.Prime] {n : ℕ}
     (hn : 1 ≤ n) (k : ℕ) :
@@ -345,10 +357,10 @@ end PositiveIndexConversions
 
 section ZeroBoundaryCounterexamples
 
-/-- Sharpness of the hypothesis $1 \le n$ in `neg_one_pow_daeheePoly_div_factorial_eq_sum_Icc`:
-at $n = 0$, for every prime $p$, every order $k \in \mathbb{N}$, every $x \in \mathbb{C}_p$, and any
-binomial-coefficient convention $b : \mathbb{N} \to \mathbb{C}_p$, the left-hand side equals $1$
-whereas the sum over $1 \le m \le 0$ vanishes. -/
+/-- Theorem 12 (`thm:12`, `main.tex:453-460`) sharpness of $1 \le n$: at $n = 0$, for every prime
+$p$, every order $k \in \mathbb{N}$, every $x \in \mathbb{C}_p$, and any binomial-coefficient
+convention $b : \mathbb{N} \to \mathbb{C}_p$, the left-hand side equals $1$ whereas the sum over
+$1 \le m \le 0$ vanishes. -/
 theorem neg_one_pow_daeheePoly_zero_ne_sum_Icc (p : ℕ) [Fact p.Prime] (k : ℕ) (x : ℂ_[p])
     (b : ℕ → ℂ_[p]) :
     (-1 : ℂ_[p]) ^ 0 * (PadicInt.daeheePoly p k 0 x / ((0 : ℕ).factorial : ℂ_[p])) ≠
@@ -357,10 +369,10 @@ theorem neg_one_pow_daeheePoly_zero_ne_sum_Icc (p : ℕ) [Fact p.Prime] (k : ℕ
           PadicInt.daeheeSecondPoly p k m (-x) := by
   simp
 
-/-- Sharpness of the hypothesis $1 \le n$ in `daeheeSecondPoly_div_factorial_eq_sum_Icc`: at
-$n = 0$, for every prime $p$, every order $k \in \mathbb{N}$, every $x \in \mathbb{C}_p$, and any
-binomial-coefficient convention $b : \mathbb{N} \to \mathbb{C}_p$, the left-hand side equals $1$
-whereas the sum over $1 \le m \le 0$ vanishes. -/
+/-- Equation (36) (`eq:36`, `main.tex:474-476`) sharpness of $1 \le n$: at $n = 0$, for every prime
+$p$, every order $k \in \mathbb{N}$, every $x \in \mathbb{C}_p$, and any binomial-coefficient
+convention $b : \mathbb{N} \to \mathbb{C}_p$, the left-hand side equals $1$ whereas the sum over
+$1 \le m \le 0$ vanishes. -/
 theorem daeheeSecondPoly_zero_ne_sum_Icc (p : ℕ) [Fact p.Prime] (k : ℕ) (x : ℂ_[p])
     (b : ℕ → ℂ_[p]) :
     PadicInt.daeheeSecondPoly p k 0 x / ((0 : ℕ).factorial : ℂ_[p]) ≠
@@ -370,8 +382,9 @@ theorem daeheeSecondPoly_zero_ne_sum_Icc (p : ℕ) [Fact p.Prime] (k : ℕ) (x :
 
 private instance instFactPrimeThreeZero : Fact (Nat.Prime 3) := ⟨by decide⟩
 
-/-- Concrete $n = 0$ counterexample on $\mathbb{C}_3$ at positive order $k = 1$ and $x = 0$ for the
-$1 \le m \le n$ first-to-second-kind Daehee conversion formula. -/
+/-- Theorem 12 (`thm:12`, `main.tex:453-460`) concrete $n = 0$ counterexample on $\mathbb{C}_3$ at
+positive order $k = 1$ and $x = 0$ for the $1 \le m \le n$ first-to-second-kind Daehee conversion
+formula. -/
 theorem theorem_twelve_counterexample_zero_three :
     (-1 : ℂ_[3]) ^ 0 * (PadicInt.daeheePoly 3 1 0 0 / ((0 : ℕ).factorial : ℂ_[3])) ≠
       ∑ m ∈ Finset.Icc 1 0,
@@ -380,8 +393,9 @@ theorem theorem_twelve_counterexample_zero_three :
   neg_one_pow_daeheePoly_zero_ne_sum_Icc 3 1 0 fun m ↦
     ((Ring.choose ((0 : ℤ) - 1) (0 - m) : ℤ) : ℂ_[3])
 
-/-- Concrete $n = 0$ counterexample on $\mathbb{C}_3$ at positive order $k = 1$ and $x = 0$ for the
-$1 \le m \le n$ second-to-first-kind Daehee conversion formula. -/
+/-- Equation (36) (`eq:36`, `main.tex:474-476`) concrete $n = 0$ counterexample on $\mathbb{C}_3$ at
+positive order $k = 1$ and $x = 0$ for the $1 \le m \le n$ second-to-first-kind Daehee conversion
+formula. -/
 theorem eq_thirty_six_counterexample_zero_three :
     PadicInt.daeheeSecondPoly 3 1 0 0 / ((0 : ℕ).factorial : ℂ_[3]) ≠
       ∑ m ∈ Finset.Icc 1 0,

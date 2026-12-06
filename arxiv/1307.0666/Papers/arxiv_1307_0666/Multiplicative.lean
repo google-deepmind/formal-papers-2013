@@ -22,45 +22,45 @@ fundamental equation of information of multiplicative type"* (`arXiv:1307.0666v1
 
 ## Main declarations
 
-- `Papers.«arxiv-1307.0666».IsMultOnUnitInterval`,
-  `Papers.«arxiv-1307.0666».isMultOnUnitInterval_def`,
-  `Papers.«arxiv-1307.0666».isMultOnUnitInterval_iff`: multiplicativity on $[0, 1]$.
-- `Papers.«arxiv-1307.0666».IsMultOnBox`, `Papers.«arxiv-1307.0666».isMultOnBox_def`,
-  `Papers.«arxiv-1307.0666».isMultOnBox_iff`: componentwise multiplicativity on $[0, 1]^k$.
-- `Papers.«arxiv-1307.0666».IsAddOnSubsimplex`, `Papers.«arxiv-1307.0666».isAddOnSubsimplex_def`,
-  `Papers.«arxiv-1307.0666».isAddOnSubsimplex_iff`: additivity on the subsimplex domain $D_k$.
-- `Papers.«arxiv-1307.0666».isMultOnUnitInterval_zero`,
-  `Papers.«arxiv-1307.0666».isMultOnUnitInterval_one`,
-  `Papers.«arxiv-1307.0666».isMultOnUnitInterval_id`,
-  `Papers.«arxiv-1307.0666».IsMultOnUnitInterval.mul`,
-  `Papers.«arxiv-1307.0666».isMultOnBox_zero`, `Papers.«arxiv-1307.0666».isMultOnBox_one`,
-  `Papers.«arxiv-1307.0666».isMultOnBox_proj`, `Papers.«arxiv-1307.0666».IsMultOnBox.mul`,
-  `Papers.«arxiv-1307.0666».isMultOnBox_prod`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.apply_one_eq_zero_or_one`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.eq_zero_of_apply_one_eq_zero`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.apply_zero_eq_zero_or_one`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.eq_one_of_apply_zero_eq_one`,
-  `Papers.«arxiv-1307.0666».isAddOnSubsimplex_zero`,
-  `Papers.«arxiv-1307.0666».isAddOnSubsimplex_proj`,
-  `Papers.«arxiv-1307.0666».IsAddOnSubsimplex.add`,
-  `Papers.«arxiv-1307.0666».IsAddOnSubsimplex.apply_zero`:
+- `Papers.arxiv_1307_0666.IsMultOnUnitInterval`,
+  `Papers.arxiv_1307_0666.isMultOnUnitInterval_def`,
+  `Papers.arxiv_1307_0666.isMultOnUnitInterval_iff`: multiplicativity on $[0, 1]$.
+- `Papers.arxiv_1307_0666.IsMultOnBox`, `Papers.arxiv_1307_0666.isMultOnBox_def`,
+  `Papers.arxiv_1307_0666.isMultOnBox_iff`: componentwise multiplicativity on $[0, 1]^k$.
+- `Papers.arxiv_1307_0666.IsAddOnSubsimplex`, `Papers.arxiv_1307_0666.isAddOnSubsimplex_def`,
+  `Papers.arxiv_1307_0666.isAddOnSubsimplex_iff`: additivity on the subsimplex domain $D_k$.
+- `Papers.arxiv_1307_0666.isMultOnUnitInterval_zero`,
+  `Papers.arxiv_1307_0666.isMultOnUnitInterval_one`,
+  `Papers.arxiv_1307_0666.isMultOnUnitInterval_id`,
+  `Papers.arxiv_1307_0666.IsMultOnUnitInterval.mul`,
+  `Papers.arxiv_1307_0666.isMultOnBox_zero`, `Papers.arxiv_1307_0666.isMultOnBox_one`,
+  `Papers.arxiv_1307_0666.isMultOnBox_proj`, `Papers.arxiv_1307_0666.IsMultOnBox.mul`,
+  `Papers.arxiv_1307_0666.isMultOnBox_prod`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.apply_one_eq_zero_or_one`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.eq_zero_of_apply_one_eq_zero`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.apply_zero_eq_zero_or_one`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.eq_one_of_apply_zero_eq_one`,
+  `Papers.arxiv_1307_0666.isAddOnSubsimplex_zero`,
+  `Papers.arxiv_1307_0666.isAddOnSubsimplex_proj`,
+  `Papers.arxiv_1307_0666.IsAddOnSubsimplex.add`,
+  `Papers.arxiv_1307_0666.IsAddOnSubsimplex.apply_zero`:
   closure and boundary-evaluation lemmas.
-- `Papers.«arxiv-1307.0666».IsMultOnUnitInterval.nonneg`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.nonneg`:
+- `Papers.arxiv_1307_0666.IsMultOnUnitInterval.nonneg`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.nonneg`:
   nonnegativity of multiplicative functions on $[0, 1]$ and $[0, 1]^k$.
-- `Papers.«arxiv-1307.0666».IsMultOnBox.exists_prod_eq_of_apply_one_eq_one`,
-  `Papers.«arxiv-1307.0666».IsMultOnBox.exists_prod_eq`,
-  `Papers.«arxiv-1307.0666».not_exists_prod_eq_zero_dim`:
+- `Papers.arxiv_1307_0666.IsMultOnBox.exists_prod_eq_of_apply_one_eq_one`,
+  `Papers.arxiv_1307_0666.IsMultOnBox.exists_prod_eq`,
+  `Papers.arxiv_1307_0666.not_exists_prod_eq_zero_dim`:
   coordinatewise product factorization on $[0, 1]^k$ for $k > 0$ and dimension-$0$ sharpness.
-- `Papers.«arxiv-1307.0666».IsMultOnBox.eq_zero_or_eq_proj_of_isAddOnSubsimplex`: classification of
+- `Papers.arxiv_1307_0666.IsMultOnBox.eq_zero_or_eq_proj_of_isAddOnSubsimplex`: classification of
   functions both multiplicative on $[0, 1]^k$ and additive on $D_k$ as either identically zero or
   a coordinate projection.
-- `Papers.«arxiv-1307.0666».not_lemma_const_zero`,
-  `Papers.«arxiv-1307.0666».isAddOnSubsimplex_iff_add_one_sub_eq_one`: counterexample to the
+- `Papers.arxiv_1307_0666.not_lemma_const_zero`,
+  `Papers.arxiv_1307_0666.isAddOnSubsimplex_iff_add_one_sub_eq_one`: counterexample to the
   unguarded equivalence for $M = 0$ and the sharp characterization under $M(\mathbf{1}) = 1$.
-- `Papers.«arxiv-1307.0666».exists_open_add_one_sub_ne_one_of_not_isAddOnSubsimplex_one`,
-  `Papers.«arxiv-1307.0666».exists_mult_not_add_no_open_witness_two`,
-  `Papers.«arxiv-1307.0666».proj_add_one_sub_eq_one`: 1D open-interval witness existence versus a
+- `Papers.arxiv_1307_0666.exists_open_add_one_sub_ne_one_of_not_isAddOnSubsimplex_one`,
+  `Papers.arxiv_1307_0666.exists_mult_not_add_no_open_witness_two`,
+  `Papers.arxiv_1307_0666.proj_add_one_sub_eq_one`: 1D open-interval witness existence versus a
   2D multiplicative non-additive counterexample satisfying $M(q) + M(\mathbf{1} - q) = 1$ on all of
   $]0, 1[^2$, and the failure identity for coordinate projections.
 
@@ -96,7 +96,7 @@ fundamental equation of information of multiplicative type"* (`arXiv:1307.0666v1
   (`exists_mult_not_add_no_open_witness_two`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,6 +108,7 @@ namespace Papers.arxiv_1307_0666
 
 /-- A function $m : \mathbb{R} \to \mathbb{R}$ is multiplicative on $[0, 1]$ if
 $m(a b) = m(a) m(b)$ for all $a, b \in [0, 1]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultOnUnitInterval (m : ℝ → ℝ) : Prop :=
   ∀ ⦃a b : ℝ⦄, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → m (a * b) = m a * m b
 
@@ -124,6 +125,7 @@ lemma isMultOnUnitInterval_iff {m : ℝ → ℝ} :
 
 /-- A function $M : \mathbb{R}^k \to \mathbb{R}$ is multiplicative on $[0, 1]^k$ if
 $M(x \cdot y) = M(x) M(y)$ for all $x, y \in [0, 1]^k$, where multiplication is componentwise. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultOnBox (k : ℕ) (M : (Fin k → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin k → ℝ⦄, x ∈ unitBoxVec k → y ∈ unitBoxVec k → M (x * y) = M x * M y
 
@@ -141,6 +143,7 @@ lemma isMultOnBox_iff {k : ℕ} {M : (Fin k → ℝ) → ℝ} :
 
 /-- A function $A : \mathbb{R}^k \to \mathbb{R}$ is additive on the subsimplex $D_k$ if
 $A(x + y) = A(x) + A(y)$ for all $(x, y) \in D_k$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAddOnSubsimplex (k : ℕ) (A : (Fin k → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin k → ℝ⦄, (x, y) ∈ subsimplexVec k → A (x + y) = A x + A y
 
@@ -291,7 +294,8 @@ theorem IsMultOnUnitInterval.nonneg {m : ℝ → ℝ} (hm : IsMultOnUnitInterval
   rw [h]
   exact mul_self_nonneg (m (Real.sqrt a))
 
-/-- Any function multiplicative on $[0, 1]^k$ is nonnegative on $[0, 1]^k$. -/
+/-- **Lemma 1.3** (`main.tex:113-119`): any function multiplicative on $[0, 1]^k$ is nonnegative
+on $[0, 1]^k$. -/
 theorem IsMultOnBox.nonneg {k : ℕ} {M : (Fin k → ℝ) → ℝ} (hM : IsMultOnBox k M)
     {x : Fin k → ℝ} (hx : x ∈ unitBoxVec k) :
     0 ≤ M x := by
@@ -371,8 +375,8 @@ theorem IsMultOnBox.exists_prod_eq_of_apply_one_eq_one {k : ℕ} {M : (Fin k →
       simp [overrideSet]
     simpa [huniv] using hind Finset.univ
 
-/-- Any function multiplicative on $[0, 1]^k$ with $k > 0$ factors as a product of coordinatewise
-multiplicative functions on $[0, 1]$. -/
+/-- **Lemma 1.4** (`main.tex:121-127`): any function multiplicative on $[0, 1]^k$ with $k > 0$
+factors as a product of coordinatewise multiplicative functions on $[0, 1]$. -/
 theorem IsMultOnBox.exists_prod_eq {k : ℕ} {M : (Fin k → ℝ) → ℝ}
     (hM : IsMultOnBox k M) (hk : 0 < k) :
     ∃ m : Fin k → ℝ → ℝ, (∀ i, IsMultOnUnitInterval (m i)) ∧
@@ -617,9 +621,9 @@ private lemma coord_eq_id_of_unit_add {g : ℝ → ℝ}
         rw [hrat q hq0 hq1] at hmono_q
         linarith
 
-/-- Any function $M$ that is multiplicative on $[0, 1]^k$ and additive on $D_k$ is either
-identically zero on $[0, 1]^k$ or equals a coordinate projection $x \mapsto x_j$ on $[0, 1]^k$.
--/
+/-- **Lemma 1.1** (`main.tex:97-103`): any function $M$ that is multiplicative on $[0, 1]^k$ and
+additive on $D_k$ is either identically zero on $[0, 1]^k$ or equals a coordinate projection
+$x \mapsto x_j$ on $[0, 1]^k$. -/
 theorem IsMultOnBox.eq_zero_or_eq_proj_of_isAddOnSubsimplex {k : ℕ} {M : (Fin k → ℝ) → ℝ}
     (hM : IsMultOnBox k M) (hA : IsAddOnSubsimplex k M) :
     (∀ ⦃x : Fin k → ℝ⦄, x ∈ unitBoxVec k → M x = 0) ∨
@@ -731,9 +735,9 @@ theorem not_lemma_const_zero (k : ℕ) :
   have h0 := h 0 zero_mem_unitBoxVec
   norm_num at h0
 
-/-- Sharp characterization of subsimplex additivity for multiplicative functions satisfying
-$M(\mathbf{1}) = 1$: $M$ is additive on $D_k$ if and only if $M(x) + M(\mathbf{1} - x) = 1$ for
-all $x \in [0, 1]^k$. -/
+/-- **Lemma 1.2** (`main.tex:105-111`): sharp characterization of subsimplex
+additivity for multiplicative functions satisfying $M(\mathbf{1}) = 1$: $M$ is additive on $D_k$ if
+and only if $M(x) + M(\mathbf{1} - x) = 1$ for all $x \in [0, 1]^k$. -/
 theorem isAddOnSubsimplex_iff_add_one_sub_eq_one {k : ℕ} {M : (Fin k → ℝ) → ℝ}
     (hM : IsMultOnBox k M) (h1 : M 1 = 1) :
     IsAddOnSubsimplex k M ↔ ∀ ⦃x : Fin k → ℝ⦄, x ∈ unitBoxVec k → M x + M (1 - x) = 1 := by
@@ -871,8 +875,9 @@ theorem exists_mult_not_add_no_open_witness_two :
     simp only [M, Pi.sub_apply, Pi.one_apply, hq1_ne, h1q1_ne, ↓reduceIte]
     ring
 
-/-- Every coordinate projection satisfies $M(q) + M(\mathbf{1} - q) = 1$ identically, so no point
-$q$ (on either the closed or open box) satisfies $M(q) + M(\mathbf{1} - q) \neq 1$. -/
+/-- **Remark 3.2** (`main.tex:502-505`): every coordinate projection satisfies
+$M(q) + M(\mathbf{1} - q) = 1$ identically, so no point $q$ (on either the closed or open box)
+satisfies $M(q) + M(\mathbf{1} - q) \neq 1$. -/
 theorem proj_add_one_sub_eq_one {k : ℕ} (j : Fin k) (q : Fin k → ℝ) :
     (fun x ↦ x j) q + (fun x ↦ x j) (1 - q) = 1 := by
   simp only [Pi.sub_apply, Pi.one_apply]

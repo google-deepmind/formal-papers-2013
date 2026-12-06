@@ -61,8 +61,7 @@ when $U$ is wider than $V$, distinct points $t_1, t_2 \in U$ with $t_1 + s_1 = t
 admit a common $w \in W^{(k)}$ (`not_associativity_stability_Icc_zero_five`). Adding the condition
 $U - U \subseteq V - V$ (in particular $U = V$, which covers all applications in Section 3) repairs
 the theorem (`exists_add_approx_of_sub_subset`), while the exact case $\varepsilon = 0$ holds
-unconditionally (`exists_add_eq_of_associativity`). See `Papers/arxiv_1307_0664/README.md`
-(`## Formalization Notes`).
+unconditionally (`exists_add_eq_of_associativity`). See `README.md ## Formalization Notes`.
 -/
 
 public section
@@ -73,11 +72,13 @@ namespace Papers.arxiv_1307_0664
 
 section Counterexample
 
-/-- Explicit counterexample on compact positive-length real intervals $U = [0, 5]$, $V = [0, 1]$,
-$W = [0, 5]$ with $\varepsilon = 1$, $A(p, q) = q$, and $B(t, s) = s$: the associativity defect
-$|A(u + v, w) - B(u, v + w)| \le 1$ holds for all $u \in U$, $v \in V$, $w \in W$, yet no single
-function $\varphi : \mathbb{R} \to \mathbb{R}$ satisfies either $|A(p, q) - \varphi(p + q)| \le 2$
-on $(U + V) \times W$ or $|B(t, s) - \varphi(t + s)| \le 1$ on $U \times (V + W)$. -/
+/-- Explicit counterexample to the literal unrestricted statement of Theorem 2.1
+(`main.tex:171-189`, `arXiv:1307.0664v1`) on compact positive-length real intervals $U = [0, 5]$,
+$V = [0, 1]$, $W = [0, 5]$ with $\varepsilon = 1$, $A(p, q) = q$, and $B(t, s) = s$: the
+associativity defect $|A(u + v, w) - B(u, v + w)| \le 1$ holds for all $u \in U$, $v \in V$,
+$w \in W$, yet no single function $\varphi : \mathbb{R} \to \mathbb{R}$ satisfies either
+$|A(p, q) - \varphi(p + q)| \le 2$ on $(U + V) \times W$ or $|B(t, s) - \varphi(t + s)| \le 1$ on
+$U \times (V + W)$. -/
 theorem not_associativity_stability_Icc_zero_five :
     IsRealInterval (Set.Icc (0 : ℝ) 5) ∧
     IsRealInterval (Set.Icc (0 : ℝ) 1) ∧
@@ -225,12 +226,12 @@ private lemma abs_sub_le_two_mul_of_mem_sub {U V W : Set ℝ}
   rw [abs_sub_comm (B t₁ (ξ - t₁)) (A m (ξ - m))] at htri
   linarith
 
-/-- Repaired stability theorem for the pexiderized associativity equation on positive-length real
-intervals $U, V, W \subseteq \mathbb{R}$ satisfying the interval-length condition
-$U - U \subseteq V - V$: any pair $(A, B)$ with $|A(u + v, w) - B(u, v + w)| \le \varepsilon$ on
-$U \times V \times W$ is approximated by a single function $\varphi : \mathbb{R} \to \mathbb{R}$
-within $2\varepsilon$ for $A$ on $(U + V) \times W$ and within $\varepsilon$ for $B$ on
-$U \times (V + W)$. -/
+/-- Repaired stability theorem for the pexiderized associativity equation (Theorem 2.1,
+`main.tex:171-189`, Eqs. (2.1)–(2.3), `arXiv:1307.0664v1`) on positive-length real intervals
+$U, V, W \subseteq \mathbb{R}$ satisfying the interval-length condition $U - U \subseteq V - V$:
+any pair $(A, B)$ with $|A(u + v, w) - B(u, v + w)| \le \varepsilon$ on $U \times V \times W$ is
+approximated by a single function $\varphi : \mathbb{R} \to \mathbb{R}$ within $2\varepsilon$ for
+$A$ on $(U + V) \times W$ and within $\varepsilon$ for $B$ on $U \times (V + W)$. -/
 theorem exists_add_approx_of_sub_subset {U V W : Set ℝ}
     (hU : IsRealInterval U) (hV : IsRealInterval V) (hW : IsRealInterval W)
     (hUV : U - U ⊆ V - V) {ε : ℝ} {A B : ℝ → ℝ → ℝ}
@@ -355,10 +356,11 @@ end Stability
 
 section ExactAssociativity
 
-/-- Unconditional exact solution theorem for the pexiderized associativity equation on arbitrary
-positive-length real intervals $U, V, W \subseteq \mathbb{R}$: if $A(u + v, w) = B(u, v + w)$ for
-all $u \in U$, $v \in V$, $w \in W$, then there exists $\varphi : \mathbb{R} \to \mathbb{R}$ such
-that $A(p, q) = \varphi(p + q)$ on $(U + V) \times W$ and $B(t, s) = \varphi(t + s)$ on
+/-- Unconditional exact solution theorem for the pexiderized associativity equation (Corollary 2.2,
+`main.tex:353-371`, `arXiv:1307.0664v1`, citing Maksa `[Mak00]`) on arbitrary positive-length
+real intervals $U, V, W \subseteq \mathbb{R}$: if $A(u + v, w) = B(u, v + w)$ for all $u \in U$,
+$v \in V$, $w \in W$, then there exists $\varphi : \mathbb{R} \to \mathbb{R}$ such that
+$A(p, q) = \varphi(p + q)$ on $(U + V) \times W$ and $B(t, s) = \varphi(t + s)$ on
 $U \times (V + W)$. -/
 theorem exists_add_eq_of_associativity {U V W : Set ℝ}
     (hU : IsRealInterval U) (hV : IsRealInterval V) (hW : IsRealInterval W)

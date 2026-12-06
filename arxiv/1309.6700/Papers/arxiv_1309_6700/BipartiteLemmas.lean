@@ -17,9 +17,9 @@ import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 /-!
 # Bipartite Edge-Count Lemma (Lemma 1.1) for `arXiv:1309.6700`
 
-This module formalizes Lemma 1.1 (`\label{le1}`) of Zhai--Lin--Gong (`arXiv:1309.6700v1`), together
-with reusable structural helpers for vertex deletion, complete-bipartite isomorphism from full
-cross-adjacency, alternating paths in complete bipartite subgraphs, and longest-path endpoint
+This module formalizes Lemma 1.1 (`main.tex:173-178`) of Zhai--Lin--Gong (`arXiv:1309.6700v1`),
+together with reusable structural helpers for vertex deletion, complete-bipartite isomorphism from
+full cross-adjacency, alternating paths in complete bipartite subgraphs, and longest-path endpoint
 rotation:
 
 1. **Structural and path helpers**:
@@ -27,26 +27,25 @@ rotation:
    `forall_adj_of_card_edgeFinset_eq_mul`, `completeBipartiteGraph_iso_of_forall_adj`,
    `exists_walk_odd_completeBipartite_ending`, `longest_path_rotate_adj_mem_support`,
    `free_pathGraph_of_isPath_length_add_one`.
-2. **Lemma 1.1 (`\label{le1}`, under `namespace Papers.«arxiv-1309.6700»`)**:
+2. **Lemma 1.1 (under `namespace Papers.arxiv_1309_6700`)**:
    `IsBipartiteWith.card_edgeFinset_le_of_not_hasPathEndpointsIn`,
    `IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn`, and
    `IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn_one_of_connected`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1309.6700v1`), Section 1 and
-Section 2 (`\label{le1}`, lines 173--178 and 218--272).
+Corresponds to `main.tex` (`arXiv:1309.6700v1`), Section 1 and Section 2 (Lemma 1.1, lines
+173--178 and 218--272).
 
 ## Formalization Notes
 
-In Lemma 1.1 (`\label{le1}`, lines 173--178 of `main.tex`), the inequality `e(G) ≤ |Y|` holds for
-`k = 1`, whereas the equality characterization requires `2 ≤ k` (or connectedness of `G` at
-`k = 1`): for `k = 1`, the disconnected bipartite graph `K_2 ⊔ K_2` has `|X| = 2 ≥ 1`,
-`|Y| = 2 ≥ 0`, no `P_3` with both endpoints in `X`, and `e(G) = 2 = |Y|`, yet `G ≇ K_{2,2}` and
-`|X| ≠ 1`, `|Y| ≠ 0`.
+In Lemma 1.1 (`main.tex:173-178`), the inequality `e(G) ≤ |Y|` holds for `k = 1`, whereas the
+equality characterization requires `2 ≤ k` (or connectedness of `G` at `k = 1`): for `k = 1`, the
+disconnected bipartite graph `K_2 ⊔ K_2` has `|X| = 2 ≥ 1`, `|Y| = 2 ≥ 0`, no `P_3` with both
+endpoints in `X`, and `e(G) = 2 = |Y|`, yet `G ≇ K_{2,2}` and `|X| ≠ 1`, `|Y| ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6700
 
@@ -393,7 +392,7 @@ private lemma exists_ne_of_not_connected {V : Type*} {G : SimpleGraph V}
 
 end Helpers
 
-/-! ### 2. Lemma 1.1 (`\label{le1}`): `P_{2k+1}`-Endpoint-in-`X` Edge Bound -/
+/-! ### 2. Lemma 1.1 (`main.tex:173-178`): `P_{2k+1}`-Endpoint-in-`X` Edge Bound -/
 
 section LemmaOneOne
 
@@ -945,9 +944,9 @@ private lemma lemma_one_one_aux :
         zify [hrhs_ge] at hle_z ⊢; nlinarith
       exact ⟨hstrict.le, fun heq ↦ absurd heq hstrict.ne⟩
 
-/-- In a finite bipartite graph `G = ⟨X, Y⟩` with `|X| ≥ k`, `|Y| ≥ k - 1`, and `1 ≤ k`, if
-`G` contains no `P_{2k+1}` with both endpoints in `X`, then
-`e(G) ≤ (k - 1)|X| + k|Y| - k(k - 1)`. -/
+/-- **Lemma 1.1** (`main.tex:173-178`, source label `le1`, inequality): in a finite bipartite graph
+`G = ⟨X, Y⟩` with `|X| ≥ k`, `|Y| ≥ k - 1`, and `1 ≤ k`, if `G` contains no `P_{2k+1}` with both
+endpoints in `X`, then `e(G) ≤ (k - 1)|X| + k|Y| - k(k - 1)`. -/
 theorem IsBipartiteWith.card_edgeFinset_le_of_not_hasPathEndpointsIn {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {X Y : Finset V}
     (hXY : G.IsBipartiteWith (X : Set V) (Y : Set V)) (hcov : ∀ v : V, v ∈ X ∨ v ∈ Y)
@@ -959,9 +958,10 @@ theorem IsBipartiteWith.card_edgeFinset_le_of_not_hasPathEndpointsIn {V : Type*}
   · have hk1 : k = 1 := by omega
     subst hk1; simpa using (lemma_one_one_one hXY hcov hX hfree).1
 
-/-- In a finite bipartite graph `G = ⟨X, Y⟩` with `2 ≤ k`, `|X| ≥ k`, `|Y| ≥ k - 1`, and no
-`P_{2k+1}` with both endpoints in `X`, equality `e(G) = (k - 1)|X| + k|Y| - k(k - 1)` holds if and
-only if `G ≃g K_{|X|, |Y|}` with `|X| = k` or `|Y| = k - 1`. -/
+/-- **Lemma 1.1** (`main.tex:173-178`, source label `le1`, equality for `2 ≤ k`): in a finite
+bipartite graph `G = ⟨X, Y⟩` with `2 ≤ k`, `|X| ≥ k`, `|Y| ≥ k - 1`, and no `P_{2k+1}` with both
+endpoints in `X`, equality `e(G) = (k - 1)|X| + k|Y| - k(k - 1)` holds if and only if
+`G ≃g K_{|X|, |Y|}` with `|X| = k` or `|Y| = k - 1`. -/
 theorem IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {X Y : Finset V}
     (hXY : G.IsBipartiteWith (X : Set V) (Y : Set V)) (hcov : ∀ v : V, v ∈ X ∨ v ∈ Y)
@@ -978,7 +978,8 @@ theorem IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn {V : Ty
   · rw [h1, Nat.mul_comm (k - 1) k, Nat.add_sub_cancel_left]
   · rw [h2, Nat.add_sub_cancel, Nat.mul_comm (k - 1) X.card]
 
-/-- When `G = ⟨X, Y⟩` is connected with `|X| ≥ 1` and no `P_3` with both endpoints in `X`, equality
+/-- **Lemma 1.1** (`main.tex:173-178`, source label `le1`, connected `k = 1` equality): when
+`G = ⟨X, Y⟩` is connected with `|X| ≥ 1` and no `P_3` with both endpoints in `X`, equality
 `e(G) = |Y|` holds if and only if `G ≃g K_{|X|, |Y|}` with `|X| = 1` or `|Y| = 0`. -/
 theorem IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn_one_of_connected
     {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {X Y : Finset V}

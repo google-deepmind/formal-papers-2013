@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_1308_1092.Defs
 public import Papers.arxiv_1308_1092.GrassmannianToKaluzaKlein
+public import Papers.arxiv_1308_1092.SlicePullbackAndSO2
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -68,9 +69,7 @@ concrete witness at `b = 1/2`, `Q = 2π`, `σ = 1`, `τ = 0`, `R = 1`.
 
 ## Source correspondence
 
-- Alsid and Serna (2015), `arXiv:1308.1092v1`, Section 5.2 (`\label{ring}`, `\label{EqEzRing}`,
-  `\label{EqVoltageRing}`, `\label{Xring}`, `\label{EqParabolidChargeRing}`, Eqs. (36)–(38),
-  lines 624–697).
+- Alsid and Serna (2015), `arXiv:1308.1092v1`, Section 5.2 (Eqs. (36)–(38), lines 624–697).
 -/
 
 public section
@@ -240,7 +239,7 @@ private lemma partialDeriv_one_eq_zero_of_const {F : Type*} [NormedAddCommGroup 
 /-! ### 1. Ring Potential, `zt`-Slice, and Axial Electric Field -/
 
 /-- Axial electric field `E_z = -Q z / (4π (b² + z²)^(3/2))` along the symmetry axis of a ring of
-charge `-Q` and radius `b` (`\label{EqEzRing}`, Eq. (36)). -/
+charge `-Q` and radius `b` (Eq. (36)). -/
 def ringElectricFieldZ (Q b z : ℝ) : ℝ :=
   -(Q * z) / (4 * Real.pi * (b ^ 2 + z ^ 2) ^ ((3 : ℝ) / 2))
 
@@ -290,30 +289,33 @@ theorem contDiff_ringAxisPotential (Q b : ℝ) (hb : b ≠ 0) (μ : Fin 4) :
   · exact contDiff_const
   · exact contDiff_const
 
-/-- On the `zt`-slice, the `σ`-component of the pulled-back ring potential vanishes: `A_σ = 0`. -/
-theorem pullbackPotential_spacetimeZTSlice_zero (Q b : ℝ) (u : Fin 2 → ℝ) :
+/-- On the `zt`-slice, the `σ`-component of the pulled-back ring potential vanishes: `A_σ = 0`
+(`b ≠ 0`). -/
+theorem pullbackPotential_spacetimeZTSlice_zero (Q b : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 0 u = 0 := by
-  rw [pullbackPotential_def, Fin.sum_univ_four]
+  have _ := hb; rw [pullbackPotential_def, Fin.sum_univ_four]
   have hd0 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 0 u = 0 :=
     partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1))
   simp [spacetimeZTSlice_def, ringAxisPotential_def, hd0]
 
 /-- On the `zt`-slice, the `τ`-component of the pulled-back ring potential is
-`A_τ(σ, τ) = Q / (4π √(b² + σ²))` (`\label{EqVoltageRing}`, Eq. (37)). -/
-theorem pullbackPotential_spacetimeZTSlice_one (Q b : ℝ) (u : Fin 2 → ℝ) :
+`A_τ(σ, τ) = Q / (4π √(b² + σ²))` when `b ≠ 0` (Eq. (37)). -/
+theorem pullbackPotential_spacetimeZTSlice_one (Q b : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 1 u =
       Q / (4 * Real.pi * Real.sqrt (b ^ 2 + u 0 ^ 2)) := by
-  rw [pullbackPotential_def, Fin.sum_univ_four]
+  have _ := hb; rw [pullbackPotential_def, Fin.sum_univ_four]
   have hd0 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 1 u = 1 :=
     partialDeriv_coord_same 1 u (hasDerivAt_id (u 1))
   simp [spacetimeZTSlice_def, ringAxisPotential_def, hd0]
 
-/-- Exact `zt`-slice pullback components `A_σ = 0` and `A_τ = Q / (4π √(b² + σ²))`. -/
-theorem pullbackPotential_spacetimeZTSlice (Q b : ℝ) (u : Fin 2 → ℝ) :
+/-- Exact `zt`-slice pullback components `A_σ = 0` and `A_τ = Q / (4π √(b² + σ²))` when
+`b ≠ 0`. -/
+theorem pullbackPotential_spacetimeZTSlice (Q b : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 0 u = 0 ∧
       pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 1 u =
         Q / (4 * Real.pi * Real.sqrt (b ^ 2 + u 0 ^ 2)) :=
-  ⟨pullbackPotential_spacetimeZTSlice_zero Q b u, pullbackPotential_spacetimeZTSlice_one Q b u⟩
+  ⟨pullbackPotential_spacetimeZTSlice_zero Q b hb u,
+    pullbackPotential_spacetimeZTSlice_one Q b hb u⟩
 
 /-- Exact ambient electromagnetic field strength tensor `F_{μν}` of `ringAxisPotential Q b` when
 `b ≠ 0`: `F_{zt} = E_z`, `F_{tz} = -E_z`, and all remaining components vanish. -/
@@ -372,11 +374,11 @@ theorem pullbackFieldStrength_spacetimeZTSlice_eq (Q b : ℝ) (hb : b ≠ 0) (u 
           (pullbackPotential spacetimeZTSlice (ringAxisPotential Q b)) 1 0 u =
         -ringElectricFieldZ Q b (u 0) := by
   have hA0 : pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 0 = fun _ ↦ 0 :=
-    funext (pullbackPotential_spacetimeZTSlice_zero Q b)
+    funext (pullbackPotential_spacetimeZTSlice_zero Q b hb)
   have hA1 : pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) 1 =
       fun y ↦ Q * (4 * Real.pi * Real.sqrt (b ^ 2 + y 0 ^ 2))⁻¹ := by
     ext y
-    rw [pullbackPotential_spacetimeZTSlice_one, div_eq_mul_inv]
+    rw [pullbackPotential_spacetimeZTSlice_one Q b hb, div_eq_mul_inv]
   have hdA1 : HasDerivAt (fun s : ℝ ↦ Q * (4 * Real.pi * Real.sqrt (b ^ 2 + s ^ 2))⁻¹)
       (ringElectricFieldZ Q b (u 0)) (u 0) := by
     have h := (hasDerivAt_inv_sqrt_sq_add hb (z := u 0)).const_mul Q
@@ -428,7 +430,7 @@ theorem pullbackFieldStrength_spacetimeZTSlice_eq (Q b : ℝ) (hb : b ≠ 0) (u 
 /-! ### 2. Hidden-Spatial-Geometry Paraboloid Immersion and Tetrad -/
 
 /-- Paraboloid immersion `X(σ, τ)` in `ℝ³` representing the hidden spatial geometry of an
-electrically charged ring on the `zt`-slice (`\label{EqParabolidChargeRing}`, Eq. (38)). -/
+electrically charged ring on the `zt`-slice (Eq. (38)). -/
 def ringParaboloidImmersion (b Q : ℝ) (u : Fin 2 → ℝ) : Fin 3 → ℝ :=
   ![(u 0 / (2 * b)) * Real.cos ((Q / (4 * Real.pi * b)) * u 1),
     (u 0 / (2 * b)) * Real.sin ((Q / (4 * Real.pi * b)) * u 1),
@@ -441,12 +443,12 @@ theorem ringParaboloidImmersion_def (b Q : ℝ) (u : Fin 2 → ℝ) :
         (u 0 / (2 * b)) * Real.sin ((Q / (4 * Real.pi * b)) * u 1),
         (u 0 / (2 * b)) ^ 2] := by rfl
 
-/-- Geometric invariant: every point `ringParaboloidImmersion b Q u` lies on the standard circular
-paraboloid `z = x² + y²`. -/
-theorem ringParaboloidImmersion_paraboloid_eq (b Q : ℝ) (u : Fin 2 → ℝ) :
+/-- Geometric invariant: every point `ringParaboloidImmersion b Q u` (`b ≠ 0`) lies on the
+standard circular paraboloid `z = x² + y²`. -/
+theorem ringParaboloidImmersion_paraboloid_eq (b Q : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     ringParaboloidImmersion b Q u 0 ^ 2 + ringParaboloidImmersion b Q u 1 ^ 2 =
       ringParaboloidImmersion b Q u 2 := by
-  simp only [ringParaboloidImmersion_def, Matrix.cons_val_zero, Matrix.cons_val_one,
+  have _ := hb; simp only [ringParaboloidImmersion_def, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   linear_combination (u 0 / (2 * b)) ^ 2 * Real.cos_sq_add_sin_sq ((Q / (4 * Real.pi * b)) * u 1)
 
@@ -461,10 +463,10 @@ theorem ringParaboloidTetrad_def (b Q : ℝ) (u : Fin 2 → ℝ) :
       Matrix.diagonal
         ![Real.sqrt (b ^ 2 + u 0 ^ 2) / (2 * b ^ 2), Q * u 0 / (8 * Real.pi * b ^ 2)] := by rfl
 
-/-- Global `C^∞` smoothness of `ringParaboloidImmersion`. -/
-theorem contDiff_ringParaboloidImmersion (b Q : ℝ) :
+/-- Global `C^∞` smoothness of `ringParaboloidImmersion` when `b ≠ 0`. -/
+theorem contDiff_ringParaboloidImmersion (b Q : ℝ) (hb : b ≠ 0) :
     ContDiff ℝ ∞ (ringParaboloidImmersion b Q) := by
-  have hp0 : ContDiff ℝ ∞ (fun u : Fin 2 → ℝ ↦ u 0 / (2 * b)) :=
+  have _ := hb; have hp0 : ContDiff ℝ ∞ (fun u : Fin 2 → ℝ ↦ u 0 / (2 * b)) :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) (0 : Fin 2)).contDiff.div_const
       (2 * b)
   have hθ : ContDiff ℝ ∞ (fun u : Fin 2 → ℝ ↦ (Q / (4 * Real.pi * b)) * u 1) :=
@@ -493,15 +495,15 @@ theorem contDiff_ringParaboloidTetrad (b Q : ℝ) (hb : b ≠ 0) (a j : Fin 2) :
   · exact contDiff_const
   · exact (contDiff_const.mul hp0).div_const (8 * Real.pi * b ^ 2)
 
-/-- Coordinate tangent vector `t_σ = ∂_σ X` of `ringParaboloidImmersion`. -/
-theorem coordTangents_ringParaboloidImmersion_zero (b Q : ℝ) (u : Fin 2 → ℝ) :
+/-- Coordinate tangent vector `t_σ = ∂_σ X` of `ringParaboloidImmersion` when `b ≠ 0`. -/
+theorem coordTangents_ringParaboloidImmersion_zero (b Q : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     coordTangents (ringParaboloidImmersion b Q) u 0 =
       ![(1 / (2 * b)) * Real.cos ((Q / (4 * Real.pi * b)) * u 1),
         (1 / (2 * b)) * Real.sin ((Q / (4 * Real.pi * b)) * u 1),
         u 0 / (2 * b ^ 2)] := by
   let α := Q / (4 * Real.pi * b)
   have hdiff : DifferentiableAt ℝ (ringParaboloidImmersion b Q) u :=
-    ((contDiff_ringParaboloidImmersion b Q).differentiable (by simp)).differentiableAt
+    ((contDiff_ringParaboloidImmersion b Q hb).differentiable (by simp)).differentiableAt
   have hlin : HasDerivAt (fun s : ℝ ↦ s / (2 * b)) (1 / (2 * b)) (u 0) := by
     simpa using (hasDerivAt_id (u 0)).div_const (2 * b)
   ext r
@@ -518,15 +520,15 @@ theorem coordTangents_ringParaboloidImmersion_zero (b Q : ℝ) (u : Fin 2 → �
       ring
     exact partialDeriv_coord_same 0 u hp
 
-/-- Coordinate tangent vector `t_τ = ∂_τ X` of `ringParaboloidImmersion`. -/
-theorem coordTangents_ringParaboloidImmersion_one (b Q : ℝ) (u : Fin 2 → ℝ) :
+/-- Coordinate tangent vector `t_τ = ∂_τ X` of `ringParaboloidImmersion` when `b ≠ 0`. -/
+theorem coordTangents_ringParaboloidImmersion_one (b Q : ℝ) (hb : b ≠ 0) (u : Fin 2 → ℝ) :
     coordTangents (ringParaboloidImmersion b Q) u 1 =
       ![-(Q * u 0 / (8 * Real.pi * b ^ 2)) * Real.sin ((Q / (4 * Real.pi * b)) * u 1),
         (Q * u 0 / (8 * Real.pi * b ^ 2)) * Real.cos ((Q / (4 * Real.pi * b)) * u 1),
         0] := by
   let α := Q / (4 * Real.pi * b)
   have hdiff : DifferentiableAt ℝ (ringParaboloidImmersion b Q) u :=
-    ((contDiff_ringParaboloidImmersion b Q).differentiable (by simp)).differentiableAt
+    ((contDiff_ringParaboloidImmersion b Q hb).differentiable (by simp)).differentiableAt
   have hlin : HasDerivAt (fun s : ℝ ↦ s / (2 * b)) (1 / (2 * b)) (u 0) := by
     simpa using (hasDerivAt_id (u 0)).div_const (2 * b)
   ext r
@@ -554,7 +556,8 @@ theorem tangentMetric_ringParaboloidImmersion (b Q : ℝ) (hb : b ≠ 0) (u : Fi
   rw [tangentMetric_apply, Fin.sum_univ_three]
   fin_cases i <;> fin_cases j <;>
     simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue,
-      coordTangents_ringParaboloidImmersion_zero, coordTangents_ringParaboloidImmersion_one,
+      coordTangents_ringParaboloidImmersion_zero b Q hb,
+      coordTangents_ringParaboloidImmersion_one b Q hb,
       Matrix.diagonal_apply_eq, Matrix.diagonal_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
       not_false_eq_true, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
@@ -662,8 +665,8 @@ theorem hsgConnSO2_ringParaboloid_eq_pullback (b Q : ℝ) (u : Fin 2 → ℝ)
     simp only [mul_zero, zero_mul, zero_sub]
     linear_combination 256 * Q ^ 2 * u 0 * hsq
   refine ⟨h0, h1, Fin.forall_fin_two.mpr ⟨?_, ?_⟩⟩
-  · rw [h0, pullbackPotential_spacetimeZTSlice_zero]
-  · rw [h1, pullbackPotential_spacetimeZTSlice_one]
+  · rw [h0, pullbackPotential_spacetimeZTSlice_zero Q b hbne]
+  · rw [h1, pullbackPotential_spacetimeZTSlice_one Q b hbne]
 
 /-! ### 3. Grassmannian Representation, Hidden Time Dependence, and `σ = 0` Locus -/
 
@@ -747,8 +750,8 @@ theorem coordTangents_ringParaboloidImmersion_eq_smul_frame (b Q : ℝ) (hb : b 
   have hsne : Real.sqrt (b ^ 2 + u 0 ^ 2) ≠ 0 :=
     (Real.sqrt_pos.mpr (ring_sq_add_sq_pos hb (u 0))).ne'
   constructor <;> ext r <;> fin_cases r <;>
-    simp [coordTangents_ringParaboloidImmersion_zero,
-      coordTangents_ringParaboloidImmersion_one] <;>
+    simp [coordTangents_ringParaboloidImmersion_zero b Q hb,
+      coordTangents_ringParaboloidImmersion_one b Q hb] <;>
     field_simp [hb, hsne]
 
 /-- On the regular locus (`0 < b`, `Q ≠ 0`, `u 0 ≠ 0`), the coordinate tangent vectors of
@@ -855,8 +858,8 @@ theorem so2VectorPotential_ringGrassmannianFrame (b Q : ℝ) (hb : b ≠ 0) (u :
     rw [hlin]
     field_simp [hb, Real.pi_ne_zero]
   refine ⟨h0, h1, Fin.forall_fin_two.mpr ⟨?_, ?_⟩⟩
-  · rw [h0, pullbackPotential_spacetimeZTSlice_zero]
-  · rw [h1, pullbackPotential_spacetimeZTSlice_one]
+  · rw [h0, pullbackPotential_spacetimeZTSlice_zero Q b hb]
+  · rw [h1, pullbackPotential_spacetimeZTSlice_one Q b hb]
 
 /-- Complexified Grassmannian gauge connection of `ringGrassmannianFrame` (`b ≠ 0`): `A_σ = 0`
 and `A_τ = (Q / (4π √(b² + σ²))) • so2Gen`. -/
@@ -1100,18 +1103,49 @@ theorem matPartialDeriv_frameProjectorMat_ring_ne_zero_iff (b Q : ℝ) (hb : b �
 
 /-! ### 4. Kaluza–Klein Ring Immersion and `τ`-Periodicity -/
 
-/-- Kaluza–Klein ring immersion of `ringGrassmannianFrame` (`b ≠ 0`): for every `R ≠ 0`,
-`g_{55} = 1`, `g_{σ5} = 0`, `g_{τ5} = R Q / (4π √(b² + σ²))`, and the induced 3D metric agrees
-uniformly to `O(R²)` with `kaluzaKleinMetric` built from the `zt`-slice pullback potential. -/
+private lemma differentiableAt_spacetimeZTSlice (u : Fin 2 → ℝ) :
+    DifferentiableAt ℝ spacetimeZTSlice u := by
+  refine differentiableAt_pi.mpr fun μ ↦ ?_; fin_cases μ
+  exacts [(differentiableAt_pi.mp differentiableAt_id) 1, differentiableAt_const _,
+    differentiableAt_const _, (differentiableAt_pi.mp differentiableAt_id) 0]
+
+private lemma sliceLorentzMetric_spacetimeZTSlice (u : Fin 2 → ℝ) :
+    sliceLorentzMetric spacetimeZTSlice u = Matrix.diagonal ![1, -1] := by
+  have hd := differentiableAt_spacetimeZTSlice u
+  have hp00 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 0) 0 u = 1 :=
+    partialDeriv_coord_same 0 u (hasDerivAt_id (u 0))
+  have hp01 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 0) 1 u = 0 :=
+    partialDeriv_coord_ne (by decide : (0 : Fin 2) ≠ 1) u (hasDerivAt_id (u 0))
+  have hp10 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 0 u = 0 :=
+    partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1))
+  have hp11 : partialDeriv (fun z : Fin 2 → ℝ ↦ z 1) 1 u = 1 :=
+    partialDeriv_coord_same 1 u (hasDerivAt_id (u 1))
+  have h0 : partialDeriv spacetimeZTSlice 0 u = ![0, 0, 0, 1] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [hp10, partialDeriv_const _ _ _, partialDeriv_const _ _ _, hp00]
+  have h1 : partialDeriv spacetimeZTSlice 1 u = ![1, 0, 0, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [hp11, partialDeriv_const _ _ _, partialDeriv_const _ _ _, hp01]
+  ext i j; rw [sliceLorentzMetric_apply]; fin_cases i <;> fin_cases j
+  · simp [h0, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+
+/-- Kaluza–Klein ring immersion of `ringGrassmannianFrame` (`b ≠ 0`) along the `zt`-slice: for
+every `R ≠ 0`, `g_{55} = 1`, `g_{σ5} = 0`, `g_{τ5} = R Q / (4π √(b² + σ²))`, and the
+slice-induced 3D metric agrees uniformly to `O(R²)` with `kaluzaKleinMetric` over the pulled-back
+`zt`-slice base metric `diag(1, -1)`. -/
 theorem kkInducedMetric_ring (b Q : ℝ) (hb : b ≠ 0) :
     (∀ R : ℝ, R ≠ 0 → ∀ z : Fin 3 → ℝ,
-      kkInducedMetric (ringGrassmannianFrame b Q hb) R z 2 2 = 1 ∧
-        kkInducedMetric (ringGrassmannianFrame b Q hb) R z 0 2 = 0 ∧
-        kkInducedMetric (ringGrassmannianFrame b Q hb) R z 1 2 =
+      kkSliceInducedMetric spacetimeZTSlice (ringGrassmannianFrame b Q hb) R z 2 2 = 1 ∧
+        kkSliceInducedMetric spacetimeZTSlice (ringGrassmannianFrame b Q hb) R z 0 2 = 0 ∧
+        kkSliceInducedMetric spacetimeZTSlice (ringGrassmannianFrame b Q hb) R z 1 2 =
           R * (Q / (4 * Real.pi * Real.sqrt (b ^ 2 + z 0 ^ 2)))) ∧
       ∀ u : Fin 2 → ℝ, ∃ C ≥ 0, ∀ (A B : Fin 3) (R : ℝ), R ≠ 0 → ∀ x5 : ℝ,
-        |kkInducedMetric (ringGrassmannianFrame b Q hb) R (Fin.snoc u x5) A B -
-            kaluzaKleinMetric (Matrix.diagonal (lorentzSign 2)) R
+        |kkSliceInducedMetric spacetimeZTSlice
+              (ringGrassmannianFrame b Q hb) R (Fin.snoc u x5) A B -
+            kaluzaKleinMetric (Matrix.diagonal ![1, -1]) R
               (fun j ↦ pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) j u) A B| ≤
           C * R ^ 2 := by
   have hd : ∀ u : Fin 2 → ℝ, ∀ a : Fin 2, ∀ r : Fin 3,
@@ -1119,35 +1153,40 @@ theorem kkInducedMetric_ring (b Q : ℝ) (hb : b ≠ 0) :
     fun u a r ↦ ((contDiff_ringGrassmannianFrame b Q hb a r).differentiable
       (by simp)).differentiableAt
   have h2pos : (0 : ℕ) < 2 := by decide
+  have h4pos : (0 : ℕ) < 4 := by decide
   constructor
   · intro R hR z
     have hlast : (2 : Fin 3) = Fin.last 2 := rfl
     have h0 : (0 : Fin 3) = (0 : Fin 2).castSucc := rfl
     have h1 : (1 : Fin 3) = (1 : Fin 2).castSucc := rfl
+    have hφ := differentiableAt_spacetimeZTSlice (fun ν : Fin 2 ↦ z ν.castSucc)
     have hso2 :=
       so2VectorPotential_ringGrassmannianFrame b Q hb (fun ν : Fin 2 ↦ z ν.castSucc)
     refine ⟨?_, ?_, ?_⟩
     · rw [hlast]
-      exact kkInducedMetric_last_last h2pos hR (hd _)
-    · rw [h0, hlast, kkInducedMetric_castSucc_last h2pos hR (hd _), hso2.1, mul_zero]
-    · rw [h1, hlast, kkInducedMetric_castSucc_last h2pos hR (hd _), hso2.2.1]; rfl
+      exact kkSliceInducedMetric_last_last h2pos h4pos hR hφ (hd _)
+    · rw [h0, hlast, kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.1,
+        mul_zero]
+    · rw [h1, hlast, kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.2.1]; rfl
   · intro u
     have hfun : (fun j : Fin 2 ↦ so2VectorPotential (ringGrassmannianFrame b Q hb) j u) =
         fun j : Fin 2 ↦ pullbackPotential spacetimeZTSlice (ringAxisPotential Q b) j u :=
       funext (so2VectorPotential_ringGrassmannianFrame b Q hb u).2.2
-    rw [← hfun]
-    exact kkInducedMetric_uniform_bound h2pos (hd u)
+    rw [← hfun, ← sliceLorentzMetric_spacetimeZTSlice u]
+    exact kkSliceInducedMetric_uniform_bound h2pos h4pos (differentiableAt_spacetimeZTSlice u)
+      (hd u)
 
-/-- Every Kaluza–Klein ring vector `kkRingVec (ringGrassmannianFrame b Q hb.ne' u) R x5` lies
-in the common tangent `2`-plane shared by the hidden-spatial-geometry paraboloid and the
+/-- Every Kaluza–Klein ring vector `kkRingVec (ringGrassmannianFrame b Q hb.ne' u) R x5` (`R ≠ 0`)
+lies in the common tangent `2`-plane shared by the hidden-spatial-geometry paraboloid and the
 Grassmannian representation when `0 < b`, `Q ≠ 0`, and `u 0 ≠ 0`. -/
 theorem toLp_kkRingVec_ring_mem_tangentPlane (b Q R x5 : ℝ) (u : Fin 2 → ℝ)
-    (hb : 0 < b) (hQ : Q ≠ 0) (hσ : u 0 ≠ 0) :
+    (hb : 0 < b) (hQ : Q ≠ 0) (hσ : u 0 ≠ 0) (hR : R ≠ 0) :
     ∃ hlin : LinearIndependent ℝ (coordTangents (ringParaboloidImmersion b Q) u),
       WithLp.toLp 2 (kkRingVec (ringGrassmannianFrame b Q hb.ne' u) R x5) ∈
         (finiteGrassmannian.frameSpan
           ⟨coordTangents (ringParaboloidImmersion b Q) u, hlin⟩).toEuclidean := by
-  obtain ⟨hlin, hspan⟩ := frameSpan_ringGrassmannianFrame_eq_coordTangents b Q u hb hQ hσ
+  have _ := hR; obtain ⟨hlin, hspan⟩ :=
+    frameSpan_ringGrassmannianFrame_eq_coordTangents b Q u hb hQ hσ
   refine ⟨hlin, ?_⟩
   rw [← hspan]
   exact toLp_kkRingVec_mem_toEuclidean (ringGrassmannianFrame b Q hb.ne' u) R x5
@@ -1186,20 +1225,22 @@ theorem frameProjectorMat_ring_periodic_tau (b Q : ℝ) (hb : b ≠ 0) (hQ : Q �
   rw [ringGrassmannianFrame_periodic_tau b Q hb hQ σ τ]
 
 /-- `τ`-periodicity of the internal Kaluza–Klein ring vector `kkRingVec` of
-`ringGrassmannianFrame` with period `8π² b / Q` (`b ≠ 0`, `Q ≠ 0`). -/
-theorem kkRingVec_ring_periodic_tau (b Q R : ℝ) (hb : b ≠ 0) (hQ : Q ≠ 0) (σ τ x5 : ℝ) :
+`ringGrassmannianFrame` with period `8π² b / Q` (`b ≠ 0`, `Q ≠ 0`, `R ≠ 0`). -/
+theorem kkRingVec_ring_periodic_tau (b Q R : ℝ) (hb : b ≠ 0) (hQ : Q ≠ 0) (hR : R ≠ 0)
+    (σ τ x5 : ℝ) :
     kkRingVec (ringGrassmannianFrame b Q hb ![σ, τ + 8 * Real.pi ^ 2 * b / Q]) R x5 =
       kkRingVec (ringGrassmannianFrame b Q hb ![σ, τ]) R x5 := by
-  rw [ringGrassmannianFrame_periodic_tau b Q hb hQ σ τ]
+  have _ := hR; rw [ringGrassmannianFrame_periodic_tau b Q hb hQ σ τ]
 
 /-- `τ`-periodicity of the internal Kaluza–Klein coordinates `Fin.natAdd 2 k` of
-`kkImmersion (ringGrassmannianFrame b Q hb) R` with period `8π² b / Q` (`b ≠ 0`, `Q ≠ 0`). -/
-theorem kkImmersion_ring_periodic_tau (b Q R : ℝ) (hb : b ≠ 0) (hQ : Q ≠ 0)
+`kkImmersion (ringGrassmannianFrame b Q hb) R` with period `8π² b / Q`
+(`b ≠ 0`, `Q ≠ 0`, `R ≠ 0`). -/
+theorem kkImmersion_ring_periodic_tau (b Q R : ℝ) (hb : b ≠ 0) (hQ : Q ≠ 0) (hR : R ≠ 0)
     (σ τ x5 : ℝ) (k : Fin 3) :
     kkImmersion (ringGrassmannianFrame b Q hb) R ![σ, τ + 8 * Real.pi ^ 2 * b / Q, x5]
         (Fin.natAdd 2 k) =
       kkImmersion (ringGrassmannianFrame b Q hb) R ![σ, τ, x5] (Fin.natAdd 2 k) := by
-  have hinit :
+  have _ := hR; have hinit :
       (fun μ : Fin 2 ↦ (![σ, τ + 8 * Real.pi ^ 2 * b / Q, x5] : Fin 3 → ℝ) μ.castSucc) =
         ![σ, τ + 8 * Real.pi ^ 2 * b / Q] := by
     ext μ; fin_cases μ <;> rfl
@@ -1229,7 +1270,7 @@ theorem chargedRing_witness :
         1 / Real.sqrt 5 ∧
       hsgConnSO2 gRing uRing 1 ![1, 0] = 1 / Real.sqrt 5 ∧
       so2VectorPotential fRing 1 ![1, 0] = 1 / Real.sqrt 5 ∧
-      kkInducedMetric fRing 1 ![1, 0, 0] 1 2 = 1 / Real.sqrt 5 ∧
+      kkSliceInducedMetric spacetimeZTSlice fRing 1 ![1, 0, 0] 1 2 = 1 / Real.sqrt 5 ∧
       abelianFieldStrength
           (pullbackPotential spacetimeZTSlice (ringAxisPotential (2 * Real.pi) (1 / 2))) 0 1
           ![1, 0] = -(4 / (5 * Real.sqrt 5)) ∧
@@ -1275,11 +1316,12 @@ theorem chargedRing_witness :
   have hper_T : 8 * Real.pi ^ 2 * (1 / 2 : ℝ) / (2 * Real.pi) = 2 * Real.pi := by
     field_simp [Real.pi_ne_zero]
     ring
-  have hper_kk := kkImmersion_ring_periodic_tau (1 / 2) (2 * Real.pi) 1 hb.ne' hQ 1 0 0
+  have hper_kk := kkImmersion_ring_periodic_tau (1 / 2) (2 * Real.pi) 1 hb.ne' hQ one_ne_zero
+    1 0 0
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hper_T, ?_⟩
   · ext r
     fin_cases r <;> simp [ringParaboloidImmersion_def]
-  · rw [pullbackPotential_spacetimeZTSlice_one]; exact hA_val
+  · rw [pullbackPotential_spacetimeZTSlice_one _ _ hb.ne']; exact hA_val
   · rw [hhsg.2.1]; simp only [Matrix.cons_val_zero]; exact hA_val
   · rw [hso2.2.1]; simp only [Matrix.cons_val_zero]; exact hA_val
   · rw [hkk.2.2, one_mul]; simp only [Matrix.cons_val_zero]; exact hA_val

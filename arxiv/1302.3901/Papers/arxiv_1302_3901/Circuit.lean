@@ -63,41 +63,47 @@ section SpectralFormulas
 
 /-- Johnson-noise voltage power density spectrum `S_{u,R}(f) = 4 k T_eff R` of a resistor `R` at
 effective temperature `T_eff` (Eq. (1), `paper.md:52`). -/
-@[expose] def johnsonVoltageSpectrum (k T_eff R : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def johnsonVoltageSpectrum (k T_eff R : ℝ) : ℝ :=
   4 * k * T_eff * R
 
 /-- Mean-square Johnson voltage `⟨U_R²⟩ = 4 k T_eff R Δf` across noise bandwidth `Δf`
 (Eq. (1), `paper.md:52`). -/
-@[expose] def johnsonVoltageVariance (k T_eff R Δf : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def johnsonVoltageVariance (k T_eff R Δf : ℝ) : ℝ :=
   johnsonVoltageSpectrum k T_eff R * Δf
 
 /-- Power density spectrum `S_{u,ch}(f) = 4 k T_eff (R_A R_B / (R_A + R_B))` of the ideal KLJN
 channel voltage (Eq. (2), `paper.md:59`). -/
-@[expose] noncomputable def channelVoltageSpectrum (k T_eff R_A R_B : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelVoltageSpectrum
+    (k T_eff R_A R_B : ℝ) : ℝ :=
   4 * k * T_eff * (R_A * R_B / (R_A + R_B))
 
 /-- Mean-square channel voltage `⟨U_ch²⟩ = Δf * S_{u,ch}(f)` (Eq. (2), `paper.md:59`). -/
-@[expose] noncomputable def channelVoltageMeanSq (k T_eff Δf R_A R_B : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelVoltageMeanSq
+    (k T_eff Δf R_A R_B : ℝ) : ℝ :=
   Δf * channelVoltageSpectrum k T_eff R_A R_B
 
 /-- Power density spectrum `S_{i,ch}(f) = 4 k T_eff / (R_A + R_B)` of the ideal KLJN channel
 current (Eq. (3), `paper.md:65`). -/
-@[expose] noncomputable def channelCurrentSpectrum (k T_eff R_A R_B : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelCurrentSpectrum
+    (k T_eff R_A R_B : ℝ) : ℝ :=
   4 * k * T_eff / (R_A + R_B)
 
 /-- Mean-square channel current `⟨I_ch²⟩ = Δf * S_{i,ch}(f)` (Eq. (3), `paper.md:65`). -/
-@[expose] noncomputable def channelCurrentMeanSq (k T_eff Δf R_A R_B : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelCurrentMeanSq
+    (k T_eff Δf R_A R_B : ℝ) : ℝ :=
   Δf * channelCurrentSpectrum k T_eff R_A R_B
 
 /-- Single-source channel voltage power density spectrum
 `S_{src,u,ch}(f) = 4 k T_eff R_src (R_load / (R_src + R_load))²` when only the noise generator of
 `R_src` is active (Eqs. (4) and (5), `paper.md:71, 77`). -/
-@[expose] noncomputable def superpositionVoltageSpectrum (k T_eff R_src R_load : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def superpositionVoltageSpectrum
+    (k T_eff R_src R_load : ℝ) : ℝ :=
   4 * k * T_eff * R_src * (R_load / (R_src + R_load)) ^ 2
 
 /-- Power `P_{src → load} = S_{src,u,ch}(f) Δf / R_load` dissipated in `R_load` by the noise
 generator of `R_src` across bandwidth `Δf` (Eqs. (6a) and (6b), `paper.md:83, 89`). -/
-@[expose] noncomputable def transferredPower (k T_eff Δf R_src R_load : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def transferredPower
+    (k T_eff Δf R_src R_load : ℝ) : ℝ :=
   superpositionVoltageSpectrum k T_eff R_src R_load * Δf / R_load
 
 /-- Positivity of the Johnson voltage variance for positive physical parameters. -/
@@ -312,24 +318,28 @@ section KirchhoffAndIKLJN
 
 /-- Instantaneous channel current `I_c = (U_B - U_A) / (R_A + R_B)` from Kirchhoff's Loop Law
 (Eq. (10), `paper.md:144`). -/
-@[expose] noncomputable def channelCurrent (R_A R_B uA uB : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelCurrent
+    (R_A R_B uA uB : ℝ) : ℝ :=
   (uB - uA) / (R_A + R_B)
 
 /-- Instantaneous channel voltage `U_c = (R_B U_A + R_A U_B) / (R_A + R_B)` from Kirchhoff's Loop
 Law (Eq. (11), `paper.md:145`). -/
-@[expose] noncomputable def channelVoltage (R_A R_B uA uB : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def channelVoltage
+    (R_A R_B uA uB : ℝ) : ℝ :=
   (R_B * uA + R_A * uB) / (R_A + R_B)
 
 /-- Bob's reduced-channel current `I_c*(αHat) = I_c - U_B / (R_B (1 + αHat))` formed by subtracting
 his hypothesized own current contribution when assuming `R_A = αHat R_B`
 (Eqs. (12) and (14), `paper.md:155, 165`). -/
-@[expose] noncomputable def reducedCurrent (R_B αHat iC uB : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def reducedCurrent
+    (R_B αHat iC uB : ℝ) : ℝ :=
   iC - uB / (R_B * (1 + αHat))
 
 /-- Bob's reduced-channel voltage `U_c*(αHat) = U_c - αHat U_B / (1 + αHat)` formed by subtracting
 his hypothesized own voltage contribution when assuming `R_A = αHat R_B`
 (Eqs. (13) and (15), `paper.md:156, 166`). -/
-@[expose] noncomputable def reducedVoltage (αHat uC uB : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def reducedVoltage
+    (αHat uC uB : ℝ) : ℝ :=
   uC - αHat * uB / (1 + αHat)
 
 /-- Linear combination form of `channelVoltage`. -/

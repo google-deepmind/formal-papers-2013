@@ -76,12 +76,14 @@ section MKLJN
 
 /-- An MKLJN truth table is antisymmetric on secure pairs: swapping `[R_i, R_j]` with
 `[R_j, R_i]` inverts the bit interpretation (`paper.md:214`). -/
-@[expose] def IsAntisymmetricTruthTable {n : ℕ} (T : Fin n → Fin n → Bool) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAntisymmetricTruthTable
+    {n : ℕ} (T : Fin n → Fin n → Bool) : Prop :=
   ∀ i j : Fin n, i ≠ j → T i j = !T j i
 
 /-- An MKLJN truth table is neighbor-flipping: mis-estimating one party's resistor by one adjacent
 index reverses the bit interpretation whenever both pairs are off-diagonal (`paper.md:214`). -/
-@[expose] def IsNeighborFlippingTruthTable {n : ℕ} (T : Fin n → Fin n → Bool) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNeighborFlippingTruthTable
+    {n : ℕ} (T : Fin n → Fin n → Bool) : Prop :=
   (∀ (i j : Fin n) (h : i.val + 1 < n),
       i ≠ j → (⟨i.val + 1, h⟩ : Fin n) ≠ j → T ⟨i.val + 1, h⟩ j = !T i j) ∧
     (∀ (i j : Fin n) (h : j.val + 1 < n),
@@ -90,7 +92,7 @@ index reverses the bit interpretation whenever both pairs are off-diagonal (`pap
 /-- Canonical checkerboard truth table on `n` ordered resistors `{R_1 < ... < R_n}`:
 for `i < j`, assigns the parity `(i + j) % 2 = 1`; for `j < i`, assigns its negation
 `(i + j) % 2 = 0` (`paper.md:214`). -/
-@[expose] def checkerboardTruthTable (n : ℕ) (i j : Fin n) : Bool :=
+@[expose, nolint defsWithUnderscore] def checkerboardTruthTable (n : ℕ) (i j : Fin n) : Bool :=
   if i < j then decide ((i.val + j.val) % 2 = 1) else decide ((i.val + j.val) % 2 = 0)
 
 private lemma decide_mod_two_flip (k : ℕ) :
@@ -254,11 +256,11 @@ section KKLJN
 
 /-- KKLJN bit-interpretation rule at step `i`: XOR-masking the physical bit `physBit` with the
 secret truth-table key bit `keyBit` derived from a formerly shared key (`paper.md:220–221`). -/
-@[expose] def kkljnBit (keyBit physBit : Bool) : Bool :=
+@[expose, nolint defsWithUnderscore] def kkljnBit (keyBit physBit : Bool) : Bool :=
   xor keyBit physBit
 
 /-- KKLJN time-dependent 2-resistor truth table selected by `keyBit` (`paper.md:221`). -/
-@[expose] def kkljnTruthTable (keyBit : Bool) (i j : Fin 2) : Bool :=
+@[expose, nolint defsWithUnderscore] def kkljnTruthTable (keyBit : Bool) (i j : Fin 2) : Bool :=
   xor keyBit (checkerboardTruthTable 2 i j)
 
 /-- Every KKLJN truth table assigns opposite bit values to `LH` and `HL` (`paper.md:221`). -/
@@ -271,7 +273,8 @@ theorem kkljnTruthTable_antisymmetric (keyBit : Bool) :
 
 /-- The KKLJN single-bit truth-table masking scheme as a `Cslib` information-theoretic private-key
 encryption scheme over `Bool` (`paper.md:220–223`). -/
-@[expose] noncomputable def kkljnBitMaskScheme : EncScheme Bool Bool Bool :=
+@[expose, nolint defsWithUnderscore] noncomputable def kkljnBitMaskScheme :
+    EncScheme Bool Bool Bool :=
   EncScheme.ofPure (uniformOfFintype Bool) xor xor fun k m ↦ by
     cases k <;> cases m <;> rfl
 
@@ -292,7 +295,8 @@ theorem kkljnBitMaskScheme_perfectlySecret : kkljnBitMaskScheme.PerfectlySecret 
   rw [hdist m₀, hdist m₁]
 
 /-- 1-bit `BitVec` KKLJN masking coincides with the `Cslib` one-time pad `otp 1`. -/
-@[expose] noncomputable def kkljnBitVecScheme : EncScheme (BitVec 1) (BitVec 1) (BitVec 1) :=
+@[expose, nolint defsWithUnderscore] noncomputable def kkljnBitVecScheme :
+    EncScheme (BitVec 1) (BitVec 1) (BitVec 1) :=
   otp 1
 
 /-- Perfect secrecy of `kkljnBitVecScheme`, recalled directly from `Cslib`. -/
@@ -302,7 +306,8 @@ theorem kkljnBitVecScheme_perfectlySecret : kkljnBitVecScheme.PerfectlySecret :=
 /-- Joint distribution of `(derivedKeyBit, eveObservation)` when Alice and Bob apply an
 independent uniform prior key bit `k` to an arbitrary (possibly non-ideal, leaky) physical
 channel joint distribution `channelJoint : PMF (Bool × O)`. -/
-@[expose] noncomputable def kkljnMaskedJoint {O : Type*} (channelJoint : PMF (Bool × O)) :
+@[expose, nolint defsWithUnderscore] noncomputable def kkljnMaskedJoint
+    {O : Type*} (channelJoint : PMF (Bool × O)) :
     PMF (Bool × O) :=
   (uniformOfFintype Bool).bind fun k ↦ channelJoint.map fun p ↦ (xor k p.1, p.2)
 
@@ -425,7 +430,8 @@ section KMKLJNAndIntelligentCombinations
 
 /-- KMKLJN keyed-multiple truth table on `n` resistors selected by a former-key bit `keyBit`
 (Section 6, `paper.md:227`). -/
-@[expose] def kmkljnTruthTable (n : ℕ) (keyBit : Bool) (i j : Fin n) : Bool :=
+@[expose, nolint defsWithUnderscore] def kmkljnTruthTable
+    (n : ℕ) (keyBit : Bool) (i j : Fin n) : Bool :=
   xor keyBit (checkerboardTruthTable n i j)
 
 /-- Every KMKLJN truth table preserves antisymmetry on all off-diagonal pairs. -/
@@ -534,31 +540,51 @@ inductive ProtocolVariant : Type
   | ikkljn
   /-- Intelligent-keyed-multiple KLJN protocol (Section 7). -/
   | ikmkljn
-  deriving DecidableEq, Repr
+
+/-- `DecidableEq` instance for `ProtocolVariant`. -/
+@[nolint defsWithUnderscore]
+instance instDecidableEqProtocolVariant : DecidableEq ProtocolVariant := fun a b ↦ by
+  cases a <;> cases b <;> first | exact isTrue rfl | exact isFalse (fun h ↦ by cases h)
+
+/-- `Repr` instance for `ProtocolVariant`. -/
+@[nolint defsWithUnderscore]
+instance instReprProtocolVariant : Repr ProtocolVariant where
+  reprPrec v _ :=
+    match v with
+    | .kljn => "Papers.arxiv_1302_3901.ProtocolVariant.kljn"
+    | .ikljn => "Papers.arxiv_1302_3901.ProtocolVariant.ikljn"
+    | .mkljn => "Papers.arxiv_1302_3901.ProtocolVariant.mkljn"
+    | .kkljn => "Papers.arxiv_1302_3901.ProtocolVariant.kkljn"
+    | .kmkljn => "Papers.arxiv_1302_3901.ProtocolVariant.kmkljn"
+    | .imkljn => "Papers.arxiv_1302_3901.ProtocolVariant.imkljn"
+    | .ikkljn => "Papers.arxiv_1302_3901.ProtocolVariant.ikkljn"
+    | .ikmkljn => "Papers.arxiv_1302_3901.ProtocolVariant.ikmkljn"
 
 /-- Whether a protocol variant uses the intelligent reduced-channel-noise estimator. -/
-@[expose] def ProtocolVariant.usesIntelligent : ProtocolVariant → Bool
+@[expose, nolint defsWithUnderscore] def ProtocolVariant.usesIntelligent : ProtocolVariant → Bool
   | .kljn | .mkljn | .kkljn | .kmkljn => false
   | .ikljn | .imkljn | .ikkljn | .ikmkljn => true
 
 /-- Whether a protocol variant uses a multiple-resistor bank (`n > 2`). -/
-@[expose] def ProtocolVariant.usesMultiple : ProtocolVariant → Bool
+@[expose, nolint defsWithUnderscore] def ProtocolVariant.usesMultiple : ProtocolVariant → Bool
   | .kljn | .ikljn | .kkljn | .ikkljn => false
   | .mkljn | .kmkljn | .imkljn | .ikmkljn => true
 
 /-- Whether a protocol variant uses a keyed time-dependent truth table. -/
-@[expose] def ProtocolVariant.usesKeyed : ProtocolVariant → Bool
+@[expose, nolint defsWithUnderscore] def ProtocolVariant.usesKeyed : ProtocolVariant → Bool
   | .kljn | .ikljn | .mkljn | .imkljn => false
   | .kkljn | .kmkljn | .ikkljn | .ikmkljn => true
 
 /-- Number of resistors per party in Table 1 (`2` for non-multiple variants, `n` for multiple
 variants; `paper.md:261`). -/
-@[expose] def ProtocolVariant.resistorCount (n : ℕ) (v : ProtocolVariant) : ℕ :=
+@[expose, nolint defsWithUnderscore] def ProtocolVariant.resistorCount
+    (n : ℕ) (v : ProtocolVariant) : ℕ :=
   if v.usesMultiple then n else 2
 
 /-- Number of loops to compute in Table 1 (`none` for non-intelligent variants, `some 2` for
 `iKLJN`/`iKKLJN`, and `some (n * (n - 1))` for `iMKLJN`/`iKMKLJN`; `paper.md:262`). -/
-@[expose] def ProtocolVariant.loopsToCompute (n : ℕ) (v : ProtocolVariant) : Option ℕ :=
+@[expose, nolint defsWithUnderscore] def ProtocolVariant.loopsToCompute
+    (n : ℕ) (v : ProtocolVariant) : Option ℕ :=
   if v.usesIntelligent then
     some (v.resistorCount n * (v.resistorCount n - 1))
   else

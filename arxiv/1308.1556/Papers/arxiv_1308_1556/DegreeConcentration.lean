@@ -28,12 +28,12 @@ Formalizes the two degree-concentration lemmas of `arXiv:1308.1556` using Hoeffd
 on `Cslib.Probability.PMF.pi` (`CslibFrontier.Probability.Concentration`) combined with the
 handshaking identity `SimpleGraph.sum_degrees_eq_twice_card_edges`:
 
-- **Lemma 2.1** (`\label{lm1}`, `main.tex:170-203`): `lemma_2_1`, proving that for sufficiently
+- **Lemma 2.1** (`main.tex:170-203`): `lemma_2_1`, proving that for sufficiently
   large `n`, a random graph $G(n, p)$ contains a vertex of degree at least $(p - \varepsilon) n$
   with probability at least $1 - 2^{-\mu n^2}$, together with `lemma_2_1_small_n_counterexample`
   showing why the large-`n` condition (used in the paper's proof at `main.tex:188`) is necessary
   at $n = 1$.
-- **Lemma 3.1** (`\label{lm2}`, `main.tex:335-355`): `lemma_3_1`, proving that for every `n`, a
+- **Lemma 3.1** (`main.tex:335-355`): `lemma_3_1`, proving that for every `n`, a
   random graph $G(n, p)$ contains a vertex of degree at most $(p + \varepsilon) n$ with probability
   at least $1 - 2^{-\mu n^2}$.
 
@@ -47,7 +47,7 @@ public section
 namespace Papers.arxiv_1308_1556
 
 open Cslib.Probability.PMF
-open scoped BigOperators ENNReal NNReal
+open scoped BigOperators ENNReal NNReal unitInterval
 
 /-! ### Helper identities for edge counts and binomial cardinalities -/
 
@@ -70,12 +70,12 @@ private lemma card_nonDiag_fin (n : ℕ) :
     simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hcast ⊢
     linarith
 
-private lemma mean_edgeIndicator (n : ℕ) (p : ℝ≥0) (hp : p ≤ 1) :
+private lemma mean_edgeIndicator (n : ℕ) (p : unitInterval) :
     (∑ _e : {e : Sym2 (Fin n) // ¬ e.IsDiag},
-      ∑ b : Bool, (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) =
+      ∑ b : Bool, (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) =
       (p : ℝ) * (n : ℝ) * ((n : ℝ) - 1) / 2 := by
   have hcoord : ∀ _e : {e : Sym2 (Fin n) // ¬ e.IsDiag},
-      (∑ b : Bool, (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) = (p : ℝ) := by
+      (∑ b : Bool, (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) = (p : ℝ) := by
     intro _
     rw [Fintype.sum_bool]
     simp only [↓reduceIte, Bool.false_eq_true, mul_one, mul_zero, add_zero,
@@ -95,9 +95,9 @@ private lemma exp_neg_eq_two_rpow (x : ℝ) :
 
 /-- Explicit upper bound on the probability that `G(Fin n, p)` has no vertex of degree at least
 `(p - ε) * n`, valid for all `n ≥ max 2 ⌈2p/ε⌉`. -/
-theorem prob_no_high_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
+theorem prob_no_high_degree_le {p : unitInterval} {ε : ℝ}
     (hε0 : 0 < ε) {n : ℕ} (hn2 : 2 ≤ n) (hnp : 2 * (p : ℝ) ≤ ε * (n : ℝ)) :
-    ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+    ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ v : Fin n, (graphDeg G v : ℝ) < ((p : ℝ) - ε) * (n : ℝ)}).toReal ≤
       (2 : ℝ) ^ (-((ε ^ 2 / (4 * Real.log 2)) * (n : ℝ) ^ 2)) := by
@@ -105,20 +105,20 @@ theorem prob_no_high_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
   set ι := {e : Sym2 (Fin n) // ¬ e.IsDiag}
   set t : ℝ := ε * (n : ℝ) ^ 2 / 4
   have ht0 : 0 ≤ t := by positivity
-  have hsub : (edgeBoolEquiv (Fin n)) ⁻¹'
+  have hsub : (SimpleGraph.edgeBoolEquiv (Fin n)) ⁻¹'
       {G : SimpleGraph (Fin n) |
         ∀ v : Fin n, (graphDeg G v : ℝ) < ((p : ℝ) - ε) * (n : ℝ)} ⊆
       {ω : ι → Bool |
         (∑ e : ι, if ω e then (1 : ℝ) else 0) ≤
           (∑ _e : ι, ∑ b : Bool,
-            (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) - t} := by
+            (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) - t} := by
     intro ω hω
-    change ∀ v : Fin n, (graphDeg (edgeBoolEquiv (Fin n) ω) v : ℝ) <
+    change ∀ v : Fin n, (graphDeg (SimpleGraph.edgeBoolEquiv (Fin n) ω) v : ℝ) <
       ((p : ℝ) - ε) * (n : ℝ) at hω
     change (∑ e : ι, if ω e then (1 : ℝ) else 0) ≤
       (∑ _e : ι, ∑ b : Bool,
-        (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) - t
-    let G := edgeBoolEquiv (Fin n) ω
+        (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) - t
+    let G := SimpleGraph.edgeBoolEquiv (Fin n) ω
     have hdeg_le : ∀ v : Fin n, (G.degree v : ℝ) ≤ ((p : ℝ) - ε) * (n : ℝ) := fun v ↦ by
       have hv := hω v
       rw [graphDeg_eq_degree] at hv
@@ -133,28 +133,28 @@ theorem prob_no_high_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
           simp [Finset.sum_const, nsmul_eq_mul]
     have hedge : (∑ e : ι, if ω e then (1 : ℝ) else 0) = (G.edgeFinset.card : ℝ) :=
       (card_edgeFinset_edgeBoolEquiv ω).symm
-    rw [hedge, mean_edgeIndicator n p hp]
+    rw [hedge, mean_edgeIndicator n p]
     have hn_nonneg : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     have hnp' : (p : ℝ) * (n : ℝ) ≤ ε * (n : ℝ) ^ 2 / 2 := by nlinarith
     dsimp only [t]
     linarith
-  have hmono : ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+  have hmono : ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ v : Fin n, (graphDeg G v : ℝ) < ((p : ℝ) - ε) * (n : ℝ)}).toReal ≤
-      ((edgePMF (Fin n) p hp).toOuterMeasure
+      ((edgePMF (Fin n) p).toOuterMeasure
         {ω : ι → Bool |
           (∑ e : ι, if ω e then (1 : ℝ) else 0) ≤
             (∑ _e : ι, ∑ b : Bool,
-              (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) - t}).toReal := by
+              (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) - t}).toReal := by
     rw [erdosRenyiPMF_toOuterMeasure]
     exact ENNReal.toReal_mono (toOuterMeasure_ne_top _ _)
-      (MeasureTheory.measure_mono (μ := (edgePMF (Fin n) p hp).toOuterMeasure) hsub)
+      (MeasureTheory.measure_mono (μ := (edgePMF (Fin n) p).toOuterMeasure) hsub)
   have hhoeff := pi_sum_le_mean_sub
-    (p := fun _ : ι ↦ bernoulliPMF p hp)
+    (p := fun _ : ι ↦ bernoulliPMF p)
     (score := fun _ b ↦ if b then (1 : ℝ) else 0)
     (bound := 1) (ε := t) zero_le_one
     (fun _ b _ ↦ by cases b <;> simp) ht0
-  rw [← edgePMF_eq_pi (Fin n) p hp] at hhoeff
+  rw [← edgePMF_eq_pi (Fin n) p] at hhoeff
   have hcard_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := by
     rw [card_nonDiag_fin]
     have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
@@ -169,7 +169,7 @@ theorem prob_no_high_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
     have hεsq : 0 ≤ ε ^ 2 * (n : ℝ) ^ 2 / 4 := by positivity
     nlinarith
   calc
-    _ ≤ ((edgePMF (Fin n) p hp).toOuterMeasure _).toReal := hmono
+    _ ≤ ((edgePMF (Fin n) p).toOuterMeasure _).toReal := hmono
     _ ≤ Real.exp (-2 * t ^ 2 / ((Fintype.card ι : ℝ) * 1 ^ 2)) := hhoeff
     _ ≤ Real.exp (-(ε ^ 2 * (n : ℝ) ^ 2 / 4)) := Real.exp_le_exp.mpr hexp_le
     _ = (2 : ℝ) ^ (-((ε ^ 2 / (4 * Real.log 2)) * (n : ℝ) ^ 2)) := by
@@ -177,15 +177,15 @@ theorem prob_no_high_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
       congr 1
       ring
 
-/-- **Lemma 2.1** (`\label{lm1}`, `main.tex:170-203`): Given $0 < p < 1$ and $0 < \varepsilon < p$,
+/-- **Lemma 2.1** (`main.tex:170-203`): Given $0 < p < 1$ and $0 < \varepsilon < p$,
 there exist $\mu > 0$ and $N_0 \in \mathbb{N}$ depending only on $p$ and $\varepsilon$ such that
 for every $n \ge N_0$, a random graph $G \sim G(\mathrm{Fin}\, n, p)$ contains a vertex $v$ with
 $\deg_G(v) \ge (p - \varepsilon) n$ with probability at least $1 - 2^{-\mu n^2}$. -/
-theorem lemma_2_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε : ℝ}
+theorem lemma_2_1 {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε : ℝ}
     (hε0 : 0 < ε) (hεp : ε < (p : ℝ)) :
     ∃ μ > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀,
       1 - (2 : ℝ) ^ (-(μ * (n : ℝ) ^ 2)) ≤
-        ((erdosRenyiPMF (Fin n) p (le_of_lt hp1)).toOuterMeasure
+        ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
           {G : SimpleGraph (Fin n) |
             ∃ v : Fin n, ((p : ℝ) - ε) * (n : ℝ) ≤ (graphDeg G v : ℝ)}).toReal := by
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -214,8 +214,8 @@ theorem lemma_2_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε 
         ∀ v : Fin n, (graphDeg G v : ℝ) < ((p : ℝ) - ε) * (n : ℝ)} := by
     ext G
     simp only [A, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists, not_le]
-  have hadd := toOuterMeasure_toReal_add_compl (erdosRenyiPMF (Fin n) p (le_of_lt hp1)) A
-  have hfail := prob_no_high_degree_le (le_of_lt hp1) hε0 hn2 hnp
+  have hadd := toOuterMeasure_toReal_add_compl (SimpleGraph.erdosRenyiPMF (Fin n) p) A
+  have hfail := prob_no_high_degree_le (p := p) hε0 hn2 hnp
   rw [← hcompl] at hfail
   have hpow : (2 : ℝ) ^ (-((ε ^ 2 / (4 * Real.log 2)) * (n : ℝ) ^ 2)) ≤
       (2 : ℝ) ^ (-(μ * (n : ℝ) ^ 2)) := by
@@ -229,13 +229,14 @@ where the paper's proof explicitly invokes "For sufficiently large $n$" at `main
 $n = 1$, every simple graph on $\mathrm{Fin}\, 1$ has unique vertex of degree $0 < (p - \varepsilon)
 \cdot 1$, so the event probability is $0$, strictly less than $1 - 2^{-\mu \cdot 1^2}$ for every
 $\mu > 0$. -/
-theorem lemma_2_1_small_n_counterexample {p : ℝ≥0} (hp1 : (p : ℝ) < 1) {ε : ℝ}
+theorem lemma_2_1_small_n_counterexample {p : unitInterval} (hp1 : (p : ℝ) < 1) {ε : ℝ}
     (hεp : ε < (p : ℝ)) (μ : ℝ) (hμ : 0 < μ) :
-    ((erdosRenyiPMF (Fin 1) p (le_of_lt hp1)).toOuterMeasure
+    ((SimpleGraph.erdosRenyiPMF (Fin 1) p).toOuterMeasure
       {G : SimpleGraph (Fin 1) |
         ∃ v : Fin 1, ((p : ℝ) - ε) * (1 : ℝ) ≤ (graphDeg G v : ℝ)}).toReal <
       1 - (2 : ℝ) ^ (-(μ * (1 : ℝ) ^ 2)) := by
   classical
+  have _ := hp1
   have hempty :
       {G : SimpleGraph (Fin 1) |
         ∃ v : Fin 1, ((p : ℝ) - ε) * (1 : ℝ) ≤ (graphDeg G v : ℝ)} = ∅ := by
@@ -251,7 +252,7 @@ theorem lemma_2_1_small_n_counterexample {p : ℝ≥0} (hp1 : (p : ℝ) < 1) {ε
     simp only [Nat.cast_zero, mul_one]
     linarith
   rw [hempty]
-  have hzero : (erdosRenyiPMF (Fin 1) p (by exact_mod_cast le_of_lt hp1)).toOuterMeasure ∅ = 0 := by
+  have hzero : (SimpleGraph.erdosRenyiPMF (Fin 1) p).toOuterMeasure ∅ = 0 := by
     simp
   rw [hzero, ENNReal.toReal_zero]
   have hlt1 : (2 : ℝ) ^ (-(μ * (1 : ℝ) ^ 2)) < 1 := by
@@ -265,9 +266,9 @@ theorem lemma_2_1_small_n_counterexample {p : ℝ≥0} (hp1 : (p : ℝ) < 1) {ε
 
 /-- Explicit upper bound on the probability that `G(Fin n, p)` has no vertex of degree at most
 `(p + ε) * n`, valid for all `n ≥ 1`. -/
-theorem prob_no_low_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
+theorem prob_no_low_degree_le {p : unitInterval} {ε : ℝ}
     (hε0 : 0 < ε) {n : ℕ} (hn1 : 1 ≤ n) :
-    ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+    ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) < (graphDeg G u : ℝ)}).toReal ≤
       (2 : ℝ) ^ (-((ε ^ 2 / Real.log 2) * (n : ℝ) ^ 2)) := by
@@ -285,31 +286,31 @@ theorem prob_no_low_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
         simp only [Fintype.card_fin] at hlt
         omega
       rw [hdeg0]
-      have hp0 : (0 : ℝ) ≤ (p : ℝ) := NNReal.coe_nonneg p
+      have hp0 : (0 : ℝ) ≤ (p : ℝ) := p.2.1
       simp only [Nat.cast_zero, mul_one]
       linarith
     simp only [Nat.cast_one]
     rw [hempty]
-    have hzero : (erdosRenyiPMF (Fin 1) p hp).toOuterMeasure ∅ = 0 := by simp
+    have hzero : (SimpleGraph.erdosRenyiPMF (Fin 1) p).toOuterMeasure ∅ = 0 := by simp
     rw [hzero, ENNReal.toReal_zero]
     positivity
   set ι := {e : Sym2 (Fin n) // ¬ e.IsDiag}
   set t : ℝ := ε * (n : ℝ) ^ 2 / 2
   have ht0 : 0 ≤ t := by positivity
-  have hsub : (edgeBoolEquiv (Fin n)) ⁻¹'
+  have hsub : (SimpleGraph.edgeBoolEquiv (Fin n)) ⁻¹'
       {G : SimpleGraph (Fin n) |
         ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) < (graphDeg G u : ℝ)} ⊆
       {ω : ι → Bool |
         (∑ _e : ι, ∑ b : Bool,
-          (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
+          (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
           ∑ e : ι, if ω e then (1 : ℝ) else 0} := by
     intro ω hω
     change ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) <
-      (graphDeg (edgeBoolEquiv (Fin n) ω) u : ℝ) at hω
+      (graphDeg (SimpleGraph.edgeBoolEquiv (Fin n) ω) u : ℝ) at hω
     change (∑ _e : ι, ∑ b : Bool,
-      (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
+      (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
       ∑ e : ι, if ω e then (1 : ℝ) else 0
-    let G := edgeBoolEquiv (Fin n) ω
+    let G := SimpleGraph.edgeBoolEquiv (Fin n) ω
     have hdeg_ge : ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) ≤ (G.degree u : ℝ) := fun u ↦ by
       have hu := hω u
       rw [graphDeg_eq_degree] at hu
@@ -323,28 +324,28 @@ theorem prob_no_low_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
         _ ≤ ∑ u : Fin n, (G.degree u : ℝ) := Finset.sum_le_sum fun u _ ↦ hdeg_ge u
     have hedge : (∑ e : ι, if ω e then (1 : ℝ) else 0) = (G.edgeFinset.card : ℝ) :=
       (card_edgeFinset_edgeBoolEquiv ω).symm
-    rw [hedge, mean_edgeIndicator n p hp]
-    have hp0 : (0 : ℝ) ≤ (p : ℝ) := NNReal.coe_nonneg p
+    rw [hedge, mean_edgeIndicator n p]
+    have hp0 : (0 : ℝ) ≤ (p : ℝ) := p.2.1
     have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     dsimp only [t]
     nlinarith
-  have hmono : ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+  have hmono : ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) < (graphDeg G u : ℝ)}).toReal ≤
-      ((edgePMF (Fin n) p hp).toOuterMeasure
+      ((edgePMF (Fin n) p).toOuterMeasure
         {ω : ι → Bool |
           (∑ _e : ι, ∑ b : Bool,
-            (bernoulliPMF p hp b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
+            (bernoulliPMF p b).toReal * (if b then (1 : ℝ) else 0)) + t ≤
             ∑ e : ι, if ω e then (1 : ℝ) else 0}).toReal := by
     rw [erdosRenyiPMF_toOuterMeasure]
     exact ENNReal.toReal_mono (toOuterMeasure_ne_top _ _)
-      (MeasureTheory.measure_mono (μ := (edgePMF (Fin n) p hp).toOuterMeasure) hsub)
+      (MeasureTheory.measure_mono (μ := (edgePMF (Fin n) p).toOuterMeasure) hsub)
   have hhoeff := pi_sum_ge_mean_add
-    (p := fun _ : ι ↦ bernoulliPMF p hp)
+    (p := fun _ : ι ↦ bernoulliPMF p)
     (score := fun _ b ↦ if b then (1 : ℝ) else 0)
     (bound := 1) (ε := t) zero_le_one
     (fun _ b _ ↦ by cases b <;> simp) ht0
-  rw [← edgePMF_eq_pi (Fin n) p hp] at hhoeff
+  rw [← edgePMF_eq_pi (Fin n) p] at hhoeff
   have hcard_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := by
     rw [card_nonDiag_fin]
     have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
@@ -359,7 +360,7 @@ theorem prob_no_low_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
     have hεsq : 0 ≤ ε ^ 2 * (n : ℝ) ^ 2 := by positivity
     nlinarith
   calc
-    _ ≤ ((edgePMF (Fin n) p hp).toOuterMeasure _).toReal := hmono
+    _ ≤ ((edgePMF (Fin n) p).toOuterMeasure _).toReal := hmono
     _ ≤ Real.exp (-2 * t ^ 2 / ((Fintype.card ι : ℝ) * 1 ^ 2)) := hhoeff
     _ ≤ Real.exp (-(ε ^ 2 * (n : ℝ) ^ 2)) := Real.exp_le_exp.mpr hexp_le
     _ = (2 : ℝ) ^ (-((ε ^ 2 / Real.log 2) * (n : ℝ) ^ 2)) := by
@@ -367,17 +368,18 @@ theorem prob_no_low_degree_le {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
       congr 1
       ring
 
-/-- **Lemma 3.1** (`\label{lm2}`, `main.tex:335-355`): Given $0 < p < 1$ and $\varepsilon > 0$ with
+/-- **Lemma 3.1** (`main.tex:335-355`): Given $0 < p < 1$ and $\varepsilon > 0$ with
 $p + \varepsilon < 1$, there exists $\mu > 0$ depending only on $\varepsilon$ and $p$ such that
 for every $n \in \mathbb{N}$, a random graph $G \sim G(\mathrm{Fin}\, n, p)$ contains a vertex $u$
 with $\deg_G(u) \le (p + \varepsilon) n$ with probability at least $1 - 2^{-\mu n^2}$. -/
-theorem lemma_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε : ℝ}
+theorem lemma_3_1 {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε : ℝ}
     (hε0 : 0 < ε) (hpe : (p : ℝ) + ε < 1) :
     ∃ μ > 0, ∀ n : ℕ,
       1 - (2 : ℝ) ^ (-(μ * (n : ℝ) ^ 2)) ≤
-        ((erdosRenyiPMF (Fin n) p (le_of_lt hp1)).toOuterMeasure
+        ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
           {G : SimpleGraph (Fin n) |
             ∃ u : Fin n, (graphDeg G u : ℝ) ≤ ((p : ℝ) + ε) * (n : ℝ)}).toReal := by
+  have _ := hp1
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hrem_pos : 0 < 1 - ((p : ℝ) + ε) := by linarith
   set μ : ℝ := (p : ℝ) * (1 - ((p : ℝ) + ε)) * ε ^ 2 / Real.log 2
@@ -402,8 +404,8 @@ theorem lemma_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {ε 
         ∀ u : Fin n, ((p : ℝ) + ε) * (n : ℝ) < (graphDeg G u : ℝ)} := by
     ext G
     simp only [A, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists, not_le]
-  have hadd := toOuterMeasure_toReal_add_compl (erdosRenyiPMF (Fin n) p (le_of_lt hp1)) A
-  have hfail := prob_no_low_degree_le (le_of_lt hp1) hε0 hn1
+  have hadd := toOuterMeasure_toReal_add_compl (SimpleGraph.erdosRenyiPMF (Fin n) p) A
+  have hfail := prob_no_low_degree_le (p := p) hε0 hn1
   rw [← hcompl] at hfail
   have hpow : (2 : ℝ) ^ (-((ε ^ 2 / Real.log 2) * (n : ℝ) ^ 2)) ≤
       (2 : ℝ) ^ (-(μ * (n : ℝ) ^ 2)) := by
@@ -428,10 +430,10 @@ theorem toOuterMeasure_map_preimage {α β : Type*} (μ : PMF α) (f : α → β
 /-- Induced-subgraph high-degree failure bound: for any fixed vertex subset `S : Finset (Fin n)` of
 size `m ≥ max 2 ⌈2p/ε⌉`, the probability that `G[S]` has no vertex of induced degree at least
 `(p - ε) * m` is at most `2 ^ (-(ε^2 / (4 log 2)) * m^2)`. -/
-theorem prob_induce_no_high_deg_le {n m : ℕ} {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
+theorem prob_induce_no_high_deg_le {n m : ℕ} {p : unitInterval} {ε : ℝ}
     (hε0 : 0 < ε) (S : Finset (Fin n)) (hcard : S.card = m) (hm2 : 2 ≤ m)
     (hmp : 2 * (p : ℝ) ≤ ε * (m : ℝ)) :
-    ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+    ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ v ∈ S, ((S.filter fun w ↦ @decide (G.Adj v w) (Classical.propDecidable _)).card : ℝ) <
           ((p : ℝ) - ε) * (m : ℝ)}).toReal ≤
@@ -481,15 +483,15 @@ theorem prob_induce_no_high_deg_le {n m : ℕ} {p : ℝ≥0} (hp : p ≤ 1) {ε 
       rcases (hrange v).mp hv with ⟨i, rfl⟩
       rw [← hdeg_eq G i]
       exact h i
-  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiPMF_map_comap p hp e]
-  exact prob_no_high_degree_le hp hε0 hm2 hmp
+  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiPMF_map_comap p e]
+  exact prob_no_high_degree_le hε0 hm2 hmp
 
 /-- Induced-subgraph low-degree failure bound: for any fixed vertex subset `S : Finset (Fin n)` of
 size `m ≥ 1`, the probability that `G[S]` has no vertex of induced degree at most `(p + ε) * m` is
 at most `2 ^ (-(ε^2 / log 2) * m^2)`. -/
-theorem prob_induce_no_low_deg_le {n m : ℕ} {p : ℝ≥0} (hp : p ≤ 1) {ε : ℝ}
+theorem prob_induce_no_low_deg_le {n m : ℕ} {p : unitInterval} {ε : ℝ}
     (hε0 : 0 < ε) (S : Finset (Fin n)) (hcard : S.card = m) (hm1 : 1 ≤ m) :
-    ((erdosRenyiPMF (Fin n) p hp).toOuterMeasure
+    ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
       {G : SimpleGraph (Fin n) |
         ∀ u ∈ S, ((p : ℝ) + ε) * (m : ℝ) <
           ((S.filter fun w ↦ @decide (G.Adj u w) (Classical.propDecidable _)).card : ℝ)}).toReal ≤
@@ -539,7 +541,7 @@ theorem prob_induce_no_low_deg_le {n m : ℕ} {p : ℝ≥0} (hp : p ≤ 1) {ε :
       rcases (hrange u).mp hu with ⟨i, rfl⟩
       rw [← hdeg_eq G i]
       exact h i
-  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiPMF_map_comap p hp e]
-  exact prob_no_low_degree_le hp hε0 hm1
+  rw [hpre, ← toOuterMeasure_map_preimage, erdosRenyiPMF_map_comap p e]
+  exact prob_no_low_degree_le hε0 hm1
 
 end Papers.arxiv_1308_1556

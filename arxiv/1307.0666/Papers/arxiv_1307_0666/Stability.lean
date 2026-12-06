@@ -26,47 +26,47 @@ higher-dimensional discrepancies in the source statements.
 
 ## Main declarations
 
-- `Papers.«arxiv-1307.0666».stabAuxF`, `Papers.«arxiv-1307.0666».stabAuxF_def`,
-  `Papers.«arxiv-1307.0666».stabAuxF_apply`,
-  `Papers.«arxiv-1307.0666».abs_stabAuxF_le_of_isApproxMultInfoSolution`: auxiliary two-variable
+- `Papers.arxiv_1307_0666.stabAuxF`, `Papers.arxiv_1307_0666.stabAuxF_def`,
+  `Papers.arxiv_1307_0666.stabAuxF_apply`,
+  `Papers.arxiv_1307_0666.abs_stabAuxF_le_of_isApproxMultInfoSolution`: auxiliary two-variable
   expression $F(p, q)$ and its uniform $\varepsilon$-bound on $]0, 1[^k \times [0, 1]^k$.
-- `Papers.«arxiv-1307.0666».stabAuxF_seven_term_eq`,
-  `Papers.«arxiv-1307.0666».abs_stab_cross_le`: repaired seven-term algebraic identity and
+- `Papers.arxiv_1307_0666.stabAuxF_seven_term_eq`,
+  `Papers.arxiv_1307_0666.abs_stab_cross_le`: repaired seven-term algebraic identity and
   cross-difference inequality $\le 4\varepsilon + 3\varepsilon M(\mathbf{1} - p q)$ on $]0, 1[^k$.
-- `Papers.«arxiv-1307.0666».stabilityBoundK`, `Papers.«arxiv-1307.0666».stabilityBoundK_def`,
-  `Papers.«arxiv-1307.0666».stabilityBoundK_apply`,
-  `Papers.«arxiv-1307.0666».stabilityBoundK_nonneg`,
-  `Papers.«arxiv-1307.0666».stabilityBoundK_zero`: the error bound function $K(x)$.
-- `Papers.«arxiv-1307.0666».IsApproxMultInfoSolution.nonneg`: nonnegativity of any admissible error
+- `Papers.arxiv_1307_0666.stabilityBoundK`, `Papers.arxiv_1307_0666.stabilityBoundK_def`,
+  `Papers.arxiv_1307_0666.stabilityBoundK_apply`,
+  `Papers.arxiv_1307_0666.stabilityBoundK_nonneg`,
+  `Papers.arxiv_1307_0666.stabilityBoundK_zero`: the error bound function $K(x)$.
+- `Papers.arxiv_1307_0666.IsApproxMultInfoSolution.nonneg`: nonnegativity of any admissible error
   tolerance $\varepsilon$.
-- `Papers.«arxiv-1307.0666».exists_abs_sub_multInfoModel_le_of_openWitness`,
-  `Papers.«arxiv-1307.0666».exists_abs_sub_multInfoModel_le_one`: repaired main stability theorem
+- `Papers.arxiv_1307_0666.exists_abs_sub_multInfoModel_le_of_openWitness`,
+  `Papers.arxiv_1307_0666.exists_abs_sub_multInfoModel_le_one`: repaired main stability theorem
   on $]0, 1[^k$ given an interior witness $q^* \in ]0, 1[^k$ with
   $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and its $k = 1$ specialization under
   `¬ IsAddOnSubsimplex 1 M`.
-- `Papers.«arxiv-1307.0666».exists_eq_multInfoModel_on_openUnitBoxVec_of_isMultInfoSolution`,
-  `Papers.«arxiv-1307.0666».exists_eq_multInfoModel_on_openUnitBoxVec_one_of_isMultInfoSolution`,
-  `Papers.«arxiv-1307.0666».isMultInfoSolution_of_eq_multInfoModel_on_unitBoxVec`,
-  `Papers.«arxiv-1307.0666».exists_isMultInfoSolution_eq_on_openUnitBoxVec_iff`,
-  `Papers.«arxiv-1307.0666».not_isMultInfoSolution_of_eq_multInfoModel_on_openUnitBoxVec`: general
+- `Papers.arxiv_1307_0666.exists_eq_multInfoModel_on_openUnitBoxVec_of_isMultInfoSolution`,
+  `Papers.arxiv_1307_0666.exists_eq_multInfoModel_on_openUnitBoxVec_one_of_isMultInfoSolution`,
+  `Papers.arxiv_1307_0666.isMultInfoSolution_of_eq_multInfoModel_on_unitBoxVec`,
+  `Papers.arxiv_1307_0666.exists_isMultInfoSolution_eq_on_openUnitBoxVec_iff`,
+  `Papers.arxiv_1307_0666.not_isMultInfoSolution_of_eq_multInfoModel_on_openUnitBoxVec`: general
   solution on $]0, 1[^k$ at $\varepsilon = 0$, extension equivalence, closed-box sufficiency, and
   boundary sharpness.
-- `Papers.«arxiv-1307.0666».exists_abs_sub_multInfoModel_le_const_of_bddAbove`,
-  `Papers.«arxiv-1307.0666».exists_isMultInfoSolution_abs_sub_le_const_of_bddAbove`,
-  `Papers.«arxiv-1307.0666».exists_abs_le_const_on_openUnitBoxVec_of_bddAbove`,
-  `Papers.«arxiv-1307.0666».exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_of_bddAbove`,
-  `Papers.«arxiv-1307.0666».exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_one_of_bddAbove`:
+- `Papers.arxiv_1307_0666.exists_abs_sub_multInfoModel_le_const_of_bddAbove`,
+  `Papers.arxiv_1307_0666.exists_isMultInfoSolution_abs_sub_le_const_of_bddAbove`,
+  `Papers.arxiv_1307_0666.exists_abs_le_const_on_openUnitBoxVec_of_bddAbove`,
+  `Papers.arxiv_1307_0666.exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_of_bddAbove`,
+  `Papers.arxiv_1307_0666.exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_one_of_bddAbove`:
   uniform bounds, Hyers–Ulam stability, uniform boundedness, and superstability on $]0, 1[^k$ when
   $M$ is bounded above on $[0, 1]^k$.
-- `Papers.«arxiv-1307.0666».isMultOnBox_rpow_one`,
-  `Papers.«arxiv-1307.0666».not_isAddOnSubsimplex_rpow_one`,
-  `Papers.«arxiv-1307.0666».exists_abs_sub_parametricInfoModel_le_of_rpow`: specialization to
+- `Papers.arxiv_1307_0666.isMultOnBox_rpow_one`,
+  `Papers.arxiv_1307_0666.not_isAddOnSubsimplex_rpow_one`,
+  `Papers.arxiv_1307_0666.exists_abs_sub_parametricInfoModel_le_of_rpow`: specialization to
   $M(x) = x^\alpha$ ($0 < \alpha \neq 1$) recovering Maksa's stability bound for
   `parametricInfoModel`.
-- `Papers.«arxiv-1307.0666».not_thm_main_const_one_boundary`,
-  `Papers.«arxiv-1307.0666».not_thm_main_const_zero_boundary`,
-  `Papers.«arxiv-1307.0666».not_thm_main_dim_two_open`,
-  `Papers.«arxiv-1307.0666».not_superstable_unitBoxVec_dim_two`: counterexamples to the unguarded
+- `Papers.arxiv_1307_0666.not_thm_main_const_one_boundary`,
+  `Papers.arxiv_1307_0666.not_thm_main_const_zero_boundary`,
+  `Papers.arxiv_1307_0666.not_thm_main_dim_two_open`,
+  `Papers.arxiv_1307_0666.not_superstable_unitBoxVec_dim_two`: counterexamples to the unguarded
   closed-box conclusions and higher-dimensional interior-witness claim in Section 3.
 
 ## Source correspondence
@@ -127,7 +127,7 @@ higher-dimensional discrepancies in the source statements.
   in place of the $p$-independent constant $a = f(\mathbf{1}) + b$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -143,6 +143,7 @@ open PaperLib.InformationTheory
 $F(p, q) = f(\mathbf{1} - p) + M(p) f(q) - f(p q) -
 M(\mathbf{1} - p q) f((\mathbf{1} - p) / (\mathbf{1} - p q))$
 used in the stability analysis of the fundamental equation of information. -/
+@[nolint defsWithUnderscore]
 def stabAuxF (k : ℕ) (M f : (Fin k → ℝ) → ℝ) (p q : Fin k → ℝ) : ℝ :=
   f (1 - p) + M p * f q - f (p * q) -
     M (1 - p * q) * f (fun j ↦ (1 - p j) / (1 - p j * q j))
@@ -150,14 +151,14 @@ def stabAuxF (k : ℕ) (M f : (Fin k → ℝ) → ℝ) (p q : Fin k → ℝ) : �
 lemma stabAuxF_def (k : ℕ) (M f : (Fin k → ℝ) → ℝ) :
     stabAuxF k M f = fun p q ↦
       f (1 - p) + M p * f q - f (p * q) -
-        M (1 - p * q) * f (fun j ↦ (1 - p j) / (1 - p j * q j)) :=
+        M (1 - p * q) * f (fun j ↦ (1 - p j) / (1 - p j * q j)) := by
   rfl
 
 @[simp, grind =]
 lemma stabAuxF_apply (k : ℕ) (M f : (Fin k → ℝ) → ℝ) (p q : Fin k → ℝ) :
     stabAuxF k M f p q =
       f (1 - p) + M p * f q - f (p * q) -
-        M (1 - p * q) * f (fun j ↦ (1 - p j) / (1 - p j * q j)) :=
+        M (1 - p * q) * f (fun j ↦ (1 - p j) / (1 - p j * q j)) := by
   rfl
 
 /-- Any error tolerance $\varepsilon$ admitting an $\varepsilon$-approximate solution of the
@@ -344,22 +345,23 @@ theorem abs_stab_cross_le {k : ℕ} {M f : (Fin k → ℝ) → ℝ} {ε : ℝ}
 
 /-! ### Stability Bound Function $K(x)$ and Repaired Main Theorem -/
 
-/-- Stability error bound function
+/-- **Equation (16)** (`main.tex:294-301`): stability error bound function
 $K(x) = (4\varepsilon + 3\varepsilon M(\mathbf{1} - x q^*)) /
 |M(q^*) + M(\mathbf{1} - q^*) - 1|$
 associated with a witness $q^* \in \mathbb{R}^k$ and tolerance $\varepsilon \in \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def stabilityBoundK (k : ℕ) (M : (Fin k → ℝ) → ℝ) (ε : ℝ) (qstar x : Fin k → ℝ) : ℝ :=
   (4 * ε + 3 * ε * M (1 - x * qstar)) / |M qstar + M (1 - qstar) - 1|
 
 lemma stabilityBoundK_def (k : ℕ) (M : (Fin k → ℝ) → ℝ) (ε : ℝ) (qstar : Fin k → ℝ) :
     stabilityBoundK k M ε qstar =
-      fun x ↦ (4 * ε + 3 * ε * M (1 - x * qstar)) / |M qstar + M (1 - qstar) - 1| :=
+      fun x ↦ (4 * ε + 3 * ε * M (1 - x * qstar)) / |M qstar + M (1 - qstar) - 1| := by
   rfl
 
 @[simp, grind =]
 lemma stabilityBoundK_apply (k : ℕ) (M : (Fin k → ℝ) → ℝ) (ε : ℝ) (qstar x : Fin k → ℝ) :
     stabilityBoundK k M ε qstar x =
-      (4 * ε + 3 * ε * M (1 - x * qstar)) / |M qstar + M (1 - qstar) - 1| :=
+      (4 * ε + 3 * ε * M (1 - x * qstar)) / |M qstar + M (1 - qstar) - 1| := by
   rfl
 
 /-- For $\varepsilon \ge 0$, $M$ multiplicative on $[0, 1]^k$, and $q^*, x \in [0, 1]^k$, the
@@ -378,8 +380,9 @@ lemma stabilityBoundK_zero (k : ℕ) (M : (Fin k → ℝ) → ℝ) (qstar x : Fi
     stabilityBoundK k M 0 qstar x = 0 := by
   simp
 
-/-- **Repaired Hyers–Ulam stability theorem on $]0, 1[^k$**: if $M$ is multiplicative on
-$[0, 1]^k$, $q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is an
+/-- **Theorem 3.1** (`main.tex:189-205`, Eqs. (6)–(7)):
+repaired Hyers–Ulam stability theorem on $]0, 1[^k$. If $M$ is multiplicative on $[0, 1]^k$,
+$q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is an
 $\varepsilon$-approximate solution of the fundamental equation of information of multiplicative
 type $M$ on $D_k$, then there exist $a, b \in \mathbb{R}$ such that
 $|f(x) - (a M(x) + b (M(\mathbf{1} - x) - 1))| \le K(x)$ for all $x \in ]0, 1[^k$. -/
@@ -403,10 +406,11 @@ theorem exists_abs_sub_multInfoModel_le_of_openWitness {k : ℕ} {M f : (Fin k �
   rw [hident, abs_div, stabilityBoundK_apply]
   exact div_le_div_of_nonneg_right (abs_stab_cross_le hM hf hx hq) (abs_nonneg d)
 
-/-- **One-dimensional Hyers–Ulam stability theorem**: for $k = 1$, if $M$ is multiplicative on
-$[0, 1]^1$ and not additive on $D_1$, and $f$ is an $\varepsilon$-approximate solution on $D_1$,
-then there exist an interior witness $q^* \in ]0, 1[^1$ with $M(q^*) + M(\mathbf{1} - q^*) \neq 1$
-and scalars $a, b \in \mathbb{R}$ satisfying the stability bound on $]0, 1[^1$. -/
+/-- **Theorem 3.1** (1D specialization, `main.tex:189-205`, Eqs. (6)–(7)): for $k = 1$, if $M$ is
+multiplicative on $[0, 1]^1$ and not additive on $D_1$, and $f$ is an $\varepsilon$-approximate
+solution on $D_1$, then there exist an interior witness $q^* \in ]0, 1[^1$ with
+$M(q^*) + M(\mathbf{1} - q^*) \neq 1$ and scalars $a, b \in \mathbb{R}$ satisfying the stability
+bound on $]0, 1[^1$. -/
 theorem exists_abs_sub_multInfoModel_le_one {M f : (Fin 1 → ℝ) → ℝ} {ε : ℝ}
     (hM : IsMultOnBox 1 M) (hnot : ¬ IsAddOnSubsimplex 1 M)
     (hf : IsApproxMultInfoSolution 1 M ε f) :
@@ -418,9 +422,10 @@ theorem exists_abs_sub_multInfoModel_le_one {M f : (Fin 1 → ℝ) → ℝ} {ε 
 
 /-! ### Exact Solutions ($\varepsilon = 0$), Uniform Bounds, and Superstability -/
 
-/-- General solution on $]0, 1[^k$ given an interior witness $q^*$: every exact solution $f$ of
-the fundamental equation of information of multiplicative type $M$ on $D_k$ agrees on $]0, 1[^k$
-with `multInfoModel a b M` for some $a, b \in \mathbb{R}$. -/
+/-- **Corollary 3.1** (`main.tex:305-308`): general solution on $]0, 1[^k$ given an interior
+witness $q^*$: every exact solution $f$ of the fundamental equation of information of
+multiplicative type $M$ on $D_k$ agrees on $]0, 1[^k$ with `multInfoModel a b M` for some
+$a, b \in \mathbb{R}$. -/
 theorem exists_eq_multInfoModel_on_openUnitBoxVec_of_isMultInfoSolution {k : ℕ}
     {M f : (Fin k → ℝ) → ℝ} (hM : IsMultOnBox k M) {qstar : Fin k → ℝ}
     (hq : qstar ∈ openUnitBoxVec k) (hq_ne : M qstar + M (1 - qstar) ≠ 1)
@@ -434,9 +439,9 @@ theorem exists_eq_multInfoModel_on_openUnitBoxVec_of_isMultInfoSolution {k : ℕ
   rw [stabilityBoundK_zero, abs_nonpos_iff, sub_eq_zero] at hle
   exact hle
 
-/-- In dimension $k = 1$, if $M$ is multiplicative on $[0, 1]^1$ and not additive on $D_1$, every
-exact solution $f$ on $D_1$ agrees on $]0, 1[^1$ with `multInfoModel a b M` for some
-$a, b \in \mathbb{R}$. -/
+/-- **Corollary 3.1** (1D specialization, `main.tex:305-308`): in dimension $k = 1$, if $M$ is
+multiplicative on $[0, 1]^1$ and not additive on $D_1$, every exact solution $f$ on $D_1$ agrees on
+$]0, 1[^1$ with `multInfoModel a b M` for some $a, b \in \mathbb{R}$. -/
 theorem exists_eq_multInfoModel_on_openUnitBoxVec_one_of_isMultInfoSolution
     {M f : (Fin 1 → ℝ) → ℝ} (hM : IsMultOnBox 1 M) (hnot : ¬ IsAddOnSubsimplex 1 M)
     (hf : IsMultInfoSolution 1 M f) :
@@ -459,7 +464,7 @@ theorem isMultInfoSolution_of_eq_multInfoModel_on_unitBoxVec {k : ℕ}
   have hxy' : (fun j ↦ x j / (1 - y j)) ∈ unitBoxVec k :=
     div_one_sub_fst_mem_unitBoxVec_of_mem_subsimplexVec (swap_mem_subsimplexVec hxy)
   rw [multInfoLHS_apply, multInfoLHS_apply, hf hx, hf hy, hf hyx, hf hxy']
-  exact hsol
+  simpa only [multInfoLHS_apply] using hsol
 
 /-- Characterization of restrictions of exact solutions on $D_k$ to the open box $]0, 1[^k$: under
 an interior witness $q^*$ with $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, a function $f$ coincides on
@@ -538,10 +543,10 @@ theorem not_isMultInfoSolution_of_eq_multInfoModel_on_openUnitBoxVec :
       Pi.sub_apply, Pi.one_apply] at heq
     norm_num at heq
 
-/-- **Uniform stability bound for bounded multiplicative functions**: if $M$ is multiplicative on
-$[0, 1]^k$ with $M(x) \le B$ for all $x \in [0, 1]^k$, $q^* \in ]0, 1[^k$ satisfies
-$M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is an $\varepsilon$-approximate solution on $D_k$,
-then there exist $a, b \in \mathbb{R}$ such that
+/-- **Corollary 3.2** (`main.tex:310-321`): uniform stability bound for bounded
+multiplicative functions. If $M$ is multiplicative on $[0, 1]^k$ with $M(x) \le B$ for all
+$x \in [0, 1]^k$, $q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is
+an $\varepsilon$-approximate solution on $D_k$, then there exist $a, b \in \mathbb{R}$ such that
 $|f(x) - \mathrm{multInfoModel}\; a\; b\; M\; x| \le
 |M(q^*) + M(\mathbf{1} - q^*) - 1|^{-1} (4\varepsilon + 3 B \varepsilon)$
 for all $x \in ]0, 1[^k$. -/
@@ -607,11 +612,12 @@ theorem exists_abs_le_const_on_openUnitBoxVec_of_bddAbove {k : ℕ} {M f : (Fin 
     simpa [sub_add_cancel] using abs_add_le (f x - multInfoModel a b M x) (multInfoModel a b M x)
   linarith [hab hx]
 
-/-- **Superstability on $]0, 1[^k$ for bounded multiplicative functions (Corollary 3.3)**: if $M$ is
-multiplicative on $[0, 1]^k$ with $M(x) \le B$ on $[0, 1]^k$, $q^* \in ]0, 1[^k$ satisfies
-$M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is an $\varepsilon$-approximate solution on $D_k$,
-then $f$ is either uniformly bounded on $]0, 1[^k$ or an exact solution on $D_k$. On $]0, 1[^k$,
-the boundedness alternative always holds via `exists_abs_le_const_on_openUnitBoxVec_of_bddAbove`. -/
+/-- **Corollary 3.3** (`main.tex:323-330`): superstability on $]0, 1[^k$ for bounded
+multiplicative functions. If $M$ is multiplicative on $[0, 1]^k$ with $M(x) \le B$ on $[0, 1]^k$,
+$q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $f$ is an
+$\varepsilon$-approximate solution on $D_k$, then $f$ is either uniformly bounded on $]0, 1[^k$ or
+an exact solution on $D_k$. On $]0, 1[^k$, the boundedness alternative always holds via
+`exists_abs_le_const_on_openUnitBoxVec_of_bddAbove`. -/
 theorem exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_of_bddAbove
     {k : ℕ} {M f : (Fin k → ℝ) → ℝ} {ε B : ℝ} (hM : IsMultOnBox k M)
     (hB : ∀ x ∈ unitBoxVec k, M x ≤ B) {qstar : Fin k → ℝ} (hq : qstar ∈ openUnitBoxVec k)
@@ -620,10 +626,10 @@ theorem exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_of_bddAbove
       IsMultInfoSolution k M f :=
   Or.inl (exists_abs_le_const_on_openUnitBoxVec_of_bddAbove hM hB hq hq_ne hf)
 
-/-- **One-dimensional superstability on $]0, 1[^1$ (Corollary 3.3 for $k = 1$)**: if $M$ is
-multiplicative on $[0, 1]^1$, not additive on $D_1$, and bounded above by $B$ on $[0, 1]^1$, then
-every $\varepsilon$-approximate solution $f$ on $D_1$ is either uniformly bounded on $]0, 1[^1$ or
-an exact solution on $D_1$. -/
+/-- **Corollary 3.3** (1D specialization, `main.tex:323-330`): superstability on $]0, 1[^1$. If
+$M$ is multiplicative on $[0, 1]^1$, not additive on $D_1$, and bounded above by $B$ on
+$[0, 1]^1$, then every $\varepsilon$-approximate solution $f$ on $D_1$ is either uniformly bounded
+on $]0, 1[^1$ or an exact solution on $D_1$. -/
 theorem exists_abs_le_on_openUnitBoxVec_or_isMultInfoSolution_one_of_bddAbove
     {M f : (Fin 1 → ℝ) → ℝ} {ε B : ℝ} (hM : IsMultOnBox 1 M)
     (hnot : ¬ IsAddOnSubsimplex 1 M) (hB : ∀ x ∈ unitBoxVec 1, M x ≤ B)
@@ -660,9 +666,9 @@ theorem not_isAddOnSubsimplex_rpow_one {α : ℝ} (hα1 : α ≠ 1) :
     linarith
   exact hα1 ((Real.rpow_right_inj (by norm_num) (by norm_num)).mp hpow)
 
-/-- **Maksa's degree-$\alpha$ stability theorem via multiplicative stability**: for $0 < \alpha$
-with $\alpha \neq 1$, if $f : \mathbb{R} \to \mathbb{R}$ satisfies
-$|\mathrm{parametricInfoLHS}\; \alpha\; f\; x\; y -
+/-- **Remark 3.1** (`main.tex:333-336`): Maksa's degree-$\alpha$ stability theorem via
+multiplicative stability. For $0 < \alpha$ with $\alpha \neq 1$, if $f : \mathbb{R} \to \mathbb{R}$
+satisfies $|\mathrm{parametricInfoLHS}\; \alpha\; f\; x\; y -
 \mathrm{parametricInfoLHS}\; \alpha\; f\; y\; x| \le \varepsilon$
 for all $(x, y) \in \overline{D}_2$ (`closedTriangle`), then there exist $c, d \in \mathbb{R}$ such
 that $|f(x) - \mathrm{parametricInfoModel}\; \alpha\; c\; d\; x| \le

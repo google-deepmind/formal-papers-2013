@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Haagensen–Johnson Spin Constraint and Levi-Civita Connection
 
-Formalizes Section 2.3 (`\label{Sec2.3}`) of Alsid and Serna (2015), *Unifying Geometrical
+Formalizes Section 2.3 of Alsid and Serna (2015), *Unifying Geometrical
 Representations of Gauge Theory* (`arXiv:1308.1092v1`), establishing the unique `SO(3)` inversion
 formula Eq. (6), its many-to-one tetrad degeneracy, torsion-free tetrad covariant-derivative
 compatibility (Eq. (7) and repaired Eq. (8)), and the canonical bridge to `TauCeti`'s manifold
@@ -43,8 +43,7 @@ Levi-Civita connection.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2.3
-  (`\label{Sec2.3}`, `\label{constraint}`, `\label{connect1}`, Eqs. (5)–(8), lines 242–268).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2.3 (Eqs. (5)–(8), lines 242–268).
 -/
 
 public section
@@ -318,8 +317,8 @@ theorem eq_haagensenJohnsonA_of_satisfiesSpinConstraint
     A a j x = haagensenJohnsonA u a j x :=
   (satisfiesSpinConstraint_iff_eq_haagensenJohnsonA hu).mp hA a j
 
-/-- Equivalence between the spin constraint Eq. (5) (`\label{constraint}`) and the symmetric
-tetrad connection equation Eq. (7) (`\label{connect1}`) when `(u x).det ≠ 0`. -/
+/-- Equivalence between the spin constraint Eq. (5) and the symmetric tetrad connection
+equation Eq. (7) when `(u x).det ≠ 0`. -/
 theorem satisfiesSpinConstraint_iff_exists_symm_conn
     {u : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ}
     {A : Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ}

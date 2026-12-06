@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Maximum Independent Set in Random Graphs (Theorem 2.1)
 
 Formalizes the exact recursive branching algorithm and expected-time analysis of Section 2 of
-`arXiv:1308.1556` (`\label{th1}`, `main.tex:205-326`):
+`arXiv:1308.1556` (Theorem 2.1, `main.tex:205-326`):
 
 - `branchingMaxIndepSet`: computable `TimeM ℕ (Finset (Fin n))` implementation of the paper's
   branching algorithm. On vertex list `S`, it scans for a vertex `v ∈ S` with induced degree at
@@ -50,7 +50,7 @@ public section
 namespace Papers.arxiv_1308_1556
 
 open Cslib.Algorithms.Lean Cslib.Probability.PMF
-open scoped BigOperators ENNReal NNReal
+open scoped BigOperators ENNReal NNReal unitInterval
 
 /-! ### 1. Computable Branching Algorithm in `TimeM ℕ` -/
 
@@ -941,12 +941,12 @@ private lemma sum_two_pow_neg_le_two (n : ℕ) :
 rational threshold parameters `(a, b)` (`0 < a < b`) and constants `C > 0`, `c ≥ 1` depending only
 on `p` such that `branchingMaxIndepSet a b` computes a maximum independent set on every `G` and
 has expected time at most `C * 2 ^ (c * (log₂ (max n 2)) ^ 2)` on `G(Fin n, p)` for ALL `n : ℕ`. -/
-theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
+theorem expectedTime_branchingMaxIndepSet_le {p : unitInterval}
+    (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
     ∃ (a b : ℕ), 0 < a ∧ a < b ∧
       ∃ C > 0, ∃ c ≥ 1, ∀ n : ℕ,
-        expectedTime (n := n) p (by exact_mod_cast le_of_lt hp1) (branchingMaxIndepSet a b) ≤
+        expectedTime (n := n) p (branchingMaxIndepSet a b) ≤
           C * quasiBound c n := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
   -- Pick a rational `a / b ∈ (0, p)` (so `0 < a < b` and `ε = p - a / b > 0`).
   obtain ⟨q, hq0, hqp⟩ := exists_rat_btwn hp0
   have hq_pos : (0 : ℚ) < q := by exact_mod_cast hq0
@@ -1013,7 +1013,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
   set m_star : ℕ := M_base + Nat.ceil (L / μ)
   -- For any `M > m_star` with `M ≤ n`, bound `P(maxBadSize = M) ≤ n^M * 2^(-μ M^2)`.
   have hprob_bad : ∀ M : ℕ, m_star < M → M ≤ n →
-      ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+      ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
         {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal ≤
         (2 : ℝ) ^ (M * L - μ * (M : ℝ) ^ 2) := by
     intro M hMgt hMn
@@ -1073,28 +1073,28 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
             @decide (G.Adj v w) (Classical.propDecidable _)).card : ℝ) < (a : ℝ) * (M : ℝ) := by
           linarith
         exact_mod_cast hlt'
-    have hunion : ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+    have hunion : ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
         {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal ≤
         ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard M,
-          ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+          ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
             {G : SimpleGraph (Fin n) | IsBadSubset a b G S}).toReal := by
       have h1 := MeasureTheory.measure_mono
-        (μ := (erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure) hsubset
+        (μ := (SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure) hsubset
       have h2 := MeasureTheory.measure_biUnion_finset_le
-        (μ := (erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure)
+        (μ := (SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure)
         ((Finset.univ : Finset (Fin n)).powersetCard M)
         (fun S ↦ {G : SimpleGraph (Fin n) | IsBadSubset a b G S})
       have h3 := ENNReal.toReal_mono
         (ENNReal.sum_ne_top.mpr fun _ _ ↦ toOuterMeasure_ne_top _ _) (h1.trans h2)
       rwa [ENNReal.toReal_sum (fun _ _ ↦ toOuterMeasure_ne_top _ _)] at h3
     have hterm : ∀ S ∈ (Finset.univ : Finset (Fin n)).powersetCard M,
-        ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+        ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
           {G : SimpleGraph (Fin n) | IsBadSubset a b G S}).toReal ≤
           (2 : ℝ) ^ (-(μ * (M : ℝ) ^ 2)) := by
       intro S hS
       have hSc : S.card = M := (Finset.mem_powersetCard.mp hS).2
       rw [hbad_eq S hSc]
-      exact prob_induce_no_high_deg_le hp_le hε0 S hSc hM2 hMp
+      exact prob_induce_no_high_deg_le hε0 S hSc hM2 hMp
     have hcard_pow : ((Finset.univ : Finset (Fin n)).powersetCard M).card = n.choose M := by
       simp
     have hchoose_le : (n.choose M : ℝ) ≤ (2 : ℝ) ^ ((M : ℝ) * L) := by
@@ -1114,7 +1114,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
       exact (h1.trans h3).trans_eq h4
     calc
       _ ≤ ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard M,
-            ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+            ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
               {G : SimpleGraph (Fin n) | IsBadSubset a b G S}).toReal := hunion
       _ ≤ ∑ _S ∈ (Finset.univ : Finset (Fin n)).powersetCard M,
             (2 : ℝ) ^ (-(μ * (M : ℝ) ^ 2)) := Finset.sum_le_sum hterm
@@ -1132,18 +1132,18 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
     simpa [Fintype.card_fin] using Finset.card_le_univ S
   have hexp_K :
       (∑ ω : {e : Sym2 (Fin n) // ¬ e.IsDiag} → Bool,
-        (edgePMF (Fin n) p hp_le ω).toReal *
-          (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (edgeBoolEquiv (Fin n) ω))))) ≤
+        (edgePMF (Fin n) p ω).toReal *
+          (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω))))) ≤
         24 * (4 : ℝ) ^ m_star := by
     have hsplit_pt : ∀ ω : {e : Sym2 (Fin n) // ¬ e.IsDiag} → Bool,
-        8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (edgeBoolEquiv (Fin n) ω))) ≤
+        8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω))) ≤
           8 * (4 : ℝ) ^ m_star +
             ∑ M ∈ Finset.range (n + 1),
-              if m_star < M ∧ maxBadSize a b (edgeBoolEquiv (Fin n) ω) = M then
+              if m_star < M ∧ maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω) = M then
                 8 * (4 : ℝ) ^ M
               else 0 := by
       intro ω
-      set M₀ := maxBadSize a b (edgeBoolEquiv (Fin n) ω)
+      set M₀ := maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω)
       by_cases hle : M₀ ≤ m_star
       · have hm0_le : m₀ ≤ m_star := le_trans (le_max_left _ _) (Nat.le_add_right _ _)
         have h4 : (4 : ℝ) ^ (max m₀ M₀) ≤ (4 : ℝ) ^ m_star :=
@@ -1169,28 +1169,30 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
         have hpos : (0 : ℝ) ≤ 8 * (4 : ℝ) ^ m_star := by positivity
         linarith
     have hsum1 :
-        (∑ ω, (edgePMF (Fin n) p hp_le ω).toReal *
-          (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (edgeBoolEquiv (Fin n) ω))))) ≤
+        (∑ ω, (edgePMF (Fin n) p ω).toReal *
+          (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω))))) ≤
           8 * (4 : ℝ) ^ m_star +
             ∑ M ∈ Finset.range (n + 1),
               if m_star < M then
                 8 * (4 : ℝ) ^ M *
-                  ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+                  ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
                     {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal
               else 0 := by
       calc
-        _ ≤ ∑ ω, (edgePMF (Fin n) p hp_le ω).toReal *
+        _ ≤ ∑ ω, (edgePMF (Fin n) p ω).toReal *
               (8 * (4 : ℝ) ^ m_star +
                 ∑ M ∈ Finset.range (n + 1),
-                  if m_star < M ∧ maxBadSize a b (edgeBoolEquiv (Fin n) ω) = M then
+                  if m_star < M ∧
+                      maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω) = M then
                     8 * (4 : ℝ) ^ M
                   else 0) :=
             Finset.sum_le_sum fun ω _ ↦
               mul_le_mul_of_nonneg_left (hsplit_pt ω) ENNReal.toReal_nonneg
-        _ = (∑ ω, (edgePMF (Fin n) p hp_le ω).toReal) * (8 * (4 : ℝ) ^ m_star) +
+        _ = (∑ ω, (edgePMF (Fin n) p ω).toReal) * (8 * (4 : ℝ) ^ m_star) +
               ∑ M ∈ Finset.range (n + 1),
-                ∑ ω, (edgePMF (Fin n) p hp_le ω).toReal *
-                  (if m_star < M ∧ maxBadSize a b (edgeBoolEquiv (Fin n) ω) = M then
+                ∑ ω, (edgePMF (Fin n) p ω).toReal *
+                  (if m_star < M ∧
+                      maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω) = M then
                     8 * (4 : ℝ) ^ M else 0) := by
             simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, Finset.mul_sum]
             rw [Finset.sum_comm]
@@ -1198,7 +1200,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
               ∑ M ∈ Finset.range (n + 1),
                 if m_star < M then
                   8 * (4 : ℝ) ^ M *
-                    ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+                    ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
                       {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal
                 else 0 := by
             rw [sum_toReal, one_mul]
@@ -1208,7 +1210,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
             · rw [ite_eq_left hM, erdosRenyiPMF_toOuterMeasure, toOuterMeasure_apply_toReal,
                 Finset.mul_sum]
               refine Finset.sum_congr rfl fun ω _ ↦ ?_
-              by_cases heq : maxBadSize a b (edgeBoolEquiv (Fin n) ω) = M
+              by_cases heq : maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω) = M
               · simp [hM, heq, mul_comm]
               · simp [hM, heq]
             · rw [ite_eq_right hM]
@@ -1217,7 +1219,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
     have htail : ∀ M ∈ Finset.range (n + 1),
         (if m_star < M then
           8 * (4 : ℝ) ^ M *
-            ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+            ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
               {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal
         else 0) ≤ 8 * (2 : ℝ) ^ (-(M : ℝ)) := by
       intro M hMmem
@@ -1252,7 +1254,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
           nlinarith
         calc
           8 * (4 : ℝ) ^ M *
-              ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure _).toReal
+              ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure _).toReal
               ≤ 8 * (4 : ℝ) ^ M * (2 : ℝ) ^ ((M : ℝ) * L - μ * (M : ℝ) ^ 2) :=
               mul_le_mul_of_nonneg_left hpr (by positivity)
           _ = 8 * (2 : ℝ) ^ (2 * (M : ℝ) + ((M : ℝ) * L - μ * (M : ℝ) ^ 2)) := by
@@ -1266,7 +1268,7 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
         (∑ M ∈ Finset.range (n + 1),
           if m_star < M then
             8 * (4 : ℝ) ^ M *
-              ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+              ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
                 {G : SimpleGraph (Fin n) | maxBadSize a b G = M}).toReal
           else 0) ≤ 16 := by
       calc
@@ -1320,17 +1322,17 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
       _ = C * quasiBound c n := by rw [hq_eq']
   have hq_nonneg : 0 ≤ quasiBound c_rec n := by unfold quasiBound; positivity
   calc
-    expectedTime (n := n) p hp_le (branchingMaxIndepSet a b)
-        = expectedNat p hp_le (fun G ↦ (@branchingMaxIndepSet n a b G
-            (Classical.decRel G.Adj)).time) := expectedTime_eq_expectedNat _ _ _
+    expectedTime (n := n) p (branchingMaxIndepSet a b)
+        = expectedNat p (fun G ↦ (@branchingMaxIndepSet n a b G
+            (Classical.decRel G.Adj)).time) := expectedTime_eq_expectedNat _ _
     _ ≤ ∑ ω : {e : Sym2 (Fin n) // ¬ e.IsDiag} → Bool,
-            (edgePMF (Fin n) p hp_le ω).toReal *
-              ((8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (edgeBoolEquiv (Fin n) ω)))) *
+            (edgePMF (Fin n) p ω).toReal *
+              ((8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω)))) *
                 quasiBound c_rec n) :=
-          expectedNat_le_sum_real p hp_le _ _ hfac
+          expectedNat_le_sum_real p _ _ hfac
     _ = (∑ ω : {e : Sym2 (Fin n) // ¬ e.IsDiag} → Bool,
-            (edgePMF (Fin n) p hp_le ω).toReal *
-              (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (edgeBoolEquiv (Fin n) ω))))) *
+            (edgePMF (Fin n) p ω).toReal *
+              (8 * (4 : ℝ) ^ (max m₀ (maxBadSize a b (SimpleGraph.edgeBoolEquiv (Fin n) ω))))) *
           quasiBound c_rec n := by
           rw [Finset.sum_mul]
           refine Finset.sum_congr rfl fun ω _ ↦ by ring
@@ -1338,17 +1340,17 @@ theorem expectedTime_branchingMaxIndepSet_le {p : ℝ≥0} (hp0 : 0 < (p : ℝ))
           mul_le_mul_of_nonneg_right hexp_K hq_nonneg
     _ ≤ C * quasiBound c n := hC_bound
 
-/-- **Theorem 2.1** (`\label{th1}`, `main.tex:217-326`): Given a constant $p \in (0, 1)$, there
+/-- **Theorem 2.1** (`main.tex:217-326`): Given a constant $p \in (0, 1)$, there
 exists a computable `TimeM ℕ` algorithm (`branchingMaxIndepSet a b`) that computes a maximum
 independent set in every graph $G$ on $\mathrm{Fin}\, n$ vertices and runs in expected time
 $2^{O(\log_2^2 n)}$ on $G(\mathrm{Fin}\, n, p)$, i.e., there exists $c > 0$ depending only on $p$
 such that for all $n \ge 2$, the expected computation time is at most $2^{c \log_2^2 n}$. -/
-theorem theorem_2_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
+theorem theorem_2_1 {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
     ∃ (a b : ℕ), 0 < a ∧ a < b ∧
       (∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
         G.IsMaximumIndepSet (branchingMaxIndepSet a b G).ret) ∧
       ∃ c > 0, ∀ n : ℕ, 2 ≤ n →
-        expectedTime (n := n) p (by exact_mod_cast le_of_lt hp1) (branchingMaxIndepSet a b) ≤
+        expectedTime (n := n) p (branchingMaxIndepSet a b) ≤
           (2 : ℝ) ^ (c * (Real.logb 2 (n : ℝ)) ^ 2) := by
   obtain ⟨a, b, ha, hab, C, hC, c₀, hc₀, hbound⟩ := expectedTime_branchingMaxIndepSet_le hp0 hp1
   set c : ℝ := c₀ + max 0 (Real.logb 2 C)
@@ -1367,7 +1369,7 @@ theorem theorem_2_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
       _ ≤ (2 : ℝ) ^ (max 0 (Real.logb 2 C)) :=
         Real.rpow_le_rpow_of_exponent_le (by norm_num) (le_max_right _ _)
   calc
-    expectedTime (n := n) p (by exact_mod_cast le_of_lt hp1) (branchingMaxIndepSet a b)
+    expectedTime (n := n) p (branchingMaxIndepSet a b)
         ≤ C * quasiBound c₀ n := hbound n
     _ = C * (2 : ℝ) ^ (c₀ * (Real.logb 2 (n : ℝ)) ^ 2) := by unfold quasiBound; rw [hmax]
     _ ≤ (2 : ℝ) ^ (max 0 (Real.logb 2 C)) * (2 : ℝ) ^ (c₀ * (Real.logb 2 (n : ℝ)) ^ 2) :=

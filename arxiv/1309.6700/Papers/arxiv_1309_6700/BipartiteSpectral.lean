@@ -16,19 +16,19 @@ public import PaperLib.Combinatorics.SpectralGraph.CaoHong
 # Bipartite Spectral Radius Theorems (Theorems 2.1 and 2.2) for `arXiv:1309.6700`
 
 This module formalizes the bipartite spectral radius bounds and extremal characterizations of
-Zhai--Lin--Gong (`arXiv:1309.6700v1`), Section 2 (under `namespace Papers.«arxiv-1309.6700»`):
+Zhai--Lin--Gong (`arXiv:1309.6700v1`), Section 2 (under `namespace Papers.arxiv_1309_6700`):
 
 1. **General bipartite extremal characterization (disconnected graphs included)**:
    `IsBipartite.adjSpectralRadius_eq_sqrt_div_two_mul_iff`.
-2. **Theorem 2.1 (`\label{th3}`, `C_t`-free bipartite graphs)**:
+2. **Theorem 2.1 (`main.tex:324-331`, `C_t`-free bipartite graphs)**:
    `IsBipartite.adjSpectralRadius_of_free_cycleGraph`.
-3. **Theorem 2.2 (`\label{th4}`, `P_t`-free bipartite graphs)**:
+3. **Theorem 2.2 (`main.tex:369-377`, `P_t`-free bipartite graphs)**:
    `IsBipartite.adjSpectralRadius_of_free_pathGraph`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:1309.6700v1`), Section 2:
-Theorem 2.1 (`\label{th3}`, lines 324--367) and Theorem 2.2 (`\label{th4}`, lines 369--407).
+Theorem 2.1 (lines 324--367) and Theorem 2.2 (lines 369--407).
 
 ## Formalization Notes
 
@@ -42,7 +42,7 @@ Theorem 2.1 (`\label{th3}`, lines 324--367) and Theorem 2.2 (`\label{th4}`, line
    `t ≥ 4`, while `t = 0, 1` are vacuous under `P_t`-freeness on `n ≥ t` vertices).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6700
 
@@ -348,11 +348,12 @@ private lemma adjSpectralRadius_le_and_eq_completeBipartite_of_crossEdgeCount_le
 
 end Helpers
 
-/-! ### 2. Theorem 2.1 (`\label{th3}`): `C_t`-Free Bipartite Spectral Radius -/
+/-! ### 2. Theorem 2.1 (`main.tex:324-331`): `C_t`-Free Bipartite Spectral Radius -/
 
 section TheoremTwoOne
 
-/-- For any finite `C_t`-free bipartite simple graph `G` on `n` vertices:
+/-- **Theorem 2.1** (`main.tex:324-331`, source label `th3`): for any finite `C_t`-free bipartite
+simple graph `G` on `n` vertices:
 (i) if `t` is odd or `n < t`, then `G.adjSpectralRadius ≤ √(⌊n / 2⌋ · ⌈n / 2⌉)`, with equality
 if and only if `G ≃g K_{⌊n / 2⌋, ⌈n / 2⌉}`;
 (ii) if `t = 2 * k + 2` and `t ≤ n`, then `G.adjSpectralRadius ≤ √(k · (n - k))`, with equality
@@ -439,7 +440,7 @@ theorem IsBipartite.adjSpectralRadius_of_free_cycleGraph {V : Type*} [Fintype V]
 
 end TheoremTwoOne
 
-/-! ### 3. Theorem 2.2 (`\label{th4}`): `P_t`-Free Bipartite Spectral Radius -/
+/-! ### 3. Theorem 2.2 (`main.tex:369-377`): `P_t`-Free Bipartite Spectral Radius -/
 
 section TheoremTwoTwo
 
@@ -646,7 +647,8 @@ private lemma pathGraph_five_case_of_component {V : Type*} [Fintype V] {G : Simp
         adjSpectralRadius_completeBipartiteGraph_fin, adjSpectralRadius_bot] at hlt_rho
       norm_num [show (2 : ℝ) * 2 = 2 ^ 2 by norm_num] at hlt_rho
 
-/-- For any finite `P_t`-free bipartite simple graph `G` on `n` vertices:
+/-- **Theorem 2.2** (`main.tex:369-377`, source label `th4`): for any finite `P_t`-free bipartite
+simple graph `G` on `n` vertices:
 (i) if `n < t`, then `G.adjSpectralRadius ≤ √(⌊n / 2⌋ · ⌈n / 2⌉)`, with equality if and only if
 `G ≃g K_{⌊n / 2⌋, ⌈n / 2⌉}`;
 (ii) if `t ≠ 3` and `t ≤ n`, letting `k = (t - 2) / 2`, then

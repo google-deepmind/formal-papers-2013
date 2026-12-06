@@ -31,7 +31,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Counterexample Witnesses for Source Statement Discrepancies
 
 Constructs explicit smooth witnesses on the shared Grassmannian, tetrad, and slice-pullback
-carriers from `Papers.«arxiv-1308.1092».Defs`, `PlaneWaveExample`, and `ChargedSphereExample`,
+carriers from `Papers.arxiv_1308_1092.Defs`, `PlaneWaveExample`, and `ChargedSphereExample`,
 documenting the five sign and index discrepancies in `arXiv:1308.1092v1` together with verification
 of the corresponding repaired identities under standard Lean axioms.
 
@@ -62,17 +62,16 @@ of the corresponding repaired identities under standard Lean axioms.
 ## Source correspondence
 
 - `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`):
-  1. Section 2.3, line 262 (Eq. (8)) vs. lines 255–257 (`\label{connect1}`).
-  2. Section 2.2, lines 229–230 and Section 2.4, line 298 (Eq. (10)) under Eq. (4) (`\label{A}`).
-  3. Section 5, Eqs. (25)–(26), lines 472 and 476 (`\label{EqHSGMapToA}`).
-  4. Section 5.1, Eq. (30) (`\label{EqLineElementPlaneWave}`, line 543), line 553, and Eq. (34)
-     (line 606).
+  1. Section 2.3, line 262 (Eq. (8)) vs. lines 255–257 (Eq. (7)).
+  2. Section 2.2, lines 229–230 and Section 2.4, line 298 (Eq. (10)) under Eq. (4).
+  3. Section 5, Eqs. (25)–(26), lines 472 and 476.
+  4. Section 5.1, Eq. (30) (line 543), line 553, and Eq. (34) (line 606).
   5. Section 5.3, line 742 (`F_{\sigma\tau}` sign under `x = \sigma, t = \tau`).
 
 ## Formalization notes
 
 Documents all five compiled-source statement discrepancies listed in
-`Papers/arxiv-1308.1092/README.md` (`## Formalization Notes`).
+`README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -865,7 +864,7 @@ theorem tangentMetric_sphereWaveImmersion_swapped_ne :
 `linearlyPolarizedWavePotential (B₀ / k) k` has `A_σ = 0` and `A_τ = (B₀ / k) cos(k(σ - t₀))`;
 at `B₀ = 1, k = 1, t₀ = 0, z₀ = 0, u = ![0, 0]`, `A_σ = 0 ≠ 1` while `A_τ = 1`. -/
 theorem pullbackPotential_spacetimeXYSlice_sigma_ne_and_tau_eq :
-    (∀ B₀ k t₀ z₀ : ℝ, ∀ u : Fin 2 → ℝ,
+    (∀ B₀ k t₀ z₀ : ℝ, k ≠ 0 → ∀ u : Fin 2 → ℝ,
       pullbackPotential (spacetimeXYSlice t₀ z₀)
           (linearlyPolarizedWavePotential (B₀ / k) k) 0 u = 0 ∧
         pullbackPotential (spacetimeXYSlice t₀ z₀)
@@ -876,16 +875,16 @@ theorem pullbackPotential_spacetimeXYSlice_sigma_ne_and_tau_eq :
         ((1 : ℝ) / 1) * Real.cos (1 * (0 - 0)) ∧
       pullbackPotential (spacetimeXYSlice 0 0)
           (linearlyPolarizedWavePotential (1 / 1) 1) 1 ![0, 0] = 1 := by
-  have hgen : ∀ B₀ k t₀ z₀ : ℝ, ∀ u : Fin 2 → ℝ,
+  have hgen : ∀ B₀ k t₀ z₀ : ℝ, k ≠ 0 → ∀ u : Fin 2 → ℝ,
       pullbackPotential (spacetimeXYSlice t₀ z₀)
           (linearlyPolarizedWavePotential (B₀ / k) k) 0 u = 0 ∧
         pullbackPotential (spacetimeXYSlice t₀ z₀)
           (linearlyPolarizedWavePotential (B₀ / k) k) 1 u =
-          (B₀ / k) * Real.cos (k * (u 0 - t₀)) := fun B₀ k t₀ z₀ u ↦
+          (B₀ / k) * Real.cos (k * (u 0 - t₀)) := fun B₀ k t₀ z₀ _ u ↦
     pullbackPotential_spacetimeXYSlice (B₀ / k) k t₀ z₀ u
   refine ⟨hgen, ?_, ?_⟩
-  · rw [(hgen 1 1 0 0 ![0, 0]).1]; norm_num
-  · simpa using (hgen 1 1 0 0 ![0, 0]).2
+  · rw [(hgen 1 1 0 0 one_ne_zero ![0, 0]).1]; norm_num
+  · simpa using (hgen 1 1 0 0 one_ne_zero ![0, 0]).2
 
 /-! ### 5. Charged-Sphere Slice Field-Strength Antisymmetry Sign -/
 
@@ -934,10 +933,12 @@ theorem chargedSphere_fieldStrength_pullback_sign :
   have hF01 : abelianFieldStrength A 0 1 ![0, 2, 0, 0] = 1 / 4 := by
     rw [abelianFieldStrength_coulombAxisPotential q (by norm_num)]
     dsimp [q]; field_simp [hpi]; norm_num
-  have hpb := pullbackPotential_spacetimeXTSlice_coulombAxisPotential q
+  have hnhds : ∀ᶠ y : Fin 2 → ℝ in nhds (![2, 0] : Fin 2 → ℝ), y 0 ≠ 0 :=
+    (isOpen_ne.preimage (continuous_apply 0)).mem_nhds (by norm_num)
+  have hpb := pullbackPotential_spacetimeXTSlice_coulombAxisPotential q ![2, 0] (by norm_num)
   have hAτ_val : A_slice 1 ![2, 0] = 1 / 2 := by
     dsimp only [A_slice, A]
-    rw [(hpb ![2, 0]).2]; dsimp [q]; field_simp [hpi]
+    rw [hpb.2]; dsimp [q]; field_simp [hpi]
   have h2d := pullbackFieldStrength_spacetimeXTSlice_coulombAxisPotential q (u := ![2, 0])
     (by norm_num)
   have haF01 : abelianFieldStrength A_slice 0 1 ![2, 0] = -1 / 4 := by
@@ -946,12 +947,16 @@ theorem chargedSphere_fieldStrength_pullback_sign :
       -1 / 4 := by
     rw [h2d.1 0 1, haF01]
   have haF10 : abelianFieldStrength A_slice 1 0 ![2, 0] = 1 / 4 := by
-    have hAslice0 : A_slice 0 = fun _ ↦ 0 := funext fun y ↦ (hpb y).1
-    have hAslice1 : A_slice 1 = fun y ↦ q / (4 * Real.pi * y 0) := funext fun y ↦ (hpb y).2
+    have hAslice0 : A_slice 0 =ᶠ[nhds ![2, 0]] fun _ ↦ 0 := hnhds.mono fun y hy ↦
+      (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y hy).1
+    have hAslice1 : A_slice 1 =ᶠ[nhds ![2, 0]] fun y ↦ q / (4 * Real.pi * y 0) := hnhds.mono
+      fun y hy ↦ (pullbackPotential_spacetimeXTSlice_coulombAxisPotential q y hy).2
     have hdAslice1_0 : partialDeriv (A_slice 1) 0 ![2, 0] = -1 / 4 := by
-      rw [hAslice1]
+      rw [partialDeriv_congr_nhds hAslice1 0]
       exact partialDeriv_coord_same 0 (![2, 0]) hinv_4d
-    rw [abelianFieldStrength_def, hdAslice1_0, hAslice0, partialDeriv_const]; norm_num
+    have hdAslice0_1 : partialDeriv (A_slice 0) 1 ![2, 0] = 0 := by
+      rw [partialDeriv_congr_nhds hAslice0 1, partialDeriv_const]
+    rw [abelianFieldStrength_def, hdAslice1_0, hdAslice0_1]; norm_num
   have hpF10 : pullbackFieldStrength spacetimeXTSlice (abelianFieldStrength A) 1 0 ![2, 0] =
       1 / 4 := by
     rw [h2d.1 1 0, haF10]

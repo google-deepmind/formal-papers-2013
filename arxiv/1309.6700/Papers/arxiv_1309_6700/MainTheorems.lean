@@ -17,13 +17,13 @@ public import Papers.arxiv_1309_6700.BipartiteSpectral
 This module formalizes the general (not necessarily bipartite) spectral extremal characterizations
 of Zhai--Lin--Gong (`arXiv:1309.6700v1`), together with intended-domain witnesses and compiling
 counterexamples documenting every statement discrepancy in the compiled source (all under
-`namespace Papers.«arxiv-1309.6700»`):
+`namespace Papers.arxiv_1309_6700`):
 
-1. **Lemma 2.3 (`\label{le3}`)**:
+1. **Lemma 2.3 (`main.tex:412-416`)**:
    `Connected.exists_spanning_isBipartite_adjMinEigenvalue_le_iff_iso`.
-2. **Theorem 1.3 (`\label{th1}`, `C_t`-free least eigenvalue bound)**:
+2. **Theorem 1.3 (`main.tex:191-200`, `C_t`-free least eigenvalue bound)**:
    `adjMinEigenvalue_of_free_cycleGraph`.
-3. **Theorem 1.4 (`\label{th2}`, `P_t`-free least eigenvalue bound)**:
+3. **Theorem 1.4 (`main.tex:202-210`, `P_t`-free least eigenvalue bound)**:
    `adjMinEigenvalue_of_free_pathGraph`.
 4. **Intended-domain witnesses**:
    `witness_cycleGraph_pathGraph_free_completeBipartite_two_four`,
@@ -41,35 +41,35 @@ counterexamples documenting every statement discrepancy in the compiled source (
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:1309.6700v1`):
-- Section 2 (`\label{le3}`, lines 412--416):
+- Section 2 (Lemma 2.3, lines 412--416):
   `Connected.exists_spanning_isBipartite_adjMinEigenvalue_le_iff_iso`
   (building on `SimpleGraph.exists_spanning_isBipartite_adjMinEigenvalue_le` and
   `SimpleGraph.Connected.exists_spanning_isBipartite_adjMinEigenvalue_le`).
-- Section 1 & Section 2 (`\label{th1}`, lines 191--200 and 418--419):
+- Section 1 & Section 2 (Theorem 1.3, lines 191--200 and 418--419):
   `adjMinEigenvalue_of_free_cycleGraph`.
-- Section 1 & Section 2 (`\label{th2}`, lines 202--210 and 418--419):
+- Section 1 & Section 2 (Theorem 1.4, lines 202--210 and 418--419):
   `adjMinEigenvalue_of_free_pathGraph`.
 
 ## Formalization Notes
 
 Six compiling counterexamples on genuine graph carriers formalize all statement and proof-step
 discrepancies in `arXiv:1309.6700v1` (`main.tex`):
-1. Lemma 1.1 (`\label{le1}`, lines 173--178) equality at `k = 1` without connectedness
+1. Lemma 1.1 (`main.tex`, lines 173--178) equality at `k = 1` without connectedness
    (`erratum_lemma_one_one_equality_k_one`: `K_2 ⊕ K_2`).
-2. Lemma 1.2 (`\label{le2}`, lines 181--189) inequality without `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`
+2. Lemma 1.2 (`main.tex`, lines 181--189) inequality without `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`
    (`erratum_lemma_one_two_inequality_missing_card_hyps`: `P_3`, `u = 0`, `k = 3`).
-3. Lemma 1.2 (`\label{le2}`, lines 181--189) equality at `k = 1`
+3. Lemma 1.2 (`main.tex`, lines 181--189) equality at `k = 1`
    (`erratum_lemma_one_two_equality_k_one`: 6-vertex diameter-3 tree).
 4. Proof of Theorem 2.1(ii) (`main.tex`, lines 342--343) claiming `G` avoids `P_{2k+1}` with
    both endpoints in `N(u)` rather than the `u`-avoiding induced subgraph `G[N(u) ∪ N^2(u)]`
    (`erratum_theorem_two_one_proof_path_through_center`).
-5. Theorems 2.2(ii) (`\label{th4}`, lines 374--376) and 1.4(ii) (`\label{th2}`, lines 207--209)
+5. Theorems 2.2(ii) (`main.tex`, lines 374--376) and 1.4(ii) (`main.tex`, lines 207--209)
    at `t = 3` (`erratum_theorems_two_two_and_one_four_t_three`: `K_2 ⊕ K_1`).
-6. Lemma 2.3 (`\label{le3}`, lines 412--416) equality without connectedness
+6. Lemma 2.3 (`main.tex`, lines 412--416) equality without connectedness
    (`erratum_lemma_two_three_disconnected`: `K_3 ⊕ K_{2,2}`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6700
 
@@ -311,13 +311,13 @@ private noncomputable def iso_induce_compl_sum_bot_one {V : Type*} (G : SimpleGr
 
 end Helpers
 
-/-! ### 2. Lemma 2.3 (`\label{le3}`) -/
+/-! ### 2. Lemma 2.3 (`main.tex:412-416`) -/
 
 section LemmaTwoThree
 
-/-- Every connected finite simple graph `G` admits a spanning bipartite subgraph `H ≤ G` with
-`H.adjMinEigenvalue ≤ G.adjMinEigenvalue`, and equality holds if and only if `G` is isomorphic
-to `H`. -/
+/-- **Lemma 2.3** (`main.tex:412-416`, source label `le3`): every connected finite simple graph `G`
+admits a spanning bipartite subgraph `H ≤ G` with `H.adjMinEigenvalue ≤ G.adjMinEigenvalue`, and
+equality holds if and only if `G` is isomorphic to `H`. -/
 theorem Connected.exists_spanning_isBipartite_adjMinEigenvalue_le_iff_iso {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hG : G.Connected) :
     ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧
@@ -332,11 +332,12 @@ theorem Connected.exists_spanning_isBipartite_adjMinEigenvalue_le_iff_iso {V : T
 
 end LemmaTwoThree
 
-/-! ### 3. Theorem 1.3 (`\label{th1}`): `C_t`-Free Least Eigenvalue Bound -/
+/-! ### 3. Theorem 1.3 (`main.tex:191-200`): `C_t`-Free Least Eigenvalue Bound -/
 
 section TheoremOneThree
 
-/-- For any finite `C_t`-free simple graph `G` on `n` vertices:
+/-- **Theorem 1.3** (`main.tex:191-200`, source label `th1`): for any finite `C_t`-free simple graph
+`G` on `n` vertices:
 (i) if `t` is odd or `n < t`, then `G.adjMinEigenvalue ≥ -√(⌊n / 2⌋ · ⌈n / 2⌉)`, with equality
 if and only if `G ≃g K_{⌊n / 2⌋, ⌈n / 2⌉}`;
 (ii) if `t = 2 * k + 2` and `t ≤ n`, then `G.adjMinEigenvalue ≥ -√(k · (n - k))`, with equality
@@ -406,7 +407,7 @@ theorem adjMinEigenvalue_of_free_cycleGraph {V : Type*} [Fintype V]
 
 end TheoremOneThree
 
-/-! ### 4. Theorem 1.4 (`\label{th2}`): `P_t`-Free Least Eigenvalue Bound -/
+/-! ### 4. Theorem 1.4 (`main.tex:202-210`): `P_t`-Free Least Eigenvalue Bound -/
 
 section TheoremOneFour
 
@@ -509,11 +510,13 @@ private lemma adjMinEigenvalue_of_free_pathGraph_five_k22_sum_k1 {V : Type*} [Fi
   obtain ⟨ψS⟩ := hS_iso_k22
   exact ⟨ψG.trans (Iso.sumCongr ψS Iso.refl)⟩
 
-/-- For any finite `P_t`-free simple graph `G` on `n` vertices:
+/-- **Theorem 1.4** (`main.tex:202-210`, source label `th2`): for any finite `P_t`-free simple graph
+`G` on `n` vertices:
 (i) if `n < t`, then `G.adjMinEigenvalue ≥ -√(⌊n / 2⌋ · ⌈n / 2⌉)`, with equality if and only if
 `G ≃g K_{⌊n / 2⌋, ⌈n / 2⌉}`;
-(ii) if `t ≠ 3` and `t ≤ n`, letting `k = (t - 2) / 2`, then `G.adjMinEigenvalue ≥ -√(k · (n - k))`,
-with equality if and only if `G ≃g K_{k, n - k}` or `(n = 5 ∧ t = 5 ∧ G ≃g K_{2,2} ⊕g K_1)`. -/
+(ii) if `t ≠ 3` and `t ≤ n`, letting `k = (t - 2) / 2`, then
+`G.adjMinEigenvalue ≥ -√(k · (n - k))`, with equality if and only if `G ≃g K_{k, n - k}` or
+`(n = 5 ∧ t = 5 ∧ G ≃g K_{2,2} ⊕g K_1)`. -/
 theorem adjMinEigenvalue_of_free_pathGraph {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {t : ℕ}
     (hfree : (SimpleGraph.pathGraph t).Free G) :
@@ -1160,23 +1163,40 @@ theorem erratum_theorems_two_two_and_one_four_t_three :
   norm_num
 
 /-- Counterexample to the equality direction of the spanning bipartite least-eigenvalue bound
-without connectedness: `K_3 ⊕ K_{2,2}` is non-bipartite with `λ_7(G) = -2`, yet admits a spanning
-bipartite subgraph `H ≤ G` with `λ_7(H) = λ_7(G)` and `IsEmpty (G ≃g H)`. -/
+without connectedness: `K_3 ⊕ K_{2,2}` is non-bipartite with `λ_7(G) = -2`, admits a spanning
+bipartite subgraph `H ≤ G` with `λ_7(H) = λ_7(G)` and `IsEmpty (G ≃g H)`, and in fact admits no
+spanning bipartite subgraph `H ≤ G` satisfying Lemma 2.3's inequality-plus-equality equivalence. -/
 theorem erratum_lemma_two_three_disconnected :
     let G : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin 2)) :=
       completeGraph (Fin 3) ⊕g _root_.completeBipartiteGraph (Fin 2) (Fin 2)
-    ∃ H : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin 2)),
+    (∃ H : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin 2)),
       H ≤ G ∧ H.IsBipartite ∧
         ∀ [DecidableRel G.Adj] [DecidableRel H.Adj],
-          H.adjMinEigenvalue = G.adjMinEigenvalue ∧ IsEmpty (G ≃g H) := by
+          H.adjMinEigenvalue = G.adjMinEigenvalue ∧ IsEmpty (G ≃g H)) ∧
+      (∀ [DecidableRel G.Adj],
+        ¬ ∃ H : SimpleGraph (Fin 3 ⊕ (Fin 2 ⊕ Fin 2)),
+          H ≤ G ∧ H.IsBipartite ∧
+            ∀ [DecidableRel H.Adj],
+              H.adjMinEigenvalue ≤ G.adjMinEigenvalue ∧
+                (H.adjMinEigenvalue = G.adjMinEigenvalue ↔ Nonempty (G ≃g H))) := by
   classical
   intro G
   obtain ⟨_, hspec⟩ := exists_disconnected_caoHong_equality_not_bipartite
   let _ : DecidableRel G.Adj := Classical.decRel _
-  obtain ⟨H, hHG, hHbip, hH⟩ := (hspec).2.2
-  refine ⟨H, hHG, hHbip, fun [DecidableRel G.Adj] [DecidableRel H.Adj] ↦ ?_⟩
-  obtain ⟨heq, _, hiso⟩ := hH
-  exact ⟨heq.trans (adjMinEigenvalue_congr _ _), hiso⟩
+  obtain ⟨_, hall, H, hHG, hHbip, hH⟩ := hspec
+  refine ⟨⟨H, hHG, hHbip, fun [DecidableRel G.Adj] [DecidableRel H.Adj] ↦ ?_⟩, ?_⟩
+  · obtain ⟨heq, _, hiso⟩ := hH
+    exact ⟨heq.trans (adjMinEigenvalue_congr _ _), hiso⟩
+  · intro _ ⟨H', hH'G, hH'bip, hH'⟩
+    let _ : DecidableRel H'.Adj := Classical.decRel _
+    obtain ⟨hge, _, hiso⟩ := hall H' hH'G hH'bip
+    obtain ⟨hle, heq_iff⟩ := hH'
+    have hle' : H'.adjMinEigenvalue ≤ G.adjMinEigenvalue :=
+      hle.trans_eq (adjMinEigenvalue_congr _ _)
+    have hge' : G.adjMinEigenvalue ≤ H'.adjMinEigenvalue :=
+      (adjMinEigenvalue_congr _ _).trans_le hge
+    obtain ⟨φ⟩ := heq_iff.mp (le_antisymm hle' hge')
+    exact hiso.false φ
 
 end ErrataCounterexamples
 

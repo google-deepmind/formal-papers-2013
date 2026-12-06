@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Parameterized Algorithm for Independent Set in Random Graphs (Theorem 3.1)
 
-Formalizes Section 3 of `arXiv:1308.1556` (`\label{th2}`, `main.tex:360-411`):
+Formalizes Section 3 of `arXiv:1308.1556` (Theorem 3.1, `main.tex:360-411`):
 
 - `paramIndepSetAlg`: computable `TimeM ℕ Bool` algorithm deciding whether a graph `G` on `Fin n`
   contains an independent set of size `k`. Using rational threshold `a / b ∈ (p, 1)`:
@@ -43,7 +43,7 @@ public section
 namespace Papers.arxiv_1308_1556
 
 open Cslib.Algorithms.Lean Cslib.Probability.PMF
-open scoped BigOperators ENNReal NNReal
+open scoped BigOperators ENNReal NNReal unitInterval
 
 /-! ### 1. Computable Threshold, Subset Enumeration, and Greedy Minimum-Degree Routines -/
 
@@ -170,7 +170,7 @@ theorem ret_hasKIndepSetEnumM {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel 
 
 /-- Time bound for `hasKIndepSetEnumM`. -/
 theorem time_hasKIndepSetEnumM_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (k : ℕ) :
-    (hasKIndepSetEnumM G k).time ≤ (k ^ 2 + k + 5) * n.choose k + 1 := by
+    (hasKIndepSetEnumM G k).time ≤ (k ^ 2 + 2 * k + 5) * n.choose k + 1 := by
   simp only [hasKIndepSetEnumM, TimeM.time_bind]
   have h1 := time_chooseListsM_le k (List.finRange n)
   rw [List.length_finRange] at h1
@@ -387,12 +387,12 @@ theorem greedyMinDegAux_correct {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRe
           rw [← hlen, hS₁_eq]
           exact length_filter_nonNbr_lt' G hv
         rcases ih S₁.length hlt S₁ rfl with ⟨hI_ind, hI_sub⟩
-        set I := (greedyMinDegAux G n_orig S₁).ret
+        set I₁ := (greedyMinDegAux G n_orig S₁).ret
         have hS₁_sub : S₁.toFinset ⊆ (u :: us).toFinset := by
           intro x hx
           rw [List.mem_toFinset, hS₁_eq, List.mem_filter] at hx
           exact List.mem_toFinset.mpr hx.1
-        have hnoAdj : ∀ w ∈ I, ¬ G.Adj v w := by
+        have hnoAdj : ∀ w ∈ I₁, ¬ G.Adj v w := by
           intro w hw
           have := hI_sub hw
           rw [List.mem_toFinset, hS₁_eq, List.mem_filter] at this
@@ -674,7 +674,7 @@ private lemma time_paramIndepSetAlg_branch1 {n k a b : ℕ} (ha : 0 < a) (hab : 
     have : b - a < b := by omega
     exact_mod_cast this
   have htime : (paramIndepSetAlg a b G k).time ≤
-      (3 * k + 2) + ((k ^ 2 + k + 5) * n.choose k + 1) := by
+      (3 * k + 2) + ((k ^ 2 + 2 * k + 5) * n.choose k + 1) := by
     unfold paramIndepSetAlg
     dsimp only
     rw [ite_eq_right hk0, ite_eq_right hnk, ret_exceedsLogThresholdM,
@@ -696,10 +696,10 @@ private lemma time_paramIndepSetAlg_branch1 {n k a b : ℕ} (ha : 0 < a) (hab : 
       (n : ℝ) ^ k ≤ (ratio ^ (3 * k)) ^ k :=
         pow_le_pow_left₀ (Nat.cast_nonneg n) hn_lt k
       _ = ratio ^ (3 * k ^ 2) := by rw [← pow_mul]; congr 1; ring
-  have hpoly : ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + (k : ℝ) + 5) ≤
+  have hpoly : ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 5) ≤
       (2 : ℝ) ^ (5 * (k : ℝ) ^ 2) := by
     have hkR : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
-    have h1 : ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + (k : ℝ) + 5) ≤ 16 * (k : ℝ) ^ 2 := by
+    have h1 : ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 5) ≤ 16 * (k : ℝ) ^ 2 := by
       nlinarith
     have h2 : (16 : ℝ) * (k : ℝ) ^ 2 ≤ (2 : ℝ) ^ (5 * k ^ 2) := by
       exact_mod_cast sixteen_mul_le_two_pow_five (k ^ 2) (by nlinarith)
@@ -719,17 +719,17 @@ private lemma time_paramIndepSetAlg_branch1 {n k a b : ℕ} (ha : 0 < a) (hab : 
     ring
   have h1_le_nk : (1 : ℝ) ≤ ratio ^ (3 * k ^ 2) := one_le_pow₀ (le_of_lt hratio_gt1)
   have hcast_t : ((paramIndepSetAlg a b G k).time : ℝ) ≤
-      ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + (k : ℝ) + 5) * (n.choose k : ℝ) := by
+      ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 5) * (n.choose k : ℝ) := by
     have hR : ((paramIndepSetAlg a b G k).time : ℝ) ≤
-        (((3 * k + 2) + ((k ^ 2 + k + 5) * n.choose k + 1) : ℕ) : ℝ) := by
+        (((3 * k + 2) + ((k ^ 2 + 2 * k + 5) * n.choose k + 1) : ℕ) : ℝ) := by
       exact_mod_cast htime
     push_cast at hR
     linarith
   calc
     ((paramIndepSetAlg a b G k).time : ℝ)
-        ≤ ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + (k : ℝ) + 5) * (n.choose k : ℝ) := hcast_t
-    _ ≤ (((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + (k : ℝ) + 5)) * ratio ^ (3 * k ^ 2) := by
-        have hcoeff_pos : (0 : ℝ) ≤ (k : ℝ) ^ 2 + (k : ℝ) + 5 := by positivity
+        ≤ ((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 5) * (n.choose k : ℝ) := hcast_t
+    _ ≤ (((3 * k + 2) + 1 : ℝ) + ((k : ℝ) ^ 2 + 2 * (k : ℝ) + 5)) * ratio ^ (3 * k ^ 2) := by
+        have hcoeff_pos : (0 : ℝ) ≤ (k : ℝ) ^ 2 + 2 * (k : ℝ) + 5 := by positivity
         have h3k_pos : (0 : ℝ) ≤ ((3 * k + 2) + 1 : ℝ) := by positivity
         nlinarith
     _ ≤ (2 : ℝ) ^ (5 * (k : ℝ) ^ 2) * (2 : ℝ) ^ (3 * Real.logb 2 ratio * (k : ℝ) ^ 2) := by
@@ -796,21 +796,20 @@ private lemma time_paramIndepSetAlg_branch2_fast {n k a b : ℕ}
 
 /-! ### 4. Expected Computation Time `2 ^ O(k ^ 2) + O(n ^ 3)` (Theorem 3.1) -/
 
-/-- **Theorem 3.1** (`\label{th2}`, `main.tex:360-411`): Given a constant $p \in (0, 1)$, there
+/-- **Theorem 3.1** (`main.tex:360-411`): Given a constant $p \in (0, 1)$, there
 exists a computable `TimeM ℕ Bool` algorithm (`paramIndepSetAlg a b`) that decides whether any
 graph $G$ on $\mathrm{Fin}\, n$ contains an independent set of size $k$, and runs in expected
 time $2^{O(k^2)} + O(n^3)$ on $G(\mathrm{Fin}\, n, p)$, i.e., there exist constants $c_1 > 0$ and
 $C_2 > 0$ depending only on $p$ such that for all $n, k \in \mathbb{N}$, the expected computation
 time is at most $2^{c_1 k^2} + C_2 n^3$. -/
-theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
+theorem theorem_3_1 {p : unitInterval} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
     ∃ (a b : ℕ), 0 < a ∧ a < b ∧
       (∀ (n k : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
         (paramIndepSetAlg a b G k).ret = true ↔ ∃ s : Finset (Fin n), G.IsNIndepSet k s) ∧
       ∃ c₁ > 0, ∃ C₂ > 0, ∀ (n k : ℕ),
-        expectedTime (n := n) p (by exact_mod_cast le_of_lt hp1)
+        expectedTime (n := n) p
           (fun G _ ↦ paramIndepSetAlg a b G k) ≤
           (2 : ℝ) ^ (c₁ * (k : ℝ) ^ 2) + C₂ * (n : ℝ) ^ 3 := by
-  have hp_le : p ≤ 1 := by exact_mod_cast le_of_lt hp1
   obtain ⟨q, hpq, hq1⟩ := exists_rat_btwn hp1
   have hq0 : (0 : ℝ) < (q : ℝ) := lt_trans hp0 hpq
   have hq_pos : (0 : ℚ) < q := by exact_mod_cast hq0
@@ -861,7 +860,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
         ((@paramIndepSetAlg n a b G (Classical.decRel G.Adj) 0).time : ℝ) ≤ 1 := by
       intro G; simp [paramIndepSetAlg]
     rw [expectedTime_eq_expectedNat]
-    have h1 := expectedNat_le_const p hp_le _ 1 hpt
+    have h1 := expectedNat_le_const p _ 1 hpt
     have hnonneg : (0 : ℝ) ≤ C₂ * (n : ℝ) ^ 3 := by positivity
     simp only [Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
       Real.rpow_zero]
@@ -871,7 +870,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
         ((@paramIndepSetAlg n a b G (Classical.decRel G.Adj) k).time : ℝ) ≤ 1 := by
       intro G; simp [paramIndepSetAlg, hk0, hnk]
     rw [expectedTime_eq_expectedNat]
-    have h1 := expectedNat_le_const p hp_le _ 1 hpt
+    have h1 := expectedNat_le_const p _ 1 hpt
     have hpow1 : (1 : ℝ) ≤ (2 : ℝ) ^ (c₁ * (k : ℝ) ^ 2) :=
       Real.one_le_rpow (by norm_num) (by positivity)
     have hnonneg : (0 : ℝ) ≤ C₂ * (n : ℝ) ^ 3 := by positivity
@@ -881,7 +880,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
   have hn1 : 1 ≤ n := le_trans hk1 hkn
   by_cases hex : n * (b - a) ^ (3 * k) < b ^ (3 * k)
   · rw [expectedTime_eq_expectedNat]
-    have h1 := expectedNat_le_const p hp_le _ ((2 : ℝ) ^ (c₁ * (k : ℝ) ^ 2))
+    have h1 := expectedNat_le_const p _ ((2 : ℝ) ^ (c₁ * (k : ℝ) ^ 2))
       (fun G ↦ time_paramIndepSetAlg_branch1 ha_pos hab hk1 hkn hex G)
     have hnonneg : (0 : ℝ) ≤ C₂ * (n : ℝ) ^ 3 := by positivity
     linarith
@@ -906,7 +905,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
         have hcub1 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ hn1R
         nlinarith
       rw [expectedTime_eq_expectedNat]
-      have h1 := expectedNat_le_const p hp_le _ _ hpt
+      have h1 := expectedNat_le_const p _ _ hpt
       have hpow0 : (0 : ℝ) ≤ (2 : ℝ) ^ (c₁ * (k : ℝ) ^ 2) := by positivity
       linarith
     have hn_large : N₀ ≤ n := Nat.le_of_not_lt hsmall
@@ -995,7 +994,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
           Nat.pow_lt_pow_left (by omega) (Nat.ne_of_gt hd_pos)
         omega
       exact time_paramIndepSetAlg_branch2_fast hk1 hkn hex G hkr
-    have hprob_bad : ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure bad).toReal ≤
+    have hprob_bad : ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure bad).toReal ≤
         (2 : ℝ) ^ n * (2 : ℝ) ^ (-(μ' * (n : ℝ) ^ ((4 : ℝ) / 3))) := by
       set bigSets : Finset (Finset (Fin n)) :=
         Finset.univ.filter fun T : Finset (Fin n) ↦ n ^ 2 < T.card ^ 3
@@ -1006,16 +1005,16 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
         intro G hG
         rcases hG with ⟨T, hT, hall⟩
         exact Set.mem_biUnion (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hT⟩) hall
-      have hunion : ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure bad).toReal ≤
-          ∑ T ∈ bigSets, ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+      have hunion : ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure bad).toReal ≤
+          ∑ T ∈ bigSets, ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
             {G : SimpleGraph (Fin n) |
               ∀ u ∈ T, ((p : ℝ) + ε') * (T.card : ℝ) <
                 ((T.filter fun w ↦
                   @decide (G.Adj u w) (Classical.propDecidable _)).card : ℝ)}).toReal := by
         have h1 := MeasureTheory.measure_mono
-          (μ := (erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure) hsub
+          (μ := (SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure) hsub
         have h2 := MeasureTheory.measure_biUnion_finset_le
-          (μ := (erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure) bigSets
+          (μ := (SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure) bigSets
           (fun T ↦ {G : SimpleGraph (Fin n) |
             ∀ u ∈ T, ((p : ℝ) + ε') * (T.card : ℝ) <
               ((T.filter fun w ↦ @decide (G.Adj u w) (Classical.propDecidable _)).card : ℝ)})
@@ -1023,7 +1022,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
           (ENNReal.sum_ne_top.mpr fun _ _ ↦ toOuterMeasure_ne_top _ _) (h1.trans h2)
         rwa [ENNReal.toReal_sum (fun _ _ ↦ toOuterMeasure_ne_top _ _)] at h3
       have hterm : ∀ T ∈ bigSets,
-          ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure
+          ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure
             {G : SimpleGraph (Fin n) |
               ∀ u ∈ T, ((p : ℝ) + ε') * (T.card : ℝ) <
                 ((T.filter fun w ↦
@@ -1036,7 +1035,7 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
           have hc0 : T.card = 0 := by omega
           rw [hc0] at hTbig
           simp at hTbig
-        have h1 := prob_induce_no_low_deg_le hp_le hε'_pos T rfl hT1
+        have h1 := prob_induce_no_low_deg_le (p := p) hε'_pos T rfl hT1
         have h2 := nat_rpow_four_thirds_le_sq hTbig
         refine h1.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num) ?_)
         dsimp only [μ']
@@ -1047,7 +1046,8 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
         rw [Finset.card_univ, Fintype.card_finset, Fintype.card_fin] at h1
         exact_mod_cast h1
       calc
-        _ ≤ ∑ T ∈ bigSets, ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure _).toReal := hunion
+        _ ≤ ∑ T ∈ bigSets,
+              ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure _).toReal := hunion
         _ ≤ ∑ _T ∈ bigSets, (2 : ℝ) ^ (-(μ' * (n : ℝ) ^ ((4 : ℝ) / 3))) :=
             Finset.sum_le_sum hterm
         _ = (bigSets.card : ℝ) * (2 : ℝ) ^ (-(μ' * (n : ℝ) ^ ((4 : ℝ) / 3))) := by
@@ -1100,11 +1100,11 @@ theorem theorem_3_1 {p : ℝ≥0} (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
               (Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_nonpos) (by norm_num)
         _ = 16 := by simp
     rw [expectedTime_eq_expectedNat]
-    have hadd := expectedNat_le_add_mul_prob p hp_le
+    have hadd := expectedNat_le_add_mul_prob p
       (fun G ↦ (@paramIndepSetAlg n a b G (Classical.decRel G.Adj) k).time) bad
       (by positivity : (0 : ℝ) ≤ 12 * (n : ℝ) ^ 3) hgood_time hworst
     have hmul_le : (12 * (n : ℝ) ^ 3 + 4 * (4 : ℝ) ^ n) *
-        ((erdosRenyiPMF (Fin n) p hp_le).toOuterMeasure bad).toReal ≤ 16 :=
+        ((SimpleGraph.erdosRenyiPMF (Fin n) p).toOuterMeasure bad).toReal ≤ 16 :=
       (mul_le_mul_of_nonneg_left hprob_bad (by positivity)).trans hfallback_le
     have hn1R : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
     have hcub1 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ hn1R

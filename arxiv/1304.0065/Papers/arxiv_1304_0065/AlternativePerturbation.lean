@@ -62,8 +62,8 @@ Theorem for Polynomial Optimization and its Applications* (`arXiv:1304.0065v2`):
 ## Source correspondence
 
 Corresponds to `newSec4.tex`:
-- `newSec4.tex` (`\label{subsec:alternative}`, lines 240–251): `vecSupNorm`, `vecSupNorm_def`,
-  `vecSupNorm_nonneg`, `abs_le_vecSupNorm`, `vecSupNorm_le_iff`, `exists_abs_eq_vecSupNorm`,
+- `newSec4.tex:240-251` (Section 4.4): `vecSupNorm`, `vecSupNorm_def`, `vecSupNorm_nonneg`,
+  `abs_le_vecSupNorm`, `vecSupNorm_le_iff`, `exists_abs_eq_vecSupNorm`,
   `mem_boxSet_iff_vecSupNorm_le`, `continuous_vecSupNorm`, `popMaxDegree`, `popMaxDegree_def`,
   `totalDegree_obj_le_popMaxDegree`, `totalDegree_constr_le_popMaxDegree`, `posPopMaxDegree`,
   `posPopMaxDegree_def`, `one_le_posPopMaxDegree`, `popMaxDegree_le_posPopMaxDegree`,
@@ -72,13 +72,13 @@ Corresponds to `newSec4.tex`:
   `eval_scaledPenaltyPoly`, `totalDegree_scaledPenaltyPoly_le`, `boxBoundaryPenaltyPoly`,
   `boxBoundaryPenaltyPoly_def`, `eval_boxBoundaryPenaltyPoly`,
   `totalDegree_boxBoundaryPenaltyPoly_le`.
-- `newSec4.tex` (`\label{GLFpos}`, lines 254–260): `exists_global_pos_of_pos_on_truncFeasibleSet`,
+- `newSec4.tex:254-260` (Proposition 10): `exists_global_pos_of_pos_on_truncFeasibleSet`,
   `exists_global_pos_of_subset_box`.
-- `newSec4.tex` (`\label{lasserreTh}`, lines 262–268): `lasserre_exp_perturbed_sos`.
-- `newSec4.tex` (`\label{anotherPT}`, lines 272–283): `another_perturbed_sos`,
+- `newSec4.tex:262-268` (Theorem 11): `lasserre_exp_perturbed_sos`.
+- `newSec4.tex:272-283` (Theorem 12): `another_perturbed_sos`,
   `another_perturbed_sos_of_pos_on_feasibleSet`, `another_perturbed_sos_of_subset_box`,
   `another_perturbed_sos_of_isPOPMinimizer`, `not_another_perturbed_sos_constant_pop`.
-- `newSec4.tex` (`\label{anotherSDPr}`, lines 286–314): `expPerturbedSparseSOSFeasibleSet`,
+- `newSec4.tex:286-314` (Eq. (25) and Theorem 13): `expPerturbedSparseSOSFeasibleSet`,
   `expPerturbedSparseSOSFeasibleSet_def`, `mem_expPerturbedSparseSOSFeasibleSet_iff`,
   `expPerturbedSparseSOSOptVal`, `expPerturbedSparseSOSOptVal_def`,
   `le_eval_add_smul_thetaExpPoly_of_mem_expPerturbedSparseSOSFeasibleSet`,
@@ -89,22 +89,22 @@ Corresponds to `newSec4.tex`:
 ## Formalization Notes
 
 - **Degenerate constant-POP (`d = 0`) case when `K ⊆ B` is dropped in `newSec4.tex:259-283`
-  (`arXiv:1304.0065v2`)**: Under `feasibleSet fConstr ⊆ boxSet σ b`, `\label{GLFpos}`
+  (`arXiv:1304.0065v2`)**: Under `feasibleSet fConstr ⊆ boxSet σ b`, Proposition 10
   (`newSec4.tex:254-257`) holds unconditionally for `d = popMaxDegree f fConstr`
   (`exists_global_pos_of_subset_box`). When `K ⊆ B` is dropped by replacing `K` with
-  `truncFeasibleSet fConstr b` in the remark (`newSec4.tex:259-260`) and in `\label{anotherPT}`
+  `truncFeasibleSet fConstr b` in the remark (`newSec4.tex:259-260`) and in Theorem 12
   (`newSec4.tex:272-283`), global positivity of `f - ρ + ψ_r + φ_{r, b}` requires
   `1 ≤ d ∨ IsEmpty σ` (automatically satisfied for every non-constant POP or with
   `d = posPopMaxDegree f fConstr`): when `n ≥ 1` and `d = 0`, the exponent `2d(r + 1) = 0` makes
   `φ_{r, b}(0) = -n(m + 2)γ < 0` independent of `r`. For `n = m = 1`, `f = 1`, `f_1 = 1`,
   `x^\ast = 0` (`b = 1`), `γ = 1`, and `ρ = 1 / 2`, we have `f - ρ = 1 / 2 > 0` on `K = ℝ`, yet
   `(f - ρ + ψ_r + φ_{r, 1})(0) ≤ -5 / 2` for every `r : ℕ`
-  (`not_another_perturbed_sos_constant_pop`). By contrast, the final two-sided relaxation bound
-  (`newSec4.tex:310-314`) holds unconditionally with exact `d = popMaxDegree f fConstr`
+  (`not_another_perturbed_sos_constant_pop`). By contrast, Theorem 13 (`newSec4.tex:310-314`)
+  holds unconditionally with exact `d = popMaxDegree f fConstr`
   (`exists_expPerturbedSparseSOSOptVal_bounds`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -116,6 +116,7 @@ open scoped Pointwise
 section ScalingBound
 
 /-- Coordinatewise `ℓ_∞` supremum norm `max_i |x i|` (`0` when `σ` is empty) on `σ → ℝ`. -/
+@[expose]
 noncomputable def vecSupNorm {σ : Type*} [Fintype σ] (x : σ → ℝ) : ℝ :=
   Finset.univ.fold max 0 (fun i ↦ |x i|)
 
@@ -165,6 +166,7 @@ theorem continuous_vecSupNorm {σ : Type*} [Fintype σ] :
 
 /-- Maximum total degree `max (deg f, max_j deg (fConstr j))` of the objective and constraints of a
 polynomial optimization problem. -/
+@[expose]
 noncomputable def popMaxDegree {σ ι : Type*} [Fintype ι] (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) : ℕ :=
   Finset.univ.fold max f.totalDegree (fun j ↦ (fConstr j).totalDegree)
@@ -188,6 +190,7 @@ theorem totalDegree_constr_le_popMaxDegree {σ ι : Type*} [Fintype ι] (f : MvP
 
 /-- Positive-guarded POP degree `max 1 (popMaxDegree f fConstr)`, ensuring positive exponent growth
 even when all defining polynomials are constant. -/
+@[expose]
 noncomputable def posPopMaxDegree {σ ι : Type*} [Fintype ι] (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) : ℕ :=
   max 1 (popMaxDegree f fConstr)
@@ -209,6 +212,7 @@ theorem popMaxDegree_le_posPopMaxDegree {σ ι : Type*} [Fintype ι] (f : MvPoly
 /-- Kim–Kojima–Waki scaling condition for a POP `(f, fConstr)` at box radius `b` and degree bound
 `d`: `1 ≤ γ`, `|p(x) / γ| ≤ 1` whenever `‖x‖_∞ ≤ √2 * b`, and `|p(x) / γ| ≤ (‖x‖_∞ / b)^d` whenever
 `√2 * b ≤ ‖x‖_∞`, simultaneously for `p = f` and every `p = fConstr j`. -/
+@[expose]
 def IsKimKojimaWakiBound {σ ι : Type*} [Fintype σ] (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) (b : ℝ) (d : ℕ) (γ : ℝ) : Prop :=
   1 ≤ γ ∧
@@ -362,6 +366,7 @@ private lemma totalDegree_finset_sum_le {σ κ : Type*} (s : Finset κ)
 
 /-- Generalized Lagrangian constraint penalty polynomial
 `ψ_r = - ∑ j, (1 - C γ⁻¹ * fConstr j) ^ (2 * r) * fConstr j` with uniform scaling constant `γ`. -/
+@[expose]
 noncomputable def scaledPenaltyPoly {σ ι : Type*} [Fintype ι]
     (fConstr : ι → MvPolynomial σ ℝ) (γ : ℝ) (r : ℕ) : MvPolynomial σ ℝ :=
   - ∑ j : ι, (1 - C γ⁻¹ * fConstr j) ^ (2 * r) * fConstr j
@@ -400,6 +405,7 @@ theorem totalDegree_scaledPenaltyPoly_le {σ ι : Type*} [Fintype ι]
 /-- Coordinate-box boundary penalty polynomial
 `- C (((m + 2) * γ) / b^2) * ∑ i, (C b⁻¹ * X i) ^ (2 * d * (r + 1)) * (C (b^2) - X i^2)`
 controlling growth outside `[-b, b]^σ`. -/
+@[expose]
 noncomputable def boxBoundaryPenaltyPoly (σ : Type*) [Fintype σ]
     (m : ℕ) (γ b : ℝ) (d r : ℕ) : MvPolynomial σ ℝ :=
   - C (((m + 2 : ℝ) * γ) / b ^ 2) *
@@ -907,11 +913,11 @@ private lemma exists_uniform_pos_on_outer {σ ι : Type*} [Fintype σ] [Fintype 
   rw [map_add, map_add, map_sub, eval_C]
   dsimp [C_const, m] at *; linarith
 
-/-- **Kim–Kojima–Waki Global Positivity on Truncated Feasible Sets**: if `0 < b`,
-`1 ≤ d ∨ IsEmpty σ`, `γ` satisfies `IsKimKojimaWakiBound f fConstr b d γ`, and `eval x f - ρ > 0`
-on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that
-`f - C ρ + scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ b d r` is
-strictly positive at every `x : σ → ℝ` for all `r ≥ rTilde`. -/
+/-- **Kim–Kojima–Waki Global Positivity on Truncated Feasible Sets** (Proposition 10 remark,
+`newSec4.tex:254-260`): if `0 < b`, `1 ≤ d ∨ IsEmpty σ`, `γ` satisfies `IsKimKojimaWakiBound f
+fConstr b d γ`, and `eval x f - ρ > 0` on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥
+1` such that `f - C ρ + scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ
+b d r` is strictly positive at every `x : σ → ℝ` for all `r ≥ rTilde`. -/
 theorem exists_global_pos_of_pos_on_truncFeasibleSet
     {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
@@ -929,12 +935,12 @@ theorem exists_global_pos_of_pos_on_truncFeasibleSet
       ((mem_boxSet_iff_vecSupNorm_le (by positivity)).mpr hle)
   · exact hOut r ((le_max_right _ _).trans hr) x hge
 
-/-- **Global Positivity under Box Containment**: if `0 < b`, `feasibleSet fConstr ⊆ boxSet σ b`,
-`γ` satisfies `IsKimKojimaWakiBound f fConstr b (popMaxDegree f fConstr) γ`, and
-`eval x f - ρ > 0` across `feasibleSet fConstr`, then unconditionally (with exact degree
-`d = popMaxDegree f fConstr`) there exists `rTilde ≥ 1` such that
-`f - C ρ + scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ b d r` is
-strictly positive on `ℝ^σ` for all `r ≥ rTilde`. -/
+/-- **Global Positivity under Box Containment** (Proposition 10, `newSec4.tex:254-257`): if `0 < b`,
+`feasibleSet fConstr ⊆ boxSet σ b`, `γ` satisfies `IsKimKojimaWakiBound f fConstr b (popMaxDegree f
+fConstr) γ`, and `eval x f - ρ > 0` across `feasibleSet fConstr`, then unconditionally (with exact
+degree `d = popMaxDegree f fConstr`) there exists `rTilde ≥ 1` such that `f - C ρ +
+scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ b d r` is strictly
+positive on `ℝ^σ` for all `r ≥ rTilde`. -/
 theorem exists_global_pos_of_subset_box
     {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
@@ -1005,20 +1011,20 @@ end GlobalPositivity
 
 section ExponentialPerturbedSOS
 
-/-- **Lasserre's Exponential-Perturbed SOS Theorem**: if `f : MvPolynomial σ ℝ` is globally
-nonnegative on `σ → ℝ`, then for every `ε > 0` there exists `rHat ≥ 1` such that
-`f + ε • thetaExpPoly σ r` is a sum of squares for all `r ≥ rHat`. -/
+/-- **Lasserre's Exponential-Perturbed SOS Theorem** (Theorem 11, `newSec4.tex:262-268`): if `f :
+MvPolynomial σ ℝ` is globally nonnegative on `σ → ℝ`, then for every `ε > 0` there exists `rHat ≥ 1`
+such that `f + ε • thetaExpPoly σ r` is a sum of squares for all `r ≥ rHat`. -/
 theorem lasserre_exp_perturbed_sos {σ : Type*} [Fintype σ]
     (f : MvPolynomial σ ℝ) (hf : ∀ x : σ → ℝ, 0 ≤ eval x f) {ε : ℝ} (hε : 0 < ε) :
     ∃ rHat : ℕ, 1 ≤ rHat ∧ ∀ r ≥ rHat, IsSumSq (f + ε • thetaExpPoly σ r) :=
   exists_isSumSq_add_smul_thetaExpPoly f hf hε
 
-/-- **Alternative Perturbed SOS Theorem on Truncated Feasible Sets**: if `0 < b`,
-`1 ≤ d ∨ IsEmpty σ`, `γ` satisfies `IsKimKojimaWakiBound f fConstr b d γ`, and `eval x f - ρ > 0`
-on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that
-`f - C ρ + scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ b d r` is
-globally positive on `ℝ^σ` for all `r ≥ rTilde`, and for every `ε > 0` there exists `rHat ≥ 1`
-such that adding `ε • thetaExpPoly σ r` yields a sum of squares for all `r ≥ rHat`. -/
+/-- **Alternative Perturbed SOS Theorem on Truncated Feasible Sets** (Theorem 12,
+`newSec4.tex:272-283`): if `0 < b`, `1 ≤ d ∨ IsEmpty σ`, `γ` satisfies `IsKimKojimaWakiBound f
+fConstr b d γ`, and `eval x f - ρ > 0` on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥
+1` such that `f - C ρ + scaledPenaltyPoly fConstr γ r + boxBoundaryPenaltyPoly σ (Fintype.card ι) γ
+b d r` is globally positive on `ℝ^σ` for all `r ≥ rTilde`, and for every `ε > 0` there exists `rHat
+≥ 1` such that adding `ε • thetaExpPoly σ r` yields a sum of squares for all `r ≥ rHat`. -/
 theorem another_perturbed_sos {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
     {b : ℝ} (hb : 0 < b) {d : ℕ} (hd : 1 ≤ d ∨ IsEmpty σ) {γ : ℝ}
@@ -1037,8 +1043,9 @@ theorem another_perturbed_sos {σ ι : Type*} [Fintype σ] [Fintype ι]
   refine ⟨rTilde, hr1, hrpos, fun ε hε ↦ ?_⟩
   exact lasserre_exp_perturbed_sos _ (fun x ↦ (hrpos rTilde le_rfl x).le) hε
 
-/-- **Alternative Perturbed SOS Theorem from Positivity on `feasibleSet`**: specialization of
-`another_perturbed_sos` when `eval x f - ρ > 0` holds across `feasibleSet fConstr`. -/
+/-- **Alternative Perturbed SOS Theorem from Positivity on `feasibleSet`** (Theorem 12,
+`newSec4.tex:272-283`): specialization of `another_perturbed_sos` when `eval x f - ρ > 0` holds
+across `feasibleSet fConstr`. -/
 theorem another_perturbed_sos_of_pos_on_feasibleSet {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
     {b : ℝ} (hb : 0 < b) {d : ℕ} (hd : 1 ≤ d ∨ IsEmpty σ) {γ : ℝ}
@@ -1055,9 +1062,10 @@ theorem another_perturbed_sos_of_pos_on_feasibleSet {σ ι : Type*} [Fintype σ]
             ε • thetaExpPoly σ r) :=
   another_perturbed_sos hb hd hγ fun x hx ↦ hpos x (mem_truncFeasibleSet_iff.mp hx).2
 
-/-- **Alternative Perturbed SOS Theorem under Box Containment**: when
-`feasibleSet fConstr ⊆ boxSet σ b` and `0 < b`, both global positivity and exponential-perturbed
-SOS membership hold unconditionally for exact degree `d = popMaxDegree f fConstr`. -/
+/-- **Alternative Perturbed SOS Theorem under Box Containment** (Theorem 12, `newSec4.tex:272-283`):
+when `feasibleSet fConstr ⊆ boxSet σ b` and `0 < b`, both global positivity and
+exponential-perturbed SOS membership hold unconditionally for exact degree `d = popMaxDegree f
+fConstr`. -/
 theorem another_perturbed_sos_of_subset_box {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
     {b : ℝ} (hb : 0 < b) (hsub : feasibleSet fConstr ⊆ boxSet σ b) {γ : ℝ}
@@ -1076,10 +1084,11 @@ theorem another_perturbed_sos_of_subset_box {σ ι : Type*} [Fintype σ] [Fintyp
   exact ⟨rTilde, hr1, hrpos, fun ε hε ↦
     lasserre_exp_perturbed_sos _ (fun x ↦ (hrpos rTilde le_rfl x).le) hε⟩
 
-/-- **Alternative Perturbed SOS Theorem at a Global POP Minimizer**: for any global POP minimizer
-`xStar`, any strict lower bound `ρ < popOptVal f fConstr`, and any scaling bound `γ` at box radius
-`boxBound xStar` and degree `d` (`1 ≤ d ∨ IsEmpty σ`), global positivity and exponential-perturbed
-SOS membership hold without compactness or Archimedean hypotheses. -/
+/-- **Alternative Perturbed SOS Theorem at a Global POP Minimizer** (Theorem 12,
+`newSec4.tex:272-283`): for any global POP minimizer `xStar`, any strict lower bound `ρ < popOptVal
+f fConstr`, and any scaling bound `γ` at box radius `boxBound xStar` and degree `d` (`1 ≤ d ∨
+IsEmpty σ`), global positivity and exponential-perturbed SOS membership hold without compactness or
+Archimedean hypotheses. -/
 theorem another_perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {xStar : σ → ℝ}
     (hxStar : IsPOPMinimizer f fConstr xStar) {d : ℕ} (hd : 1 ≤ d ∨ IsEmpty σ) {γ : ℝ}
@@ -1098,8 +1107,8 @@ theorem another_perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fi
     fun _ hx ↦ hxStar.sub_pos_of_lt hρ (mem_truncFeasibleSet_iff.mp hx).2
 
 /-- Counterexample showing that `1 ≤ d ∨ IsEmpty σ` cannot be omitted when `K ⊆ B` is dropped in
-the global penalty positivity theorem: on `σ = Fin 1`, `ι = Fin 1`, `f = 1`, `fConstr = fun _ ↦ 1`,
-and `xStar = 0`, we have `popMaxDegree f fConstr = 0`, `boxBound xStar = 1`,
+Theorem 12 (`newSec4.tex:272-283`): on `σ = Fin 1`, `ι = Fin 1`, `f = 1`,
+`fConstr = fun _ ↦ 1`, and `xStar = 0`, we have `popMaxDegree f fConstr = 0`, `boxBound xStar = 1`,
 `IsPOPMinimizer f fConstr xStar`, `IsKimKojimaWakiBound f fConstr 1 0 1`, and
 `∀ x ∈ feasibleSet fConstr, 0 < eval x f - 1 / 2`, yet at `x = 0` the penalized polynomial
 evaluates to at most `-5 / 2` for every `r : ℕ` (and adding `(1 : ℝ) • thetaExpPoly (Fin 1) rHat`
@@ -1153,10 +1162,11 @@ end ExponentialPerturbedSOS
 
 section ExpPerturbedSparseSOS
 
-/-- Feasible set of the exponential-perturbed sparse SOS relaxation:
-`f - C η + ε • thetaExpPoly σ r - ∑ j, fConstr j * σm j - ∑ i, (C (b^2) - X i^2) * μ i = σ₀`
-with `σ₀ ∈ Σ_r`, `σm j ∈ Σ(rTilde • augSupport (fConstr j))`, and
-`μ i ∈ Σ({d * (rTilde + 1) • e_i})`. -/
+/-- Feasible set of the exponential-perturbed sparse SOS relaxation Eq. (25)
+(`newSec4.tex:286-295`): `f - C η + ε • thetaExpPoly σ r - ∑ j, fConstr j * σm j - ∑ i, (C (b^2) - X
+i^2) * μ i = σ₀` with `σ₀ ∈ Σ_r`, `σm j ∈ Σ(rTilde • augSupport (fConstr j))`, and `μ i ∈ Σ({d *
+(rTilde + 1) • e_i})`. -/
+@[expose]
 def expPerturbedSparseSOSFeasibleSet {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ)
     (b ε : ℝ) (d rTilde r : ℕ) : Set ℝ :=
@@ -1193,7 +1203,8 @@ theorem expPerturbedSparseSOSFeasibleSet_def {σ ι : Type*} [Fintype σ] [Decid
           ∑ i, (C (b ^ 2) - X i ^ 2) * μ i = σ₀ := Iff.rfl
 
 /-- Optimal value `sSup (expPerturbedSparseSOSFeasibleSet f fConstr b ε d rTilde r)` of the
-exponential-perturbed sparse SOS relaxation. -/
+exponential-perturbed sparse SOS relaxation Eq. (25) (`newSec4.tex:286-295`). -/
+@[expose]
 noncomputable def expPerturbedSparseSOSOptVal
     {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ)
@@ -1260,10 +1271,11 @@ private lemma isSupportedSOS_single_box_mult {σ : Type*} (m : ℕ) {γ : ℝ} (
   rw [hrew]
   exact (isSupportedSOS_sq MvPolynomial.support_monomial_subset).smul (by positivity)
 
-/-- **Exponential-Perturbed Sparse SOS Two-Sided Approximation Theorem**: without any compactness
-or Archimedean assumption on `feasibleSet fConstr`, if `xStar` is a global POP minimizer of `f` on
-`feasibleSet fConstr`, then for every `ε > 0` there exist `rTilde, r : ℕ` (with exact degree
-`d = popMaxDegree f fConstr`) such that
+/-- **Exponential-Perturbed Sparse SOS Two-Sided Approximation Theorem** (Theorem 13,
+`newSec4.tex:310-314`, unlabeled in source): without any compactness or Archimedean assumption on
+`feasibleSet fConstr`, if `xStar` is a global POP minimizer of `f` on `feasibleSet fConstr`, then
+for every `ε > 0` there exist `rTilde, r : ℕ` (with exact degree `d = popMaxDegree f fConstr`)
+such that
 `popOptVal f fConstr - ε ≤
   expPerturbedSparseSOSOptVal f fConstr (boxBound xStar) ε (popMaxDegree f fConstr) rTilde r` and
 `expPerturbedSparseSOSOptVal f fConstr (boxBound xStar) ε (popMaxDegree f fConstr) rTilde r ≤
@@ -1365,8 +1377,8 @@ theorem exists_expPerturbedSparseSOSOptVal_bounds
     abel
 
 /-- Arbitrary-precision approximation of `popOptVal f fConstr` by `expPerturbedSparseSOSOptVal`
-without compactness or Archimedean hypotheses: for every tolerance `δ > 0`, there exist `ε > 0`
-and `rTilde, r : ℕ` such that
+without compactness or Archimedean hypotheses (Theorem 13, `newSec4.tex:310-314`, unlabeled in
+source): for every tolerance `δ > 0`, there exist `ε > 0` and `rTilde, r : ℕ` such that
 `|expPerturbedSparseSOSOptVal f fConstr (boxBound xStar) ε (popMaxDegree f fConstr) rTilde r -
   popOptVal f fConstr| ≤ δ`. -/
 theorem exists_expPerturbedSparseSOSOptVal_approx

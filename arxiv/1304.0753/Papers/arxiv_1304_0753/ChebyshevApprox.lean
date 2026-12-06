@@ -65,7 +65,7 @@ lifting bound on `ℝ` from Jacopo D'Aurizio, *A generalization of the Shafer-Fi
     `Papers.arxiv_1304_0753.abs_arctan_sub_chebArctanLift_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0753
 
@@ -73,7 +73,7 @@ namespace Papers.arxiv_1304_0753
 
 /-- The algebraic half-angle parameter `m / (1 + √(1 + m ^ 2))` appearing in the Chebyshev
 expansion of `Real.arctan (m * x)`. -/
-noncomputable def chebArctanParam (m : ℝ) : ℝ :=
+@[expose] noncomputable def chebArctanParam (m : ℝ) : ℝ :=
   m / (1 + √(1 + m ^ 2))
 
 theorem chebArctanParam_def (m : ℝ) :
@@ -137,7 +137,7 @@ theorem two_mul_arctan_chebArctanParam (m : ℝ) :
 /-- The `k`-th unscaled Chebyshev series term
 `((-1) ^ k / (2 * k + 1)) * (chebArctanParam m) ^ (2 * k + 1) * T_{2 * k + 1}(x)` for
 `Real.arctan (m * x) / 2`. -/
-noncomputable def chebArctanGenTerm (m x : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def chebArctanGenTerm (m x : ℝ) (k : ℕ) : ℝ :=
   ((-1 : ℝ) ^ k / (2 * k + 1 : ℝ)) * (chebArctanParam m) ^ (2 * k + 1) *
     (Polynomial.Chebyshev.T ℝ (2 * k + 1)).eval x
 
@@ -154,7 +154,7 @@ theorem chebArctanGenTerm_zero_left (x : ℝ) (k : ℕ) : chebArctanGenTerm 0 x 
 /-- The `n`-th truncated Chebyshev polynomial approximation to `Real.arctan x`:
 `2 * ∑ k ∈ Finset.range (n + 1), ((-1) ^ k / ((2 * k + 1) * (1 + √2) ^ (2 * k + 1))) *
 T_{2 * k + 1}(x)`. -/
-noncomputable def chebArctanSum (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def chebArctanSum (n : ℕ) (x : ℝ) : ℝ :=
   2 * ∑ k ∈ Finset.range (n + 1),
     ((-1 : ℝ) ^ k / (((2 * k + 1 : ℕ) : ℝ) * (1 + √2) ^ (2 * k + 1))) *
       (Polynomial.Chebyshev.T ℝ (2 * k + 1)).eval x
@@ -336,8 +336,8 @@ theorem tsum_arctan_mul_chebyshev {m x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) 
     (∑' k : ℕ, 2 * chebArctanGenTerm m x k) = Real.arctan (m * x) :=
   (hasSum_arctan_mul_chebyshev hx).tsum_eq
 
-/-- Chebyshev polynomial series expansion of `Real.arctan ((m : ℝ) * x)` for `m : ℕ` and
-`x ∈ (-1, 1)`. -/
+/-- **Lemma 3** (`main.tex:229-237`, Chebyshev series expansion): for `m : ℕ` and `x ∈ (-1, 1)`,
+`Real.arctan ((m : ℝ) * x) = ∑' k, 2 * chebArctanGenTerm (m : ℝ) x k`. -/
 theorem hasSum_arctan_natCast_mul_chebyshev (m : ℕ) {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
     HasSum (fun k : ℕ ↦ 2 * chebArctanGenTerm (m : ℝ) x k) (Real.arctan ((m : ℝ) * x)) :=
   hasSum_arctan_mul_chebyshev (Set.Ioo_subset_Icc_self hx)
@@ -442,14 +442,14 @@ theorem abs_arctan_sub_chebArctanSum_le_of_mem_Icc {n : ℕ} {x : ℝ}
     _ ≤ 1 * r ^ (2 * n + 3) := by gcongr
     _ = 1 / (1 + √2) ^ (2 * n + 3) := by simp [r, one_div, inv_pow]
 
-/-- Uniform Chebyshev polynomial approximation bound for `Real.arctan` on `[0, 1]`:
+/-- **Lemma 3** (`main.tex:229-237`, uniform Chebyshev polynomial approximation bound on `[0, 1]`):
 `|Real.arctan x - chebArctanSum n x| ≤ 1 / (1 + √2) ^ (2 * n + 3)`. -/
 theorem abs_arctan_sub_chebArctanSum_le {n : ℕ} {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     |Real.arctan x - chebArctanSum n x| ≤ 1 / (1 + √2) ^ (2 * n + 3) :=
   abs_arctan_sub_chebArctanSum_le_of_mem_Icc (Set.Icc_subset_Icc_left (by norm_num) hx)
 
-/-- Global uniform Chebyshev polynomial approximation bound for `Real.arctan` on `ℝ`:
-the absolute difference between `Real.arctan x` and
+/-- **Theorem 6** (`main.tex:239-242`, global uniform Chebyshev polynomial approximation bound on
+`ℝ`): the absolute difference between `Real.arctan x` and
 `4 * ∑ k ∈ Finset.range (n + 1), ((-1) ^ k / ((2 * k + 1) * (1 + √2) ^ (2 * k + 1))) *`
 `T_{2 * k + 1}(x / (1 + √(1 + x ^ 2)))` is at most `1 / (3 + 2 * √2) ^ n`. -/
 theorem abs_arctan_sub_chebArctanLift_le (n : ℕ) (x : ℝ) :

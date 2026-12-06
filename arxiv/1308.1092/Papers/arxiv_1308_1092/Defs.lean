@@ -34,21 +34,19 @@ canonical `TauCeti.finiteOrthonormalFrame`, `TauCeti.finiteGrassmannian`,
 
 - `lorentzSign`, `lorentzInner`, `kaluzaKleinMetric`, `kaluzaKleinDilatonMetric`,
   `kaluzaKleinMassSq`: Lorentzian spacetime signature, the 5D Kaluza–Klein line element
-  (`\label{Sec2.1}`), dilaton extension, and mass tower.
+  (Section 2.1), dilaton extension, and mass tower.
 - `partialDeriv`, `matPartialDeriv`, `frameVec`, `frameMatrix`, `frameProjectorMat`,
   `frameProjectorOp`, `matterField`, `realFrameConn`, `so2VectorPotential`, `grassmannianConn`,
   `complexifyFrame`, `ymFieldStrength`, `abelianFieldStrength`: Grassmannian representation
-  (`\label{Sec2.2}`, `\label{A}`) and gauge-curvature operators
-  (`\label{SecHiddenTimeDependence}`).
+  (Section 2.2, Eq. (4)) and gauge-curvature operators (Section 2.4).
 - `leviCivita3`, `leviCivita2`, `su2Gen`, `so2Gen`, `coordTangents`, `tangentMetric`,
   `tetradMetric`, `christoffelSymbol`, `haagensenJohnsonA`, `hsgConnSO2`, `pullbackPotential`,
   `pullbackFieldStrength`: Hidden-spatial-geometry tetrad, metric, Levi-Civita Christoffel
-  symbols (`\label{Sec2.3}`, `\label{sec4}`), and 2D slice pullback operators (`\label{pullback}`).
+  symbols (Section 2.3, Section 4), and 2D slice pullback operators (Eq. (24)).
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Sections 2–5 and
-  Appendix A (`\label{AppendixVariableDefs}`).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Sections 2–5 and Appendix A.
 
 ## Formalization notes
 

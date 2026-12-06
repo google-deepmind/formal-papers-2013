@@ -35,19 +35,22 @@ This module formalizes Example 2.5 of Rasoul Abazari, Assadollah Niknam, and Mah
 
 ## Main declarations
 
-* `Papers.«arxiv-1310.2668».expMode`, `Papers.«arxiv-1310.2668».expSpan`,
-  `Papers.«arxiv-1310.2668».expShift`, `Papers.«arxiv-1310.2668».expPartialX`,
-  `Papers.«arxiv-1310.2668».expPartialY`, and
-  `Papers.«arxiv-1310.2668».expPartialX_comp_expPartialY`: algebraic exponential span,
+* `Papers.arxiv_1310_2668.expMode`, `Papers.arxiv_1310_2668.expSpan`,
+  `Papers.arxiv_1310_2668.expShift`, `Papers.arxiv_1310_2668.expPartialX`,
+  `Papers.arxiv_1310_2668.expPartialY`, and
+  `Papers.arxiv_1310_2668.expPartialX_comp_expPartialY`: algebraic exponential span,
   two-parameter translation semigroup laws, and commuting partial derivatives (Example 2.5).
-* `Papers.«arxiv-1310.2668».RateSpace`, `Papers.«arxiv-1310.2668».rateOp₁`,
-  `Papers.«arxiv-1310.2668».rateOp₂`, and
-  `Papers.«arxiv-1310.2668».theorem2_4_joint_nonvacuity`: repaired Banach-space contraction
-  realization and joint non-vacuity witness for Theorem 2.4(a).
-* `Papers.«arxiv-1310.2668».trivialTwoParameterContraction`,
-  `Papers.«arxiv-1310.2668».zero_not_mem_resolventSet_zero`, and
-  `Papers.«arxiv-1310.2668».expMode_growth_counterexample`: counterexamples for the statement
-  discrepancies documented in `Papers/arxiv-1310.2668/README.md` (`## Formalization Notes`).
+* `Papers.arxiv_1310_2668.RateSpace`, `Papers.arxiv_1310_2668.rateOp₁`,
+  `Papers.arxiv_1310_2668.rateOp₂`, `Papers.arxiv_1310_2668.theorem2_4_joint_nonvacuity`,
+  `Papers.arxiv_1310_2668.RateSpaceComplex`, `Papers.arxiv_1310_2668.rateOpComplex₁`,
+  `Papers.arxiv_1310_2668.rateOpComplex₂`, and
+  `Papers.arxiv_1310_2668.theorem2_4_joint_nonvacuity_complex`: real and complex Banach-space
+  contraction realizations and joint non-vacuity witnesses for Theorem 2.4(a).
+* `Papers.arxiv_1310_2668.trivialTwoParameterContraction`,
+  `Papers.arxiv_1310_2668.zero_not_mem_resolventSet_zero`,
+  `Papers.arxiv_1310_2668.zero_not_mem_resolventSet_zero_complex`, and
+  `Papers.arxiv_1310_2668.expMode_growth_counterexample`: counterexamples for the statement
+  discrepancies documented in `README.md` (`## Formalization Notes`).
 
 ## Source correspondence
 
@@ -55,7 +58,8 @@ This module formalizes Example 2.5 of Rasoul Abazari, Assadollah Niknam, and Mah
   - Example 2.5 (lines 220–236) — `expMode`, `expSpan`, `expShift`, `expPartialX`,
     `expPartialY`, `expPartialX_comp_expPartialY`.
   - Discrepancy counterexamples for lines 145–151, 173, 200, and 221–227 —
-    `zero_not_mem_resolventSet_zero`, `expMode_growth_counterexample`.
+    `zero_not_mem_resolventSet_zero`, `zero_not_mem_resolventSet_zero_complex`,
+    `expMode_growth_counterexample`.
 
 ## Formalization notes
 
@@ -65,10 +69,10 @@ a complete Banach norm and claims $\{T(s, t)\}$ is a $C_0$-semigroup of contract
 $\alpha > 0$ or $\beta > 0$,
 $T(s, t)(e^{\alpha x + \beta y}) = e^{\alpha s + \beta t} e^{\alpha x + \beta y}$ grows with
 factor $e^{\alpha s + \beta t} > 1$ (`expMode_growth_counterexample`). Restricting to decaying
-modes $\alpha \ge 0$, $\beta \in [0, 1]$ in the $\ell^1$ Banach completion `RateSpace` yields a
-genuine two-parameter contraction $C_0$-semigroup satisfying all hypotheses of Theorem 2.4(a)
-(`theorem2_4_joint_nonvacuity`). See `Papers/arxiv-1310.2668/README.md`
-(`## Formalization Notes`).
+modes $\alpha \ge 0$, $\beta \in [0, 1]$ in the $\ell^1$ Banach completions `RateSpace` and
+`RateSpaceComplex` yields genuine real and complex two-parameter contraction $C_0$-semigroups
+satisfying all hypotheses of Theorem 2.4(a) (`theorem2_4_joint_nonvacuity`,
+`theorem2_4_joint_nonvacuity_complex`). See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -659,6 +663,332 @@ theorem theorem2_4_joint_nonvacuity :
       isDissipative_rateOp₂ ⟨1, one_pos, surjective_one_sub_rateOp₁⟩
       ⟨1, one_pos, surjective_one_sub_rateOp₂⟩ rateOp₁_intertwines_rateOp₂⟩
 
+/-- The complex Banach space `ℓ¹(ℝ≥0 × [0, 1]; ℂ)` completing the decaying exponential span over
+`ℂ`. -/
+abbrev RateSpaceComplex : Type :=
+  lp (fun _ : RateIndex => ℂ) 1
+
+private theorem norm_rateSpaceComplex_eq_tsum (f : RateSpaceComplex) :
+    ‖f‖ = ∑' i : RateIndex, ‖f i‖ := by
+  have h := lp.norm_rpow_eq_tsum (p := (1 : ℝ≥0∞)) (by norm_num) f
+  simpa using h
+
+private theorem summable_norm_rateSpaceComplex (f : RateSpaceComplex) :
+    Summable (fun i : RateIndex => ‖f i‖) := by
+  have h := f.property.summable (p := (1 : ℝ≥0∞)) (by norm_num)
+  simpa using h
+
+private theorem rateSpaceComplex_le_norm_of_pointwise {f g : RateSpaceComplex}
+    (hpt : ∀ i : RateIndex, ‖f i‖ ≤ ‖g i‖) : ‖f‖ ≤ ‖g‖ := by
+  rw [norm_rateSpaceComplex_eq_tsum f, norm_rateSpaceComplex_eq_tsum g]
+  exact (summable_norm_rateSpaceComplex f).tsum_le_tsum hpt (summable_norm_rateSpaceComplex g)
+
+/-- The bounded complex dissipative operator `(A₂ f) (α, β) = -β f (α, β)` on
+`RateSpaceComplex`. -/
+def rateOpComplex₂ : RateSpaceComplex →L[ℂ] RateSpaceComplex :=
+  LinearMap.mkContinuous
+    { toFun := fun f =>
+        ⟨fun i => ((-(i.2 : ℝ) : ℝ) : ℂ) * f i,
+          f.property.mono' fun i => by
+            rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg i.2.2.1]
+            exact mul_le_of_le_one_left (norm_nonneg _) i.2.2.2⟩
+      map_add' := fun f g => by
+        ext i
+        change ((-(i.2 : ℝ) : ℝ) : ℂ) * (f i + g i) =
+          ((-(i.2 : ℝ) : ℝ) : ℂ) * f i + ((-(i.2 : ℝ) : ℝ) : ℂ) * g i
+        ring
+      map_smul' := fun c f => by
+        ext i
+        simp [mul_left_comm] }
+    1
+    (fun f => by
+      rw [one_mul]
+      refine rateSpaceComplex_le_norm_of_pointwise fun i => ?_
+      change ‖((-(i.2 : ℝ) : ℝ) : ℂ) * f i‖ ≤ ‖f i‖
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg i.2.2.1]
+      exact mul_le_of_le_one_left (norm_nonneg _) i.2.2.2)
+
+/-- Pointwise evaluation of `rateOpComplex₂ f`. -/
+@[simp]
+theorem rateOpComplex₂_apply (f : RateSpaceComplex) (i : RateIndex) :
+    rateOpComplex₂ f i = ((-(i.2 : ℝ) : ℝ) : ℂ) * f i := by
+  rw [rateOpComplex₂]
+  rfl
+
+/-- `rateOpComplex₂` is complex dissipative on `RateSpaceComplex`. -/
+theorem isComplexDissipative_rateOpComplex₂ :
+    IsComplexDissipative ((rateOpComplex₂ : RateSpaceComplex →ₗ[ℂ] RateSpaceComplex).toPMap ⊤) := by
+  rw [isDissipative_toPMap_top_complex_iff]
+  intro lambda f hlam
+  have h1 : ‖(lambda : ℂ) • f‖ ≤ ‖(lambda : ℂ) • f - rateOpComplex₂ f‖ := by
+    refine rateSpaceComplex_le_norm_of_pointwise fun i => ?_
+    simp only [lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+      rateOpComplex₂_apply]
+    have hcoeff : lambda ≤ lambda + (i.2 : ℝ) := by linarith [i.2.2.1]
+    have hnonneg : 0 ≤ lambda + (i.2 : ℝ) := by linarith [i.2.2.1]
+    calc
+      ‖(lambda : ℂ) * f i‖ = lambda * ‖f i‖ := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hlam.le]
+      _ ≤ (lambda + (i.2 : ℝ)) * ‖f i‖ := mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)
+      _ = ‖(((lambda + (i.2 : ℝ) : ℝ) : ℂ) * f i)‖ := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hnonneg]
+      _ = ‖(lambda : ℂ) * f i - ((-(i.2 : ℝ) : ℝ) : ℂ) * f i‖ := by
+        push_cast
+        ring_nf
+  rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg hlam.le] at h1
+
+/-- `I - rateOpComplex₂` is surjective onto `RateSpaceComplex`. -/
+theorem surjective_one_sub_rateOpComplex₂ :
+    Function.Surjective fun f : RateSpaceComplex => (1 : ℂ) • f - rateOpComplex₂ f := by
+  intro g
+  refine ⟨⟨fun i => (((1 + (i.2 : ℝ))⁻¹ : ℝ) : ℂ) * g i,
+    g.property.mono' fun i => by
+      have hpos : 0 < 1 + (i.2 : ℝ) := by linarith [i.2.2.1]
+      have hle : (1 + (i.2 : ℝ))⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [i.2.2.1])
+      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le)]
+      exact mul_le_of_le_one_left (norm_nonneg _) hle⟩, ?_⟩
+  ext i
+  have hne : (1 + (i.2 : ℂ)) ≠ 0 := by
+    intro h
+    have hre := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.zero_re] at hre
+    linarith [i.2.2.1]
+  simp only [one_smul, lp.coeFn_sub, Pi.sub_apply, rateOpComplex₂_apply]
+  change (((1 + (i.2 : ℝ))⁻¹ : ℝ) : ℂ) * g i -
+      ((-(i.2 : ℝ) : ℝ) : ℂ) * ((((1 + (i.2 : ℝ))⁻¹ : ℝ) : ℂ) * g i) = g i
+  push_cast
+  field_simp [hne]
+  ring
+
+/-- The domain of the unbounded complex partial differentiation operator
+`(A₁ f) (α, β) = -α f (α, β)` on `RateSpaceComplex`. -/
+@[expose] def rateOpComplex₁Domain : Submodule ℂ RateSpaceComplex where
+  carrier := {f : RateSpaceComplex | Memℓp (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * f i) 1}
+  zero_mem' := by
+    have hz : (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * (0 : RateSpaceComplex) i) = 0 := by
+      funext i
+      simp
+    rw [Set.mem_ofPred_eq, hz]
+    exact zero_memℓp
+  add_mem' {f g} hf hg := by
+    have hfun : (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * (f + g) i) =
+        (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * f i) +
+          (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * g i) := by
+      funext i
+      simp [mul_add]
+    rw [Set.mem_ofPred_eq, hfun]
+    exact hf.add hg
+  smul_mem' c {f} hf := by
+    have hfun : (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * (c • f) i) =
+        c • (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * f i) := by
+      funext i
+      simp [mul_left_comm]
+    rw [Set.mem_ofPred_eq, hfun]
+    exact hf.const_smul c
+
+/-- The unbounded complex dissipative operator `(A₁ f) (α, β) = -α f (α, β)` on
+`RateSpaceComplex`. -/
+@[expose] def rateOpComplex₁ : RateSpaceComplex →ₗ.[ℂ] RateSpaceComplex where
+  domain := rateOpComplex₁Domain
+  toFun :=
+    { toFun := fun f => ⟨fun i => ((-(i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i, f.2⟩
+      map_add' := fun f g => by
+        ext i
+        change ((-(i.1 : ℝ) : ℝ) : ℂ) * ((f : RateSpaceComplex) i + (g : RateSpaceComplex) i) =
+          ((-(i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i +
+            ((-(i.1 : ℝ) : ℝ) : ℂ) * (g : RateSpaceComplex) i
+        ring
+      map_smul' := fun c f => by
+        ext i
+        simp [mul_left_comm] }
+
+/-- Pointwise evaluation of `rateOpComplex₁ f`. -/
+@[simp]
+theorem rateOpComplex₁_apply (f : rateOpComplex₁.domain) (i : RateIndex) :
+    rateOpComplex₁ f i = ((-(i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i :=
+  rfl
+
+/-- `rateOpComplex₁` is densely defined in `RateSpaceComplex`. -/
+theorem dense_domain_rateOpComplex₁ : Dense (rateOpComplex₁.domain : Set RateSpaceComplex) := by
+  rw [Metric.dense_iff]
+  intro f ε hε
+  have hsum := summable_norm_rateSpaceComplex f
+  have hhas : Tendsto (fun s : Finset RateIndex => ∑ i ∈ s, ‖f i‖) atTop
+      (𝓝 (∑' i : RateIndex, ‖f i‖)) := by
+    simpa [HasSum, SummationFilter.unconditional_filter] using hsum.hasSum
+  have htend := Metric.tendsto_nhds.mp hhas ε hε
+  rw [Filter.eventually_atTop] at htend
+  obtain ⟨s, hs⟩ := htend
+  have hs_le : ∑ i ∈ s, ‖f i‖ ≤ ∑' i : RateIndex, ‖f i‖ :=
+    hsum.sum_le_tsum s (fun _ _ => norm_nonneg _)
+  have hdiff : ∑' i : RateIndex, ‖f i‖ - ∑ i ∈ s, ‖f i‖ < ε := by
+    have hdist := hs s le_rfl
+    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hs_le), neg_sub] at hdist
+    exact hdist
+  let g : RateSpaceComplex :=
+    ⟨fun i => if i ∈ s then f i else 0,
+      f.property.mono' fun i => by
+        by_cases hi : i ∈ s <;> simp [hi]⟩
+  have hg_dom : g ∈ rateOpComplex₁.domain := by
+    change Memℓp (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * g i) 1
+    refine memℓp_gen ?_
+    simp only [ENNReal.toReal_one, Real.rpow_one]
+    refine summable_of_ne_finset_zero (s := s) fun i hi => ?_
+    simp [g, hi]
+  refine ⟨g, ?_, hg_dom⟩
+  rw [Metric.mem_ball, dist_comm, dist_eq_norm, norm_rateSpaceComplex_eq_tsum (f - g)]
+  have hcompl := (summable_norm_rateSpaceComplex (f - g)).sum_add_tsum_compl (s := s)
+  have hsum_s : ∑ i ∈ s, ‖(f - g) i‖ = 0 := by
+    refine Finset.sum_eq_zero fun i hi => ?_
+    change ‖f i - (if i ∈ s then f i else 0)‖ = 0
+    simp [hi]
+  have hcompl_f := hsum.sum_add_tsum_compl (s := s)
+  have htsum_eq : (∑' x : ((s : Set RateIndex)ᶜ : Set RateIndex), ‖(f - g) x‖) =
+      ∑' x : ((s : Set RateIndex)ᶜ : Set RateIndex), ‖f x‖ := by
+    congr 1
+    funext x
+    have hx : x.1 ∉ s := x.2
+    change ‖f x.1 - (if x.1 ∈ s then f x.1 else 0)‖ = ‖f x.1‖
+    simp [hx]
+  rw [← hcompl, hsum_s, zero_add, htsum_eq]
+  linarith
+
+/-- `rateOpComplex₁` is complex dissipative on `RateSpaceComplex`. -/
+theorem isComplexDissipative_rateOpComplex₁ : IsComplexDissipative rateOpComplex₁ := by
+  rw [isComplexDissipative_iff, dissipative_iff_norm_le_complex]
+  intro f lambda hlam
+  have h1 : ‖(lambda : ℂ) • (f : RateSpaceComplex)‖ ≤
+      ‖(lambda : ℂ) • (f : RateSpaceComplex) - rateOpComplex₁ f‖ := by
+    refine rateSpaceComplex_le_norm_of_pointwise fun i => ?_
+    simp only [lp.coeFn_smul, lp.coeFn_sub, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+      rateOpComplex₁_apply]
+    have hcoeff : lambda ≤ lambda + (i.1 : ℝ) := by linarith [i.1.coe_nonneg]
+    have hnonneg : 0 ≤ lambda + (i.1 : ℝ) := by linarith [i.1.coe_nonneg]
+    calc
+      ‖(lambda : ℂ) * (f : RateSpaceComplex) i‖ = lambda * ‖(f : RateSpaceComplex) i‖ := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hlam.le]
+      _ ≤ (lambda + (i.1 : ℝ)) * ‖(f : RateSpaceComplex) i‖ :=
+        mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)
+      _ = ‖(((lambda + (i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i)‖ := by
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hnonneg]
+      _ = ‖(lambda : ℂ) * (f : RateSpaceComplex) i -
+          ((-(i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i‖ := by
+        push_cast
+        ring_nf
+  rwa [norm_smul, Complex.norm_real, Real.norm_of_nonneg hlam.le] at h1
+
+/-- `I - rateOpComplex₁` maps `D(rateOpComplex₁)` onto `RateSpaceComplex`. -/
+theorem surjective_one_sub_rateOpComplex₁ :
+    Function.Surjective fun f : rateOpComplex₁.domain =>
+      (1 : ℂ) • (f : RateSpaceComplex) - rateOpComplex₁ f := by
+  intro g
+  let f : RateSpaceComplex :=
+    ⟨fun i => (((1 + (i.1 : ℝ))⁻¹ : ℝ) : ℂ) * g i,
+      g.property.mono' fun i => by
+        have hpos : 0 < 1 + (i.1 : ℝ) := by linarith [i.1.coe_nonneg]
+        have hle : (1 + (i.1 : ℝ))⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [i.1.coe_nonneg])
+        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hpos.le)]
+        exact mul_le_of_le_one_left (norm_nonneg _) hle⟩
+  have hf_dom : f ∈ rateOpComplex₁.domain := by
+    change Memℓp (fun i : RateIndex => ((-(i.1 : ℝ) : ℝ) : ℂ) * f i) 1
+    refine g.property.mono' fun i => ?_
+    have hpos : 0 < 1 + (i.1 : ℝ) := by linarith [i.1.coe_nonneg]
+    have hratio : (i.1 : ℝ) * (1 + (i.1 : ℝ))⁻¹ ≤ 1 := by
+      rw [← div_eq_mul_inv, div_le_one hpos]
+      linarith
+    have hfi : f i = (((1 + (i.1 : ℝ))⁻¹ : ℝ) : ℂ) * g i := rfl
+    rw [hfi, ← mul_assoc]
+    have hreal : ((-(i.1 : ℝ) : ℝ) : ℂ) * (((1 + (i.1 : ℝ))⁻¹ : ℝ) : ℂ) =
+        (((-(i.1 : ℝ) * (1 + (i.1 : ℝ))⁻¹ : ℝ) : ℝ) : ℂ) := by
+      push_cast
+      ring
+    rw [hreal, norm_mul, Complex.norm_real, Real.norm_eq_abs, neg_mul, abs_neg,
+      abs_of_nonneg (mul_nonneg i.1.coe_nonneg (inv_nonneg.mpr hpos.le))]
+    exact mul_le_of_le_one_left (norm_nonneg _) hratio
+  refine ⟨⟨f, hf_dom⟩, ?_⟩
+  ext i
+  have hne : (1 + (i.1 : ℂ)) ≠ 0 := by
+    intro h
+    have hre := congrArg Complex.re h
+    simp only [Complex.add_re, Complex.one_re, Complex.ofReal_re, Complex.zero_re] at hre
+    linarith [i.1.coe_nonneg]
+  simp only [one_smul, lp.coeFn_sub, Pi.sub_apply, rateOpComplex₁_apply]
+  have hfi : f i = (((1 + (i.1 : ℝ))⁻¹ : ℝ) : ℂ) * g i := rfl
+  rw [hfi]
+  push_cast
+  field_simp [hne]
+  ring
+
+/-- `rateOpComplex₂` commutes with `rateOpComplex₁` on `D(rateOpComplex₁)`. -/
+theorem rateOpComplex₁_intertwines_rateOpComplex₂ :
+    rateOpComplex₁.Intertwines rateOpComplex₁ rateOpComplex₂ := by
+  refine ⟨fun f => ?_, fun f => ?_⟩
+  · change Memℓp (fun i : RateIndex =>
+      ((-(i.1 : ℝ) : ℝ) : ℂ) * rateOpComplex₂ (f : RateSpaceComplex) i) 1
+    refine f.2.mono' fun i => ?_
+    rw [rateOpComplex₂_apply]
+    have heq : ((-(i.1 : ℝ) : ℝ) : ℂ) * (((-(i.2 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i) =
+        ((-(i.2 : ℝ) : ℝ) : ℂ) * (((-(i.1 : ℝ) : ℝ) : ℂ) * (f : RateSpaceComplex) i) := by
+      ring
+    rw [heq, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg i.2.2.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) i.2.2.2
+  · ext i
+    simp only [rateOpComplex₂_apply, rateOpComplex₁_apply]
+    ring
+
+/-- The standard basis vectors at decay rates `(n, 0)` in `RateSpaceComplex` are `ℂ`-linearly
+independent for all `n : ℕ`, witnessing that `RateSpaceComplex` is infinite-dimensional. -/
+theorem rateSpaceComplex_linearIndependent_nat :
+    LinearIndependent ℂ (fun n : ℕ =>
+      lp.single (E := fun _ : RateIndex => ℂ) 1
+        ((n : ℝ≥0), ⟨0, le_rfl, zero_le_one⟩) (1 : ℂ)) := by
+  rw [linearIndependent_iff']
+  intro s c hc n hn
+  have heval := congrArg
+    (fun f : RateSpaceComplex => f ((n : ℝ≥0), ⟨0, le_rfl, zero_le_one⟩)) hc
+  simp only [lp.coeFn_sum, lp.coeFn_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+    lp.coeFn_zero, Pi.zero_apply] at heval
+  have hsum :
+      ∑ k ∈ s, c k * lp.single (E := fun _ : RateIndex => ℂ) 1
+        ((k : ℝ≥0), ⟨0, le_rfl, zero_le_one⟩) (1 : ℂ) ((n : ℝ≥0), ⟨0, le_rfl, zero_le_one⟩) =
+      c n := by
+    rw [Finset.sum_eq_single n]
+    · simp [lp.single_apply]
+    · intro k _ hkn
+      simp [lp.single_apply, hkn.symm]
+    · intro hnot
+      exact False.elim (hnot hn)
+  rw [hsum] at heval
+  exact heval
+
+/-- **Joint non-vacuity witness for complex Theorem 2.4(a)**: On the infinite-dimensional complex
+Banach space `RateSpaceComplex = ℓ¹(ℝ≥0 × [0, 1]; ℂ)`, the operators `rateOpComplex₁` and
+`rateOpComplex₂` jointly satisfy every hypothesis of
+`twoParameterLumerPhillips_of_dissipative_complex` and generate a genuine complex-linear
+two-parameter $C_0$-semigroup of contractions. -/
+theorem theorem2_4_joint_nonvacuity_complex :
+    Dense (rateOpComplex₁.domain : Set RateSpaceComplex) ∧
+      IsComplexDissipative rateOpComplex₁ ∧
+      IsComplexDissipative
+        ((rateOpComplex₂ : RateSpaceComplex →ₗ[ℂ] RateSpaceComplex).toPMap ⊤) ∧
+      (∃ lambda₁ : ℝ, 0 < lambda₁ ∧
+        Function.Surjective fun x : rateOpComplex₁.domain =>
+          (lambda₁ : ℂ) • (x : RateSpaceComplex) - rateOpComplex₁ x) ∧
+      (∃ lambda₂ : ℝ, 0 < lambda₂ ∧
+        Function.Surjective fun x : RateSpaceComplex =>
+          (lambda₂ : ℂ) • x - rateOpComplex₂ x) ∧
+      rateOpComplex₁.Intertwines rateOpComplex₁ rateOpComplex₂ ∧
+      ∃ W : TwoParameterContractionSemigroup RateSpaceComplex,
+        W.toTwoParameterC0Semigroup.IsComplexGeneratorOf
+          rateOpComplex₁ ((rateOpComplex₂ : RateSpaceComplex →ₗ[ℂ] RateSpaceComplex).toPMap ⊤) :=
+  ⟨dense_domain_rateOpComplex₁, isComplexDissipative_rateOpComplex₁,
+    isComplexDissipative_rateOpComplex₂, ⟨1, one_pos, surjective_one_sub_rateOpComplex₁⟩,
+    ⟨1, one_pos, surjective_one_sub_rateOpComplex₂⟩, rateOpComplex₁_intertwines_rateOpComplex₂,
+    twoParameterLumerPhillips_of_dissipative_complex dense_domain_rateOpComplex₁
+      isComplexDissipative_rateOpComplex₁ isComplexDissipative_rateOpComplex₂
+      ⟨1, one_pos, surjective_one_sub_rateOpComplex₁⟩
+      ⟨1, one_pos, surjective_one_sub_rateOpComplex₂⟩ rateOpComplex₁_intertwines_rateOpComplex₂⟩
+
 /-! ### Part 3: Counterexamples for source statement discrepancies -/
 
 /-- The trivial identity two-parameter contraction $C_0$-semigroup `T(s, t) = id` on any real
@@ -717,6 +1047,29 @@ theorem zero_not_mem_resolventSet_zero :
   rw [LinearPMap.mem_resolventSet_iff]
   rintro ⟨R, hR⟩
   have h1 := hR.smul_sub_apply (1 : ℝ)
+  simp at h1
+
+/-- On any complex Banach space `X`, `trivialTwoParameterContraction X` has complex infinitesimal
+generator `(0, 0)`. -/
+theorem trivialTwoParameterContraction_complex_isGeneratorOf
+    (X : Type*) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] :
+    (trivialTwoParameterContraction X).toTwoParameterC0Semigroup.IsComplexGeneratorOf
+      ((0 : X →ₗ[ℂ] X).toPMap ⊤) ((0 : X →ₗ[ℂ] X).toPMap ⊤) := by
+  rw [(trivialTwoParameterContraction X).toTwoParameterC0Semigroup.isComplexGeneratorOf_iff]
+  have h0 : ((0 : X →ₗ[ℂ] X).toPMap ⊤).restrictScalars ℝ = ((0 : X →ₗ[ℝ] X).toPMap ⊤) := by
+    refine LinearPMap.ext (by ext x; simp [LinearPMap.restrictScalars_domain]) fun x _ _ => ?_
+    simp [LinearPMap.restrictScalars_apply]
+  rw [h0]
+  exact trivialTwoParameterContraction_isGeneratorOf X
+
+/-- **Discrepancy 1 counterexample (complex closed-ray endpoint `λ = ω = 0`)**: On `X = ℂ`,
+the zero operator `A = 0` generates the trivial complex-linear contraction semigroup
+`trivialTwoParameterContraction ℂ`, yet `(0 : ℂ) ∉ ρ(0)`. -/
+theorem zero_not_mem_resolventSet_zero_complex :
+    (0 : ℂ) ∉ LinearPMap.resolventSet ((0 : ℂ →ₗ[ℂ] ℂ).toPMap ⊤) := by
+  rw [LinearPMap.mem_resolventSet_iff]
+  rintro ⟨R, hR⟩
+  have h1 := hR.smul_sub_apply (1 : ℂ)
   simp at h1
 
 /-- **Discrepancy 2 counterexample (exponential growth for `α > 0` in Example 2.5)**: For `α = 1`

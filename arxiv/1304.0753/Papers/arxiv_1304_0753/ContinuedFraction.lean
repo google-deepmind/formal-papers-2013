@@ -49,7 +49,7 @@ error bounds from `main.tex` (lines 244–255, `arXiv:1304.0753`).
   counterexample `exists_not_abs_arctan_sub_arctanCf_halfAngle_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0753
 
@@ -60,7 +60,7 @@ open scoped BigOperators
 
 /-- Tail denominator of the continued fraction for `Real.arctan`, starting from partial
 denominator `2 * k + 1` with `r` remaining continued fraction steps. -/
-noncomputable def arctanCfTail (k : ℕ) : ℕ → ℝ → ℝ
+@[expose] noncomputable def arctanCfTail (k : ℕ) : ℕ → ℝ → ℝ
   | 0, _ => 2 * (k : ℝ) + 1
   | r + 1, x =>
       2 * (k : ℝ) + 1 + ((k : ℝ) + 1) ^ 2 * x ^ 2 / arctanCfTail (k + 1) r x
@@ -97,7 +97,7 @@ theorem arctanCfTail_pos (k r : ℕ) (x : ℝ) : 0 < arctanCfTail k r x := by
   linarith [le_arctanCfTail k r x, Nat.cast_nonneg (α := ℝ) k]
 
 /-- The `n`-th continued fraction approximant `K_n(x)` to `Real.arctan x`. -/
-noncomputable def arctanCf (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def arctanCf (n : ℕ) (x : ℝ) : ℝ :=
   x / arctanCfTail 0 n x
 
 /-- Definitional unfolding of `arctanCf`. -/
@@ -123,7 +123,7 @@ theorem arctanCf_three_cf (x : ℝ) :
 
 /-- Continuant numerators `A_m(x)` satisfying `A_0 = 0`, `A_1 = x`, and
 `A_{m+2} = (2m + 3) A_{m+1} + (m + 1)^2 x^2 A_m`. -/
-noncomputable def arctanCfNum : ℕ → ℝ → ℝ
+@[expose] noncomputable def arctanCfNum : ℕ → ℝ → ℝ
   | 0, _ => 0
   | 1, x => x
   | m + 2, x =>
@@ -158,7 +158,7 @@ theorem arctanCfNum_succ_succ (m : ℕ) (x : ℝ) :
 
 /-- Continuant denominators `B_m(x)` satisfying `B_0 = 1`, `B_1 = 1`, and
 `B_{m+2} = (2m + 3) B_{m+1} + (m + 1)^2 x^2 B_m`. -/
-noncomputable def arctanCfDen : ℕ → ℝ → ℝ
+@[expose] noncomputable def arctanCfDen : ℕ → ℝ → ℝ
   | 0, _ => 1
   | 1, _ => 1
   | m + 2, x =>
@@ -314,7 +314,7 @@ theorem arctanCf_three (x : ℝ) :
 /-! ### Integral remainder and recurrence via integration by parts -/
 
 /-- Auxiliary complex integral `J_m(x) = ∫ t in (-1)..1, (1 - t^2)^m / (1 - i x t)^{m+1}`. -/
-noncomputable def arctanRemInt (m : ℕ) (x : ℝ) : ℂ :=
+@[expose] noncomputable def arctanRemInt (m : ℕ) (x : ℝ) : ℂ :=
   ∫ t in (-1 : ℝ)..1,
     (((1 - t ^ 2 : ℝ) : ℂ) ^ m) / (1 - Complex.I * (x : ℂ) * (t : ℂ)) ^ (m + 1)
 
@@ -325,7 +325,7 @@ theorem arctanRemInt_def (m : ℕ) (x : ℝ) :
         (((1 - t ^ 2 : ℝ) : ℂ) ^ m) / (1 - Complex.I * (x : ℂ) * (t : ℂ)) ^ (m + 1) := rfl
 
 /-- Complex remainder `R_m(x) = (m! * (-x^2)^m / 2^{m+1}) * J_m(x)`. -/
-noncomputable def arctanRem (m : ℕ) (x : ℝ) : ℂ :=
+@[expose] noncomputable def arctanRem (m : ℕ) (x : ℝ) : ℂ :=
   ((Nat.factorial m : ℂ) * (-(x : ℂ) ^ 2) ^ m / (2 : ℂ) ^ (m + 1)) * arctanRemInt m x
 
 /-- Definitional unfolding of `arctanRem`. -/

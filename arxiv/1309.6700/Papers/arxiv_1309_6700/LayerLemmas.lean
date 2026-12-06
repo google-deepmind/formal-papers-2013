@@ -14,27 +14,27 @@ public import Papers.arxiv_1309_6700.BipartiteLemmas
 /-!
 # Neighborhood-Layer Edge Bound (Lemma 1.2) for `arXiv:1309.6700`
 
-This module formalizes Lemma 1.2 (`\label{le2}`) of Zhai--Lin--Gong (`arXiv:1309.6700v1`),
+This module formalizes Lemma 1.2 (`main.tex:181-189`) of Zhai--Lin--Gong (`arXiv:1309.6700v1`),
 together with the near-complete bipartite extremal graph `almostCompleteBipartiteGraph` and its
-bipartiteness and edge-count API (all under `namespace Papers.«arxiv-1309.6700»`):
+bipartiteness and edge-count API (all under `namespace Papers.arxiv_1309_6700`):
 
 1. **Extremal near-complete bipartite graph**:
    `almostCompleteBipartiteGraph`, `almostCompleteBipartiteGraph_def`,
    `almostCompleteBipartiteGraph_adj_inl_inr`, `almostCompleteBipartiteGraph_adj_inr_inl`,
    `almostCompleteBipartiteGraph_adj_inl_inl`, `almostCompleteBipartiteGraph_adj_inr_inr`,
    `isBipartite_almostCompleteBipartiteGraph`, `card_edgeFinset_almostCompleteBipartiteGraph`.
-2. **Lemma 1.2 (`\label{le2}`)**:
+2. **Lemma 1.2 (`main.tex:181-189`)**:
    `IsBipartite.crossEdgeCount_neighbor_sphere_two_le` and
    `IsBipartite.crossEdgeCount_neighbor_sphere_two_eq_iff`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1309.6700v1`), Section 1 and
-Section 2 (`\label{le2}`, lines 181--189 and 275--307).
+Corresponds to `main.tex` (`arXiv:1309.6700v1`), Section 1 and Section 2 (Lemma 1.2, lines
+181--189 and 275--307).
 
 ## Formalization Notes
 
-In Lemma 1.2 (`\label{le2}`, lines 181--189 of `main.tex`), the bound
+In Lemma 1.2 (`main.tex:181-189`), the bound
 `e(N(u), N^2(u)) ≤ (k - 1)|N(u)| + k|N^2(u)| - k(k - 1)` requires `k ≤ |N(u)|` and
 `k - 1 ≤ |N^2(u)|` (for example, `P_3` at `k = 3` has `|N(u)| = 1, |N^2(u)| = 1` and
 `e(N(u), N^2(u)) = 1 > 0`), and the equality characterization additionally requires `2 ≤ k` (at
@@ -43,7 +43,7 @@ In Lemma 1.2 (`\label{le2}`, lines 181--189 of `main.tex`), the bound
 either `(i)` or `(ii)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6700
 
@@ -56,6 +56,7 @@ section AlmostCompleteBipartite
 /-- The bipartite graph on `Fin (k + 1) ⊕ Fin m` obtained from `K_{k, m}` (`{i : i < k}` on the
 left, `Fin m` on the right) and one additional left vertex `⟨k, _⟩` adjacent to the first `k - 1`
 right vertices `{j : j < k - 1}`. -/
+@[expose, nolint defsWithUnderscore]
 def almostCompleteBipartiteGraph (k m : ℕ) : SimpleGraph (Fin (k + 1) ⊕ Fin m) where
   Adj x y := match x, y with
     | .inl a, .inr b => a.val < k ∨ b.val < k - 1
@@ -149,7 +150,7 @@ theorem card_edgeFinset_almostCompleteBipartiteGraph (k m : ℕ)
 
 end AlmostCompleteBipartite
 
-/-! ### 2. Structural Characterization & Proof of Lemma 1.2 (`\label{le2}`) -/
+/-! ### 2. Structural Characterization & Proof of Lemma 1.2 (`main.tex:181-189`) -/
 
 section LemmaOneTwo
 
@@ -765,8 +766,9 @@ private lemma lemma_one_two_hasPath_case {V : Type*} [Fintype V] [DecidableEq V]
       simp [r, Walk.length_cons, Walk.length_concat, hq_len]; omega
     exact free_pathGraph_of_isPath_length_add_one hfree r hr_path hr_len
 
-/-- If `G` is a finite `P_{2k+3}`-free (`1 ≤ k`) bipartite graph with no connected component
-isomorphic to `K_{k+1,k+1}`, and `u` is a vertex with `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`, then
+/-- **Lemma 1.2** (`main.tex:181-189`, source label `le2`, inequality): if `G` is a finite
+`P_{2k+3}`-free (`1 ≤ k`) bipartite graph with no connected component isomorphic to `K_{k+1,k+1}`,
+and `u` is a vertex with `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`, then
 `e(N(u), N^2(u)) ≤ (k - 1)|N(u)| + k|N^2(u)| - k(k - 1)`. -/
 theorem IsBipartite.crossEdgeCount_neighbor_sphere_two_le {V : Type*} [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hbip : G.IsBipartite) {k : ℕ} (hk : 1 ≤ k)
@@ -795,9 +797,10 @@ theorem IsBipartite.crossEdgeCount_neighbor_sphere_two_le {V : Type*} [Fintype V
       hY_ge (by simpa [X] using hpath)
     rwa [hE, hXcard, hYcard] at hle
 
-/-- If `G` is a finite `P_{2k+3}`-free (`2 ≤ k`) bipartite graph with no connected component
-isomorphic to `K_{k+1,k+1}`, and `u` is a vertex with `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`, then
-equality `e(N(u), N^2(u)) = (k - 1)|N(u)| + k|N^2(u)| - k(k - 1)` holds if and only if
+/-- **Lemma 1.2** (`main.tex:181-189`, source label `le2`, equality for `2 ≤ k`): if `G` is a finite
+`P_{2k+3}`-free (`2 ≤ k`) bipartite graph with no connected component isomorphic to `K_{k+1,k+1}`,
+and `u` is a vertex with `|N(u)| ≥ k` and `|N^2(u)| ≥ k - 1`, then equality
+`e(N(u), N^2(u)) = (k - 1)|N(u)| + k|N^2(u)| - k(k - 1)` holds if and only if
 `G[N(u) ∪ N^2(u)]` is isomorphic to either `K_{|N(u)|, |N^2(u)|}` (with `|N(u)| = k` or
 `|N^2(u)| = k - 1`) or `almostCompleteBipartiteGraph k |N^2(u)|`. -/
 theorem IsBipartite.crossEdgeCount_neighbor_sphere_two_eq_iff {V : Type*} [Fintype V]

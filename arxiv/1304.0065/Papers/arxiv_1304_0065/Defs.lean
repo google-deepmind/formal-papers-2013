@@ -92,7 +92,7 @@ Corresponds to `{newSec1.tex,newSec2.tex,newSec3.tex}`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -105,8 +105,10 @@ section POP
 
 variable {σ ι : Type*}
 
-/-- The feasible region `{x : σ → ℝ | ∀ j, 0 ≤ eval x (fConstr j)}` of a polynomial optimization
-problem with inequality constraints `fConstr : ι → MvPolynomial σ ℝ`. -/
+/-- The feasible region `{x : σ → ℝ | ∀ j, 0 ≤ eval x (fConstr j)}` of the polynomial
+optimization problem Eq. (1) (`newSec1.tex:4-14`) with inequality constraints
+`fConstr : ι → MvPolynomial σ ℝ`. -/
+@[expose]
 def feasibleSet (fConstr : ι → MvPolynomial σ ℝ) : Set (σ → ℝ) :=
   {x | ∀ j, 0 ≤ eval x (fConstr j)}
 
@@ -128,6 +130,7 @@ theorem isClosed_feasibleSet (fConstr : ι → MvPolynomial σ ℝ) :
 
 /-- The set `{ρ : ℝ | ∀ x ∈ feasibleSet fConstr, 0 ≤ eval x f - ρ}` of real lower bounds of `f` on
 `feasibleSet fConstr`. -/
+@[expose]
 def popLowerBoundSet (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) : Set ℝ :=
   {ρ | ∀ x ∈ feasibleSet fConstr, 0 ≤ eval x f - ρ}
 
@@ -150,7 +153,8 @@ theorem bddAbove_popLowerBoundSet_of_nonempty (f : MvPolynomial σ ℝ)
   let ⟨x₀, hx₀⟩ := hne; ⟨eval x₀ f, fun _ hρ ↦ le_eval_of_mem_popLowerBoundSet hρ hx₀⟩
 
 /-- The optimal value `sSup (popLowerBoundSet f fConstr)` of the polynomial optimization problem
-minimizing `f` subject to `fConstr`. -/
+Eq. (1) (`newSec1.tex:4-14`) minimizing `f` subject to `fConstr`. -/
+@[expose]
 noncomputable def popOptVal (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) : ℝ :=
   sSup (popLowerBoundSet f fConstr)
 
@@ -166,6 +170,7 @@ theorem le_popOptVal_of_mem_popLowerBoundSet {f : MvPolynomial σ ℝ}
 
 /-- `xStar : σ → ℝ` is a global minimizer of `f` on `feasibleSet fConstr` if `xStar` is feasible
 and `eval xStar f ≤ eval x f` for all `x ∈ feasibleSet fConstr`. -/
+@[expose]
 def IsPOPMinimizer (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (xStar : σ → ℝ) :
     Prop :=
   xStar ∈ feasibleSet fConstr ∧ ∀ x ∈ feasibleSet fConstr, eval xStar f ≤ eval x f
@@ -258,6 +263,7 @@ end RealBernoulliBounds
 section BoxAndPenalty
 
 /-- Coordinate box radius `b = max(1, max_i |xStar i|)` enclosing a point `xStar : σ → ℝ`. -/
+@[expose]
 noncomputable def boxBound {σ : Type*} [Fintype σ] (xStar : σ → ℝ) : ℝ :=
   Finset.univ.fold max 1 (fun i ↦ |xStar i|)
 
@@ -278,6 +284,7 @@ theorem abs_le_boxBound {σ : Type*} [Fintype σ] (xStar : σ → ℝ) (i : σ) 
   rw [boxBound_def, Finset.le_fold_max]; exact Or.inr ⟨i, Finset.mem_univ i, le_rfl⟩
 
 /-- The coordinate hypercube `[-b, b]^σ = Set.pi Set.univ (fun _ ↦ Set.Icc (-b) b)`. -/
+@[expose]
 def boxSet (σ : Type*) (b : ℝ) : Set (σ → ℝ) := Set.pi Set.univ (fun _ ↦ Set.Icc (-b) b)
 
 theorem boxSet_def (σ : Type*) (b : ℝ) :
@@ -308,6 +315,7 @@ theorem mem_boxSet_boxBound {σ : Type*} [Fintype σ] (xStar : σ → ℝ) :
     xStar ∈ boxSet σ (boxBound xStar) := mem_boxSet_iff_abs_le.mpr (abs_le_boxBound xStar)
 
 /-- The box-truncated feasible region `K̄ = boxSet σ b ∩ feasibleSet fConstr`. -/
+@[expose]
 def truncFeasibleSet {σ ι : Type*} (fConstr : ι → MvPolynomial σ ℝ) (b : ℝ) : Set (σ → ℝ) :=
   boxSet σ b ∩ feasibleSet fConstr
 
@@ -325,6 +333,7 @@ theorem isCompact_truncFeasibleSet {σ ι : Type*} (fConstr : ι → MvPolynomia
 
 /-- Maximum absolute value `sSup ((fun x ↦ |eval x p|) '' boxSet σ b)` of a polynomial `p` on
 `boxSet σ b`. -/
+@[expose]
 noncomputable def polyBoxMax {σ : Type*} (p : MvPolynomial σ ℝ) (b : ℝ) : ℝ :=
   sSup ((fun x ↦ |eval x p|) '' boxSet σ b)
 
@@ -381,6 +390,7 @@ theorem mul_one_sub_inv_polyBoxMax_pow_le {σ : Type*} (p : MvPolynomial σ ℝ)
         _ = polyBoxMax p b / (2 * (r : ℝ)) := mul_one_div _ _
 
 /-- The polynomial box-penalty `ψ_r = - ∑ j, fConstr j * (1 - C (R_j⁻¹) * fConstr j) ^ (2 * r)`. -/
+@[expose]
 noncomputable def boxPenaltyPoly {σ ι : Type*} [Fintype ι] (fConstr : ι → MvPolynomial σ ℝ)
     (b : ℝ) (r : ℕ) : MvPolynomial σ ℝ :=
   - ∑ j : ι, fConstr j * (1 - C (polyBoxMax (fConstr j) b)⁻¹ * fConstr j) ^ (2 * r)
@@ -423,6 +433,7 @@ end BoxAndPenalty
 section AugSupportAndUnitCoeff
 
 /-- The augmented exponent support `insert 0 p.support` (`F̃ = F ∪ {0}`) of a polynomial `p`. -/
+@[expose]
 noncomputable def augSupport {σ : Type*} [DecidableEq σ] (p : MvPolynomial σ ℝ) :
     Finset (σ →₀ ℕ) := insert 0 p.support
 
@@ -473,6 +484,7 @@ theorem isSupportedSOS_one_sub_C_mul_pow {σ : Type*} [DecidableEq σ]
       mul_zero, sub_zero]
 
 /-- The set `Π` of polynomials whose coefficients all have absolute value at most `1`. -/
+@[expose]
 def IsUnitCoeffPoly {σ : Type*} (p : MvPolynomial σ ℝ) : Prop := ∀ α : σ →₀ ℕ, |p.coeff α| ≤ 1
 
 theorem isUnitCoeffPoly_def {σ : Type*} (p : MvPolynomial σ ℝ) :
@@ -521,6 +533,7 @@ end AugSupportAndUnitCoeff
 section LasserreHierarchy
 
 /-- Lasserre multiplier half-degree bound `r_j = r - ⌈d / 2⌉ = r - (d + 1) / 2`. -/
+@[expose]
 def lasserreOrder (r d : ℕ) : ℕ := r - (d + 1) / 2
 
 theorem lasserreOrder_def (r d : ℕ) : lasserreOrder r d = r - (d + 1) / 2 := rfl
@@ -535,6 +548,7 @@ theorem lasserreOrder_mono {r₁ r₂ : ℕ} (hr : r₁ ≤ r₂) (d : ℕ) :
 
 /-- Degree-guarded Lasserre SOS multiplier condition for constraint `p` at relaxation order `r`:
 either `σj = 0`, or `p.totalDegree ≤ 2 * r` and `σj ∈ Σ_{lasserreOrder r p.totalDegree}`. -/
+@[expose]
 def IsLasserreMultSOS {σ : Type*} (r : ℕ) (p σj : MvPolynomial σ ℝ) : Prop :=
   σj = 0 ∨ (p.totalDegree ≤ 2 * r ∧ IsBoundedDegreeSOS (lasserreOrder r p.totalDegree) σj)
 
@@ -621,6 +635,7 @@ private lemma isBoundedDegreeSOS_sq_mul {σ : Type*} {d : ℕ} (a : MvPolynomial
   · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ (mul_pow a (h j) 2).symm
 
 /-- Membership in the truncated quadratic module `M_r(f_1, ..., f_m)` of degree at most `2 * r`. -/
+@[expose]
 def InTruncatedQuadraticModule {σ ι : Type*} [Fintype ι] (r : ℕ)
     (fConstr : ι → MvPolynomial σ ℝ) (g : MvPolynomial σ ℝ) : Prop :=
   ∃ (σ₀ : MvPolynomial σ ℝ) (σm : ι → MvPolynomial σ ℝ),
@@ -729,7 +744,8 @@ theorem exists_inTruncatedQuadraticModule_of_mem_quadraticModuleClosure
   exact (AddSubmonoid.quadraticModuleClosure_le_iff hU_qm).mpr hrange hg
 
 /-- Feasible set `{ρ : ℝ | InTruncatedQuadraticModule r fConstr (f - C ρ)}` of Lasserre's order-`r`
-SOS relaxation. -/
+SOS relaxation Eq. (2) (`newSec1.tex:39-47`). -/
+@[expose]
 def lasserreSOSFeasibleSet {σ ι : Type*} [Fintype ι] (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) (r : ℕ) : Set ℝ :=
   {ρ | InTruncatedQuadraticModule r fConstr (f - C ρ)}
@@ -767,7 +783,8 @@ theorem bddAbove_lasserreSOSFeasibleSet_of_nonempty {σ ι : Type*} [Fintype ι]
     (lasserreSOSFeasibleSet_subset_popLowerBoundSet f fConstr r)
 
 /-- Optimal value `ρ_r = sSup (lasserreSOSFeasibleSet f fConstr r)` of Lasserre's order-`r` SOS
-relaxation. -/
+relaxation Eq. (2) (`newSec1.tex:39-47`). -/
+@[expose]
 noncomputable def lasserreSOSOptVal {σ ι : Type*} [Fintype ι] (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) (r : ℕ) : ℝ :=
   sSup (lasserreSOSFeasibleSet f fConstr r)
@@ -854,9 +871,10 @@ end LasserreHierarchy
 
 section PerturbedAndAdaptiveSOS
 
-/-- Feasible set of the perturbed sparse SOS relaxation
+/-- Feasible set of the perturbed sparse SOS relaxation Eq. (5) (`newSec2.tex:137-146`):
 `f - C ρ + ε • thetaBoxPoly σ r b - ∑ j, fConstr j * σm j = σ₀` with `σ₀ ∈ Σ_r` and
 `σm j ∈ Σ(rTilde • augSupport (fConstr j))`. -/
+@[expose]
 def perturbedSparseSOSFeasibleSet {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (b ε : ℝ) (rTilde r : ℕ) : Set ℝ :=
   {ρ | ∃ (σ₀ : MvPolynomial σ ℝ) (σm : ι → MvPolynomial σ ℝ),
@@ -879,7 +897,8 @@ theorem perturbedSparseSOSFeasibleSet_def {σ ι : Type*} [Fintype σ] [Decidabl
           f - C ρ + ε • thetaBoxPoly σ r b - ∑ j, fConstr j * σm j = σ₀ := Iff.rfl
 
 /-- Optimal value `ρ̂(ε, rTilde, r) = sSup (perturbedSparseSOSFeasibleSet f fConstr b ε rTilde r)`
-of the perturbed sparse SOS relaxation. -/
+of the perturbed sparse SOS relaxation Eq. (5) (`newSec2.tex:137-146`). -/
+@[expose]
 noncomputable def perturbedSparseSOSOptVal {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (b ε : ℝ) (rTilde r : ℕ) : ℝ :=
   sSup (perturbedSparseSOSFeasibleSet f fConstr b ε rTilde r)
@@ -918,6 +937,7 @@ theorem bddAbove_perturbedSparseSOSFeasibleSet_of_nonempty
 
 /-- Multiplier support order `r̃_j = ⌊r / d - 1 / 2⌋` for Adaptive SOS at relaxation order `r` and
 constraint degree `d` (`r` when `d = 0`, and `(2 * r - d) / (2 * d)` otherwise). -/
+@[expose]
 def adaptiveOrder (r d : ℕ) : ℕ := if d = 0 then r else (2 * r - d) / (2 * d)
 
 theorem adaptiveOrder_def (r d : ℕ) :
@@ -981,6 +1001,7 @@ theorem adaptiveOrder_mul_le_lasserreOrder (r d : ℕ) :
 /-- Exponent-support set `adaptiveSupportSet r p` for the Adaptive SOS multiplier of constraint `p`
 at relaxation order `r` (`adaptiveOrder r p.totalDegree • augSupport p` if `p.totalDegree ≤ 2 * r`,
 and `∅` otherwise). -/
+@[expose]
 noncomputable def adaptiveSupportSet {σ : Type*} [DecidableEq σ] (r : ℕ)
     (p : MvPolynomial σ ℝ) : Finset (σ →₀ ℕ) :=
   if p.totalDegree ≤ 2 * r then adaptiveOrder r p.totalDegree • augSupport p else ∅
@@ -1014,9 +1035,10 @@ theorem adaptiveSupportSet_isLasserreMultSOS {σ : Type*} [DecidableEq σ] {r : 
       (adaptiveOrder_mul_le_lasserreOrder r p.totalDegree)⟩
   · exact Or.inl (isSupportedSOS_empty_iff.mp h)
 
-/-- Feasible set of the Adaptive SOS relaxation at order `r`:
-`f - C ρ - ∑ j, fConstr j * σm j = σ₀` with `σ₀ ∈ Σ_r` and
+/-- Feasible set of the Adaptive SOS relaxation Eq. (9) (`newSec2.tex:294-301`)
+at order `r`: `f - C ρ - ∑ j, fConstr j * σm j = σ₀` with `σ₀ ∈ Σ_r` and
 `σm j ∈ Σ(adaptiveSupportSet r (fConstr j))`. -/
+@[expose]
 def adaptiveSOSFeasibleSet {σ ι : Type*} [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (r : ℕ) : Set ℝ :=
   {ρ | ∃ (σ₀ : MvPolynomial σ ℝ) (σm : ι → MvPolynomial σ ℝ),
@@ -1038,7 +1060,8 @@ theorem adaptiveSOSFeasibleSet_def {σ ι : Type*} [DecidableEq σ] [Fintype ι]
           f - C ρ - ∑ j, fConstr j * σm j = σ₀ := Iff.rfl
 
 /-- Optimal value `ρ*(r) = sSup (adaptiveSOSFeasibleSet f fConstr r)` of the Adaptive SOS
-relaxation of order `r`. -/
+relaxation Eq. (9) (`newSec2.tex:294-301`) of order `r`. -/
+@[expose]
 noncomputable def adaptiveSOSOptVal {σ ι : Type*} [DecidableEq σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (r : ℕ) : ℝ :=
   sSup (adaptiveSOSFeasibleSet f fConstr r)
@@ -1112,8 +1135,10 @@ end PerturbedAndAdaptiveSOS
 
 section OptimalityCriteria
 
-/-- Relative objective gap `ε_obj = |sdpVal - eval xHat f| / max 1 |eval xHat f|` between a
-relaxation value `sdpVal` and the objective value at a candidate point `xHat : σ → ℝ`. -/
+/-- Relative objective gap `ε_obj = |sdpVal - eval xHat f| / max 1 |eval xHat f|`
+(`newSec3.tex:24-31`) between a relaxation value `sdpVal` and the objective value at a candidate
+point `xHat : σ → ℝ`. -/
+@[expose]
 noncomputable def relObjError {σ : Type*} (sdpVal : ℝ) (f : MvPolynomial σ ℝ) (xHat : σ → ℝ) :
     ℝ :=
   |sdpVal - eval xHat f| / max 1 |eval xHat f|
@@ -1132,7 +1157,9 @@ theorem relObjError_nonneg {σ : Type*} (sdpVal : ℝ) (f : MvPolynomial σ ℝ)
   rw [relObjError_def, div_eq_zero_iff, abs_eq_zero, sub_eq_zero]
   exact or_iff_left (zero_lt_one.trans_le (le_max_left 1 |eval xHat f|)).ne'
 
-/-- Minimum constraint evaluation `ε_feas = min_k f_k(xHat)` at a candidate point `xHat`. -/
+/-- Minimum constraint evaluation `ε_feas = min_k f_k(xHat)` (`newSec3.tex:25-31`) at a candidate
+point `xHat`. -/
+@[expose]
 noncomputable def minFeasVal {σ ι : Type*} [Fintype ι] [Nonempty ι]
     (fConstr : ι → MvPolynomial σ ℝ) (xHat : σ → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty fun k ↦ eval xHat (fConstr k)
@@ -1149,9 +1176,10 @@ theorem mem_feasibleSet_iff_minFeasVal_nonneg {σ ι : Type*} [Fintype ι] [None
     xHat ∈ feasibleSet fConstr ↔ 0 ≤ minFeasVal fConstr xHat := by
   rw [mem_feasibleSet_iff, minFeasVal_def, Finset.le_inf'_iff]; simp
 
-/-- Exact POP optimality certificate: if `0 ≤ minFeasVal fConstr xHat`, `sdpVal` is a valid POP
-lower bound (`sdpVal ∈ popLowerBoundSet f fConstr`), and `relObjError sdpVal f xHat = 0`, then
-`xHat` is a global POP minimizer and `popOptVal f fConstr = eval xHat f`. -/
+/-- Exact POP optimality certificate (`newSec3.tex:33-34`): if `0 ≤ minFeasVal fConstr xHat`,
+`sdpVal` is a valid POP lower bound (`sdpVal ∈ popLowerBoundSet f fConstr`), and
+`relObjError sdpVal f xHat = 0`, then `xHat` is a global POP minimizer and
+`popOptVal f fConstr = eval xHat f`. -/
 theorem isPOPMinimizer_of_minFeasVal_nonneg_of_relObjError_eq_zero
     {σ ι : Type*} [Fintype ι] [Nonempty ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {sdpVal : ℝ} {xHat : σ → ℝ}
@@ -1164,8 +1192,10 @@ theorem isPOPMinimizer_of_minFeasVal_nonneg_of_relObjError_eq_zero
     ⟨hx, fun _ hx' ↦ hsdp ▸ le_eval_of_mem_popLowerBoundSet hlb hx'⟩
   exact ⟨hmin, hmin.popOptVal_eq⟩
 
-/-- Ratio `refVal / adaptiveVal` comparing the optimal value of Lasserre's or correlatively sparse
-SDP relaxation to that of the Adaptive SOS relaxation. -/
+/-- Ratio `refVal / adaptiveVal` (Eq. (15), `newSec3.tex:37-40`) comparing the
+optimal value of Lasserre's or correlatively sparse SDP relaxation to that of the Adaptive SOS
+relaxation. -/
+@[expose]
 noncomputable def relaxationRatio (refVal adaptiveVal : ℝ) : ℝ := refVal / adaptiveVal
 
 theorem relaxationRatio_def (refVal adaptiveVal : ℝ) :

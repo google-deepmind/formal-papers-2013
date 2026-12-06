@@ -75,7 +75,7 @@ Corresponds to `{newSec3.tex,newSec5.tex}`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -110,13 +110,16 @@ private lemma totalDegree_finset_sum_le {σ κ : Type*} (s : Finset κ)
 
 section PrestelDelzell
 
-/-- Objective polynomial `-X 0 - X 1` of the bivariate Prestel–Delzell non-Archimedean POP. -/
+/-- Objective polynomial `-X 0 - X 1` of the bivariate Prestel–Delzell non-Archimedean POP
+(Eq. (16), `newSec3.tex:57-67`). -/
+@[expose]
 noncomputable def prestelDelzellObj : MvPolynomial (Fin 2) ℝ := -X 0 - X 1
 
 theorem prestelDelzellObj_def : prestelDelzellObj = (-X 0 - X 1 : MvPolynomial (Fin 2) ℝ) := rfl
 
 /-- Constraint family `![X 0 - C (1 / 2), X 1 - C (1 / 2), C (1 / 2) - X 0 * X 1]` of the bivariate
-Prestel–Delzell POP. -/
+Prestel–Delzell POP (Eq. (16), `newSec3.tex:57-67`). -/
+@[expose]
 noncomputable def prestelDelzellConstr : Fin 3 → MvPolynomial (Fin 2) ℝ :=
   ![X 0 - C (1 / 2), X 1 - C (1 / 2), C (1 / 2) - X 0 * X 1]
 
@@ -169,8 +172,9 @@ theorem isPOPMinimizer_prestelDelzell_right :
     rw [prestelDelzellObj_def]; norm_num
   linarith [prestelDelzell_eval_ge hx]
 
-/-- Complete characterization of the global minimizers of the Prestel–Delzell POP: a point
-`x : Fin 2 → ℝ` is a global POP minimizer if and only if `x = ![1 / 2, 1]` or `x = ![1, 1 / 2]`. -/
+/-- Complete characterization of the global minimizers of the Prestel–Delzell POP (Eq. (16),
+`newSec3.tex:57-67`): a point `x : Fin 2 → ℝ` is a global POP minimizer if and only if `x = ![1 / 2,
+1]` or `x = ![1, 1 / 2]`. -/
 theorem isPOPMinimizer_prestelDelzell_iff {x : Fin 2 → ℝ} :
     IsPOPMinimizer prestelDelzellObj prestelDelzellConstr x ↔
       x = ![1 / 2, 1] ∨ x = ![1, 1 / 2] := by
@@ -189,7 +193,7 @@ theorem isPOPMinimizer_prestelDelzell_iff {x : Fin 2 → ℝ} :
   · left; ext i; fin_cases i <;> simp <;> nlinarith
   · right; ext i; fin_cases i <;> simp <;> nlinarith
 
-/-- Exact optimal value `-3 / 2` of the Prestel–Delzell POP. -/
+/-- Exact optimal value `-3 / 2` of the Prestel–Delzell POP (Eq. (16), `newSec3.tex:57-67`). -/
 theorem popOptVal_prestelDelzell : popOptVal prestelDelzellObj prestelDelzellConstr = -3 / 2 := by
   rw [isPOPMinimizer_prestelDelzell_left.popOptVal_eq, prestelDelzellObj_def]; norm_num
 
@@ -571,13 +575,16 @@ end PrestelDelzell
 
 section StE08
 
-/-- Objective polynomial `2 * X 0 + X 1` of the GLOBALLIB `st_e08` POP. -/
+/-- Objective polynomial `2 * X 0 + X 1` of the GLOBALLIB `st_e08` POP (Eq. (17),
+`newSec3.tex:92-101`). -/
+@[expose]
 noncomputable def stE08Obj : MvPolynomial (Fin 2) ℝ := 2 * X 0 + X 1
 
 theorem stE08Obj_def : stE08Obj = (2 * X 0 + X 1 : MvPolynomial (Fin 2) ℝ) := rfl
 
 /-- Six-constraint family `![X 0 * X 1 - C (1 / 16), X 0 ^ 2 + X 1 ^ 2 - C (1 / 4), X 0, 1 - X 0,
-X 1, 1 - X 1]` of the GLOBALLIB `st_e08` POP. -/
+X 1, 1 - X 1]` of the GLOBALLIB `st_e08` POP (Eq. (17), `newSec3.tex:92-101`). -/
+@[expose]
 noncomputable def stE08Constr : Fin 6 → MvPolynomial (Fin 2) ℝ :=
   ![X 0 * X 1 - C (1 / 16), X 0 ^ 2 + X 1 ^ 2 - C (1 / 4), X 0, 1 - X 0, X 1, 1 - X 1]
 
@@ -586,14 +593,16 @@ theorem stE08Constr_def :
       X 0 ^ 2 + X 1 ^ 2 - C (1 / 4), X 0, 1 - X 0, X 1, 1 - X 1] := rfl
 
 /-- Exact global minimizer `![(Real.sqrt 6 - Real.sqrt 2) / 8, (Real.sqrt 6 + Real.sqrt 2) / 8]` of
-the `st_e08` POP. -/
+the `st_e08` POP (Eq. (17), `newSec3.tex:92-101`). -/
+@[expose]
 noncomputable def stE08Minimizer : Fin 2 → ℝ :=
   ![(Real.sqrt 6 - Real.sqrt 2) / 8, (Real.sqrt 6 + Real.sqrt 2) / 8]
 
 theorem stE08Minimizer_def :
     stE08Minimizer = ![(Real.sqrt 6 - Real.sqrt 2) / 8, (Real.sqrt 6 + Real.sqrt 2) / 8] := rfl
 
-/-- `stE08Minimizer` is a global POP minimizer of `stE08Obj` subject to `stE08Constr`. -/
+/-- `stE08Minimizer` is a global POP minimizer of `stE08Obj` subject to `stE08Constr` (Eq. (17),
+`newSec3.tex:92-101`). -/
 theorem isPOPMinimizer_stE08 : IsPOPMinimizer stE08Obj stE08Constr stE08Minimizer := by
   have hs6_sq : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
   have hs2_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
@@ -630,7 +639,8 @@ theorem isPOPMinimizer_stE08 : IsPOPMinimizer stE08Obj stE08Constr stE08Minimize
       have hrhs_pos : 0 < (x * y - xStar * yStar) + (xStar - x) * (yStar - 2 * x) := by nlinarith
       nlinarith
 
-/-- Exact optimal value `(3 * Real.sqrt 6 - Real.sqrt 2) / 8` of the GLOBALLIB `st_e08` POP. -/
+/-- Exact optimal value `(3 * Real.sqrt 6 - Real.sqrt 2) / 8` of the GLOBALLIB `st_e08` POP
+(Eq. (17), `newSec3.tex:92-101`). -/
 theorem popOptVal_stE08 : popOptVal stE08Obj stE08Constr = (3 * Real.sqrt 6 - Real.sqrt 2) / 8 := by
   rw [isPOPMinimizer_stE08.popOptVal_eq, stE08Obj_def, stE08Minimizer_def]; simp; ring
 
@@ -642,6 +652,7 @@ section CopositivityAndBoxQP
 
 /-- A matrix `A : Matrix σ σ ℝ` is *copositive* if `xᵀ A x ≥ 0` for every vector `x` in the
 nonnegative orthant `{x : σ → ℝ | ∀ i, 0 ≤ x i}`. -/
+@[expose]
 def IsCopositive {σ : Type*} [Fintype σ] (A : Matrix σ σ ℝ) : Prop :=
   ∀ x : σ → ℝ, (∀ i, 0 ≤ x i) → 0 ≤ dotProduct x (A.mulVec x)
 
@@ -653,6 +664,7 @@ theorem isCopositive_def {σ : Type*} [Fintype σ] (A : Matrix σ σ ℝ) :
 
 /-- Homogeneous quadratic objective `∑ i, ∑ k, C (A i k) * X i * X k` for matrix copositivity
 detection. -/
+@[expose]
 noncomputable def copositiveObj {σ : Type*} [Fintype σ] (A : Matrix σ σ ℝ) : MvPolynomial σ ℝ :=
   ∑ i : σ, ∑ k : σ, C (A i k) * X i * X k
 
@@ -667,6 +679,7 @@ theorem copositiveObj_def {σ : Type*} [Fintype σ] (A : Matrix σ σ ℝ) :
 
 /-- Standard simplex constraint family `Sum.elim X ![1 - ∑ i, X i, (∑ i, X i) - 1]` encoding
 `x i ≥ 0` for all `i : σ` together with `1 - ∑ i, x i = 0`. -/
+@[expose]
 noncomputable def copositiveConstr (σ : Type*) [Fintype σ] : Sum σ (Fin 2) → MvPolynomial σ ℝ :=
   Sum.elim X ![1 - ∑ i : σ, X i, (∑ i : σ, X i) - 1]
 
@@ -681,9 +694,9 @@ private lemma mem_feasibleSet_copositiveConstr_iff {σ : Type*} [Fintype σ] {x 
   exact ⟨fun ⟨hnn, hle, hge⟩ ↦ ⟨hnn, le_antisymm hle hge⟩,
     fun ⟨hnn, hsum⟩ ↦ ⟨hnn, hsum.le, hsum.ge⟩⟩
 
-/-- **Copositivity POP Equivalence**: over a nonempty finite index type `σ`, `A : Matrix σ σ ℝ` is
-copositive if and only if the simplex-constrained POP optimal value
-`popOptVal (copositiveObj A) (copositiveConstr σ)` is nonnegative. -/
+/-- **Copositivity POP Equivalence** (Eq. (18), `newSec3.tex:119-125`): over a nonempty
+finite index type `σ`, `A : Matrix σ σ ℝ` is copositive if and only if the simplex-constrained POP
+optimal value `popOptVal (copositiveObj A) (copositiveConstr σ)` is nonnegative. -/
 theorem isCopositive_iff_popOptVal_nonneg {σ : Type*} [Fintype σ] [Nonempty σ]
     {A : Matrix σ σ ℝ} : IsCopositive A ↔ 0 ≤ popOptVal (copositiveObj A) (copositiveConstr σ) := by
   classical
@@ -725,7 +738,8 @@ theorem isCopositive_iff_popOptVal_nonneg {σ : Type*} [Fintype σ] [Nonempty σ
       nlinarith
 
 /-- Constraint family `Sum.elim X (fun i ↦ 1 - X i)` of the unit-cube quadratic program BoxQP
-(`0 ≤ x i ≤ 1` for all `i : σ`). -/
+(Eq. (19), `newSec3.tex:148-156`, `0 ≤ x i ≤ 1` for all `i : σ`). -/
+@[expose]
 noncomputable def boxQPConstr (σ : Type*) : Sum σ σ → MvPolynomial σ ℝ :=
   Sum.elim X (fun i ↦ 1 - X i)
 
@@ -739,8 +753,8 @@ theorem feasibleSet_boxQPConstr (σ : Type*) :
     eval_X, map_sub, map_one, sub_nonneg, mem_univ_pi, mem_Icc]
   exact ⟨fun ⟨h0, h1⟩ i ↦ ⟨h0 i, h1 i⟩, fun h ↦ ⟨fun i ↦ (h i).1, fun i ↦ (h i).2⟩⟩
 
-/-- Every BoxQP instance minimizing `quadFormLinPoly Q c` over `[0, 1]^σ` attains a global POP
-minimizer. -/
+/-- Every BoxQP instance (Eq. (19), `newSec3.tex:148-156`) minimizing
+`quadFormLinPoly Q c` over `[0, 1]^σ` attains a global POP minimizer. -/
 theorem exists_isPOPMinimizer_boxQP {σ : Type*} [Fintype σ]
     (Q : Matrix σ σ ℝ) (c : σ → ℝ) :
     ∃ xStar : σ → ℝ, IsPOPMinimizer (quadFormLinPoly Q c) (boxQPConstr σ) xStar := by
@@ -759,7 +773,8 @@ end CopositivityAndBoxQP
 section EqualityConstrainedPOP
 
 /-- Equality-constrained feasible set `{x : σ → ℝ | ∀ k, eval x (g k) = 0}` of a family of
-polynomial equations `g : ι → MvPolynomial σ ℝ`. -/
+polynomial equations `g : ι → MvPolynomial σ ℝ` (Eq. (26), `newSec5.tex:11-24`). -/
+@[expose]
 def eqFeasibleSet {σ ι : Type*} (g : ι → MvPolynomial σ ℝ) : Set (σ → ℝ) :=
   {x | ∀ k, eval x (g k) = 0}
 
@@ -771,7 +786,7 @@ theorem eqFeasibleSet_def {σ ι : Type*} (g : ι → MvPolynomial σ ℝ) :
     x ∈ eqFeasibleSet g ↔ ∀ k, eval x (g k) = 0 := Iff.rfl
 
 /-- Replacing polynomial equality constraints `g k = 0` by negated-square inequality constraints
-`-(g k) ^ 2 ≥ 0` preserves the feasible region identically. -/
+`-(g k) ^ 2 ≥ 0` preserves the feasible region identically (Eq. (26), `newSec5.tex:11-24`). -/
 theorem feasibleSet_neg_sq_eq_eqFeasibleSet {σ ι : Type*} (g : ι → MvPolynomial σ ℝ) :
     feasibleSet (fun k ↦ -(g k) ^ 2) = eqFeasibleSet g := by
   ext x; simp only [mem_feasibleSet_iff, mem_eqFeasibleSet_iff, map_neg, map_pow]

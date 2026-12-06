@@ -98,8 +98,7 @@ In Section 3 (Eq. (3.2)) and Section 4 (Open Problems 4.2–4.3), approximate an
 symmetry are formulated on $\mathbb{R}_+^3$ and $(\mathbb{R}_+^k)^3$
 (`IsApproxSymmetricTernaryOnNonneg`, `IsSymmetricTernaryOnNonnegVec`,
 `IsApproxSymmetricTernaryOnNonnegVec`) to match $f : \mathbb{R}_+^3 \to \mathbb{R}$, proof lines
-502, 514, and 531, and Corollary 4.1 (see `Papers/arxiv_1307_0664/README.md`,
-`## Formalization Notes`).
+502, 514, and 531, and Corollary 4.1 (see `README.md ## Formalization Notes`).
 -/
 
 public section
@@ -209,7 +208,8 @@ end RealIntervals
 section MultiplicativeAndLogarithmicOnSet
 
 /-- For $I \subseteq \mathbb{R}$, the pair domain
-$\mathcal{I} = \{(x, y) \in \mathbb{R}_{++}^2 \mid x, y, x y \in I\}$. -/
+$\mathcal{I} = \{(x, y) \in \mathbb{R}_{++}^2 \mid x, y, x y \in I\}$ from Definition 1.1
+(`main.tex:147-165`, `arXiv:1307.0664v1`). -/
 @[expose] def mulPairsOn (I : Set ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2 ∧ p.1 ∈ I ∧ p.2 ∈ I ∧ p.1 * p.2 ∈ I}
 
@@ -224,9 +224,9 @@ lemma mem_mulPairsOn_iff {I : Set ℝ} {p : ℝ × ℝ} :
     p ∈ mulPairsOn I ↔ 0 < p.1 ∧ 0 < p.2 ∧ p.1 ∈ I ∧ p.2 ∈ I ∧ p.1 * p.2 ∈ I :=
   Iff.rfl
 
-/-- A function $\mu : \mathbb{R} \to \mathbb{R}$ is multiplicative on
-$\mathcal{I} = \mathrm{mulPairsOn}(I)$ if $\mu(x y) = \mu(x) \mu(y)$ whenever
-$(x, y) \in \mathcal{I}$. -/
+/-- Definition 1.1 (`main.tex:147-165`, `arXiv:1307.0664v1`): a function
+$\mu : \mathbb{R} \to \mathbb{R}$ is multiplicative on $\mathcal{I} = \mathrm{mulPairsOn}(I)$ if
+$\mu(x y) = \mu(x) \mu(y)$ whenever $(x, y) \in \mathcal{I}$. -/
 @[expose] def IsMultiplicativeOnSet (I : Set ℝ) (μ : ℝ → ℝ) : Prop :=
   ∀ ⦃x y : ℝ⦄, (x, y) ∈ mulPairsOn I → μ (x * y) = μ x * μ y
 
@@ -267,9 +267,9 @@ theorem isMultiplicativeOnSet_rpow (I : Set ℝ) (α : ℝ) :
   intro x y hx hy _ _ _
   exact Real.mul_rpow hx.le hy.le
 
-/-- A function $l : \mathbb{R} \to \mathbb{R}$ is logarithmic on
-$\mathcal{I} = \mathrm{mulPairsOn}(I)$ if $l(x y) = l(x) + l(y)$ whenever
-$(x, y) \in \mathcal{I}$. -/
+/-- Definition 1.1 (`main.tex:147-165`, `arXiv:1307.0664v1`): a function
+$l : \mathbb{R} \to \mathbb{R}$ is logarithmic on $\mathcal{I} = \mathrm{mulPairsOn}(I)$ if
+$l(x y) = l(x) + l(y)$ whenever $(x, y) \in \mathcal{I}$. -/
 @[expose] def IsLogarithmicOnSet (I : Set ℝ) (l : ℝ → ℝ) : Prop :=
   ∀ ⦃x y : ℝ⦄, (x, y) ∈ mulPairsOn I → l (x * y) = l x + l y
 
@@ -383,7 +383,8 @@ theorem isMultiplicativeOnPosCone_one_rpow (α : ℝ) :
   intro x y hx hy
   exact Real.mul_rpow (hx 0).le (hy 0).le
 
-/-- The one-dimensional modified entropy functional equation of degree $\alpha \in \mathbb{R}$:
+/-- Eq. (1.1) (`main.tex:112-114`, `arXiv:1307.0664v1`): the one-dimensional modified entropy
+functional equation of degree $\alpha \in \mathbb{R}$,
 $$f(x, y, z) = f(x, y + z, 0) + (y + z)^\alpha f\!\left(0, \frac{y}{y + z}, \frac{z}{y + z}\right)$$
 for all $x, y, z > 0$. -/
 @[expose] def IsModifiedEntropyOneDim (α : ℝ) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
@@ -405,8 +406,8 @@ lemma isModifiedEntropyOneDim_iff {α : ℝ} {f : ℝ → ℝ → ℝ → ℝ} :
         f x y z = f x (y + z) 0 + (y + z) ^ α * f 0 (y / (y + z)) (z / (y + z)) :=
   Iff.rfl
 
-/-- The $k$-dimensional modified entropy functional equation associated with
-$\mu : \mathbb{R}^k \to \mathbb{R}$:
+/-- Eq. (1.2) (`main.tex:118-120`, `arXiv:1307.0664v1`): the $k$-dimensional modified entropy
+functional equation associated with $\mu : \mathbb{R}^k \to \mathbb{R}$,
 $$f(x, y, z) = f(x, y + z, 0) + \mu(y + z) f\!\left(0, \frac{y}{y + z}, \frac{z}{y + z}\right)$$
 for all $x, y, z \in \mathbb{R}_{++}^k$ under componentwise vector addition and division. -/
 @[expose] def IsModifiedEntropyVec (k : ℕ) (μ : (Fin k → ℝ) → ℝ)
@@ -444,8 +445,9 @@ theorem isModifiedEntropyVec_one_rpow_iff (α : ℝ) (f : ℝ → ℝ → ℝ �
   · intro hf x y z hx hy hz
     exact hf (hx 0) (hy 0) (hz 0)
 
-/-- Exact permutation symmetry of $f : \mathbb{R}^3 \to \mathbb{R}$ on $\mathbb{R}_+^3$:
-$f(\sigma(x, y, z)) = f(x, y, z)$ for all $x, y, z \ge 0$ and $\sigma \in S_3$. -/
+/-- Exact permutation symmetry of $f : \mathbb{R}^3 \to \mathbb{R}$ on $\mathbb{R}_+^3$
+(Corollary 4.1, `main.tex:833-835`): $f(\sigma(x, y, z)) = f(x, y, z)$ for all $x, y, z \ge 0$ and
+$\sigma \in S_3$. -/
 @[expose] def IsSymmetricTernaryOnNonneg (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ ⦃x y z : ℝ⦄, 0 ≤ x → 0 ≤ y → 0 ≤ z → ∀ σ : Equiv.Perm (Fin 3),
     f (![x, y, z] (σ 0)) (![x, y, z] (σ 1)) (![x, y, z] (σ 2)) = f x y z
@@ -465,8 +467,8 @@ lemma isSymmetricTernaryOnNonneg_iff {f : ℝ → ℝ → ℝ → ℝ} :
         f (![x, y, z] (σ 0)) (![x, y, z] (σ 1)) (![x, y, z] (σ 2)) = f x y z :=
   Iff.rfl
 
-/-- Approximate satisfaction of the one-dimensional modified entropy equation of degree $\alpha$
-with tolerance $\varepsilon_1$:
+/-- Eq. (3.1) (`main.tex:446-448`, `arXiv:1307.0664v1`): approximate satisfaction of the
+one-dimensional modified entropy equation of degree $\alpha$ with tolerance $\varepsilon_1$,
 $$\left|f(x, y, z) - f(x, y + z, 0) -
   (y + z)^\alpha f\!\left(0, \frac{y}{y + z}, \frac{z}{y + z}\right)\right| \le \varepsilon_1$$
 for all $x, y, z > 0$. -/
@@ -499,8 +501,9 @@ theorem isApproxModifiedEntropyOneDim_zero_iff {α : ℝ} {f : ℝ → ℝ → �
   rw [abs_nonpos_iff]
   constructor <;> intro h <;> linarith
 
-/-- Approximate ternary permutation symmetry of $f : \mathbb{R}^3 \to \mathbb{R}$ on
-$\mathbb{R}_+^3$ with tolerance $\varepsilon_2$:
+/-- Eq. (3.2) (`main.tex:450-454`, `arXiv:1307.0664v1`, extended to $\mathbb{R}_+^3$ as used in
+proof lines 502, 514, and 531): approximate ternary permutation symmetry of
+$f : \mathbb{R}^3 \to \mathbb{R}$ on $\mathbb{R}_+^3$ with tolerance $\varepsilon_2$,
 $$|f(x, y, z) - f(\sigma(x, y, z))| \le \varepsilon_2$$
 for all $x, y, z \ge 0$ and all permutations $\sigma \in S_3$. -/
 @[expose] def IsApproxSymmetricTernaryOnNonneg (ε₂ : ℝ) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=

@@ -73,7 +73,7 @@ References `main.tex` (`arXiv:1304.0753v1`, lines 121--149):
   `abs_masterPoly_eval_inv_four_pow_lt_one`, `abs_cotBisectG_pi_div_two_sub_zero_le`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped BigOperators Real Topology
@@ -83,7 +83,7 @@ namespace Papers.arxiv_1304_0753
 /-! ### Normalization product `masterNormFactor` and coefficient polynomial `masterPoly` -/
 
 /-- Normalization product `∏_{k=1}^n (4^k - 1)` clearing the denominators of `masterPoly n`. -/
-noncomputable def masterNormFactor (n : ℕ) : ℝ :=
+@[expose] noncomputable def masterNormFactor (n : ℕ) : ℝ :=
   ∏ k ∈ Finset.Icc 1 n, ((4 : ℝ) ^ k - 1)
 
 /-- Definitional unfolding of `masterNormFactor`. -/
@@ -110,7 +110,7 @@ theorem masterNormFactor_ne_zero (n : ℕ) : masterNormFactor n ≠ 0 := (master
 
 /-- Coefficient-generating polynomial `p_n(X) = ∏_{k=1}^n (4^k - 1)⁻¹ (4^k X - 1)` annihilating
 the first `n` even-zeta powers `4^{-1}, ..., 4^{-n}` while normalized by `p_n(1) = 1`. -/
-noncomputable def masterPoly (n : ℕ) : Polynomial ℝ :=
+@[expose] noncomputable def masterPoly (n : ℕ) : Polynomial ℝ :=
   ∏ k ∈ Finset.Icc 1 n,
     Polynomial.C (((4 : ℝ) ^ k - 1)⁻¹) * (Polynomial.C ((4 : ℝ) ^ k) * Polynomial.X - 1)
 
@@ -303,7 +303,7 @@ theorem masterNormFactor_mul_masterPoly_coeff (n j : ℕ) :
 /-! ### Continuous cotangent kernel `mulCot`, `cotBisectG`, and Maclaurin tail series -/
 
 /-- Continuous extension of `x / tan x` (equivalently `x * cot x`) across `x = 0` with value `1`. -/
-noncomputable def mulCot (x : ℝ) : ℝ :=
+@[expose] noncomputable def mulCot (x : ℝ) : ℝ :=
   if x = 0 then 1 else x / Real.tan x
 
 /-- Definitional unfolding of `mulCot`. -/
@@ -341,7 +341,7 @@ theorem hasSum_one_sub_mulCot {x : ℝ} (hx : |x| < π) :
 
 /-- Order-`n` Romberg-style cotangent combination
 `g_n(x) = ∑_{k=0}^n ([X^k] p_n(X)) * mulCot (x / 2^k)`. -/
-noncomputable def cotBisectG (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def cotBisectG (n : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), (masterPoly n).coeff k * mulCot (x / (2 : ℝ) ^ k)
 
 /-- Definitional unfolding of `cotBisectG`. -/
@@ -541,13 +541,13 @@ theorem strictMonoOn_cotBisectG_of_odd {n : ℕ} (hn : Odd n) :
   linarith
 
 /-- Lower endpoint constant `K_low = min (g_n(0)) (g_n(π / 2))`. -/
-noncomputable def masterKLow (n : ℕ) : ℝ := min (cotBisectG n 0) (cotBisectG n (π / 2))
+@[expose] noncomputable def masterKLow (n : ℕ) : ℝ := min (cotBisectG n 0) (cotBisectG n (π / 2))
 
 /-- Definitional unfolding of `masterKLow`. -/
 theorem masterKLow_def (n : ℕ) : masterKLow n = min (cotBisectG n 0) (cotBisectG n (π / 2)) := rfl
 
 /-- Upper endpoint constant `K_high = max (g_n(0)) (g_n(π / 2))`. -/
-noncomputable def masterKHigh (n : ℕ) : ℝ := max (cotBisectG n 0) (cotBisectG n (π / 2))
+@[expose] noncomputable def masterKHigh (n : ℕ) : ℝ := max (cotBisectG n 0) (cotBisectG n (π / 2))
 
 /-- Definitional unfolding of `masterKHigh`. -/
 theorem masterKHigh_def (n : ℕ) : masterKHigh n = max (cotBisectG n 0) (cotBisectG n (π / 2)) :=
@@ -721,7 +721,7 @@ theorem masterKLow_pos {n : ℕ} (hn : 1 ≤ n) : 0 < masterKLow n := by
 
 /-- Iterated half-angle cotangent bisection sequence `L_0(x) = 1`,
 `L_{j+1}(x) = L_j(x) + √(x^2 + L_j(x)^2)`. -/
-noncomputable def cotBisectL : ℕ → ℝ → ℝ
+@[expose] noncomputable def cotBisectL : ℕ → ℝ → ℝ
   | 0, _ => 1
   | j + 1, x => cotBisectL j x + √(x ^ 2 + cotBisectL j x ^ 2)
 
@@ -775,7 +775,7 @@ theorem cotBisectL_eq_mul_cot {x : ℝ} (hx : 0 < x) (j : ℕ) :
 
 /-- Unscaled rational-radical expression
 `a_n(x) = x * (∑_{j=0}^n (-1)^{n-j} * L_j(x) * 2^j * e_j(1, 4, ..., 4^{n-1}))⁻¹`. -/
-noncomputable def masterApproxUnscaled (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def masterApproxUnscaled (n : ℕ) (x : ℝ) : ℝ :=
   x * (∑ j ∈ Finset.range (n + 1), (-1 : ℝ) ^ (n - j) * cotBisectL j x * (2 : ℝ) ^ j *
     MvPolynomial.eval (fun k : Fin n ↦ (4 : ℝ) ^ (k : ℕ)) (MvPolynomial.esymm (Fin n) ℝ j))⁻¹
 
@@ -797,7 +797,7 @@ theorem masterApproxUnscaled_neg (n : ℕ) (x : ℝ) :
 
 /-- Normalized order-`n` rational-radical arctangent approximant
 `(∏_{k=1}^n (4^k - 1)) * masterApproxUnscaled n x`. -/
-noncomputable def masterApprox (n : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def masterApprox (n : ℕ) (x : ℝ) : ℝ :=
   masterNormFactor n * masterApproxUnscaled n x
 
 /-- Definitional unfolding of `masterApprox`. -/
@@ -872,7 +872,8 @@ theorem masterApprox_two_eq_mul_deg2Kernel {x : ℝ} (hx : 0 < x) :
   have hk_ne : 45 * deg2Kernel x ≠ 0 := (mul_pos (by norm_num) (deg2Kernel_pos hx)).ne'
   exact mul_left_cancel₀ hg_pos.ne' (h1.symm.trans ((eq_div_iff hk_ne).mp h2).symm)
 
-/-- **Arbitrary-order generalized Shafer--Fink double inequality**: for every `1 ≤ n` and `0 < x`,
+/-- **Theorem 3** (`main.tex:123-135`, label: `master`, arbitrary-order generalized Shafer--Fink
+double inequality): for every `1 ≤ n` and `0 < x`,
 `masterKLow n * masterApprox n x < arctan x < masterKHigh n * masterApprox n x` with gap
 `masterKHigh n - masterKLow n < 1 / 4^n`. -/
 theorem daurizio_master_lt {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x) :

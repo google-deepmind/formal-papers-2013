@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_1308_1092.Defs
 public import Papers.arxiv_1308_1092.GrassmannianToKaluzaKlein
+public import Papers.arxiv_1308_1092.SlicePullbackAndSO2
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -68,17 +69,15 @@ time dependence of the Grassmannian projector, its North-pole limit, and the uni
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.1
-  (`\label{PWA}`, `\label{asphere}`, `\label{sphere}`, `\label{EqLineElementPlaneWave}`,
-  `\label{EqPlaneWaveGrassmannian}`, lines 484–619).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.1 (Eqs. (27)–(35), lines 484–619).
 
 ## Formalization notes
 
 Uses the repaired diagonal metric/tetrad ordering `g = diag((A₀ ρ sin(k(x₀ - τ)))², (k ρ)²)`
 (swapped between `dσ²` and `dτ²` in printed Eq. (30)) and the repaired `xy`-slice pullback
 component assignment `A_τ = (B₀ / k) cos(k(σ - t₀))`, `A_σ = 0` (printed as `A_σ` in Eq. (34),
-line 606); see `Papers/arxiv-1308.1092/README.md` (`## Formalization Notes`) and
-`Papers/arxiv-1308.1092/ErrataWitnesses.lean`.
+line 606); see `README.md` (`## Formalization Notes`) and
+`Papers/arxiv_1308_1092/ErrataWitnesses.lean`.
 -/
 
 public section
@@ -146,9 +145,7 @@ private lemma hasDerivAt_sin_sub (a b x₀ t : ℝ) :
   have hlin : HasDerivAt (fun s : ℝ ↦ b * (x₀ - s)) (b * (0 - 1)) t :=
     ((hasDerivAt_const t x₀).sub (hasDerivAt_id t)).const_mul b
   have h := ((Real.hasDerivAt_sin (b * (x₀ - t))).comp t hlin).const_mul a
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private lemma hasDerivAt_cos_sub (a b x₀ t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ a * Real.cos (b * (x₀ - s)))
@@ -156,9 +153,7 @@ private lemma hasDerivAt_cos_sub (a b x₀ t : ℝ) :
   have hlin : HasDerivAt (fun s : ℝ ↦ b * (x₀ - s)) (b * (0 - 1)) t :=
     ((hasDerivAt_const t x₀).sub (hasDerivAt_id t)).const_mul b
   have h := ((Real.hasDerivAt_cos (b * (x₀ - t))).comp t hlin).const_mul a
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private lemma hasDerivAt_sin_sub_left (a b t₀ s : ℝ) :
     HasDerivAt (fun r : ℝ ↦ a * Real.sin (b * (r - t₀)))
@@ -166,9 +161,7 @@ private lemma hasDerivAt_sin_sub_left (a b t₀ s : ℝ) :
   have hlin : HasDerivAt (fun r : ℝ ↦ b * (r - t₀)) (b * (1 - 0)) s :=
     ((hasDerivAt_id s).sub (hasDerivAt_const s t₀)).const_mul b
   have h := ((Real.hasDerivAt_sin (b * (s - t₀))).comp s hlin).const_mul a
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private lemma hasDerivAt_cos_sub_left (a b t₀ s : ℝ) :
     HasDerivAt (fun r : ℝ ↦ a * Real.cos (b * (r - t₀)))
@@ -176,25 +169,17 @@ private lemma hasDerivAt_cos_sub_left (a b t₀ s : ℝ) :
   have hlin : HasDerivAt (fun r : ℝ ↦ b * (r - t₀)) (b * (1 - 0)) s :=
     ((hasDerivAt_id s).sub (hasDerivAt_const s t₀)).const_mul b
   have h := ((Real.hasDerivAt_cos (b * (s - t₀))).comp s hlin).const_mul a
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private lemma hasDerivAt_cos_mul (a t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Real.cos (a * s)) (-a * Real.sin (a * t)) t := by
-  have hlin : HasDerivAt (fun s : ℝ ↦ a * s) (a * 1) t := (hasDerivAt_id t).const_mul a
-  have h := (Real.hasDerivAt_cos (a * t)).comp t hlin
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  have h := (Real.hasDerivAt_cos (a * t)).comp t ((hasDerivAt_id t).const_mul a)
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private lemma hasDerivAt_sin_mul (a t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Real.sin (a * s)) (a * Real.cos (a * t)) t := by
-  have hlin : HasDerivAt (fun s : ℝ ↦ a * s) (a * 1) t := (hasDerivAt_id t).const_mul a
-  have h := (Real.hasDerivAt_sin (a * t)).comp t hlin
-  dsimp only [Function.comp_def] at h
-  convert h using 1
-  ring
+  have h := (Real.hasDerivAt_sin (a * t)).comp t ((hasDerivAt_id t).const_mul a)
+  dsimp only [Function.comp_def] at h; convert h using 1; ring
 
 private def diag2GL {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) : GL (Fin 2) ℝ where
   val := Matrix.diagonal ![a, b]
@@ -218,7 +203,7 @@ private lemma partialDeriv_pi_apply {d N : ℕ} {f : (Fin d → ℝ) → (Fin N 
 /-! ### 1. `yt`-Slice `y`-Polarized Plane Wave Potential and Field Strength -/
 
 /-- Four-potential `A = (0, 0, A₀ cos(k(x - t)), 0)` of a `y`-polarized electromagnetic plane wave
-propagating along `+x` (`\label{PWA}`). -/
+propagating along `+x` (Eq. (27)). -/
 def linearlyPolarizedWavePotential (A₀ k : ℝ) : Fin 4 → (Fin 4 → ℝ) → ℝ :=
   ![fun _ ↦ 0, fun _ ↦ 0, fun x ↦ A₀ * Real.cos (k * (x 1 - x 0)), fun _ ↦ 0]
 
@@ -236,7 +221,7 @@ theorem spacetimeYTSlice_def (x₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
     spacetimeYTSlice x₀ z₀ u = ![u 1, x₀, u 0, z₀] := by rfl
 
 /-- On the `yt`-slice, the `σ`-component of the pulled-back potential is
-`A_σ(σ, τ) = A₀ cos(k(x₀ - τ))` (`\label{asphere}`). -/
+`A_σ(σ, τ) = A₀ cos(k(x₀ - τ))` (Eq. (28)). -/
 theorem pullbackPotential_spacetimeYTSlice_zero (A₀ k x₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
     pullbackPotential (spacetimeYTSlice x₀ z₀) (linearlyPolarizedWavePotential A₀ k) 0 u =
       A₀ * Real.cos (k * (x₀ - u 1)) := by
@@ -360,7 +345,7 @@ theorem pullbackFieldStrength_spacetimeYTSlice_eq (A₀ k x₀ z₀ : ℝ) (u : 
 /-! ### 2. Hidden-Spatial-Geometry Sphere Immersion on the `yt`-Slice -/
 
 /-- Sphere immersion `X(σ, τ)` in `ℝ³` representing the hidden spatial geometry of a `y`-polarized
-plane wave on a `yt`-slice (`\label{sphere}`). -/
+plane wave on a `yt`-slice (Eq. (29)). -/
 def sphereWaveImmersion (ρ A₀ k x₀ : ℝ) (u : Fin 2 → ℝ) : Fin 3 → ℝ :=
   ![ρ * Real.sin (k * (x₀ - u 1)) * Real.cos (A₀ * u 0),
     ρ * Real.sin (k * (x₀ - u 1)) * Real.sin (A₀ * u 0),
@@ -374,7 +359,7 @@ theorem sphereWaveImmersion_def (ρ A₀ k x₀ : ℝ) (u : Fin 2 → ℝ) :
         ρ * Real.cos (k * (x₀ - u 1))] := by rfl
 
 /-- Diagonal 2D tetrad field `diag(A₀ ρ sin(k(x₀ - τ)), k ρ)` of `sphereWaveImmersion`, repairing
-the swapped diagonal entries printed in Eq. (30) (`\label{EqLineElementPlaneWave}`). -/
+the swapped diagonal entries printed in Eq. (30). -/
 def sphereWaveTetrad (ρ A₀ k x₀ : ℝ) (u : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![A₀ * ρ * Real.sin (k * (x₀ - u 1)), k * ρ]
 
@@ -584,7 +569,7 @@ theorem hsgConnSO2_sphereWave_eq_pullback (ρ A₀ k x₀ z₀ : ℝ) (u : Fin 2
 /-! ### 3. Grassmannian Representation, Hidden Time Dependence, and North-Pole Limit -/
 
 /-- Explicit real orthonormal `2`-frame in `ℝ³` representing the `yt`-slice `y`-polarized plane
-wave in the Grassmannian school (`\label{EqPlaneWaveGrassmannian}`):
+wave in the Grassmannian school (Eq. (31)):
 `e₁ = (-sin(A₀ σ), cos(A₀ σ), 0)` and
 `e₂ = (-cos(k(x₀ - τ)) cos(A₀ σ), -cos(k(x₀ - τ)) sin(A₀ σ), sin(k(x₀ - τ)))`. -/
 def sphereWaveGrassmannianFrame (A₀ k x₀ : ℝ) (u : Fin 2 → ℝ) : finiteOrthonormalFrame ℝ 2 3 :=
@@ -873,19 +858,48 @@ theorem tendsto_frameProjectorMat_sphereWave_northPole (A₀ k x₀ σ : ℝ) :
 
 /-! ### 4. Kaluza–Klein Ring Immersion of the `y`-Polarized Plane Wave -/
 
-/-- Kaluza–Klein ring immersion of `sphereWaveGrassmannianFrame` (Section 5.1, lines 589–599):
-for every non-zero ring radius `R ≠ 0`, `g_{55} = 1`, `g_{σ5} = R A₀ cos(k(x₀ - τ))`, `g_{τ5} = 0`,
-and the induced 3D metric agrees uniformly to `O(R²)` with `kaluzaKleinMetric` built from the
-`yt`-slice pullback potential. -/
+private lemma differentiableAt_spacetimeYTSlice (x₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
+    DifferentiableAt ℝ (spacetimeYTSlice x₀ z₀) u := by
+  refine differentiableAt_pi.mpr fun μ ↦ ?_; fin_cases μ
+  exacts [(differentiableAt_pi.mp differentiableAt_id) 1, differentiableAt_const _,
+    (differentiableAt_pi.mp differentiableAt_id) 0, differentiableAt_const _]
+
+private lemma sliceLorentzMetric_spacetimeYTSlice (x₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
+    sliceLorentzMetric (spacetimeYTSlice x₀ z₀) u = Matrix.diagonal ![1, -1] := by
+  have hd := differentiableAt_spacetimeYTSlice x₀ z₀ u
+  have h0 : partialDeriv (spacetimeYTSlice x₀ z₀) 0 u = ![0, 0, 1, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1)),
+      partialDeriv_const _ _ _, partialDeriv_coord_same 0 u (hasDerivAt_id (u 0)),
+      partialDeriv_const _ _ _]
+  have h1 : partialDeriv (spacetimeYTSlice x₀ z₀) 1 u = ![1, 0, 0, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_coord_same 1 u (hasDerivAt_id (u 1)), partialDeriv_const _ _ _,
+      partialDeriv_coord_ne (by decide : (0 : Fin 2) ≠ 1) u (hasDerivAt_id (u 0)),
+      partialDeriv_const _ _ _]
+  ext i j; rw [sliceLorentzMetric_apply]; fin_cases i <;> fin_cases j
+  · simp [h0, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+
+/-- Kaluza–Klein ring immersion of `sphereWaveGrassmannianFrame` along the `yt`-slice
+(Section 5.1, lines 589–599): for every non-zero ring radius `R ≠ 0`, `g_{55} = 1`,
+`g_{σ5} = R A₀ cos(k(x₀ - τ))`, `g_{τ5} = 0`, and the slice-induced 3D metric agrees uniformly to
+`O(R²)` with `kaluzaKleinMetric` over the pulled-back `yt`-slice base metric `diag(1, -1)`. -/
 theorem kkInducedMetric_sphereWave (A₀ k x₀ z₀ : ℝ) :
     (∀ R : ℝ, R ≠ 0 → ∀ z : Fin 3 → ℝ,
-      kkInducedMetric (sphereWaveGrassmannianFrame A₀ k x₀) R z 2 2 = 1 ∧
-        kkInducedMetric (sphereWaveGrassmannianFrame A₀ k x₀) R z 0 2 =
+      kkSliceInducedMetric (spacetimeYTSlice x₀ z₀)
+          (sphereWaveGrassmannianFrame A₀ k x₀) R z 2 2 = 1 ∧
+        kkSliceInducedMetric (spacetimeYTSlice x₀ z₀)
+            (sphereWaveGrassmannianFrame A₀ k x₀) R z 0 2 =
           R * (A₀ * Real.cos (k * (x₀ - z 1))) ∧
-        kkInducedMetric (sphereWaveGrassmannianFrame A₀ k x₀) R z 1 2 = 0) ∧
+        kkSliceInducedMetric (spacetimeYTSlice x₀ z₀)
+            (sphereWaveGrassmannianFrame A₀ k x₀) R z 1 2 = 0) ∧
       ∀ u : Fin 2 → ℝ, ∃ C ≥ 0, ∀ (A B : Fin 3) (R : ℝ), R ≠ 0 → ∀ x5 : ℝ,
-        |kkInducedMetric (sphereWaveGrassmannianFrame A₀ k x₀) R (Fin.snoc u x5) A B -
-            kaluzaKleinMetric (Matrix.diagonal (lorentzSign 2)) R
+        |kkSliceInducedMetric (spacetimeYTSlice x₀ z₀)
+              (sphereWaveGrassmannianFrame A₀ k x₀) R (Fin.snoc u x5) A B -
+            kaluzaKleinMetric (Matrix.diagonal ![1, -1]) R
               (fun j ↦ pullbackPotential (spacetimeYTSlice x₀ z₀)
                 (linearlyPolarizedWavePotential A₀ k) j u) A B| ≤ C * R ^ 2 := by
   have hd : ∀ u : Fin 2 → ℝ, ∀ a : Fin 2, ∀ r : Fin 3,
@@ -893,36 +907,37 @@ theorem kkInducedMetric_sphereWave (A₀ k x₀ z₀ : ℝ) :
     fun u a r ↦ ((contDiff_sphereWaveGrassmannianFrame A₀ k x₀ a r).differentiable
       (by simp)).differentiableAt
   have h2pos : (0 : ℕ) < 2 := by decide
-  constructor
-  · intro R hR z
-    have hlast : (2 : Fin 3) = Fin.last 2 := rfl
-    have h0 : (0 : Fin 3) = (0 : Fin 2).castSucc := rfl
-    have h1 : (1 : Fin 3) = (1 : Fin 2).castSucc := rfl
+  have h4pos : (0 : ℕ) < 4 := by decide
+  refine ⟨fun R hR z ↦ ?_, fun u ↦ ?_⟩
+  · have hφ := differentiableAt_spacetimeYTSlice x₀ z₀ (fun ν : Fin 2 ↦ z ν.castSucc)
     have hso2 :=
       so2VectorPotential_sphereWaveGrassmannianFrame A₀ k x₀ z₀ (fun ν : Fin 2 ↦ z ν.castSucc)
-    refine ⟨?_, ?_, ?_⟩
-    · rw [hlast]
-      exact kkInducedMetric_last_last h2pos hR (hd _)
-    · rw [h0, hlast, kkInducedMetric_castSucc_last h2pos hR (hd _), hso2.1]; rfl
-    · rw [h1, hlast, kkInducedMetric_castSucc_last h2pos hR (hd _), hso2.2.1, mul_zero]
-  · intro u
-    have hfun : (fun j : Fin 2 ↦ so2VectorPotential (sphereWaveGrassmannianFrame A₀ k x₀) j u) =
+    exact ⟨kkSliceInducedMetric_last_last h2pos h4pos hR hφ (hd _),
+      by rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl,
+          show (2 : Fin 3) = Fin.last 2 from rfl,
+          kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.1]; rfl,
+      by rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl,
+          show (2 : Fin 3) = Fin.last 2 from rfl,
+          kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.2.1, mul_zero]⟩
+  · have hfun : (fun j : Fin 2 ↦ so2VectorPotential (sphereWaveGrassmannianFrame A₀ k x₀) j u) =
         fun j : Fin 2 ↦ pullbackPotential (spacetimeYTSlice x₀ z₀)
           (linearlyPolarizedWavePotential A₀ k) j u :=
       funext (so2VectorPotential_sphereWaveGrassmannianFrame A₀ k x₀ z₀ u).2.2
-    rw [← hfun]
-    exact kkInducedMetric_uniform_bound h2pos (hd u)
+    rw [← hfun, ← sliceLorentzMetric_spacetimeYTSlice x₀ z₀ u]
+    exact kkSliceInducedMetric_uniform_bound h2pos h4pos
+      (differentiableAt_spacetimeYTSlice x₀ z₀ u) (hd u)
 
 /-- Every Kaluza–Klein ring vector `kkRingVec (sphereWaveGrassmannianFrame A₀ k x₀ u) R x5` lies
 in the common tangent `2`-plane shared by the hidden-spatial-geometry sphere and the Grassmannian
 representation (Section 5.1, line 593). -/
 theorem toLp_kkRingVec_sphereWave_mem_tangentPlane (ρ A₀ k x₀ R x5 : ℝ) (u : Fin 2 → ℝ)
-    (hρ : ρ ≠ 0) (hA₀ : A₀ ≠ 0) (hk : k ≠ 0) (hsin : Real.sin (k * (x₀ - u 1)) ≠ 0) :
+    (hρ : ρ ≠ 0) (hA₀ : A₀ ≠ 0) (hk : k ≠ 0) (hsin : Real.sin (k * (x₀ - u 1)) ≠ 0)
+    (hR : R ≠ 0) :
     ∃ hlin : LinearIndependent ℝ (coordTangents (sphereWaveImmersion ρ A₀ k x₀) u),
       WithLp.toLp 2 (kkRingVec (sphereWaveGrassmannianFrame A₀ k x₀ u) R x5) ∈
         (finiteGrassmannian.frameSpan
           ⟨coordTangents (sphereWaveImmersion ρ A₀ k x₀) u, hlin⟩).toEuclidean := by
-  obtain ⟨hlin, hspan⟩ :=
+  have _ := hR; obtain ⟨hlin, hspan⟩ :=
     frameSpan_sphereWaveGrassmannianFrame_eq_coordTangents ρ A₀ k x₀ u hρ hA₀ hk hsin
   refine ⟨hlin, ?_⟩
   rw [← hspan]
@@ -1340,28 +1355,74 @@ theorem hsgConnSO2_sphereXYWave_eq_pullback (ρ A₀ k t₀ z₀ : ℝ) (u : Fin
   · rw [h0, hpb.1]
   · rw [h1, hpb.2]
 
-/-- Kaluza–Klein ring immersion of `sphereXYWaveGrassmannianFrame`: for `R ≠ 0`, `g_{55} = 1`,
-`g_{σ5} = 0`, and `g_{τ5} = R A₀ cos(k(σ - t₀))`, matching the `xy`-slice pullback potential. -/
-theorem kkInducedMetric_sphereXYWave (A₀ k t₀ z₀ : ℝ) {R : ℝ} (hR : R ≠ 0) (z : Fin 3 → ℝ) :
-    kkInducedMetric (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 2 2 = 1 ∧
-      kkInducedMetric (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 0 2 = 0 ∧
-      kkInducedMetric (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 1 2 =
-        R * (A₀ * Real.cos (k * (z 0 - t₀))) := by
-  have hd : ∀ a : Fin 2, ∀ r : Fin 3,
-      DifferentiableAt ℝ (fun y ↦ (sphereXYWaveGrassmannianFrame A₀ k t₀ y).1 a r)
-        (fun ν : Fin 2 ↦ z ν.castSucc) :=
-    fun a r ↦ ((contDiff_sphereXYWaveGrassmannianFrame A₀ k t₀ a r).differentiable
+private lemma differentiableAt_spacetimeXYSlice (t₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
+    DifferentiableAt ℝ (spacetimeXYSlice t₀ z₀) u := by
+  refine differentiableAt_pi.mpr fun μ ↦ ?_; fin_cases μ
+  exacts [differentiableAt_const _, (differentiableAt_pi.mp differentiableAt_id) 0,
+    (differentiableAt_pi.mp differentiableAt_id) 1, differentiableAt_const _]
+
+private lemma sliceLorentzMetric_spacetimeXYSlice (t₀ z₀ : ℝ) (u : Fin 2 → ℝ) :
+    sliceLorentzMetric (spacetimeXYSlice t₀ z₀) u = Matrix.diagonal ![1, 1] := by
+  have hd := differentiableAt_spacetimeXYSlice t₀ z₀ u
+  have h0 : partialDeriv (spacetimeXYSlice t₀ z₀) 0 u = ![0, 1, 0, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_const _ _ _, partialDeriv_coord_same 0 u (hasDerivAt_id (u 0)),
+      partialDeriv_coord_ne (by decide : (1 : Fin 2) ≠ 0) u (hasDerivAt_id (u 1)),
+      partialDeriv_const _ _ _]
+  have h1 : partialDeriv (spacetimeXYSlice t₀ z₀) 1 u = ![0, 0, 1, 0] := by
+    ext μ; rw [partialDeriv_pi_apply hd μ]; fin_cases μ
+    exacts [partialDeriv_const _ _ _,
+      partialDeriv_coord_ne (by decide : (0 : Fin 2) ≠ 1) u (hasDerivAt_id (u 0)),
+      partialDeriv_coord_same 1 u (hasDerivAt_id (u 1)), partialDeriv_const _ _ _]
+  ext i j; rw [sliceLorentzMetric_apply]; fin_cases i <;> fin_cases j
+  · simp [h0, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h0, h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+  · simp [h1, lorentzInner_apply, Fin.sum_univ_four, lorentzSign_def]
+
+/-- Kaluza–Klein ring immersion of `sphereXYWaveGrassmannianFrame` along the purely spatial
+`xy`-slice: for `R ≠ 0`, `g_{55} = 1`, `g_{σ5} = 0`, `g_{τ5} = R A₀ cos(k(σ - t₀))`, and the
+slice-induced 3D metric agrees uniformly to `O(R²)` with `kaluzaKleinMetric` over the pulled-back
+Euclidean `xy`-slice base metric `diag(1, 1)`. -/
+theorem kkInducedMetric_sphereXYWave (A₀ k t₀ z₀ : ℝ) :
+    (∀ R : ℝ, R ≠ 0 → ∀ z : Fin 3 → ℝ,
+      kkSliceInducedMetric (spacetimeXYSlice t₀ z₀)
+          (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 2 2 = 1 ∧
+        kkSliceInducedMetric (spacetimeXYSlice t₀ z₀)
+            (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 0 2 = 0 ∧
+        kkSliceInducedMetric (spacetimeXYSlice t₀ z₀)
+            (sphereXYWaveGrassmannianFrame A₀ k t₀) R z 1 2 =
+          R * (A₀ * Real.cos (k * (z 0 - t₀)))) ∧
+      ∀ u : Fin 2 → ℝ, ∃ C ≥ 0, ∀ (A B : Fin 3) (R : ℝ), R ≠ 0 → ∀ x5 : ℝ,
+        |kkSliceInducedMetric (spacetimeXYSlice t₀ z₀)
+              (sphereXYWaveGrassmannianFrame A₀ k t₀) R (Fin.snoc u x5) A B -
+            kaluzaKleinMetric (Matrix.diagonal ![1, 1]) R
+              (fun j ↦ pullbackPotential (spacetimeXYSlice t₀ z₀)
+                (linearlyPolarizedWavePotential A₀ k) j u) A B| ≤ C * R ^ 2 := by
+  have hd : ∀ u : Fin 2 → ℝ, ∀ a : Fin 2, ∀ r : Fin 3,
+      DifferentiableAt ℝ (fun y ↦ (sphereXYWaveGrassmannianFrame A₀ k t₀ y).1 a r) u :=
+    fun u a r ↦ ((contDiff_sphereXYWaveGrassmannianFrame A₀ k t₀ a r).differentiable
       (by simp)).differentiableAt
   have h2pos : (0 : ℕ) < 2 := by decide
-  have hlast : (2 : Fin 3) = Fin.last 2 := rfl
-  have h0 : (0 : Fin 3) = (0 : Fin 2).castSucc := rfl
-  have h1 : (1 : Fin 3) = (1 : Fin 2).castSucc := rfl
-  have hso2 := so2VectorPotential_sphereXYWaveGrassmannianFrame A₀ k t₀ z₀
-    (fun ν : Fin 2 ↦ z ν.castSucc)
-  refine ⟨?_, ?_, ?_⟩
-  · rw [hlast]; exact kkInducedMetric_last_last h2pos hR hd
-  · rw [h0, hlast, kkInducedMetric_castSucc_last h2pos hR hd, hso2.1, mul_zero]
-  · rw [h1, hlast, kkInducedMetric_castSucc_last h2pos hR hd, hso2.2.1]; rfl
+  have h4pos : (0 : ℕ) < 4 := by decide
+  refine ⟨fun R hR z ↦ ?_, fun u ↦ ?_⟩
+  · have hφ := differentiableAt_spacetimeXYSlice t₀ z₀ (fun ν : Fin 2 ↦ z ν.castSucc)
+    have hso2 :=
+      so2VectorPotential_sphereXYWaveGrassmannianFrame A₀ k t₀ z₀ (fun ν : Fin 2 ↦ z ν.castSucc)
+    exact ⟨kkSliceInducedMetric_last_last h2pos h4pos hR hφ (hd _),
+      by rw [show (0 : Fin 3) = (0 : Fin 2).castSucc from rfl,
+          show (2 : Fin 3) = Fin.last 2 from rfl,
+          kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.1, mul_zero],
+      by rw [show (1 : Fin 3) = (1 : Fin 2).castSucc from rfl,
+          show (2 : Fin 3) = Fin.last 2 from rfl,
+          kkSliceInducedMetric_castSucc_last h2pos h4pos hR hφ (hd _), hso2.2.1]; rfl⟩
+  · have hfun : (fun j : Fin 2 ↦ so2VectorPotential (sphereXYWaveGrassmannianFrame A₀ k t₀) j u) =
+        fun j : Fin 2 ↦ pullbackPotential (spacetimeXYSlice t₀ z₀)
+          (linearlyPolarizedWavePotential A₀ k) j u :=
+      funext (so2VectorPotential_sphereXYWaveGrassmannianFrame A₀ k t₀ z₀ u).2.2
+    rw [← hfun, ← sliceLorentzMetric_spacetimeXYSlice t₀ z₀ u]
+    exact kkSliceInducedMetric_uniform_bound h2pos h4pos
+      (differentiableAt_spacetimeXYSlice t₀ z₀ u) (hd u)
 
 /-! ### 6. Concrete Unit-Parameter (`ρ = k = A₀ = 1`) Non-Vacuity Witness -/
 
@@ -1382,7 +1443,8 @@ theorem planeWave_unit_params_witness :
           (linearlyPolarizedWavePotential 1 1) 0 ![0, 0] = Real.sqrt 2 / 2 ∧
       hsgConnSO2 gYT uYT 0 ![0, 0] = Real.sqrt 2 / 2 ∧
       so2VectorPotential fYT 0 ![0, 0] = Real.sqrt 2 / 2 ∧
-      kkInducedMetric fYT 1 ![0, 0, 0] 0 2 = Real.sqrt 2 / 2 ∧
+      kkSliceInducedMetric (spacetimeYTSlice (Real.pi / 4) 0) fYT 1 ![0, 0, 0] 0 2 =
+        Real.sqrt 2 / 2 ∧
       abelianFieldStrength
           (pullbackPotential (spacetimeYTSlice (Real.pi / 4) 0)
             (linearlyPolarizedWavePotential 1 1)) 0 1 ![0, 0] = -(Real.sqrt 2 / 2) ∧
@@ -1391,14 +1453,14 @@ theorem planeWave_unit_params_witness :
           (linearlyPolarizedWavePotential 1 1) 1 ![Real.pi / 4, 0] = Real.sqrt 2 / 2 ∧
       hsgConnSO2 gXY uXY 1 ![Real.pi / 4, 0] = Real.sqrt 2 / 2 ∧
       so2VectorPotential fXY 1 ![Real.pi / 4, 0] = Real.sqrt 2 / 2 ∧
-      kkInducedMetric fXY 1 ![Real.pi / 4, 0, 0] 1 2 = Real.sqrt 2 / 2 ∧
+      kkSliceInducedMetric (spacetimeXYSlice 0 0) fXY 1 ![Real.pi / 4, 0, 0] 1 2 =
+        Real.sqrt 2 / 2 ∧
       abelianFieldStrength
           (pullbackPotential (spacetimeXYSlice 0 0)
             (linearlyPolarizedWavePotential 1 1)) 0 1 ![Real.pi / 4, 0] = -(Real.sqrt 2 / 2) := by
   dsimp only
   have hsin_pos : 0 < Real.sin (1 * (Real.pi / 4 - 0)) := by
-    simp only [sub_zero, one_mul, Real.sin_pi_div_four]
-    positivity
+    simp only [sub_zero, one_mul, Real.sin_pi_div_four]; positivity
   have hyt_hsg := hsgConnSO2_sphereWave_eq_pullback 1 1 1 (Real.pi / 4) 0 ![0, 0]
     one_ne_zero one_ne_zero one_ne_zero hsin_pos.ne'
   have hyt_so2 := so2VectorPotential_sphereWaveGrassmannianFrame 1 1 (Real.pi / 4) 0 ![0, 0]
@@ -1409,7 +1471,7 @@ theorem planeWave_unit_params_witness :
   have hxy_hsg := hsgConnSO2_sphereXYWave_eq_pullback 1 1 1 0 0 ![Real.pi / 4, 0]
     one_ne_zero one_ne_zero one_ne_zero hsin_pos.ne'
   have hxy_so2 := so2VectorPotential_sphereXYWaveGrassmannianFrame 1 1 0 0 ![Real.pi / 4, 0]
-  have hxy_kk := kkInducedMetric_sphereXYWave 1 1 0 0 one_ne_zero ![Real.pi / 4, 0, 0]
+  have hxy_kk := (kkInducedMetric_sphereXYWave 1 1 0 0).1 1 one_ne_zero ![Real.pi / 4, 0, 0]
   have hxy_F := pullbackFieldStrength_spacetimeXYSlice_eq 1 1 0 0 ![Real.pi / 4, 0]
   have hsin2 : Real.sin (2 * 1 * (Real.pi / 4 - 0)) = 1 := by
     rw [show 2 * (1 : ℝ) * (Real.pi / 4 - 0) = Real.pi / 2 from by ring, Real.sin_pi_div_two]
@@ -1419,10 +1481,7 @@ theorem planeWave_unit_params_witness :
   · simpa [Real.cos_pi_div_four] using hyt_so2.1
   · simpa [Real.cos_pi_div_four] using hyt_kk.2.1
   · simpa [Real.sin_pi_div_four] using hyt_F.2.1
-  · rw [hyt_P]
-    simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
-    rw [hsin2]
-    norm_num
+  · rw [hyt_P]; simp only [Matrix.cons_val_one, Matrix.cons_val_zero]; rw [hsin2]; norm_num
   · simpa [Real.cos_pi_div_four] using hxy_pb.2
   · simpa [Real.cos_pi_div_four] using hxy_hsg.2.1
   · simpa [Real.cos_pi_div_four] using hxy_so2.2.1

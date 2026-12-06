@@ -638,10 +638,11 @@ private lemma exists_homSkew_eq_of_neg {α ε : ℝ} (hα : α < 0) (hε : 0 ≤
   field_simp [h2_ne]
   linarith
 
-/-- Hyperstability of the parametric fundamental equation of information for negative parameters:
-if $\alpha < 0$ and $f : \mathbb{R} \to \mathbb{R}$ satisfies
-`IsApproxParametricInfoOnOpenTriangle α ε f`, then there exist $a, b \in \mathbb{R}$ such that
-$f(x) = a x^\alpha + b(1 - x)^\alpha - b$ for all $x \in (0, 1)$. -/
+/-- Hyperstability of the parametric fundamental equation of information for negative parameters
+(Theorem 2.3, `main.tex:378-393`, `arXiv:1307.0664v1`, citing `[Gse09]`): if $\alpha < 0$ and
+$f : \mathbb{R} \to \mathbb{R}$ satisfies `IsApproxParametricInfoOnOpenTriangle α ε f`, then there
+exist $a, b \in \mathbb{R}$ such that $f(x) = a x^\alpha + b(1 - x)^\alpha - b$ for all
+$x \in (0, 1)$. -/
 theorem exists_eq_of_approx_parametricInfo_neg {α ε : ℝ} (hα : α < 0) {f : ℝ → ℝ}
     (hf : IsApproxParametricInfoOnOpenTriangle α ε f) :
     ∃ a b : ℝ, ∀ x ∈ Set.Ioo (0 : ℝ) 1, f x = a * x ^ α + b * (1 - x) ^ α - b := by
@@ -761,7 +762,8 @@ theorem exists_eq_of_approx_parametricInfo_neg {α ε : ℝ} (hα : α < 0) {f :
   have hcontra : B + 1 ≤ M * |r t| := (div_le_iff₀ hpos).mp (le_max_right _ _)
   linarith
 
-/-- Equivalence form of negative-parameter hyperstability on $D^\circ$: for $\alpha < 0$ and
+/-- Equivalence form of negative-parameter hyperstability on $D^\circ$ (Theorem 2.3,
+`main.tex:378-393`, `arXiv:1307.0664v1`, citing `[Gse09]`): for $\alpha < 0$ and
 $\varepsilon \ge 0$, $f$ satisfies the $\varepsilon$-approximate parametric fundamental equation on
 $D^\circ$ if and only if $f(x) = a x^\alpha + b(1 - x)^\alpha - b$ on $(0, 1)$ for some
 $a, b \in \mathbb{R}$. -/
@@ -876,7 +878,8 @@ private lemma exists_isLogarithmicOnSet_Ioi_abs_sub_le {ε : ℝ} (hε : 0 ≤ �
     rwa [Real.exp_log hu] at h
 
 /-- Zero-parameter Hyers–Ulam stability of the parametric fundamental equation of information on
-$D^\circ$: for every $\varepsilon \ge 0$ and $f : \mathbb{R} \to \mathbb{R}$ satisfying
+$D^\circ$ (Theorem 2.4 and Eq. (2.16), `main.tex:395-410`, `arXiv:1307.0664v1`, citing `[GM08]`):
+for every $\varepsilon \ge 0$ and $f : \mathbb{R} \to \mathbb{R}$ satisfying
 $$|f(x) + f(y / (1 - x)) - f(y) - f(x / (1 - y))| \le \varepsilon$$
 for all $(x, y) \in D^\circ$, there exist a function $l : \mathbb{R} \to \mathbb{R}$ logarithmic on
 $(0, 1)$ (`IsLogarithmicOnSet (Set.Ioo 0 1) l`) and a constant $c \in \mathbb{R}$ such that
@@ -1118,7 +1121,8 @@ theorem posParamStabilityFactor_pos {α : ℝ} (hα : 0 < α) (hα1 : α ≠ 1) 
   exact mul_pos h1 (by linarith)
 
 /-- Superstability of the parametric fundamental equation of information on $D^\circ$ for positive
-parameters $0 < \alpha \neq 1$: if $\varepsilon \ge 0$ and $f : \mathbb{R} \to \mathbb{R}$ satisfies
+parameters $0 < \alpha \neq 1$ (Theorem 2.5, `main.tex:413-433`, `arXiv:1307.0664v1`, citing
+`[Gse09a]`): if $\varepsilon \ge 0$ and $f : \mathbb{R} \to \mathbb{R}$ satisfies
 $$|f(x) + (1 - x)^\alpha f(y / (1 - x)) - f(y) - (1 - y)^\alpha f(x / (1 - y))| \le \varepsilon$$
 for all $(x, y) \in D^\circ$, then there exist $a, b \in \mathbb{R}$ such that
 $$|f(x) - (a x^\alpha + b(1 - x)^\alpha - b)| \le K(\alpha) \varepsilon$$

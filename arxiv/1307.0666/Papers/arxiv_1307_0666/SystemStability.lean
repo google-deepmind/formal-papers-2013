@@ -23,27 +23,27 @@ and counterexamples documenting the source statement discrepancies.
 
 ## Main declarations
 
-- `Papers.«arxiv-1307.0666».systemStabilityKernel`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_zero`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_succ`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_nonneg`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_zero_tol`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_le_of_bddAbove`,
-  `Papers.«arxiv-1307.0666».systemStabilityKernel_eq_sum`: recursive telescopic stability kernel
+- `Papers.arxiv_1307_0666.systemStabilityKernel`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_zero`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_succ`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_nonneg`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_zero_tol`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_le_of_bddAbove`,
+  `Papers.arxiv_1307_0666.systemStabilityKernel_eq_sum`: recursive telescopic stability kernel
   and its positivity, zero-tolerance, bounded-$M$, and explicit prefix-sum properties.
-- `Papers.«arxiv-1307.0666».exists_abs_sub_multEntropyModel_le_of_openWitness`,
-  `Papers.«arxiv-1307.0666».exists_abs_sub_multEntropyModel_le_one`: repaired system stability
+- `Papers.arxiv_1307_0666.exists_abs_sub_multEntropyModel_le_of_openWitness`,
+  `Papers.arxiv_1307_0666.exists_abs_sub_multEntropyModel_le_one`: repaired system stability
   theorem on $\Gamma^\circ_{m + 2}$ given an interior witness $q^* \in ]0, 1[^k$ with
   $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and its $k = 1$ specialization under
   `¬ IsAddOnSubsimplex 1 M`.
-- `Papers.«arxiv-1307.0666».exists_abs_sub_multEntropyModel_le_bddAbove`: uniform linear-in-$m$
+- `Papers.arxiv_1307_0666.exists_abs_sub_multEntropyModel_le_bddAbove`: uniform linear-in-$m$
   error bound when $M$ is bounded above on $[0, 1]^k$.
-- `Papers.«arxiv-1307.0666».exists_eq_multEntropyModel_on_openProbSimplexVec_of_exact`,
-  `Papers.«arxiv-1307.0666».exists_eq_multEntropyModel_on_openProbSimplexVec_one_of_exact`: exact
+- `Papers.arxiv_1307_0666.exists_eq_multEntropyModel_on_openProbSimplexVec_of_exact`,
+  `Papers.arxiv_1307_0666.exists_eq_multEntropyModel_on_openProbSimplexVec_one_of_exact`: exact
   ($\varepsilon = 0$) characterization on $\Gamma^\circ_{m + 2}$ for $M$-recursive,
   $3$-semisymmetric information measures.
-- `Papers.«arxiv-1307.0666».not_thm_system_bound_sq`,
-  `Papers.«arxiv-1307.0666».not_thm_system_const_one_closed`: counterexamples to the unguarded
+- `Papers.arxiv_1307_0666.not_thm_system_bound_sq`,
+  `Papers.arxiv_1307_0666.not_thm_system_const_one_closed`: counterexamples to the unguarded
   telescopic bound and closed-simplex claim in Theorem 3.2.
 
 ## Source correspondence
@@ -83,7 +83,7 @@ and counterexamples documenting the source statement discrepancies.
   `¬ IsAddOnSubsimplex 1 M` when $k = 1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,6 +95,7 @@ namespace Papers.arxiv_1307_0666
 
 /-- Recursive telescopic stability kernel accumulating the contracted and normalized two-outcome
 error terms `stabilityBoundK` along an $(m + 2)$-tuple of probability vectors. -/
+@[nolint defsWithUnderscore]
 def systemStabilityKernel (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : ℝ) (qstar : Fin k → ℝ) :
     ∀ m : ℕ, (Fin (m + 2) → Fin k → ℝ) → ℝ
   | 0, p => stabilityBoundK k M tol qstar (p 1)
@@ -104,20 +105,20 @@ def systemStabilityKernel (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : ℝ) (q
 
 lemma systemStabilityKernel_zero_def (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : ℝ)
     (qstar : Fin k → ℝ) :
-    systemStabilityKernel k M tol qstar 0 = fun p ↦ stabilityBoundK k M tol qstar (p 1) :=
+    systemStabilityKernel k M tol qstar 0 = fun p ↦ stabilityBoundK k M tol qstar (p 1) := by
   rfl
 
 lemma systemStabilityKernel_succ_def (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : ℝ)
     (qstar : Fin k → ℝ) (m : ℕ) :
     systemStabilityKernel k M tol qstar (m + 1) = fun p ↦
       systemStabilityKernel k M tol qstar m (contractFirstTwoVec p) +
-        M (p 0 + p 1) * stabilityBoundK k M tol qstar (fun j ↦ p 1 j / (p 0 j + p 1 j)) :=
+        M (p 0 + p 1) * stabilityBoundK k M tol qstar (fun j ↦ p 1 j / (p 0 j + p 1 j)) := by
   rfl
 
 @[simp, grind =]
 lemma systemStabilityKernel_zero (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : ℝ)
     (qstar : Fin k → ℝ) (p : Fin 2 → Fin k → ℝ) :
-    systemStabilityKernel k M tol qstar 0 p = stabilityBoundK k M tol qstar (p 1) :=
+    systemStabilityKernel k M tol qstar 0 p = stabilityBoundK k M tol qstar (p 1) := by
   rfl
 
 @[simp, grind =]
@@ -125,7 +126,7 @@ lemma systemStabilityKernel_succ (k : ℕ) (M : (Fin k → ℝ) → ℝ) (tol : 
     (qstar : Fin k → ℝ) (m : ℕ) (p : Fin (m + 3) → Fin k → ℝ) :
     systemStabilityKernel k M tol qstar (m + 1) p =
       systemStabilityKernel k M tol qstar m (contractFirstTwoVec p) +
-        M (p 0 + p 1) * stabilityBoundK k M tol qstar (fun j ↦ p 1 j / (p 0 j + p 1 j)) :=
+        M (p 0 + p 1) * stabilityBoundK k M tol qstar (fun j ↦ p 1 j / (p 0 j + p 1 j)) := by
   rfl
 
 private lemma add_first_two_mem_unitBoxVec {k m : ℕ} {p : Fin (m + 3) → Fin k → ℝ}
@@ -227,7 +228,9 @@ theorem systemStabilityKernel_eq_sum (k : ℕ) (M : (Fin k → ℝ) → ℝ) (to
   | m + 1, p => by
       have ih := systemStabilityKernel_eq_sum k M tol qstar m (contractFirstTwoVec p)
       rw [systemStabilityKernel_succ, ih, Fin.sum_univ_succ]
-      have hlast : contractFirstTwoVec p (Fin.last (m + 1)) = p (Fin.last (m + 2)) := rfl
+      have hlast : contractFirstTwoVec p (Fin.last (m + 1)) = p (Fin.last (m + 2)) := by
+        rw [contractFirstTwoVec_def]
+        rfl
       have hterm :
           ∑ r : Fin m,
             (let s := ∑ i : Fin (r.val + 2), contractFirstTwoVec p (Fin.castLE (by omega) i)
@@ -245,7 +248,11 @@ theorem systemStabilityKernel_eq_sum (k : ℕ) (M : (Fin k → ℝ) → ℝ) (to
           conv_rhs => rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
           simp only [Fin.castLE_zero, contractFirstTwoVec_zero, Fin.val_succ, add_assoc]
           congr 1
-        have hp_succ : contractFirstTwoVec p r.succ.castSucc = p r.succ.succ.castSucc := rfl
+          rw [contractFirstTwoVec_def]
+          rfl
+        have hp_succ : contractFirstTwoVec p r.succ.castSucc = p r.succ.succ.castSucc := by
+          rw [contractFirstTwoVec_def]
+          rfl
         simp only [hs, hp_succ]
       have h1_eq : (Fin.succ (0 : Fin (m + 1))).castSucc = (1 : Fin (m + 3)) := by
         ext
@@ -280,9 +287,10 @@ private lemma vecCons_one_sub_eq_of_mem_openProbSimplexVec {k : ℕ} {p : Fin 2 
     linarith
   · rfl
 
-/-- **Repaired system stability theorem on $\Gamma^\circ_{m + 2}$**: if $M$ is multiplicative on
-$[0, 1]^k$, $q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $I_n$
-satisfies $\varepsilon_{n - 1}$-approximate $M$-recursivity on $\Gamma_n$ ($n \ge 3$) and
+/-- **Theorem 3.2** (`main.tex:340-376`, Eqs. (19)–(20)): repaired system
+stability theorem on $\Gamma^\circ_{m + 2}$. If $M$ is multiplicative on $[0, 1]^k$,
+$q^* \in ]0, 1[^k$ satisfies $M(q^*) + M(\mathbf{1} - q^*) \neq 1$, and $I_n$ satisfies
+$\varepsilon_{n - 1}$-approximate $M$-recursivity on $\Gamma_n$ ($n \ge 3$) and
 $\varepsilon_1$-approximate $3$-semisymmetry on $\Gamma_3$, then there exist $c, d \in \mathbb{R}$
 such that for all $m \in \mathbb{N}$ and $p \in \Gamma^\circ_{m + 2}$,
 $\lvert I_{m + 2}(p) - \mathrm{multEntropyModel}\; c\; d\; M\; (m + 2)\; p \rvert \le
@@ -388,12 +396,12 @@ theorem exists_abs_sub_multEntropyModel_le_of_openWitness
       rw [hico, systemStabilityKernel_succ]
       linarith
 
-/-- **One-dimensional system stability theorem**: for $k = 1$, if $M$ is multiplicative on
-$[0, 1]^1$ and not additive on $D_1$, and $I_n$ satisfies $\varepsilon_{n - 1}$-approximate
-$M$-recursivity on $\Gamma_n$ ($n \ge 3$) and $\varepsilon_1$-approximate $3$-semisymmetry on
-$\Gamma_3$, then there exist an interior witness $q^* \in ]0, 1[^1$ with
-$M(q^*) + M(\mathbf{1} - q^*) \neq 1$ and scalars $c, d \in \mathbb{R}$ satisfying the telescopic
-stability bound on $\Gamma^\circ_{m + 2}$. -/
+/-- **Theorem 3.2** (1D specialization, `main.tex:340-376`, Eqs. (19)–(20)): for $k = 1$, if $M$ is
+multiplicative on $[0, 1]^1$ and not additive on $D_1$,
+and $I_n$ satisfies $\varepsilon_{n - 1}$-approximate $M$-recursivity on $\Gamma_n$ ($n \ge 3$) and
+$\varepsilon_1$-approximate $3$-semisymmetry on $\Gamma_3$, then there exist an interior witness
+$q^* \in ]0, 1[^1$ with $M(q^*) + M(\mathbf{1} - q^*) \neq 1$ and scalars $c, d \in \mathbb{R}$
+satisfying the telescopic stability bound on $\Gamma^\circ_{m + 2}$. -/
 theorem exists_abs_sub_multEntropyModel_le_one
     {M : (Fin 1 → ℝ) → ℝ} {I : ∀ n, (Fin n → Fin 1 → ℝ) → ℝ} {ε : ℕ → ℝ}
     (hM : IsMultOnBox 1 M) (hnot : ¬ IsAddOnSubsimplex 1 M)
@@ -517,6 +525,7 @@ private lemma sqCounterMeasure_const_tail (a b : ℝ) :
       let q : Fin (m + 3) → Fin 1 → ℝ :=
         Fin.cons (fun _ ↦ a) (fun _ : Fin (m + 2) ↦ fun _ : Fin 1 ↦ b)
       have hcon : contractFirstTwoVec q = Fin.cons (fun _ ↦ a + b) (fun _ ↦ fun _ ↦ b) := by
+        rw [contractFirstTwoVec_def]
         funext i j
         refine Fin.cases rfl (fun i' ↦ rfl) i
       change sqCounterMeasure (m + 3) q = _

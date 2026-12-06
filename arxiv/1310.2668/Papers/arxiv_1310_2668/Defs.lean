@@ -12,6 +12,7 @@ module
 
 public import TauCeti.Analysis.Semigroups.Basic
 public import TauCeti.Analysis.Semigroups.Generator.Basic
+public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
 public import TauCeti.Analysis.Semigroups.GrowthBound
 public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 
@@ -25,44 +26,56 @@ Mahmoud Hassani, *The Lumer--Phillips Theorem For Two--parameter $C_0$--semigrou
 
 ## Main declarations
 
-* `Papers.«arxiv-1310.2668».TwoParameterSemigroup`: two-parameter semigroup of bounded linear
+* `Papers.arxiv_1310_2668.TwoParameterSemigroup`: two-parameter semigroup of bounded linear
   operators $T : \mathbb{R}_+ \times \mathbb{R}_+ \to B(X)$ satisfying $T(0,0) = I$ and
   $T(s+s', t+t') = T(s,t) T(s',t')$, together with its factorization $T(s,t) = u(s) v(t)$ into
   commuting marginal semigroups $u(s) = T(s,0)$ and $v(t) = T(0,t)$.
-* `Papers.«arxiv-1310.2668».TwoParameterC0Semigroup`: strongly continuous two-parameter
+* `Papers.arxiv_1310_2668.TwoParameterC0Semigroup`: strongly continuous two-parameter
   $C_0$-semigroup, its marginal one-parameter $C_0$-semigroups `fstSemigroup` and `sndSemigroup`,
   construction `ofCommuting` from commuting one-parameter $C_0$-semigroups, equivalence of
   joint strong/uniform continuity with marginal continuity, and infinitesimal generator pair
   `generatorPair` / `IsGeneratorOf`.
-* `Papers.«arxiv-1310.2668».TwoParameterSemigroup.HasGrowthBound`,
-  `Papers.«arxiv-1310.2668».oneParameter_exists_growthBound`,
-  `Papers.«arxiv-1310.2668».TwoParameterC0Semigroup.exists_growthBound`,
-  `Papers.«arxiv-1310.2668».TwoParameterSemigroup.IsUniformlyBounded`, and
-  `Papers.«arxiv-1310.2668».TwoParameterContractionSemigroup`: exponential growth bounds,
+* `Papers.arxiv_1310_2668.TwoParameterSemigroup.IsComplexLinear`,
+  `Papers.arxiv_1310_2668.TwoParameterSemigroup.complexLinearOperator`,
+  `Papers.arxiv_1310_2668.TwoParameterC0Semigroup.IsComplexLinear`,
+  `Papers.arxiv_1310_2668.TwoParameterC0Semigroup.ofComplex`,
+  `Papers.arxiv_1310_2668.TwoParameterC0Semigroup.IsComplexGeneratorOf`, and
+  `Papers.arxiv_1310_2668.TwoParameterContractionSemigroup.ofComplex`: complex-linear
+  two-parameter semigroups and complex generator pairs on complex Banach spaces.
+* `Papers.arxiv_1310_2668.TwoParameterSemigroup.HasGrowthBound`,
+  `Papers.arxiv_1310_2668.oneParameter_exists_growthBound`,
+  `Papers.arxiv_1310_2668.TwoParameterC0Semigroup.exists_growthBound`,
+  `Papers.arxiv_1310_2668.TwoParameterSemigroup.IsUniformlyBounded`, and
+  `Papers.arxiv_1310_2668.TwoParameterContractionSemigroup`: exponential growth bounds,
   uniformly bounded two-parameter semigroups, and two-parameter contraction $C_0$-semigroups.
 
 ## Source correspondence
 
 * `main.tex` (Section 1, lines 55–99):
   - Definition 1.1 (lines 55–64) — `TwoParameterSemigroup`,
-    `TwoParameterSemigroup.IsUniformlyContinuous`, `TwoParameterC0Semigroup`.
+    `TwoParameterSemigroup.IsUniformlyContinuous`, `TwoParameterC0Semigroup`,
+    `TwoParameterC0Semigroup.ofComplex`.
   - Marginal decomposition & continuity equivalence (lines 68–74) —
     `TwoParameterSemigroup.map_eq_comp_fst_snd`, `TwoParameterSemigroup.fst_snd_comm`,
     `TwoParameterC0Semigroup.fstSemigroup`, `TwoParameterC0Semigroup.sndSemigroup`,
     `TwoParameterC0Semigroup.ofCommuting`,
     `TwoParameterSemigroup.isStronglyContinuous_iff_fst_snd`,
     `TwoParameterSemigroup.isUniformlyContinuous_iff_fst_snd`,
-    `TwoParameterC0Semigroup.generatorPair`, `TwoParameterC0Semigroup.IsGeneratorOf`.
+    `TwoParameterC0Semigroup.generatorPair`, `TwoParameterC0Semigroup.IsGeneratorOf`,
+    `TwoParameterC0Semigroup.IsComplexGeneratorOf`.
   - Theorem 1.1 (lines 76–79) — `oneParameter_exists_growthBound`.
   - Two-parameter growth estimate (lines 82–93) — `TwoParameterC0Semigroup.exists_growthBound`.
   - Definition 1.2 (lines 96–99) — `TwoParameterSemigroup.HasGrowthBound`,
-    `TwoParameterSemigroup.IsUniformlyBounded`, `TwoParameterContractionSemigroup`.
+    `TwoParameterSemigroup.IsUniformlyBounded`, `TwoParameterContractionSemigroup`,
+    `TwoParameterContractionSemigroup.ofComplex`.
 
 ## Formalization notes
 
-Following `TauCeti.Semigroups`, operators are modeled over real Banach spaces `[NormedSpace ℝ X]`,
-and `IsUniformlyContinuous` captures operator-norm continuity of `(s, t) ↦ T (s, t)` (correcting
-the `T(s,t)x` typo in `main.tex` line 63). See `Papers/arxiv-1310.2668/README.md`
+Following `TauCeti.Semigroups`, `TwoParameterSemigroup` acts by real continuous linear operators
+on `[NormedSpace ℝ X]`, and on complex Banach spaces `[NormedSpace ℂ X]` complex linearity is
+recorded via `IsComplexLinear` (yielding `complexLinearOperator : X →L[ℂ] X`) and
+`IsComplexGeneratorOf`; `IsUniformlyContinuous` captures operator-norm continuity of
+`(s, t) ↦ T (s, t)` (correcting the `T(s,t)x` typo in `main.tex` line 63). See `README.md`
 (`## Formalization Notes`) for all formalization notes on `arXiv:1310.2668v1`.
 -/
 
@@ -76,6 +89,8 @@ open TauCeti.Semigroups
 namespace Papers.arxiv_1310_2668
 
 /-! ### Two-parameter semigroups and marginal decomposition -/
+
+section Real
 
 variable (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
 
@@ -195,8 +210,7 @@ def HasGrowthBound (T : TwoParameterSemigroup X) (ω₁ ω₂ M : ℝ) : Prop :=
 @[simp]
 theorem hasGrowthBound_iff (T : TwoParameterSemigroup X) (ω₁ ω₂ M : ℝ) :
     T.HasGrowthBound ω₁ ω₂ M ↔
-      1 ≤ M ∧ ∀ s t : ℝ≥0, ‖T (s, t)‖ ≤ M * Real.exp (ω₁ * (s : ℝ) + ω₂ * (t : ℝ)) :=
-  Iff.rfl
+      1 ≤ M ∧ ∀ s t : ℝ≥0, ‖T (s, t)‖ ≤ M * Real.exp (ω₁ * (s : ℝ) + ω₂ * (t : ℝ)) := by rfl
 
 /-- The multiplicative constant in a growth bound is at least one. -/
 theorem HasGrowthBound.one_le {T : TwoParameterSemigroup X} {ω₁ ω₂ M : ℝ}
@@ -559,6 +573,190 @@ theorem ofCommuting_isGeneratorOf [CompleteSpace X] (u v : ContractionSemigroup 
     rw [TwoParameterC0Semigroup.ofCommuting_sndSemigroup]
 
 end TwoParameterContractionSemigroup
+
+end Real
+
+/-! ### Complex-linear two-parameter semigroups and generators -/
+
+section Complex
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+
+/-- A two-parameter semigroup on a complex normed space is complex linear when every operator
+`T (s, t)` commutes with complex scalar multiplication. -/
+def TwoParameterSemigroup.IsComplexLinear (T : TwoParameterSemigroup X) : Prop :=
+  ∀ (p : ℝ≥0 × ℝ≥0) (z : ℂ) (x : X), T p (z • x) = z • T p x
+
+/-- Unfolding lemma for `TwoParameterSemigroup.IsComplexLinear`. -/
+theorem TwoParameterSemigroup.isComplexLinear_iff (T : TwoParameterSemigroup X) :
+    T.IsComplexLinear ↔ ∀ (p : ℝ≥0 × ℝ≥0) (z : ℂ) (x : X), T p (z • x) = z • T p x := by rfl
+
+/-- Bundle an operator `T p` of a complex-linear two-parameter semigroup as a complex continuous
+linear map `X →L[ℂ] X`. -/
+def TwoParameterSemigroup.complexLinearOperator (T : TwoParameterSemigroup X)
+    (hT : T.IsComplexLinear) (p : ℝ≥0 × ℝ≥0) : X →L[ℂ] X where
+  toFun := T p
+  map_add' := (T p).map_add
+  map_smul' := hT p
+  cont := (T p).continuous
+
+/-- Pointwise evaluation of `TwoParameterSemigroup.complexLinearOperator`. -/
+@[simp]
+theorem TwoParameterSemigroup.complexLinearOperator_apply (T : TwoParameterSemigroup X)
+    (hT : T.IsComplexLinear) (p : ℝ≥0 × ℝ≥0) (x : X) :
+    T.complexLinearOperator hT p x = T p x := by
+  rw [complexLinearOperator]
+  change (T p) x = (T p) x
+  rfl
+
+/-- Restricting `complexLinearOperator` to real scalars recovers `T p`. -/
+@[simp]
+theorem TwoParameterSemigroup.complexLinearOperator_restrictScalars (T : TwoParameterSemigroup X)
+    (hT : T.IsComplexLinear) (p : ℝ≥0 × ℝ≥0) :
+    (T.complexLinearOperator hT p).restrictScalars ℝ = T p :=
+  ContinuousLinearMap.ext fun x => T.complexLinearOperator_apply hT p x
+
+/-- A two-parameter $C_0$-semigroup on a complex normed space is complex linear when every
+operator `T (s, t)` commutes with complex scalar multiplication. -/
+def TwoParameterC0Semigroup.IsComplexLinear (T : TwoParameterC0Semigroup X) : Prop :=
+  T.toTwoParameterSemigroup.IsComplexLinear
+
+/-- Unfolding lemma for `TwoParameterC0Semigroup.IsComplexLinear`. -/
+theorem TwoParameterC0Semigroup.isComplexLinear_iff (T : TwoParameterC0Semigroup X) :
+    T.IsComplexLinear ↔ ∀ (p : ℝ≥0 × ℝ≥0) (z : ℂ) (x : X), T p (z • x) = z • T p x :=
+  Iff.rfl
+
+/-- A two-parameter $C_0$-semigroup on a complex normed space is complex linear if and only if
+both marginal one-parameter $C_0$-semigroups are complex linear. -/
+theorem TwoParameterC0Semigroup.isComplexLinear_iff_fst_snd (T : TwoParameterC0Semigroup X) :
+    T.IsComplexLinear ↔ T.fstSemigroup.IsComplexLinear ∧ T.sndSemigroup.IsComplexLinear := by
+  rw [T.isComplexLinear_iff, T.fstSemigroup.isComplexLinear_iff, T.sndSemigroup.isComplexLinear_iff]
+  constructor
+  · intro h
+    exact ⟨fun s z x => by simpa using h (s, 0) z x, fun t z x => by simpa using h (0, t) z x⟩
+  · rintro ⟨hf, hs⟩ ⟨s, t⟩ z x
+    rw [← T.toTwoParameterSemigroup_apply (s, t),
+      T.toTwoParameterSemigroup.map_eq_comp_fst_snd s t, ContinuousLinearMap.comp_apply]
+    simpa [T.fstSemigroup_apply, T.sndSemigroup_apply] using
+      (congrArg (T.fstSemigroup s) (hs t z x)).trans (hf s z (T.sndSemigroup t x))
+
+/-- First marginal complex linearity extracted from `TwoParameterC0Semigroup.IsComplexLinear`. -/
+theorem TwoParameterC0Semigroup.IsComplexLinear.fst {T : TwoParameterC0Semigroup X}
+    (hT : T.IsComplexLinear) : T.fstSemigroup.IsComplexLinear :=
+  ((T.isComplexLinear_iff_fst_snd).mp hT).1
+
+/-- Second marginal complex linearity extracted from `TwoParameterC0Semigroup.IsComplexLinear`. -/
+theorem TwoParameterC0Semigroup.IsComplexLinear.snd {T : TwoParameterC0Semigroup X}
+    (hT : T.IsComplexLinear) : T.sndSemigroup.IsComplexLinear :=
+  ((T.isComplexLinear_iff_fst_snd).mp hT).2
+
+/-- Construct a complex-linear two-parameter $C_0$-semigroup from a family of complex continuous
+linear operators `T : ℝ≥0 × ℝ≥0 → X →L[ℂ] X`. -/
+def TwoParameterC0Semigroup.ofComplex (toFun : ℝ≥0 × ℝ≥0 → X →L[ℂ] X)
+    (hzero : toFun (0, 0) = ContinuousLinearMap.id ℂ X)
+    (hadd : ∀ s s' t t' : ℝ≥0,
+      toFun (s + s', t + t') = (toFun (s, t)).comp (toFun (s', t')))
+    (hcont : ∀ x : X, Continuous (fun p : ℝ≥0 × ℝ≥0 => toFun p x)) :
+    TwoParameterC0Semigroup X where
+  toFun p := (toFun p).restrictScalars ℝ
+  map_zero' := by
+    rw [hzero]
+    ext x
+    rfl
+  map_add' s s' t t' := by
+    rw [hadd s s' t t']
+    ext x
+    rfl
+  continuous_apply' := hcont
+
+/-- Pointwise evaluation of `TwoParameterC0Semigroup.ofComplex`. -/
+@[simp]
+theorem TwoParameterC0Semigroup.ofComplex_apply (toFun : ℝ≥0 × ℝ≥0 → X →L[ℂ] X)
+    (hzero : toFun (0, 0) = ContinuousLinearMap.id ℂ X)
+    (hadd : ∀ s s' t t' : ℝ≥0,
+      toFun (s + s', t + t') = (toFun (s, t)).comp (toFun (s', t')))
+    (hcont : ∀ x : X, Continuous (fun p : ℝ≥0 × ℝ≥0 => toFun p x))
+    (p : ℝ≥0 × ℝ≥0) (x : X) :
+    TwoParameterC0Semigroup.ofComplex toFun hzero hadd hcont p x = toFun p x := by
+  rw [ofComplex]
+  rfl
+
+/-- Every two-parameter semigroup constructed via `TwoParameterC0Semigroup.ofComplex` is complex
+linear. -/
+theorem TwoParameterC0Semigroup.ofComplex_isComplexLinear (toFun : ℝ≥0 × ℝ≥0 → X →L[ℂ] X)
+    (hzero : toFun (0, 0) = ContinuousLinearMap.id ℂ X)
+    (hadd : ∀ s s' t t' : ℝ≥0,
+      toFun (s + s', t + t') = (toFun (s, t)).comp (toFun (s', t')))
+    (hcont : ∀ x : X, Continuous (fun p : ℝ≥0 × ℝ≥0 => toFun p x)) :
+    (TwoParameterC0Semigroup.ofComplex toFun hzero hadd hcont).IsComplexLinear :=
+  fun p z x => by
+    change (TwoParameterC0Semigroup.ofComplex toFun hzero hadd hcont p) (z • x) =
+      z • (TwoParameterC0Semigroup.ofComplex toFun hzero hadd hcont p x)
+    rw [TwoParameterC0Semigroup.ofComplex_apply, (toFun p).map_smul,
+      TwoParameterC0Semigroup.ofComplex_apply]
+
+/-- Construct a complex-linear two-parameter contraction $C_0$-semigroup from complex continuous
+linear operators `T : ℝ≥0 × ℝ≥0 → X →L[ℂ] X` satisfying `‖T (s, t)‖ ≤ 1`. -/
+def TwoParameterContractionSemigroup.ofComplex (toFun : ℝ≥0 × ℝ≥0 → X →L[ℂ] X)
+    (hzero : toFun (0, 0) = ContinuousLinearMap.id ℂ X)
+    (hadd : ∀ s s' t t' : ℝ≥0,
+      toFun (s + s', t + t') = (toFun (s, t)).comp (toFun (s', t')))
+    (hcont : ∀ x : X, Continuous (fun p : ℝ≥0 × ℝ≥0 => toFun p x))
+    (hcontr : ∀ p : ℝ≥0 × ℝ≥0, ‖toFun p‖ ≤ 1) :
+    TwoParameterContractionSemigroup X where
+  toTwoParameterC0Semigroup := TwoParameterC0Semigroup.ofComplex toFun hzero hadd hcont
+  contracting' p := by
+    change ‖(toFun p).restrictScalars ℝ‖ ≤ 1
+    simpa [ContinuousLinearMap.norm_restrictScalars] using hcontr p
+
+/-- On a complex Banach space, if `(A₁.restrictScalars ℝ, A₂.restrictScalars ℝ)` is the
+generator pair of `T`, then `T` is automatically complex linear. -/
+theorem TwoParameterC0Semigroup.isComplexLinear_of_isGeneratorOf_restrictScalars [CompleteSpace X]
+    {T : TwoParameterC0Semigroup X} {A₁ A₂ : X →ₗ.[ℂ] X}
+    (hgen : T.IsGeneratorOf (A₁.restrictScalars ℝ) (A₂.restrictScalars ℝ)) :
+    T.IsComplexLinear := by
+  obtain ⟨h₁, h₂⟩ := (T.isGeneratorOf_iff _ _).mp hgen
+  exact (T.isComplexLinear_iff_fst_snd).mpr
+    ⟨StronglyContinuousSemigroup.isComplexLinear_of_generator_eq_restrictScalars T.fstSemigroup h₁,
+      StronglyContinuousSemigroup.isComplexLinear_of_generator_eq_restrictScalars
+        T.sndSemigroup h₂⟩
+
+/-- Predicate asserting that `(A₁, A₂)` of complex linear operators is the complex infinitesimal
+generator of a complex-linear two-parameter $C_0$-semigroup `T`. -/
+def TwoParameterC0Semigroup.IsComplexGeneratorOf
+    (T : TwoParameterC0Semigroup X) (A₁ A₂ : X →ₗ.[ℂ] X) : Prop :=
+  T.IsComplexLinear ∧ T.IsGeneratorOf (A₁.restrictScalars ℝ) (A₂.restrictScalars ℝ)
+
+/-- On a complex Banach space, `T.IsComplexGeneratorOf A₁ A₂` is equivalent to
+`T.IsGeneratorOf (A₁.restrictScalars ℝ) (A₂.restrictScalars ℝ)`. -/
+@[simp]
+theorem TwoParameterC0Semigroup.isComplexGeneratorOf_iff [CompleteSpace X]
+    (T : TwoParameterC0Semigroup X) (A₁ A₂ : X →ₗ.[ℂ] X) :
+    T.IsComplexGeneratorOf A₁ A₂ ↔
+      T.IsGeneratorOf (A₁.restrictScalars ℝ) (A₂.restrictScalars ℝ) :=
+  ⟨fun h => h.2, fun h => ⟨T.isComplexLinear_of_isGeneratorOf_restrictScalars h, h⟩⟩
+
+/-- Complex generator characterization in terms of
+`StronglyContinuousSemigroup.complexGenerator`. -/
+theorem TwoParameterC0Semigroup.isComplexGeneratorOf_iff_complexGenerator
+    (T : TwoParameterC0Semigroup X) (A₁ A₂ : X →ₗ.[ℂ] X) :
+    T.IsComplexGeneratorOf A₁ A₂ ↔
+      ∃ (h₁ : T.fstSemigroup.IsComplexLinear) (h₂ : T.sndSemigroup.IsComplexLinear),
+        T.fstSemigroup.complexGenerator h₁ = A₁ ∧
+          T.sndSemigroup.complexGenerator h₂ = A₂ := by
+  constructor
+  · rintro ⟨hT, hgen⟩
+    obtain ⟨hgen₁, hgen₂⟩ := (T.isGeneratorOf_iff _ _).mp hgen
+    exact ⟨hT.fst, hT.snd,
+      T.fstSemigroup.complexGenerator_eq_of_generator_eq_restrictScalars hT.fst hgen₁,
+      T.sndSemigroup.complexGenerator_eq_of_generator_eq_restrictScalars hT.snd hgen₂⟩
+  · rintro ⟨h₁, h₂, hc₁, hc₂⟩
+    refine ⟨(T.isComplexLinear_iff_fst_snd).mpr ⟨h₁, h₂⟩, ?_⟩
+    rw [T.isGeneratorOf_iff, ← hc₁, ← hc₂]
+    exact ⟨(T.fstSemigroup.complexGenerator_restrictScalars h₁).symm,
+      (T.sndSemigroup.complexGenerator_restrictScalars h₂).symm⟩
+
+end Complex
 
 end Papers.arxiv_1310_2668
 

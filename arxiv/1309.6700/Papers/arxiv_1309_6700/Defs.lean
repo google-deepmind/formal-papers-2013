@@ -73,10 +73,10 @@ endpoints in `N(u)` may pass through `u` (e.g., for `k = 2`, the 5-vertex `C_6`-
 `X = {u, z}`, `Y = {x, b, y}` with edges `u-x, u-b, u-y, b-z, z-y` contains `x-u-b-z-y`), whereas
 the `u`-avoiding induced subgraph `G.induce S` (`u ∉ S`, such as `G[N(u) ∪ N^2(u)]` or `G - u`)
 cannot contain `P_{2k+1}` with both endpoints in `N(u)`
-(`Papers.«arxiv-1309.6700».not_hasPathEndpointsIn_induce_of_free_cycleGraph`).
+(`Papers.arxiv_1309_6700.not_hasPathEndpointsIn_induce_of_free_cycleGraph`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6700
 
@@ -275,6 +275,7 @@ section CrossEdgeCount
 variable {V : Type*}
 
 /-- The number `e(V₁, V₂)` of edges of `G` with one endpoint in `V₁` and the other in `V₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossEdgeCount (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (V₁ V₂ : Finset V) : ℕ := by
   classical exact (G.edgeFinset.filter fun e ↦ ∃ u ∈ V₁, ∃ v ∈ V₂, e = s(u, v)).card
@@ -609,6 +610,7 @@ variable {V : Type*}
 
 /-- `HasPathEndpointsIn G r X` asserts that `1 ≤ r` and `G` contains a copy of the `r`-vertex
 path graph `pathGraph r` whose two endpoints `0` and `r - 1` both lie in `X`. -/
+@[expose, nolint defsWithUnderscore]
 def HasPathEndpointsIn (G : SimpleGraph V) (r : ℕ) (X : Set V) : Prop :=
   ∃ hr : 1 ≤ r, ∃ f : Copy (pathGraph r) G,
     f ⟨0, hr⟩ ∈ X ∧ f ⟨r - 1, Nat.sub_lt hr Nat.one_pos⟩ ∈ X

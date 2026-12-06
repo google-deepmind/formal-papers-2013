@@ -81,40 +81,43 @@ Volkenborn integrals on $\mathbb{C}_p$ with rational polynomial evaluations for 
 
 Source: Dae San Kim and Taekyun Kim, *Higher-Order Daehee numbers and polynomials*,
 `arXiv:1310.4637v1` (all declarations below live in `namespace Papers.arxiv_1310_4637`):
-- Equation (1) (lines 50–58): `Padic.bernoulliGenKernel`, `Padic.bernoulliGenKernel_def`,
-  `Padic.bernoulliGenKernel_zero`, `Padic.bernoulliGenKernel_of_ne_zero`,
-  `PadicInt.hasSum_higherOrderBernoulliPoly_gen`, `PadicInt.hasSum_higherOrderBernoulli_gen`.
-- Equation (11) and Theorem 1 (lines 147–163):
+- Equation (1) (`eq:1`, `main.tex:52-54`): `Padic.bernoulliGenKernel`,
+  `Padic.bernoulliGenKernel_def`, `Padic.bernoulliGenKernel_zero`,
+  `Padic.bernoulliGenKernel_of_ne_zero`, `PadicInt.hasSum_higherOrderBernoulliPoly_gen`,
+  `PadicInt.hasSum_higherOrderBernoulli_gen`.
+- Equation (11) (`eq:11`, `main.tex:148-152`) and Theorem 1 (`main.tex:157-163`):
   `PadicInt.hasSum_signedStirlingFirst_div_choose_gen`,
   `higherOrderDaehee_eq_signedStirlingFirst_div_choose`,
   `PadicInt.daeheeNumber_eq_signedStirlingFirst_div_choose`.
-- Equation (12) and Corollary 2 (lines 166–179):
+- Equation (12) (`eq:12`, `main.tex:167-169`) and Corollary 2 (`main.tex:173-179`):
   `PadicInt.hasSum_higherOrderBernoulli_eval_one_gen`,
   `higherOrderDaehee_eq_higherOrderBernoulli_eval_one`,
   `PadicInt.daeheeNumber_eq_higherOrderBernoulli_eval_one`,
   `PadicInt.daeheeNumber_corollary_two`.
-- Equation (13) and Theorem 3 (lines 180–196):
+- Equation (13) (`eq:13`, `main.tex:181-185`) and Theorem 3 (`main.tex:189-196`):
   `PadicInt.daeheeNumber_eq_sum_signedStirlingFirst_higherOrderBernoulli`,
   `higherOrderDaehee_eq_sum_signedStirlingFirst_higherOrderBernoulli`,
   `higherOrderDaehee_eq_sum_multinomial`,
   `PadicInt.daeheeNumber_eq_sum_multinomial`,
   `PadicInt.daeheeNumber_theorem_three`.
-- Equations (14)–(15) and Theorem 4 (lines 199–217):
+- Equations (14)–(15) (`eq:14` at `main.tex:200-202`, `eq:15` at `main.tex:204-206`) and
+  Theorem 4 (`main.tex:211-217`):
   `PowerSeries.subst_higherOrderDaehee_exp_sub_one`,
   `PadicInt.hasSum_daeheeNumber_exp_sub_one`,
   `PadicInt.hasSum_sum_daeheeNumber_stirlingSecond`,
   `higherOrderBernoulli_eq_sum_higherOrderDaehee_stirlingSecond`,
   `PadicInt.higherOrderBernoulli_eq_sum_daeheeNumber_stirlingSecond`.
-- Equation (17) and Theorem 5 (lines 227–242):
+- Equation (17) (`eq:17`, `main.tex:228-232`) and Theorem 5 (`main.tex:236-242`):
   `PadicInt.daeheePoly_eq_sum_signedStirlingFirst_higherOrderBernoulli`,
   `Polynomial.higherOrderDaehee_eq_sum_signedStirlingFirst_higherOrderBernoulli`,
   `PadicInt.daeheePoly_eq_aeval`, `PadicInt.daeheeNumber_eq_algebraMap`.
-- Equation (19) and Theorem 6 (lines 255–270):
+- Equation (19) (`eq:19`, `main.tex:256-258`) and Theorem 6 (`main.tex:263-270`):
   `PadicInt.hasSum_higherOrderBernoulli_add_one_gen`,
   `Polynomial.higherOrderDaehee_eq_higherOrderBernoulli_comp_X_add_one`,
   `PadicInt.daeheePoly_eq_higherOrderBernoulli_add_one`,
   `PadicInt.daeheePoly_eq_sum_higherOrderBernoulli_add_one_pow`.
-- Equations (20)–(21) and Theorem 7 (lines 273–292):
+- Equations (20)–(21) (`eq:20` at `main.tex:274-276`, `eq:21` at `main.tex:278-281`) and
+  Theorem 7 (`main.tex:286-292`):
   `PowerSeries.subst_higherOrderDaeheePoly_exp_sub_one`,
   `PadicInt.hasSum_daeheePoly_exp_sub_one`,
   `PadicInt.hasSum_sum_stirlingSecond_daeheePoly`,
@@ -279,7 +282,7 @@ private lemma rescale_exp_eq_degExp_zero (p : ℕ) [Fact p.Prime] (x : ℂ_[p]) 
 
 end BernoulliSeriesHelpers
 
-/-- Convergent $p$-adic exponential generating series
+/-- Equation (1) (`eq:1`, `main.tex:52-54`): convergent $p$-adic exponential generating series
 $\sum_{n=0}^{\infty} B_n^{(\alpha)}(x) \frac{t^n}{n!} =
 \left(\frac{t}{\exp(t) - 1}\right)^{\alpha} \exp(x t)$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
@@ -316,8 +319,8 @@ theorem hasSum_higherOrderBernoulliPoly_gen {p : ℕ} [Fact p.Prime] (α : ℕ) 
   rw [PowerSeries.coeff_higherOrderBernoulliPoly, Algebra.smul_def, map_inv₀, map_natCast,
     div_eq_mul_inv]; ring
 
-/-- Convergent $p$-adic exponential generating series
-$\sum_{n=0}^{\infty} B_n^{(\alpha)} \frac{t^n}{n!} =
+/-- Equation (1) (`eq:1`, `main.tex:52-54`, at $x = 0$): convergent $p$-adic exponential generating
+series $\sum_{n=0}^{\infty} B_n^{(\alpha)} \frac{t^n}{n!} =
 \left(\frac{t}{\exp(t) - 1}\right)^{\alpha}$ on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem hasSum_higherOrderBernoulli_gen {p : ℕ} [Fact p.Prime] (α : ℕ) {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) :
@@ -344,10 +347,10 @@ private lemma iteratedVolkenbornIntegral_const_mul {p : ℕ} [Fact p.Prime] (c :
 
 end VolkenbornHelpers
 
-/-- Expansion $D_n^{(k)}(x) = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}(x)$ of higher-order Daehee
-polynomials of the first kind on $\mathbb{C}_p$ in terms of signed Stirling numbers of the first
-kind and higher-order Bernoulli polynomials, proved directly from the $k$-fold Volkenborn
-integral. -/
+/-- Theorem 5 (`main.tex:236-242`; Equation (17), `eq:17`, `main.tex:228-232`): expansion
+$D_n^{(k)}(x) = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}(x)$ of higher-order Daehee polynomials of the
+first kind on $\mathbb{C}_p$ in terms of signed Stirling numbers of the first kind and
+higher-order Bernoulli polynomials, proved directly from the $k$-fold Volkenborn integral. -/
 theorem daeheePoly_eq_sum_signedStirlingFirst_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
     (n k : ℕ) (x : ℂ_[p]) :
     PadicInt.daeheePoly p k n x =
@@ -369,9 +372,10 @@ theorem daeheePoly_eq_sum_signedStirlingFirst_higherOrderBernoulli (p : ℕ) [Fa
   rw [iteratedVolkenbornIntegral_const_mul _ (iteratedVolkenbornIntegrable_add_sum_pow k x l),
     iteratedVolkenbornIntegral_add_sum_pow_eq]
 
-/-- Expansion $D_n^{(k)} = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}$ of higher-order Daehee numbers of
-the first kind on $\mathbb{C}_p$ in terms of signed Stirling numbers of the first kind and
-higher-order Bernoulli numbers. -/
+/-- Equation (13) (`eq:13`, `main.tex:181-185`): expansion
+$D_n^{(k)} = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}$ of higher-order Daehee numbers of the first
+kind on $\mathbb{C}_p$ in terms of signed Stirling numbers of the first kind and higher-order
+Bernoulli numbers. -/
 theorem daeheeNumber_eq_sum_signedStirlingFirst_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
     (n k : ℕ) :
     PadicInt.daeheeNumber p k n =
@@ -626,14 +630,16 @@ theorem higherOrderDaeheePoly_eq_logOverX_pow_mul_binomialSeries {R : Type*} [Co
   dsimp only
   linear_combination (descPochhammer R m).eval x * hmap
 
-/-- Substituting $X \mapsto \exp(X) - 1$ into `PowerSeries.higherOrderDaehee R k` yields
+/-- Equation (14) (`eq:14`, `main.tex:200-202`, formal power-series counterpart): substituting
+$X \mapsto \exp(X) - 1$ into `PowerSeries.higherOrderDaehee R k` yields
 `PowerSeries.higherOrderBernoulli R k` over any commutative $\mathbb{Q}$-algebra $R$. -/
 theorem subst_higherOrderDaehee_exp_sub_one (R : Type*) [CommRing R] [Algebra ℚ R] (k : ℕ) :
     subst (exp R - 1) (higherOrderDaehee R k) = higherOrderBernoulli R k := by
   rw [higherOrderDaehee_eq_logOverX_pow, subst_pow HasSubst.exp_sub_one,
     subst_logOverX_exp_sub_one, higherOrderBernoulli_eq_pow]
 
-/-- Substituting $X \mapsto \exp(X) - 1$ into `PowerSeries.higherOrderDaeheePoly k x` yields
+/-- Equation (21) (`eq:21`, `main.tex:278-281`, formal power-series counterpart): substituting
+$X \mapsto \exp(X) - 1$ into `PowerSeries.higherOrderDaeheePoly k x` yields
 `PowerSeries.higherOrderBernoulliPoly k x` over any commutative $\mathbb{Q}$-algebra $R$. -/
 theorem subst_higherOrderDaeheePoly_exp_sub_one {R : Type*} [CommRing R] [Algebra ℚ R]
     (k : ℕ) (x : R) :
@@ -664,7 +670,7 @@ private lemma coeff_pow_eq_zero_of_constantCoeff_zero_rat {U : ℚ⟦X⟧}
     · rw [hp0, PowerSeries.coeff_zero_eq_constantCoeff, hU, zero_mul]
     · rw [ih (by omega), mul_zero]
 
-/-- Stirling second-kind expansion
+/-- Theorem 7 (`main.tex:286-292`, polynomial form): Stirling second-kind expansion
 $B_m^{(k)}(X) = \sum_{n=0}^{m} S_2(m, n)\, D_n^{(k)}(X)$ in $\mathbb{Q}[X]$ expressing
 higher-order Bernoulli polynomials in terms of higher-order Daehee polynomials of the first
 kind. -/
@@ -699,7 +705,7 @@ theorem Polynomial.higherOrderBernoulli_eq_sum_stirlingSecond_higherOrderDaehee 
       simp [PowerSeries.constantCoeff_exp]
     exact hn (by rw [coeff_pow_eq_zero_of_constantCoeff_zero_rat hU0 (by omega), mul_zero])
 
-/-- Signed Stirling first-kind expansion
+/-- Theorem 5 (`main.tex:236-242`, polynomial form): signed Stirling first-kind expansion
 $D_n^{(k)}(X) = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}(X)$ of `Polynomial.higherOrderDaehee` in
 $\mathbb{Q}[X]$. -/
 theorem Polynomial.higherOrderDaehee_eq_sum_signedStirlingFirst_higherOrderBernoulli (k n : ℕ) :
@@ -715,8 +721,9 @@ theorem Polynomial.higherOrderDaehee_eq_sum_signedStirlingFirst_higherOrderBerno
   exact Finset.sum_congr rfl fun l _ ↦ by
     rw [zsmul_eq_mul, map_intCast]
 
-/-- Signed Stirling first-kind expansion
-$D_n^{(k)} = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}$ of `higherOrderDaehee` in $\mathbb{Q}$. -/
+/-- Equation (13) (`eq:13`, `main.tex:181-185`, rational form): signed Stirling first-kind
+expansion $D_n^{(k)} = \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}$ of `higherOrderDaehee` in
+$\mathbb{Q}$. -/
 theorem higherOrderDaehee_eq_sum_signedStirlingFirst_higherOrderBernoulli (n k : ℕ) :
     higherOrderDaehee k n =
       ∑ l ∈ Finset.range (n + 1),
@@ -749,8 +756,9 @@ end StirlingAndPIndependence
 
 section FirstKindMainTheorems
 
-/-- Closed ratio formula $D_n^{(k)} = \frac{S_1(n + k, k)}{\binom{n + k}{k}}$ for rational
-higher-order Daehee numbers of the first kind. -/
+/-- Theorem 1 (`main.tex:157-163`): closed ratio formula
+$D_n^{(k)} = \frac{S_1(n + k, k)}{\binom{n + k}{k}}$ for rational higher-order Daehee numbers
+of the first kind. -/
 theorem higherOrderDaehee_eq_signedStirlingFirst_div_choose (n k : ℕ) :
     higherOrderDaehee k n =
       (Nat.signedStirlingFirst (n + k) k : ℚ) / ((n + k).choose k : ℚ) := by
@@ -771,15 +779,16 @@ theorem higherOrderDaehee_eq_signedStirlingFirst_div_choose (n k : ℕ) :
     Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.le_add_left k n)).ne']
   rw [← hch]; ring
 
-/-- Closed ratio formula $D_n^{(k)} = \frac{S_1(n + k, k)}{\binom{n + k}{k}}$ for higher-order
-Daehee numbers of the first kind on $\mathbb{C}_p$. -/
+/-- Theorem 1 (`main.tex:157-163`): closed ratio formula
+$D_n^{(k)} = \frac{S_1(n + k, k)}{\binom{n + k}{k}}$ for higher-order Daehee numbers of the first
+kind on $\mathbb{C}_p$. -/
 theorem PadicInt.daeheeNumber_eq_signedStirlingFirst_div_choose (p : ℕ) [Fact p.Prime] (n k : ℕ) :
     PadicInt.daeheeNumber p k n =
       (Nat.signedStirlingFirst (n + k) k : ℂ_[p]) / ((n + k).choose k : ℂ_[p]) := by
   rw [PadicInt.daeheeNumber_eq_algebraMap, higherOrderDaehee_eq_signedStirlingFirst_div_choose,
     map_div₀, map_intCast, map_natCast]
 
-/-- Convergent $p$-adic generating identity
+/-- Equation (11) (`eq:11`, `main.tex:148-152`): convergent $p$-adic generating identity
 $\left(\frac{\log(1 + t)}{t}\right)^k =
 \sum_{n=0}^{\infty} \frac{S_1(n + k, k)}{\binom{n + k}{k}} \frac{t^n}{n!}$ on $\mathbb{C}_p$ for
 $|t|_p < p^{-1/(p-1)}$. -/
@@ -792,21 +801,22 @@ theorem PadicInt.hasSum_signedStirlingFirst_div_choose_gen {p : ℕ} [Fact p.Pri
   (PadicInt.hasSum_daeheeNumber_gen k ht).congr_fun fun n ↦ by
     rw [PadicInt.daeheeNumber_eq_signedStirlingFirst_div_choose]
 
-/-- Nörlund–Carlitz evaluation $D_n^{(k)} = B_n^{(n + k + 1)}(1)$ for rational higher-order Daehee
-numbers of the first kind. -/
+/-- Corollary 2 (`main.tex:173-179`, rational form): Nörlund–Carlitz evaluation
+$D_n^{(k)} = B_n^{(n + k + 1)}(1)$ for rational higher-order Daehee numbers of the first kind. -/
 theorem higherOrderDaehee_eq_higherOrderBernoulli_eval_one (n k : ℕ) :
     higherOrderDaehee k n = (Polynomial.higherOrderBernoulli (n + k + 1) n).eval 1 := by
   simpa [higherOrderDaehee_def] using PowerSeries.factorial_smul_coeff_logOverX_pow (R := ℚ) k n
 
-/-- Nörlund–Carlitz evaluation $D_n^{(k)} = B_n^{(n + k + 1)}(1)$ for higher-order Daehee numbers
-of the first kind on $\mathbb{C}_p$. -/
+/-- Corollary 2 (`main.tex:173-179`, Nörlund–Carlitz identity): evaluation
+$D_n^{(k)} = B_n^{(n + k + 1)}(1)$ for higher-order Daehee numbers of the first kind on
+$\mathbb{C}_p$. -/
 theorem PadicInt.daeheeNumber_eq_higherOrderBernoulli_eval_one (p : ℕ) [Fact p.Prime] (n k : ℕ) :
     PadicInt.daeheeNumber p k n =
       Polynomial.aeval (1 : ℂ_[p]) (Polynomial.higherOrderBernoulli (n + k + 1) n) := by
   rw [PadicInt.daeheeNumber_eq_algebraMap, higherOrderDaehee_eq_higherOrderBernoulli_eval_one,
     ← Polynomial.aeval_algebraMap_apply_eq_algebraMap_eval, map_one]
 
-/-- Combined equality chain
+/-- Corollary 2 (`main.tex:173-179`): combined equality chain
 $D_n^{(k)} = \frac{S_1(n + k, k)}{\binom{n + k}{k}} = B_n^{(n + k + 1)}(1)$ on $\mathbb{C}_p$. -/
 theorem PadicInt.daeheeNumber_corollary_two (p : ℕ) [Fact p.Prime] (n k : ℕ) :
     PadicInt.daeheeNumber p k n =
@@ -817,7 +827,7 @@ theorem PadicInt.daeheeNumber_corollary_two (p : ℕ) [Fact p.Prime] (n k : ℕ)
     (PadicInt.daeheeNumber_eq_signedStirlingFirst_div_choose p n k).symm.trans
       (PadicInt.daeheeNumber_eq_higherOrderBernoulli_eval_one p n k)⟩
 
-/-- Convergent $p$-adic generating identity
+/-- Equation (12) (`eq:12`, `main.tex:167-169`): convergent $p$-adic generating identity
 $\left(\frac{\log(1 + t)}{t}\right)^k =
 \sum_{n=0}^{\infty} B_n^{(n + k + 1)}(1) \frac{t^n}{n!}$ on $\mathbb{C}_p$ for
 $|t|_p < p^{-1/(p-1)}$. -/
@@ -830,7 +840,7 @@ theorem PadicInt.hasSum_higherOrderBernoulli_eval_one_gen {p : ℕ} [Fact p.Prim
   (PadicInt.hasSum_daeheeNumber_gen k ht).congr_fun fun n ↦ by
     rw [PadicInt.daeheeNumber_eq_higherOrderBernoulli_eval_one]
 
-/-- Multinomial expansion
+/-- Theorem 3 (`main.tex:189-196`, rational multinomial form): multinomial expansion
 $D_n^{(k)} = \sum_{l_1 + \cdots + l_k = n} \binom{n}{l_1, \dots, l_k} D_{l_1} \cdots D_{l_k}$ of
 rational higher-order Daehee numbers in terms of classical order-$1$ Daehee numbers
 `daeheeNumber`. -/
@@ -846,7 +856,7 @@ theorem higherOrderDaehee_eq_sum_multinomial (n k : ℕ) :
   rw [higherOrderDaehee_def, hmk, ← smul_eq_mul]
   exact PowerSeries.factorial_smul_coeff_pow_mk daeheeNumber k n
 
-/-- Multinomial expansion
+/-- Theorem 3 (`main.tex:189-196`, multinomial identity): multinomial expansion
 $D_n^{(k)} = \sum_{l_1 + \cdots + l_k = n} \binom{n}{l_1, \dots, l_k}
 D_{l_1}^{(1)} \cdots D_{l_k}^{(1)}$ of higher-order Daehee numbers of the first kind on
 $\mathbb{C}_p$. -/
@@ -860,7 +870,8 @@ theorem PadicInt.daeheeNumber_eq_sum_multinomial (p : ℕ) [Fact p.Prime] (n k :
   exact Finset.prod_congr rfl fun i _ ↦ by
     rw [PadicInt.daeheeNumber_eq_algebraMap, higherOrderDaehee_one_left]
 
-/-- Combined multinomial and Stirling–Bernoulli equalities
+/-- Theorem 3 (`main.tex:189-196`; Equation (13), `eq:13`, `main.tex:181-185`): combined
+multinomial and Stirling–Bernoulli equalities
 $D_n^{(k)} = \sum_{l_1 + \cdots + l_k = n} \binom{n}{l_1, \dots, l_k} D_{l_1} \cdots D_{l_k} =
 \sum_{l=0}^{n} S_1(n, l)\, B_l^{(k)}$ on $\mathbb{C}_p$. -/
 theorem PadicInt.daeheeNumber_theorem_three (p : ℕ) [Fact p.Prime] (n k : ℕ) :
@@ -875,9 +886,9 @@ theorem PadicInt.daeheeNumber_theorem_three (p : ℕ) [Fact p.Prime] (n k : ℕ)
     (PadicInt.daeheeNumber_eq_sum_multinomial p n k).symm.trans
       (PadicInt.daeheeNumber_eq_sum_signedStirlingFirst_higherOrderBernoulli p n k)⟩
 
-/-- Stirling second-kind inversion $B_m^{(k)} = \sum_{n=0}^{m} D_n^{(k)} S_2(m, n)$ expressing
-rational higher-order Bernoulli numbers in terms of rational higher-order Daehee numbers of the
-first kind. -/
+/-- Theorem 4 (`main.tex:211-217`, rational form): Stirling second-kind inversion
+$B_m^{(k)} = \sum_{n=0}^{m} D_n^{(k)} S_2(m, n)$ expressing rational higher-order Bernoulli
+numbers in terms of rational higher-order Daehee numbers of the first kind. -/
 theorem higherOrderBernoulli_eq_sum_higherOrderDaehee_stirlingSecond (m k : ℕ) :
     higherOrderBernoulli k m =
       ∑ n ∈ Finset.range (m + 1), higherOrderDaehee k n * (Nat.stirlingSecond m n : ℚ) := by
@@ -887,8 +898,8 @@ theorem higherOrderBernoulli_eq_sum_higherOrderDaehee_stirlingSecond (m k : ℕ)
   exact Finset.sum_congr rfl fun n _ ↦ by
     rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_zero_higherOrderDaehee, mul_comm]
 
-/-- Stirling second-kind inversion $B_m^{(k)} = \sum_{n=0}^{m} D_n^{(k)} S_2(m, n)$ on
-$\mathbb{C}_p$. -/
+/-- Theorem 4 (`main.tex:211-217`): Stirling second-kind inversion
+$B_m^{(k)} = \sum_{n=0}^{m} D_n^{(k)} S_2(m, n)$ on $\mathbb{C}_p$. -/
 theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeNumber_stirlingSecond (p : ℕ) [Fact p.Prime]
     (m k : ℕ) :
     algebraMap ℚ ℂ_[p] (higherOrderBernoulli k m) =
@@ -898,8 +909,8 @@ theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeNumber_stirlingSecond (p : �
   exact Finset.sum_congr rfl fun n _ ↦ by
     rw [map_mul, map_natCast, PadicInt.daeheeNumber_eq_algebraMap]
 
-/-- Convergent $p$-adic compositional generating series
-$\sum_{n=0}^{\infty} D_n^{(k)} \frac{(\exp(t) - 1)^n}{n!} =
+/-- Equation (14) (`eq:14`, `main.tex:200-202`): convergent $p$-adic compositional generating
+series $\sum_{n=0}^{\infty} D_n^{(k)} \frac{(\exp(t) - 1)^n}{n!} =
 \left(\frac{t}{\exp(t) - 1}\right)^k$ on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem PadicInt.hasSum_daeheeNumber_exp_sub_one {p : ℕ} [Fact p.Prime] (k : ℕ) {t : ℂ_[p]}
     (ht : ‖t‖ < Padic.expRadius p) :
@@ -909,8 +920,8 @@ theorem PadicInt.hasSum_daeheeNumber_exp_sub_one {p : ℕ} [Fact p.Prime] (k : �
   have hu : ‖Padic.exp t - 1‖ < Padic.expRadius p := by rwa [Padic.norm_exp_sub_one_eq ht]
   simpa only [Padic.daeheeGenKernel_exp_sub_one ht] using PadicInt.hasSum_daeheeNumber_gen k hu
 
-/-- Convergent $p$-adic Stirling-rearranged generating series
-$\sum_{m=0}^{\infty} \left(\sum_{n=0}^{m} D_n^{(k)} S_2(m, n)\right) \frac{t^m}{m!} =
+/-- Equation (15) (`eq:15`, `main.tex:204-206`): convergent $p$-adic Stirling-rearranged generating
+series $\sum_{m=0}^{\infty} \left(\sum_{n=0}^{m} D_n^{(k)} S_2(m, n)\right) \frac{t^m}{m!} =
 \left(\frac{t}{\exp(t) - 1}\right)^k$ on $\mathbb{C}_p$ for $|t|_p < p^{-1/(p-1)}$. -/
 theorem PadicInt.hasSum_sum_daeheeNumber_stirlingSecond {p : ℕ} [Fact p.Prime] (k : ℕ)
     {t : ℂ_[p]} (ht : ‖t‖ < Padic.expRadius p) :
@@ -922,8 +933,8 @@ theorem PadicInt.hasSum_sum_daeheeNumber_stirlingSecond {p : ℕ} [Fact p.Prime]
   (PadicInt.hasSum_higherOrderBernoulli_gen k ht).congr_fun fun m ↦ by
     rw [PadicInt.higherOrderBernoulli_eq_sum_daeheeNumber_stirlingSecond]
 
-/-- Nörlund–Carlitz polynomial identity $D_n^{(k)}(X) = B_n^{(n + k + 1)}(X + 1)$ in
-$\mathbb{Q}[X]$. -/
+/-- Theorem 6 (`main.tex:263-270`, polynomial form): Nörlund–Carlitz polynomial identity
+$D_n^{(k)}(X) = B_n^{(n + k + 1)}(X + 1)$ in $\mathbb{Q}[X]$. -/
 theorem Polynomial.higherOrderDaehee_eq_higherOrderBernoulli_comp_X_add_one (n k : ℕ) :
     Polynomial.higherOrderDaehee k n =
       (Polynomial.higherOrderBernoulli (n + k + 1) n).comp (Polynomial.X + 1) := by
@@ -935,8 +946,8 @@ theorem Polynomial.higherOrderDaehee_eq_higherOrderBernoulli_comp_X_add_one (n k
     PowerSeries.factorial_smul_coeff_logOverX_pow_mul_binomialSeries] at hps
   simpa [Polynomial.eval_comp] using hps
 
-/-- Nörlund–Carlitz polynomial identity $D_n^{(k)}(x) = B_n^{(n + k + 1)}(x + 1)$ on
-$\mathbb{C}_p$. -/
+/-- Theorem 6 (`main.tex:263-270`, first equality): Nörlund–Carlitz polynomial identity
+$D_n^{(k)}(x) = B_n^{(n + k + 1)}(x + 1)$ on $\mathbb{C}_p$. -/
 theorem PadicInt.daeheePoly_eq_higherOrderBernoulli_add_one (p : ℕ) [Fact p.Prime]
     (n k : ℕ) (x : ℂ_[p]) :
     PadicInt.daeheePoly p k n x =
@@ -945,7 +956,7 @@ theorem PadicInt.daeheePoly_eq_higherOrderBernoulli_add_one (p : ℕ) [Fact p.Pr
     Polynomial.higherOrderDaehee_eq_higherOrderBernoulli_comp_X_add_one,
     Polynomial.aeval_comp, map_add, Polynomial.aeval_X, map_one]
 
-/-- Binomial shift expansion
+/-- Theorem 6 (`main.tex:263-270`, second equality): binomial shift expansion
 $D_n^{(k)}(x) = \sum_{l=0}^{n} \binom{n}{l} B_l^{(n + k + 1)} (x + 1)^{n - l}$ on $\mathbb{C}_p$. -/
 theorem PadicInt.daeheePoly_eq_sum_higherOrderBernoulli_add_one_pow (p : ℕ) [Fact p.Prime]
     (n k : ℕ) (x : ℂ_[p]) :
@@ -954,7 +965,7 @@ theorem PadicInt.daeheePoly_eq_sum_higherOrderBernoulli_add_one_pow (p : ℕ) [F
         algebraMap ℚ ℂ_[p] (higherOrderBernoulli (n + k + 1) l) * (x + 1) ^ (n - l) := by
   rw [PadicInt.daeheePoly_eq_higherOrderBernoulli_add_one, Polynomial.aeval_higherOrderBernoulli]
 
-/-- Convergent $p$-adic generating identity
+/-- Equation (19) (`eq:19`, `main.tex:256-258`): convergent $p$-adic generating identity
 $\left(\frac{\log(1 + t)}{t}\right)^k (1 + t)^x =
 \sum_{n=0}^{\infty} B_n^{(n + k + 1)}(x + 1) \frac{t^n}{n!}$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
@@ -967,7 +978,7 @@ theorem PadicInt.hasSum_higherOrderBernoulli_add_one_gen {p : ℕ} [Fact p.Prime
   (PadicInt.hasSum_daeheePoly_gen k h).congr_fun fun n ↦ by
     rw [PadicInt.daeheePoly_eq_higherOrderBernoulli_add_one]
 
-/-- Stirling second-kind inversion
+/-- Theorem 7 (`main.tex:286-292`): Stirling second-kind inversion
 $B_m^{(k)}(x) = \sum_{n=0}^{m} S_2(m, n)\, D_n^{(k)}(x)$ on $\mathbb{C}_p$. -/
 theorem PadicInt.higherOrderBernoulli_aeval_eq_sum_stirlingSecond_daeheePoly (p : ℕ)
     [Fact p.Prime] (m k : ℕ) (x : ℂ_[p]) :
@@ -978,8 +989,8 @@ theorem PadicInt.higherOrderBernoulli_aeval_eq_sum_stirlingSecond_daeheePoly (p 
   exact Finset.sum_congr rfl fun n _ ↦ by
     rw [map_mul, Polynomial.aeval_C, map_natCast, PadicInt.daeheePoly_eq_aeval]
 
-/-- Convergent $p$-adic compositional generating series
-$\sum_{n=0}^{\infty} D_n^{(k)}(x) \frac{(\exp(t) - 1)^n}{n!} =
+/-- Equation (21) (`eq:21`, `main.tex:278-281`): convergent $p$-adic compositional generating
+series $\sum_{n=0}^{\infty} D_n^{(k)}(x) \frac{(\exp(t) - 1)^n}{n!} =
 \left(\frac{t}{\exp(t) - 1}\right)^k \exp(x t)$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/
 theorem PadicInt.hasSum_daeheePoly_exp_sub_one {p : ℕ} [Fact p.Prime] (k : ℕ) {x t : ℂ_[p]}
@@ -996,7 +1007,8 @@ theorem PadicInt.hasSum_daeheePoly_exp_sub_one {p : ℕ} [Fact p.Prime] (k : ℕ
       Padic.degLog_one_exp_sub_one ht]
   simpa only [Padic.daeheeGenKernel_exp_sub_one ht, hdeg] using PadicInt.hasSum_daeheePoly_gen k hu
 
-/-- Convergent $p$-adic Stirling-rearranged polynomial generating series
+/-- Equation (20) (`eq:20`, `main.tex:274-276`): convergent $p$-adic Stirling-rearranged polynomial
+generating series
 $\sum_{m=0}^{\infty} \left(\sum_{n=0}^{m} S_2(m, n)\, D_n^{(k)}(x)\right) \frac{t^m}{m!} =
 \left(\frac{t}{\exp(t) - 1}\right)^k \exp(x t)$ on $\mathbb{C}_p$ whenever
 $\max(1, \|x\|)\, \|t\| < p^{-1/(p-1)}$. -/

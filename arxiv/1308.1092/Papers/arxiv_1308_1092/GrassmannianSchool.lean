@@ -31,8 +31,8 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # The Grassmannian School and Hidden Time Dependence of Electric Fields
 
-Formalizes the Grassmannian gauge-theory representation (`\label{Sec2.2}`) and the hidden time
-dependence of electric fields (`\label{SecHiddenTimeDependence}`) from Alsid and Serna (2015),
+Formalizes the Grassmannian gauge-theory representation (Section 2.2) and the hidden time
+dependence of electric fields (Section 2.4) from Alsid and Serna (2015),
 *Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), proved under
 standard Lean axioms. (The local flat-space Narasimhan–Ramanan realization is proved in
 `NarasimhanRamananRealization.lean`.)

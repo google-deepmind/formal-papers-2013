@@ -75,33 +75,37 @@ with all second-kind Bernoulli--Daehee identities on both $\mathbb{C}_p$ and $\m
 
 Source: Dae San Kim and Taekyun Kim, *Higher-Order Daehee numbers and polynomials*,
 `arXiv:1310.4637v1` (all declarations below live in `namespace Papers.arxiv_1310_4637`):
-- Equation (23) and Theorem 8:
+- Equation (23) (`eq:23`, `main.tex:309-316`) and Theorem 8 (`main.tex:322-330`):
   `PadicInt.daeheeSecondNumber_eq_sum_stirlingFirst_higherOrderBernoulli`,
   `PadicInt.daeheeSecondNumber_eq_sum_signedStirlingFirst_higherOrderBernoulli`,
   `higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli`,
   `higherOrderDaeheeSecond_eq_sum_signedStirlingFirst_higherOrderBernoulli`.
-- Equation (24) (formal EGF counterpart): `PowerSeries.daeheeSecondKernel`,
-  `PowerSeries.higherOrderDaeheeSecond`, `PowerSeries.higherOrderDaeheeSecond_eq_pow`.
-- Equations (25)–(26) and Theorem 9:
+- Equation (24) (`eq:24`, `main.tex:335-340`, formal EGF counterpart):
+  `PowerSeries.daeheeSecondKernel`, `PowerSeries.higherOrderDaeheeSecond`,
+  `PowerSeries.higherOrderDaeheeSecond_eq_pow`.
+- Equations (25)–(26) (`eq:25` at `main.tex:344-347`, `eq:26` at `main.tex:349-351`) and
+  Theorem 9 (`main.tex:356-362`):
   `PowerSeries.subst_one_sub_rescale_neg_one_exp_higherOrderDaeheeSecond`,
   `PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_zpow_stirlingSecond`,
   `PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_pow_stirlingSecond`,
   `higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_zpow_stirlingSecond`,
   `higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_pow_stirlingSecond`.
-- Equations (28)–(29):
+- Equations (28)–(29) (`eq:28` at `main.tex:373-380`, `eq:29` at `main.tex:384-386`):
   `PadicInt.daeheeSecondPoly_eq_sum_signedStirlingFirst_higherOrderBernoulli_neg`,
   `PadicInt.daeheeSecondPoly_eq_sum_stirlingFirst_higherOrderBernoulli_neg`,
   `Polynomial.higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli_neg`,
   `Polynomial.higherOrderDaeheeSecond_eq_sum_signedStirlingFirst_bernoulli_neg`.
-- Equation (30) (formal EGF counterpart): `PowerSeries.higherOrderDaeheeSecondPoly`,
+- Equation (30) (`eq:30`, `main.tex:391-396`, formal EGF counterpart):
+  `PowerSeries.higherOrderDaeheeSecondPoly`,
   `PowerSeries.higherOrderDaeheeSecondPoly_eq_pow_mul_rescale_binomialSeries`.
-- Equation (31) and Theorem 10:
+- Equation (31) (`eq:31`, `main.tex:401-405`) and Theorem 10 (`main.tex:409-415`):
   `PowerSeries.rescale_neg_one_higherOrderDaeheeSecondPoly`,
   `PadicInt.neg_one_pow_daeheeSecondPoly_eq_higherOrderBernoulli`,
   `PadicInt.neg_one_pow_daeheeSecondNumber_eq_higherOrderBernoulli`,
   `Polynomial.neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli`,
   `neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli`.
-- Equations (32)–(33) and Theorem 11:
+- Equations (32)–(33) (`eq:32` at `main.tex:419-422`, `eq:33` at `main.tex:424-427`) and
+  Theorem 11 (`main.tex:432-438`):
   `PowerSeries.subst_one_sub_rescale_neg_one_exp_higherOrderDaeheeSecondPoly`,
   `PadicInt.higherOrderBernoulli_neg_eq_sum_daeheeSecondPoly_stirlingSecond`,
   `PadicInt.higherOrderBernoulli_neg_eq_sum_daeheeSecondPoly_zpow_stirlingSecond`,
@@ -137,7 +141,7 @@ private lemma iteratedVolkenbornIntegral_const_mul_cp {p : ℕ} [Fact p.Prime] (
     iteratedVolkenbornIntegral k (fun xs ↦ c * f xs) = c * iteratedVolkenbornIntegral k f :=
   (hf.map (mulLeftPadicComplexCLM c)).2.symm
 
-/-- Direct $k$-fold Volkenborn integral expansion
+/-- Equation (28) (`eq:28`, `main.tex:373-380`): direct $k$-fold Volkenborn integral expansion
 $\widehat{D}_n^{(k)}(x) = \sum_{l=0}^n (-1)^{n - l} S_1(n, l)\, B_l^{(k)}(-x)$ on $\mathbb{C}_p$
 for all $n, k \in \mathbb{N}$ and $x \in \mathbb{C}_p$. -/
 theorem daeheeSecondPoly_eq_sum_signedStirlingFirst_higherOrderBernoulli_neg (p : ℕ)
@@ -166,7 +170,7 @@ theorem daeheeSecondPoly_eq_sum_signedStirlingFirst_higherOrderBernoulli_neg (p 
       (iteratedVolkenbornIntegrable_add_sum_pow k (-x) l),
     iteratedVolkenbornIntegral_add_sum_pow_eq k (-x) l]
 
-/-- Unsigned Stirling-first-kind expansion
+/-- Equation (29) (`eq:29`, `main.tex:384-386`): unsigned Stirling-first-kind expansion
 $\widehat{D}_n^{(k)}(x) = \sum_{l=0}^n \genfrac{[}{]}{0pt}{}{n}{l} B_l^{(k)}(-x)$ on
 $\mathbb{C}_p$ for all $n, k \in \mathbb{N}$ and $x \in \mathbb{C}_p$. -/
 theorem daeheeSecondPoly_eq_sum_stirlingFirst_higherOrderBernoulli_neg (p : ℕ) [Fact p.Prime]
@@ -181,7 +185,8 @@ theorem daeheeSecondPoly_eq_sum_stirlingFirst_higherOrderBernoulli_neg (p : ℕ)
   rw [Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_natCast] at hsign
   rw [hsign]
 
-/-- Unsigned Stirling-first-kind expansion
+/-- Theorem 8 (`main.tex:322-330`; Equation (23), `eq:23`, `main.tex:309-316`): unsigned
+Stirling-first-kind expansion
 $\widehat{D}_n^{(k)} = \sum_{l=0}^n \genfrac{[}{]}{0pt}{}{n}{l} B_l^{(k)}$ of higher-order Daehee
 numbers of the second kind on $\mathbb{C}_p$. -/
 theorem daeheeSecondNumber_eq_sum_stirlingFirst_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
@@ -193,7 +198,8 @@ theorem daeheeSecondNumber_eq_sum_stirlingFirst_higherOrderBernoulli (p : ℕ) [
     neg_zero]
   exact Finset.sum_congr rfl fun l _ ↦ by rw [Polynomial.aeval_higherOrderBernoulli_zero]
 
-/-- Signed Stirling-first-kind expansion
+/-- Equations (22) and (23) (`eq:22` at `main.tex:297-303`, `eq:23` at `main.tex:309-316`):
+signed Stirling-first-kind expansion
 $\widehat{D}_n^{(k)} = \sum_{l=0}^n (-1)^{n - l} S_1(n, l)\, B_l^{(k)}$ of higher-order Daehee
 numbers of the second kind on $\mathbb{C}_p$. -/
 theorem daeheeSecondNumber_eq_sum_signedStirlingFirst_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
@@ -461,7 +467,7 @@ theorem higherOrderDaeheeSecond_def {R : Type*} [CommRing R] [Algebra ℚ R] (k 
     Papers.arxiv_1310_4637.higherOrderDaeheeSecond_zero_right, Nat.factorial_zero, Nat.cast_one,
     div_one, map_one]
 
-/-- Formal exponential generating series factorization
+/-- Equation (24) (`eq:24`, `main.tex:335-340`): formal exponential generating series factorization
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)} \frac{X^n}{n!} =
 \left(\frac{(1 - X)\log(1 - X)}{-X}\right)^k$ in $R\llbracket X \rrbracket$. -/
 theorem higherOrderDaeheeSecond_eq_pow {R : Type*} [CommRing R] [Algebra ℚ R] (k : ℕ) :
@@ -517,7 +523,7 @@ theorem higherOrderDaeheeSecondPoly_def {R : Type*} [CommRing R] [Algebra ℚ R]
     Algebra.smul_def, Algebra.smul_def, map_mul, RingHom.map_rat_algebraMap,
     Polynomial.aeval_def, Polynomial.aeval_def, Polynomial.hom_eval₂, hcomp]
 
-/-- Formal exponential generating series factorization
+/-- Equation (30) (`eq:30`, `main.tex:391-396`): formal exponential generating series factorization
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)}(x) \frac{X^n}{n!} =
 \left(\frac{(1 - X)\log(1 - X)}{-X}\right)^k (1 - X)^x$ over any commutative $\mathbb{Q}$-algebra
 binomial ring $R$. -/
@@ -548,7 +554,7 @@ theorem higherOrderDaeheeSecondPoly_eq_pow_mul_rescale_binomialSeries {R : Type*
   rw [map_mul, map_mul, map_natCast, map_mul] at hmap
   linear_combination (-1 : R) ^ m * (descPochhammer R m).eval x * hmap
 
-/-- Sign-rescaled formal generating-series identity
+/-- Equation (31) (`eq:31`, `main.tex:401-405`): sign-rescaled formal generating-series identity
 $\sum_{n=0}^{\infty} (-1)^n \widehat{D}_n^{(k)}(x) \frac{X^n}{n!} =
 \left(\frac{\log(1 + X)}{X}\right)^k (1 + X)^{x + k}$ over any commutative $\mathbb{Q}$-algebra
 binomial ring $R$. -/
@@ -607,8 +613,9 @@ theorem subst_one_sub_rescale_neg_one_exp_daeheeSecondKernel (R : Type*) [CommRi
   rw [← X_mul_inj]
   linear_combination -Em * Gm * h1 + G * Gm * hE - G * h2
 
-/-- Compositional substitution along $1 - \exp(-X)$ transforming the $k$-th second-kind Daehee
-exponential generating series into the $k$-th higher-order Bernoulli generating series:
+/-- Equation (25) (`eq:25`, `main.tex:344-347`): compositional substitution along
+$1 - \exp(-X)$ transforming the $k$-th second-kind Daehee exponential generating series into the
+$k$-th higher-order Bernoulli generating series:
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)} \frac{(1 - e^{-X})^n}{n!} =
 \sum_{m=0}^{\infty} B_m^{(k)} \frac{X^m}{m!}$. -/
 theorem subst_one_sub_rescale_neg_one_exp_higherOrderDaeheeSecond (R : Type*) [CommRing R]
@@ -619,8 +626,9 @@ theorem subst_one_sub_rescale_neg_one_exp_higherOrderDaeheeSecond (R : Type*) [C
   rw [higherOrderDaeheeSecond_eq_pow, subst_pow hU,
     subst_one_sub_rescale_neg_one_exp_daeheeSecondKernel, higherOrderBernoulli_eq_pow]
 
-/-- Compositional substitution along $1 - \exp(-X)$ transforming `higherOrderDaeheeSecondPoly k x`
-into `higherOrderBernoulliPoly k (-x)`:
+/-- Equation (32) (`eq:32`, `main.tex:419-422`): compositional substitution along
+$1 - \exp(-X)$ transforming `higherOrderDaeheeSecondPoly k x` into
+`higherOrderBernoulliPoly k (-x)`:
 $\sum_{n=0}^{\infty} \widehat{D}_n^{(k)}(x) \frac{(1 - e^{-X})^n}{n!} =
 \sum_{m=0}^{\infty} B_m^{(k)}(-x) \frac{X^m}{m!}$. -/
 theorem subst_one_sub_rescale_neg_one_exp_higherOrderDaeheeSecondPoly {R : Type*} [CommRing R]
@@ -675,7 +683,8 @@ private lemma neg_one_zpow_sub_eq_pow' {K : Type*} [Field K] {n m : ℕ} (hnm : 
     (-1 : K) ^ ((m : ℤ) - (n : ℤ)) = (-1 : K) ^ (m - n) := by
   rw [show (m : ℤ) - (n : ℤ) = ((m - n : ℕ) : ℤ) by omega, zpow_natCast]
 
-/-- Algebraic expansion $B_m^{(k)}(-x) = \sum_{n=0}^m \widehat{D}_n^{(k)}(x) (-1)^{m - n} S_2(m, n)$
+/-- Equation (33) (`eq:33`, `main.tex:424-427`): algebraic expansion
+$B_m^{(k)}(-x) = \sum_{n=0}^m \widehat{D}_n^{(k)}(x) (-1)^{m - n} S_2(m, n)$
 over any commutative $\mathbb{Q}$-algebra $R$. -/
 theorem Polynomial.aeval_higherOrderBernoulli_neg_eq_sum_higherOrderDaeheeSecond_stirlingSecond
     {R : Type*} [CommRing R] [Algebra ℚ R] (m k : ℕ) (x : R) :
@@ -715,7 +724,7 @@ theorem Polynomial.aeval_higherOrderBernoulli_neg_eq_sum_higherOrderDaeheeSecond
       rw [coeff_one_sub_rescale_neg_one_exp_pow, Nat.stirlingSecond_eq_zero_of_lt (by omega),
         Nat.cast_zero, mul_zero, zero_mul, mul_zero])
 
-/-- Polynomial identity
+/-- Theorem 11 (`main.tex:432-438`; Equation (33), `eq:33`, `main.tex:424-427`): polynomial identity
 $B_m^{(k)}(-X) = \sum_{n=0}^m \widehat{D}_n^{(k)}(X) (-1)^{m - n} S_2(m, n)$ in $\mathbb{Q}[X]$. -/
 theorem Polynomial.higherOrderBernoulli_comp_neg_X_eq_sum_daeheeSecond_stirlingSecond (m k : ℕ) :
     (Polynomial.higherOrderBernoulli k m).comp (-Polynomial.X) =
@@ -730,7 +739,7 @@ theorem Polynomial.higherOrderBernoulli_comp_neg_X_eq_sum_daeheeSecond_stirlingS
     Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_one, Polynomial.eval_natCast] at h ⊢
   exact h
 
-/-- Algebraic signed Stirling-first-kind expansion
+/-- Equation (28) (`eq:28`, `main.tex:373-380`): algebraic signed Stirling-first-kind expansion
 $\widehat{D}_n^{(k)}(x) = \sum_{l=0}^n (-1)^{n - l} S_1(n, l)\, B_l^{(k)}(-x)$ over any commutative
 $\mathbb{Q}$-algebra $R$. -/
 theorem Polynomial.aeval_higherOrderDaeheeSecond_eq_sum_signedStirlingFirst
@@ -773,7 +782,7 @@ theorem Polynomial.aeval_higherOrderDaeheeSecond_eq_sum_signedStirlingFirst
     (Nat.signedStirlingFirst n l : R) *
       Polynomial.aeval (-x) (Polynomial.higherOrderBernoulli k l) * hsign
 
-/-- Polynomial signed Stirling-first-kind expansion
+/-- Equation (28) (`eq:28`, `main.tex:373-380`): polynomial signed Stirling-first-kind expansion
 $\widehat{D}_n^{(k)}(X) = \sum_{l=0}^n (-1)^{n - l} S_1(n, l)\, B_l^{(k)}(-X)$ in
 $\mathbb{Q}[X]$. -/
 theorem Polynomial.higherOrderDaeheeSecond_eq_sum_signedStirlingFirst_bernoulli_neg (n k : ℕ) :
@@ -788,7 +797,7 @@ theorem Polynomial.higherOrderDaeheeSecond_eq_sum_signedStirlingFirst_bernoulli_
     Polynomial.eval_one, Polynomial.eval_intCast, Polynomial.eval_comp, Polynomial.eval_X] at h ⊢
   exact h
 
-/-- Polynomial unsigned Stirling-first-kind expansion
+/-- Equation (29) (`eq:29`, `main.tex:384-386`): polynomial unsigned Stirling-first-kind expansion
 $\widehat{D}_n^{(k)}(X) = \sum_{l=0}^n \genfrac{[}{]}{0pt}{}{n}{l} B_l^{(k)}(-X)$ in
 $\mathbb{Q}[X]$. -/
 theorem Polynomial.higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli_neg
@@ -803,7 +812,8 @@ theorem Polynomial.higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBerno
   rw [Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_natCast] at hsign
   rw [hsign]
 
-/-- Rational unsigned Stirling-first-kind expansion
+/-- Theorem 8 (`main.tex:322-330`; Equation (23), `eq:23`, `main.tex:309-316`): rational unsigned
+Stirling-first-kind expansion
 $\widehat{D}_n^{(k)} = \sum_{l=0}^n \genfrac{[}{]}{0pt}{}{n}{l} B_l^{(k)}$ in $\mathbb{Q}$. -/
 theorem higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli (n k : ℕ) :
     higherOrderDaeheeSecond k n =
@@ -813,7 +823,7 @@ theorem higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli (n k :
     (Polynomial.higherOrderDaeheeSecond_eq_sum_stirlingFirst_higherOrderBernoulli_neg n k)
   simpa [Polynomial.eval_finsetSum, Polynomial.eval_comp] using h
 
-/-- Rational signed Stirling-first-kind expansion
+/-- Equation (23) (`eq:23`, `main.tex:309-316`): rational signed Stirling-first-kind expansion
 $\widehat{D}_n^{(k)} = \sum_{l=0}^n (-1)^{n - l} S_1(n, l)\, B_l^{(k)}$ in $\mathbb{Q}$. -/
 theorem higherOrderDaeheeSecond_eq_sum_signedStirlingFirst_higherOrderBernoulli (n k : ℕ) :
     higherOrderDaeheeSecond k n =
@@ -840,7 +850,7 @@ theorem PadicInt.daeheeSecondNumber_eq_algebraMap (p : ℕ) [Fact p.Prime] (k n 
   rw [← PadicInt.daeheeSecondPoly_zero, PadicInt.daeheeSecondPoly_eq_aeval,
     Polynomial.aeval_higherOrderDaeheeSecond_zero]
 
-/-- Rational Stirling-second-kind expansion
+/-- Equation (26) (`eq:26`, `main.tex:349-351`): rational Stirling-second-kind expansion
 $B_m^{(k)} = \sum_{n=0}^m \widehat{D}_n^{(k)} (-1)^{m - n} S_2(m, n)$ in $\mathbb{Q}$. -/
 theorem higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_pow_stirlingSecond (m k : ℕ) :
     higherOrderBernoulli k m =
@@ -850,7 +860,8 @@ theorem higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_pow_stirlingSecond (
     (R := ℚ) m k 0
   simpa using h
 
-/-- Rational Stirling-second-kind expansion with integer sign exponent
+/-- Theorem 9 (`main.tex:356-362`): rational Stirling-second-kind expansion with integer sign
+exponent
 $B_m^{(k)} = \sum_{n=0}^m \widehat{D}_n^{(k)} (-1)^{n - m} S_2(m, n)$ in $\mathbb{Q}$. -/
 theorem higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_zpow_stirlingSecond (m k : ℕ) :
     higherOrderBernoulli k m =
@@ -862,8 +873,8 @@ theorem higherOrderBernoulli_eq_sum_higherOrderDaeheeSecond_zpow_stirlingSecond 
   have hnm : n ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
   rw [neg_one_zpow_sub_eq_pow hnm]
 
-/-- Stirling-second-kind expansion of higher-order Bernoulli numbers on $\mathbb{C}_p$ with
-integer sign exponent:
+/-- Theorem 9 (`main.tex:356-362`): Stirling-second-kind expansion of higher-order Bernoulli numbers
+on $\mathbb{C}_p$ with integer sign exponent:
 $B_m^{(k)} = \sum_{n=0}^m \widehat{D}_n^{(k)} (-1)^{n - m} S_2(m, n)$. -/
 theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_zpow_stirlingSecond (p : ℕ)
     [Fact p.Prime] (m k : ℕ) :
@@ -876,8 +887,8 @@ theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_zpow_stirlingSec
   rw [PadicInt.daeheeSecondNumber_eq_algebraMap, map_mul, map_mul, map_zpow₀, map_neg, map_one,
     map_natCast]
 
-/-- Stirling-second-kind expansion of higher-order Bernoulli numbers on $\mathbb{C}_p$ with
-natural-number sign exponent:
+/-- Equation (26) (`eq:26`, `main.tex:349-351`): Stirling-second-kind expansion of higher-order
+Bernoulli numbers on $\mathbb{C}_p$ with natural-number sign exponent:
 $B_m^{(k)} = \sum_{n=0}^m \widehat{D}_n^{(k)} (-1)^{m - n} S_2(m, n)$. -/
 theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_pow_stirlingSecond (p : ℕ)
     [Fact p.Prime] (m k : ℕ) :
@@ -890,7 +901,8 @@ theorem PadicInt.higherOrderBernoulli_eq_sum_daeheeSecondNumber_pow_stirlingSeco
   have hnm : n ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
   rw [neg_one_zpow_sub_eq_pow hnm]
 
-/-- Nörlund--Carlitz polynomial identity
+/-- Theorem 10 (`main.tex:409-415`; Equation (31), `eq:31`, `main.tex:401-405`): Nörlund--Carlitz
+polynomial identity
 $(-1)^n \widehat{D}_n^{(k)}(X) = B_n^{(n + k + 1)}(X + k + 1)$ in $\mathbb{Q}[X]$. -/
 theorem Polynomial.neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli (n k : ℕ) :
     (-1) ^ n * Polynomial.higherOrderDaeheeSecond k n =
@@ -918,8 +930,8 @@ theorem Polynomial.neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli (
   rw [← hlhs, hps]
   simp [Polynomial.eval_comp, add_assoc]
 
-/-- Nörlund--Carlitz identity $(-1)^n \widehat{D}_n^{(k)} = B_n^{(n + k + 1)}(k + 1)$ in
-$\mathbb{Q}$. -/
+/-- Theorem 10 (`main.tex:409-415`): rational Nörlund--Carlitz identity
+$(-1)^n \widehat{D}_n^{(k)} = B_n^{(n + k + 1)}(k + 1)$ in $\mathbb{Q}$. -/
 theorem neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli (n k : ℕ) :
     (-1 : ℚ) ^ n * higherOrderDaeheeSecond k n =
       (Polynomial.higherOrderBernoulli (n + k + 1) n).eval ((k : ℚ) + 1) := by
@@ -927,8 +939,9 @@ theorem neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli (n k : ℕ) 
     (Polynomial.neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli n k)
   simpa [Polynomial.eval_comp] using h
 
-/-- Nörlund--Carlitz identity $(-1)^n \widehat{D}_n^{(k)}(x) = B_n^{(n + k + 1)}(x + k + 1)$ on
-$\mathbb{C}_p$ for all $n, k \in \mathbb{N}$ and $x \in \mathbb{C}_p$. -/
+/-- Theorem 10 (`main.tex:409-415`; Equation (31), `eq:31`, `main.tex:401-405`): Nörlund--Carlitz
+identity $(-1)^n \widehat{D}_n^{(k)}(x) = B_n^{(n + k + 1)}(x + k + 1)$ on $\mathbb{C}_p$ for all
+$n, k \in \mathbb{N}$ and $x \in \mathbb{C}_p$. -/
 theorem PadicInt.neg_one_pow_daeheeSecondPoly_eq_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
     (n k : ℕ) (x : ℂ_[p]) :
     (-1 : ℂ_[p]) ^ n * PadicInt.daeheeSecondPoly p k n x =
@@ -938,14 +951,16 @@ theorem PadicInt.neg_one_pow_daeheeSecondPoly_eq_higherOrderBernoulli (p : ℕ) 
     (Polynomial.neg_one_pow_higherOrderDaeheeSecond_eq_higherOrderBernoulli n k)
   simpa [Polynomial.aeval_comp, add_assoc] using h
 
-/-- Specialization $(-1)^n \widehat{D}_n^{(k)} = B_n^{(n + k + 1)}(k + 1)$ on $\mathbb{C}_p$. -/
+/-- Theorem 10 (`main.tex:409-415`): specialization
+$(-1)^n \widehat{D}_n^{(k)} = B_n^{(n + k + 1)}(k + 1)$ on $\mathbb{C}_p$. -/
 theorem PadicInt.neg_one_pow_daeheeSecondNumber_eq_higherOrderBernoulli (p : ℕ) [Fact p.Prime]
     (n k : ℕ) :
     (-1 : ℂ_[p]) ^ n * PadicInt.daeheeSecondNumber p k n =
       Polynomial.aeval ((k : ℂ_[p]) + 1) (Polynomial.higherOrderBernoulli (n + k + 1) n) := by
   simpa using PadicInt.neg_one_pow_daeheeSecondPoly_eq_higherOrderBernoulli p n k 0
 
-/-- Polynomial Stirling-second-kind expansion
+/-- Theorem 11 (`main.tex:432-438`; Equation (33), `eq:33`, `main.tex:424-427`): polynomial
+Stirling-second-kind expansion
 $B_m^{(k)}(-x) = \sum_{n=0}^m \widehat{D}_n^{(k)}(x) (-1)^{m - n} S_2(m, n)$ on $\mathbb{C}_p$
 for all $m, k \in \mathbb{N}$ and $x \in \mathbb{C}_p$. -/
 theorem PadicInt.higherOrderBernoulli_neg_eq_sum_daeheeSecondPoly_stirlingSecond (p : ℕ)
@@ -958,7 +973,8 @@ theorem PadicInt.higherOrderBernoulli_neg_eq_sum_daeheeSecondPoly_stirlingSecond
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [PadicInt.daeheeSecondPoly_eq_aeval]
 
-/-- Integer-exponent Stirling-second-kind expansion
+/-- Theorem 11 (`main.tex:432-438`; Equation (33), `eq:33`, `main.tex:424-427`): integer-exponent
+Stirling-second-kind expansion
 $B_m^{(k)}(-x) = \sum_{n=0}^m \widehat{D}_n^{(k)}(x) (-1)^{m - n} S_2(m, n)$ on $\mathbb{C}_p$
 with `(-1 : ℂ_[p]) ^ ((m : ℤ) - (n : ℤ))`. -/
 theorem PadicInt.higherOrderBernoulli_neg_eq_sum_daeheeSecondPoly_zpow_stirlingSecond (p : ℕ)

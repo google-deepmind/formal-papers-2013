@@ -20,16 +20,16 @@ equation of information of multiplicative type"* (`arXiv:1307.0666v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-1307.0666».unitBoxVec`, `Papers.«arxiv-1307.0666».openUnitBoxVec`,
-  `Papers.«arxiv-1307.0666».halfOpenUnitBoxVec`, `Papers.«arxiv-1307.0666».posOrthantVec`:
+- `Papers.arxiv_1307_0666.unitBoxVec`, `Papers.arxiv_1307_0666.openUnitBoxVec`,
+  `Papers.arxiv_1307_0666.halfOpenUnitBoxVec`, `Papers.arxiv_1307_0666.posOrthantVec`:
   componentwise unit boxes $[0, 1]^k$, $]0, 1[^k$, $[0, 1[^k$ and the positive orthant
   $\mathbb{R}^{k+}$.
-- `Papers.«arxiv-1307.0666».subsimplexVec`: the 2-variable subsimplex domain
+- `Papers.arxiv_1307_0666.subsimplexVec`: the 2-variable subsimplex domain
   $D_k = \{(x, y) \in [0, 1[^k \times [0, 1[^k \mid x + y \le \mathbf{1}\}$.
-- `Papers.«arxiv-1307.0666».probSimplexVec`, `Papers.«arxiv-1307.0666».openProbSimplexVec`:
+- `Papers.arxiv_1307_0666.probSimplexVec`, `Papers.arxiv_1307_0666.openProbSimplexVec`:
   the $n$-outcome vector probability simplex $\Gamma_n$ and its open interior.
-- `Papers.«arxiv-1307.0666».contractFirstTwoVec`, `Papers.«arxiv-1307.0666».normalizeFirstTwoVec`,
-  `Papers.«arxiv-1307.0666».swapSecondThirdVec`: simplicial operations appearing in $M$-recursivity
+- `Papers.arxiv_1307_0666.contractFirstTwoVec`, `Papers.arxiv_1307_0666.normalizeFirstTwoVec`,
+  `Papers.arxiv_1307_0666.swapSecondThirdVec`: simplicial operations appearing in $M$-recursivity
   and 3-semisymmetry of information measures.
 - Closure, algebraic, and rational-identity lemmas for the unit boxes, subsimplex $D_k$, and
   probability simplices $\Gamma_n$, together with non-vacuity and non-tautology witnesses.
@@ -50,7 +50,7 @@ equation of information of multiplicative type"* (`arXiv:1307.0666v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,33 +61,33 @@ namespace Papers.arxiv_1307_0666
 /-! ### Componentwise Unit Boxes and Positive Orthant -/
 
 /-- The closed componentwise unit box $[0, 1]^k \subseteq \mathbb{R}^k$. -/
-def unitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] def unitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
   {x | ∀ j, x j ∈ Set.Icc (0 : ℝ) 1}
 
 lemma unitBoxVec_def (k : ℕ) :
-    unitBoxVec k = {x | ∀ j, x j ∈ Set.Icc (0 : ℝ) 1} := rfl
+    unitBoxVec k = {x | ∀ j, x j ∈ Set.Icc (0 : ℝ) 1} := by rfl
 
 @[simp, grind =]
 lemma mem_unitBoxVec_iff {k : ℕ} {x : Fin k → ℝ} :
     x ∈ unitBoxVec k ↔ ∀ j, x j ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- The open componentwise unit box $]0, 1[^k \subseteq \mathbb{R}^k$. -/
-def openUnitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] def openUnitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
   {x | ∀ j, x j ∈ Set.Ioo (0 : ℝ) 1}
 
 lemma openUnitBoxVec_def (k : ℕ) :
-    openUnitBoxVec k = {x | ∀ j, x j ∈ Set.Ioo (0 : ℝ) 1} := rfl
+    openUnitBoxVec k = {x | ∀ j, x j ∈ Set.Ioo (0 : ℝ) 1} := by rfl
 
 @[simp, grind =]
 lemma mem_openUnitBoxVec_iff {k : ℕ} {x : Fin k → ℝ} :
     x ∈ openUnitBoxVec k ↔ ∀ j, x j ∈ Set.Ioo (0 : ℝ) 1 := Iff.rfl
 
 /-- The half-open componentwise unit box $[0, 1[^k \subseteq \mathbb{R}^k$. -/
-def halfOpenUnitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] def halfOpenUnitBoxVec (k : ℕ) : Set (Fin k → ℝ) :=
   {x | ∀ j, x j ∈ Set.Ico (0 : ℝ) 1}
 
 lemma halfOpenUnitBoxVec_def (k : ℕ) :
-    halfOpenUnitBoxVec k = {x | ∀ j, x j ∈ Set.Ico (0 : ℝ) 1} := rfl
+    halfOpenUnitBoxVec k = {x | ∀ j, x j ∈ Set.Ico (0 : ℝ) 1} := by rfl
 
 @[simp, grind =]
 lemma mem_halfOpenUnitBoxVec_iff {k : ℕ} {x : Fin k → ℝ} :
@@ -95,11 +95,11 @@ lemma mem_halfOpenUnitBoxVec_iff {k : ℕ} {x : Fin k → ℝ} :
 
 /-- The componentwise positive orthant
 $\mathbb{R}^{k+} = \{x \in \mathbb{R}^k \mid x > \mathbf{0}\}$. -/
-def posOrthantVec (k : ℕ) : Set (Fin k → ℝ) :=
+@[expose, nolint defsWithUnderscore] def posOrthantVec (k : ℕ) : Set (Fin k → ℝ) :=
   {x | ∀ j, 0 < x j}
 
 lemma posOrthantVec_def (k : ℕ) :
-    posOrthantVec k = {x | ∀ j, 0 < x j} := rfl
+    posOrthantVec k = {x | ∀ j, 0 < x j} := by rfl
 
 @[simp, grind =]
 lemma mem_posOrthantVec_iff {k : ℕ} {x : Fin k → ℝ} :
@@ -193,13 +193,13 @@ lemma div_mem_unitBoxVec_of_le {k : ℕ} {x y : Fin k → ℝ}
 
 /-- The 2-variable vector subsimplex domain
 $D_k = \{(x, y) \in [0, 1[^k \times [0, 1[^k \mid x + y \le \mathbf{1}\}$. -/
-def subsimplexVec (k : ℕ) : Set ((Fin k → ℝ) × (Fin k → ℝ)) :=
+@[expose, nolint defsWithUnderscore] def subsimplexVec (k : ℕ) : Set ((Fin k → ℝ) × (Fin k → ℝ)) :=
   {p | (∀ j, p.1 j ∈ Set.Ico (0 : ℝ) 1) ∧ (∀ j, p.2 j ∈ Set.Ico (0 : ℝ) 1) ∧
     ∀ j, p.1 j + p.2 j ≤ 1}
 
 lemma subsimplexVec_def (k : ℕ) :
     subsimplexVec k = {p | (∀ j, p.1 j ∈ Set.Ico (0 : ℝ) 1) ∧
-      (∀ j, p.2 j ∈ Set.Ico (0 : ℝ) 1) ∧ ∀ j, p.1 j + p.2 j ≤ 1} := rfl
+      (∀ j, p.2 j ∈ Set.Ico (0 : ℝ) 1) ∧ ∀ j, p.1 j + p.2 j ≤ 1} := by rfl
 
 @[simp, grind =]
 lemma mem_subsimplexVec_iff {k : ℕ} {p : (Fin k → ℝ) × (Fin k → ℝ)} :
@@ -340,14 +340,16 @@ lemma one_sub_div_one_sub_mul_involutive {k : ℕ} {p q : Fin k → ℝ}
 
 /-! ### Vector Probability Simplices $\Gamma_n$ and Simplicial Operations -/
 
-/-- The $n$-outcome $k$-dimensional vector probability simplex
+/-- **Definition 1.1** (`main.tex:70-72`, `main.tex:129-131`): the $n$-outcome $k$-dimensional
+vector probability simplex
 $\Gamma_n = \{(p_1, \dots, p_n) \in (\mathbb{R}^k)^n \mid p_i \ge \mathbf{0}, \sum_{i=1}^n p_i =
-\mathbf{1}\}$. -/
+\mathbf{1}\}$, serving as the domain of an information measure $I_n : \Gamma_n \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def probSimplexVec (k n : ℕ) : Set (Fin n → Fin k → ℝ) :=
   {p | (∀ i j, 0 ≤ p i j) ∧ ∑ i, p i = 1}
 
 lemma probSimplexVec_def (k n : ℕ) :
-    probSimplexVec k n = {p | (∀ i j, 0 ≤ p i j) ∧ ∑ i, p i = 1} := rfl
+    probSimplexVec k n = {p | (∀ i j, 0 ≤ p i j) ∧ ∑ i, p i = 1} := by rfl
 
 @[simp, grind =]
 lemma mem_probSimplexVec_iff {k n : ℕ} {p : Fin n → Fin k → ℝ} :
@@ -355,11 +357,12 @@ lemma mem_probSimplexVec_iff {k n : ℕ} {p : Fin n → Fin k → ℝ} :
 
 /-- The open $n$-outcome $k$-dimensional vector probability simplex, requiring every coordinate to
 lie in $]0, 1[$. -/
+@[expose, nolint defsWithUnderscore]
 def openProbSimplexVec (k n : ℕ) : Set (Fin n → Fin k → ℝ) :=
   {p | (∀ i j, p i j ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i, p i = 1}
 
 lemma openProbSimplexVec_def (k n : ℕ) :
-    openProbSimplexVec k n = {p | (∀ i j, p i j ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i, p i = 1} := rfl
+    openProbSimplexVec k n = {p | (∀ i j, p i j ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i, p i = 1} := by rfl
 
 @[simp, grind =]
 lemma mem_openProbSimplexVec_iff {k n : ℕ} {p : Fin n → Fin k → ℝ} :
@@ -367,57 +370,60 @@ lemma mem_openProbSimplexVec_iff {k n : ℕ} {p : Fin n → Fin k → ℝ} :
 
 /-- Simplicial contraction merging the first two vector probabilities:
 $(p_1, p_2, p_3, \dots, p_n) \mapsto (p_1 + p_2, p_3, \dots, p_n)$. -/
+@[nolint defsWithUnderscore]
 def contractFirstTwoVec {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) : Fin (m + 2) → Fin k → ℝ :=
   Fin.cons (p 0 + p 1) (fun i ↦ p i.succ.succ)
 
 lemma contractFirstTwoVec_def {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) :
-    contractFirstTwoVec p = Fin.cons (p 0 + p 1) (fun i ↦ p i.succ.succ) := rfl
+    contractFirstTwoVec p = Fin.cons (p 0 + p 1) (fun i ↦ p i.succ.succ) := by rfl
 
 @[simp, grind =]
 lemma contractFirstTwoVec_zero {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) :
-    contractFirstTwoVec p 0 = p 0 + p 1 := rfl
+    contractFirstTwoVec p 0 = p 0 + p 1 := by rfl
 
 @[simp, grind =]
 lemma contractFirstTwoVec_succ {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) (i : Fin (m + 1)) :
-    contractFirstTwoVec p i.succ = p i.succ.succ := rfl
+    contractFirstTwoVec p i.succ = p i.succ.succ := by rfl
 
 /-- Componentwise normalization of the first two vector probabilities:
 $(p_1, \dots, p_n) \mapsto \bigl(p_1 / (p_1 + p_2),\, p_2 / (p_1 + p_2)\bigr)$, following Lean's
 convention $0 / (0 + 0) = 0$. -/
+@[nolint defsWithUnderscore]
 def normalizeFirstTwoVec {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) : Fin 2 → Fin k → ℝ :=
   ![fun j ↦ p 0 j / (p 0 j + p 1 j), fun j ↦ p 1 j / (p 0 j + p 1 j)]
 
 lemma normalizeFirstTwoVec_def {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) :
     normalizeFirstTwoVec p =
-      ![fun j ↦ p 0 j / (p 0 j + p 1 j), fun j ↦ p 1 j / (p 0 j + p 1 j)] := rfl
+      ![fun j ↦ p 0 j / (p 0 j + p 1 j), fun j ↦ p 1 j / (p 0 j + p 1 j)] := by rfl
 
 @[simp, grind =]
 lemma normalizeFirstTwoVec_zero {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) (j : Fin k) :
-    normalizeFirstTwoVec p 0 j = p 0 j / (p 0 j + p 1 j) := rfl
+    normalizeFirstTwoVec p 0 j = p 0 j / (p 0 j + p 1 j) := by rfl
 
 @[simp, grind =]
 lemma normalizeFirstTwoVec_one {k m : ℕ} (p : Fin (m + 3) → Fin k → ℝ) (j : Fin k) :
-    normalizeFirstTwoVec p 1 j = p 1 j / (p 0 j + p 1 j) := rfl
+    normalizeFirstTwoVec p 1 j = p 1 j / (p 0 j + p 1 j) := by rfl
 
 /-- Swap of the second and third components of a 3-tuple of vector probabilities:
 $(p_1, p_2, p_3) \mapsto (p_1, p_3, p_2)$. -/
+@[nolint defsWithUnderscore]
 def swapSecondThirdVec {k : ℕ} (p : Fin 3 → Fin k → ℝ) : Fin 3 → Fin k → ℝ :=
   ![p 0, p 2, p 1]
 
 lemma swapSecondThirdVec_def {k : ℕ} (p : Fin 3 → Fin k → ℝ) :
-    swapSecondThirdVec p = ![p 0, p 2, p 1] := rfl
+    swapSecondThirdVec p = ![p 0, p 2, p 1] := by rfl
 
 @[simp, grind =]
 lemma swapSecondThirdVec_zero {k : ℕ} (p : Fin 3 → Fin k → ℝ) :
-    swapSecondThirdVec p 0 = p 0 := rfl
+    swapSecondThirdVec p 0 = p 0 := by rfl
 
 @[simp, grind =]
 lemma swapSecondThirdVec_one {k : ℕ} (p : Fin 3 → Fin k → ℝ) :
-    swapSecondThirdVec p 1 = p 2 := rfl
+    swapSecondThirdVec p 1 = p 2 := by rfl
 
 @[simp, grind =]
 lemma swapSecondThirdVec_two {k : ℕ} (p : Fin 3 → Fin k → ℝ) :
-    swapSecondThirdVec p 2 = p 1 := rfl
+    swapSecondThirdVec p 2 = p 1 := by rfl
 
 /-- The open vector probability simplex is contained in the closed vector probability simplex. -/
 lemma openProbSimplexVec_subset_probSimplexVec (k n : ℕ) :
@@ -602,11 +608,11 @@ lemma contractFirstTwoVec_vecCons_three {k : ℕ} (x y z : Fin k → ℝ) :
 /-- Action of `normalizeFirstTwoVec` on a 3-tuple `![x, y, z]`. -/
 lemma normalizeFirstTwoVec_vecCons_three {k : ℕ} (x y z : Fin k → ℝ) :
     normalizeFirstTwoVec ![x, y, z] =
-      ![fun j ↦ x j / (x j + y j), fun j ↦ y j / (x j + y j)] := rfl
+      ![fun j ↦ x j / (x j + y j), fun j ↦ y j / (x j + y j)] := by rfl
 
 /-- Action of `swapSecondThirdVec` on a 3-tuple `![x, y, z]`. -/
 lemma swapSecondThirdVec_vecCons_three {k : ℕ} (x y z : Fin k → ℝ) :
-    swapSecondThirdVec ![x, y, z] = ![x, z, y] := rfl
+    swapSecondThirdVec ![x, y, z] = ![x, z, y] := by rfl
 
 /-! ### Non-Vacuity and Non-Tautology Witnesses -/
 

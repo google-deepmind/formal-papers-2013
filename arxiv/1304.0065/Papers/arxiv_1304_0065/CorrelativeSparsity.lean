@@ -54,6 +54,7 @@ Theorem for Polynomial Optimization and its Applications* (`arXiv:1304.0065v2`):
   `wakiSparseSOSFeasibleSet_subset_lasserreSOSFeasibleSet`,
   `wakiSparseSOSOptVal_le_lasserreSOSOptVal`.
 - `Papers.arxiv_1304_0065.sparseBoxPenaltyPoly`, `sparseThetaBoxPoly`,
+  `lasserre_netzer_unitBox_sos`, `grimm_netzer_schweighofer_box_decomp`,
   `exists_correlativeSparse_boxPenalty_decomp`,
   `exists_correlativeSparse_boxPenalty_decomp_of_pos_on_feasibleSet`,
   `correlativeSparse_perturbed_sos`, `correlativeSparse_perturbed_sos_of_isPOPMinimizer`,
@@ -81,6 +82,7 @@ Corresponds to `{newSec4.tex,appendix.tex}`:
   `wakiSparseSOSOptVal_def`, `wakiSparseSOSFeasibleSet_subset_lasserreSOSFeasibleSet`,
   `wakiSparseSOSOptVal_le_lasserreSOSOptVal`.
 - `newSec4.tex:96-182`, `appendix.tex:1-20`:
+  `lasserre_netzer_unitBox_sos`, `grimm_netzer_schweighofer_box_decomp`,
   `Optimization.SumOfSquares.exists_isSumSq_add_smul_thetaBoxUnitPoly`,
   `Optimization.SumOfSquares.exists_supported_pos_decomp_box`,
   `Optimization.SumOfSquares.not_exists_supported_pos_decomp_diagonal`, and
@@ -102,21 +104,21 @@ Corresponds to `{newSec4.tex,appendix.tex}`:
 ## Formalization Notes
 
 1. **Running intersection display (`newSec4.tex:99`)**: `PaperLiteralRIP` quantifies `∃ t` without
-   `t ≤ h` and writes `⊂` instead of `⊆`, admitting three-cycle families where
-   `\label{th:sparsemain}` fails (`not_correlativeSparse_perturbed_sos_of_paperLiteralRIP`) while
+   `t ≤ h` and writes `⊂` instead of `⊆`, admitting three-cycle families where Theorem 5
+   (`newSec4.tex:120-125`) fails (`not_correlativeSparse_perturbed_sos_of_paperLiteralRIP`) while
    excluding repeated cliques (`hasRunningIntersection_not_paperLiteralRIP_duplicate`). Section 3
    uses `HasRunningIntersection`.
 2. **Constraint covering (`newSec4.tex:108`)**: `\cup_{h=1}^p J_h = \{1, ..., m\}` holds for clique
    covers (`forall_constr_mem_supported_of_clique_cover`) and is stated explicitly for general RIP
    families (`not_correlativeSparse_boxPenalty_pos_without_cover`).
-3. **Quantifier order and box domain in `\label{grimmlemma}` and `\label{grimmlemma3}`
-   (`newSec4.tex:135-142`, `appendix.tex:5-18`)**: the positive summands `g_h` depend on
-   `r ≥ rTilde` (`not_exists_r_indep_correlativeSparse_boxPenalty_decomp`), and `B` is specialized
-   to the compact Cartesian box `boxSet σ b`
+3. **Quantifier order and box domain in Lemma 6 and Lemma 14 (`newSec4.tex:135-142`,
+   `appendix.tex:5-18`)**: the positive summands `g_h` depend on `r ≥ rTilde`
+   (`not_exists_r_indep_correlativeSparse_boxPenalty_decomp`), and `B` is specialized to the
+   compact Cartesian box `boxSet σ b`
    (`Optimization.SumOfSquares.not_exists_supported_pos_decomp_diagonal`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -166,6 +168,7 @@ section RationalBoxPenalty
 
 /-- The rational box-penalty function
 `ψ̃_r(x) = - ∑ j, eval x (fConstr j) * (1 - eval x (fConstr j) / eval x (gDom j)) ^ (2 * r)`. -/
+@[expose]
 noncomputable def ratBoxPenaltyFun {σ ι : Type*} [Fintype ι]
     (fConstr gDom : ι → MvPolynomial σ ℝ) (r : ℕ) (x : σ → ℝ) : ℝ :=
   - ∑ j : ι, eval x (fConstr j) * (1 - eval x (fConstr j) / eval x (gDom j)) ^ (2 * r)
@@ -223,10 +226,10 @@ theorem ratBoxPenaltyFun_mono {σ ι : Type*} [Fintype ι]
     dsimp [t]; rw [← mul_assoc, mul_div_cancel₀ _ (hg_ne j)]
   rw [hid (2 * r₂), hid (2 * r₁)]; exact mul_le_mul_of_nonneg_left hmono hg_pos.le
 
-/-- **Uniform Box Positivity for Rational Box Penalties**: if `0 ≤ b`, every `gDom j` dominates
-`|fConstr j|` and is nonzero on `boxSet σ b`, and `0 < eval x f - ρ` on
-`truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that
-`0 < eval x f - ρ + ratBoxPenaltyFun fConstr gDom r x` for all `r ≥ rTilde` and `x ∈ boxSet σ b`. -/
+/-- **Uniform Box Positivity for Rational Box Penalties** (Corollary 4, `newSec4.tex:10-13`): if `0
+≤ b`, every `gDom j` dominates `|fConstr j|` and is nonzero on `boxSet σ b`, and `0 < eval x f - ρ`
+on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that `0 < eval x f - ρ +
+ratBoxPenaltyFun fConstr gDom r x` for all `r ≥ rTilde` and `x ∈ boxSet σ b`. -/
 theorem exists_ratBoxPenaltyFun_pos {σ ι : Type*} [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr gDom : ι → MvPolynomial σ ℝ} {b : ℝ} (hb : 0 ≤ b)
     (hg_le : ∀ j, ∀ x ∈ boxSet σ b, |eval x (fConstr j)| ≤ eval x (gDom j))
@@ -290,8 +293,8 @@ theorem exists_ratBoxPenaltyFun_pos {σ ι : Type*} [Fintype ι]
       refine ⟨r, hr1, ?_⟩
       rw [ratBoxPenaltyFun_apply, ← Finset.add_sum_erase _ _ (Finset.mem_univ j₀)]; nlinarith
 
-/-- Specialization of `exists_ratBoxPenaltyFun_pos` to a global POP minimizer `xStar` on
-`boxSet σ (boxBound xStar)` for any strict lower bound `ρ < popOptVal f fConstr`. -/
+/-- Specialization of Corollary 4 (`newSec4.tex:10-13`) to a global POP minimizer
+`xStar` on `boxSet σ (boxBound xStar)` for any strict lower bound `ρ < popOptVal f fConstr`. -/
 theorem exists_ratBoxPenaltyFun_pos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr gDom : ι → MvPolynomial σ ℝ} {xStar : σ → ℝ}
     (hxStar : IsPOPMinimizer f fConstr xStar)
@@ -304,9 +307,10 @@ theorem exists_ratBoxPenaltyFun_pos_of_isPOPMinimizer {σ ι : Type*} [Fintype �
   exists_ratBoxPenaltyFun_pos (boxBound_pos xStar).le hg_le hg_ne fun _ hx ↦
     hxStar.sub_pos_of_lt hρ hx.2
 
-/-- Degree-reducing rational box-penalty example on `[-1, 1]`: for `f_1(x) = 1 - x^4` and
-`g_1(x) = 2 * (1 + x^2)`, `g_1` strictly dominates `|f_1|` on `boxSet (Fin 1) 1`, and the rational
-box penalty equals `-(1 - x^4) * (1 - (1 - x^2) / 2) ^ (2 * r)` identically. -/
+/-- Degree-reducing rational box-penalty example (`newSec4.tex:16-24`) on `[-1, 1]`: for
+`f_1(x) = 1 - x^4` and `g_1(x) = 2 * (1 + x^2)`, `g_1` strictly dominates `|f_1|` on
+`boxSet (Fin 1) 1`, and the rational box penalty equals
+`-(1 - x^4) * (1 - (1 - x^2) / 2) ^ (2 * r)` identically. -/
 theorem ratBoxPenaltyFun_quartic_example :
     let fConstr : Fin 1 → MvPolynomial (Fin 1) ℝ := fun _ ↦ 1 - X 0 ^ 4
     let gDom : Fin 1 → MvPolynomial (Fin 1) ℝ := fun _ ↦ 2 * (1 + X 0 ^ 2)
@@ -338,6 +342,7 @@ section CorrelativeSparsityAndWakiSOS
 /-- The correlative sparsity graph of a POP minimizing `f` subject to `fConstr`: distinct variables
 `k ≠ l` are adjacent when they co-occur with positive exponent in a monomial of `f.support` or both
 appear in `(fConstr j).vars` for some constraint `j`. -/
+@[expose]
 def correlativeSparsityGraph {σ ι : Type*} (f : MvPolynomial σ ℝ)
     (fConstr : ι → MvPolynomial σ ℝ) : SimpleGraph σ where
   Adj k l := k ≠ l ∧
@@ -416,6 +421,7 @@ theorem forall_constr_mem_supported_of_clique_cover {σ ι : Type*} {f : MvPolyn
 
 /-- Degree-guarded correlatively sparse SOS multiplier condition for constraint `p` over variable
 subset `D` at relaxation order `r`. -/
+@[expose]
 def IsWakiSparseMultSOS {σ : Type*} (r : ℕ) (D : Set σ) (p σj : MvPolynomial σ ℝ) : Prop :=
   σj = 0 ∨ (p.totalDegree ≤ 2 * r ∧ IsVarsBoundedSOS (lasserreOrder r p.totalDegree) D σj)
 
@@ -435,8 +441,10 @@ theorem IsWakiSparseMultSOS.isLasserreMultSOS {σ : Type*} {r : ℕ} {D : Set σ
     {p σj : MvPolynomial σ ℝ} (h : IsWakiSparseMultSOS r D p σj) : IsLasserreMultSOS r p σj :=
   h.elim Or.inl fun ⟨hp, hs⟩ ↦ Or.inr ⟨hp, hs.isBoundedDegreeSOS⟩
 
-/-- Feasible set of Waki's order-`r` correlatively sparse SOS relaxation associated with variable
-subsets `C : Fin p → Set σ` and constraint multiplier variable subsets `D : ι → Set σ`. -/
+/-- Feasible set of Waki's order-`r` correlatively sparse SOS relaxation (Eq. (21),
+`newSec4.tex:54-62`) associated with variable subsets `C : Fin p → Set σ` and constraint multiplier
+variable subsets `D : ι → Set σ`. -/
+@[expose]
 def wakiSparseSOSFeasibleSet {σ ι : Type*} [Fintype ι] {p : ℕ}
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ)
     (C : Fin p → Set σ) (D : ι → Set σ) (r : ℕ) : Set ℝ :=
@@ -464,7 +472,8 @@ theorem wakiSparseSOSFeasibleSet_def {σ ι : Type*} [Fintype ι] {p : ℕ}
           f - MvPolynomial.C ρ = (∑ h, σ₀ h) + ∑ j, σm j * fConstr j := Iff.rfl
 
 /-- Optimal value `sSup (wakiSparseSOSFeasibleSet f fConstr C D r)` of Waki's order-`r`
-correlatively sparse SOS relaxation. -/
+correlatively sparse SOS relaxation (Eq. (21), `newSec4.tex:54-62`). -/
+@[expose]
 noncomputable def wakiSparseSOSOptVal {σ ι : Type*} [Fintype ι] {p : ℕ}
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ)
     (C : Fin p → Set σ) (D : ι → Set σ) (r : ℕ) : ℝ :=
@@ -503,8 +512,33 @@ end CorrelativeSparsityAndWakiSOS
 
 section CorrelativeSparsePerturbedSOS
 
+/-- **Lasserre–Netzer Hypercube Perturbation Theorem** (Lemma 8, `newSec4.tex:151-156`, recalling
+Corollary 3.3 of Lasserre–Netzer 2007): if `f : MvPolynomial σ ℝ` in finitely many variables is
+nonnegative on `[-1, 1]^σ`, then for every `ε > 0` there exists `rHat ≥ 1` such that `f + ε •
+thetaBoxUnitPoly σ r` is a sum of squares for every `r ≥ rHat`. -/
+theorem lasserre_netzer_unitBox_sos {σ : Type*} [Fintype σ]
+    (f : MvPolynomial σ ℝ) (hf : ∀ x : σ → ℝ, (∀ i, x i ∈ Set.Icc (-1) 1) → 0 ≤ eval x f)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ rHat : ℕ, 1 ≤ rHat ∧ ∀ r ≥ rHat, IsSumSq (f + ε • thetaBoxUnitPoly σ r) :=
+  exists_isSumSq_add_smul_thetaBoxUnitPoly f hf hε
+
+/-- **Box Specialization of Grimm–Netzer–Schweighofer Positive Decomposition** (Lemma 14,
+`appendix.tex:5-10`, recalling Lemma 3 of Grimm–Netzer–Schweighofer 2007): for `0 ≤ b` and any
+family `C : Fin p → Set σ` satisfying `HasRunningIntersection C`, every sum `∑ h, fHat h` of `C
+h`-supported polynomials strictly positive on `boxSet σ b` decomposes as `∑ h, g h` with each `g h`
+supported in `C h` and strictly positive on `boxSet σ b`. -/
+theorem grimm_netzer_schweighofer_box_decomp {σ : Type*} [Finite σ] {b : ℝ} (hb : 0 ≤ b)
+    {p : ℕ} {C : Fin p → Set σ} (hrip : HasRunningIntersection C)
+    {fHat : Fin p → MvPolynomial σ ℝ} (hfHat : ∀ h, fHat h ∈ MvPolynomial.supported ℝ (C h))
+    (hpos : ∀ x ∈ Set.pi Set.univ (fun _ : σ ↦ Set.Icc (-b) b), 0 < eval x (∑ h, fHat h)) :
+    ∃ g : Fin p → MvPolynomial σ ℝ, (∀ h, g h ∈ MvPolynomial.supported ℝ (C h)) ∧
+      (∀ h, ∀ x ∈ Set.pi Set.univ (fun _ : σ ↦ Set.Icc (-b) b), 0 < eval x (g h)) ∧
+      ∑ h, g h = ∑ h, fHat h :=
+  exists_supported_pos_decomp_box hb hrip hfHat hpos
+
 /-- Clique-local polynomial box penalty `ψ_{r, h}` summing `-f_j * (1 - R_j⁻¹ * f_j) ^ (2 * r)`
 over all constraints `f_j` supported in `C h`. -/
+@[expose]
 noncomputable def sparseBoxPenaltyPoly {σ ι : Type*} [Fintype ι] {p : ℕ}
     (fConstr : ι → MvPolynomial σ ℝ) (C : Fin p → Set σ) (b : ℝ) (r : ℕ) (h : Fin p) :
     MvPolynomial σ ℝ :=
@@ -578,6 +612,7 @@ theorem eval_sparseBoxPenaltyPoly_mono {σ ι : Type*} [Fintype ι] {p : ℕ}
 
 /-- Clique-local rescaled box SOS perturbation polynomial
 `Θ_{r, h, b}(x) = 1 + ∑_{i ∈ C h} C (b⁻¹ ^ (2 * r)) * X i ^ (2 * r)`. -/
+@[expose]
 noncomputable def sparseThetaBoxPoly {σ : Type*} [Fintype σ] {p : ℕ}
     (C : Fin p → Set σ) (b : ℝ) (r : ℕ) (h : Fin p) : MvPolynomial σ ℝ :=
   1 + ∑ i ∈ @Finset.filter σ (· ∈ C h) (fun _ ↦ Classical.propDecidable _) Finset.univ,
@@ -645,12 +680,13 @@ private lemma rename_thetaBoxPoly_eq_sparseThetaBoxPoly {σ : Type*} [Fintype σ
     fun i _ ↦ ?_
   rw [map_mul, rename_C, map_pow (MvPolynomial.rename (Subtype.val : C h → σ)), rename_X]
 
-/-- **Correlatively Sparse Box-Penalty Positive Decomposition**: if `C : Fin p → Set σ` satisfies
-`HasRunningIntersection C`, every constraint `fConstr j` is supported in at least one `C h`,
-`f = ∑ h, fHat h` with each `fHat h ∈ MvPolynomial.supported ℝ (C h)`, `0 ≤ b`, and `0 < eval x f`
-on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that for every `r ≥ rTilde`
-there exist `C h`-supported polynomials `g h` strictly positive on `boxSet σ b` satisfying
-`f = - ∑ h, sparseBoxPenaltyPoly fConstr C b r h + ∑ h, g h`. -/
+/-- **Correlatively Sparse Box-Penalty Positive Decomposition** (Lemma 6, `newSec4.tex:135-142`; cf.
+Remark 7, `newSec4.tex:143-149`): if `C : Fin p → Set σ` satisfies `HasRunningIntersection C`, every
+constraint `fConstr j` is supported in at least one `C h`, `f = ∑ h, fHat h` with each `fHat h ∈
+MvPolynomial.supported ℝ (C h)`, `0 ≤ b`, and `0 < eval x f` on `truncFeasibleSet fConstr b`, then
+there exists `rTilde ≥ 1` such that for every `r ≥ rTilde` there exist `C h`-supported polynomials
+`g h` strictly positive on `boxSet σ b` satisfying `f = - ∑ h, sparseBoxPenaltyPoly fConstr C b r h
++ ∑ h, g h`. -/
 theorem exists_correlativeSparse_boxPenalty_decomp {σ ι : Type*} [Finite σ] [Fintype ι]
     {p : ℕ} {C : Fin p → Set σ} (hrip : HasRunningIntersection C)
     {fConstr : ι → MvPolynomial σ ℝ}
@@ -770,7 +806,7 @@ theorem exists_correlativeSparse_boxPenalty_decomp {σ ι : Type*} [Finite σ] [
   refine ⟨g, hg_supp, fun h x hx ↦ hg_pos h x (by rwa [← boxSet_def]), ?_⟩
   rw [hg_sum, hFHat_sum]; ring
 
-/-- Global-feasibility corollary of `exists_correlativeSparse_boxPenalty_decomp` under
+/-- Global-feasibility corollary of Lemma 6 (`newSec4.tex:135-142`) under
 `0 < eval x f` for all `x ∈ feasibleSet fConstr`. -/
 theorem exists_correlativeSparse_boxPenalty_decomp_of_pos_on_feasibleSet
     {σ ι : Type*} [Finite σ] [Fintype ι]
@@ -786,7 +822,8 @@ theorem exists_correlativeSparse_boxPenalty_decomp_of_pos_on_feasibleSet
       f = - ∑ h, sparseBoxPenaltyPoly fConstr C b r h + ∑ h, g h :=
   exists_correlativeSparse_boxPenalty_decomp hrip hcover hfHat hf_eq hb fun _ hx ↦ hposK _ hx.2
 
-/-- **Correlatively Sparse Perturbed SOS Theorem**: if `1 ≤ p`, `C : Fin p → Set σ` satisfies
+/-- **Correlatively Sparse Perturbed SOS Theorem** (Theorem 5, Eq. (22), `newSec4.tex:120-125`): if
+`1 ≤ p`, `C : Fin p → Set σ` satisfies
 `HasRunningIntersection C`, every constraint `fConstr j` is supported in at least one `C h`,
 `f = ∑ h, fHat h` with each `fHat h ∈ MvPolynomial.supported ℝ (C h)`, `0 < b`, and
 `0 < eval x f - ρ` on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that:
@@ -856,8 +893,8 @@ theorem correlativeSparse_perturbed_sos {σ ι : Type*} [Fintype σ] [Fintype ι
         ((Finset.le_sup (f := rHat_h) (Finset.mem_univ h)).trans ((le_max_right 1 _).trans hr)),
         by rw [Finset.sum_add_distrib, ← Finset.smul_sum, hg_eq]; abel⟩⟩
 
-/-- Specialization of `correlativeSparse_perturbed_sos` to a global POP minimizer `xStar` on
-`boxSet σ (boxBound xStar)` for any strict lower bound `ρ < popOptVal f fConstr`. -/
+/-- Specialization of Theorem 5 (Eq. (22), `newSec4.tex:120-125`) to a global POP minimizer `xStar`
+on `boxSet σ (boxBound xStar)` for any strict lower bound `ρ < popOptVal f fConstr`. -/
 theorem correlativeSparse_perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fintype ι]
     {p : ℕ} (hp : 1 ≤ p) {C : Fin p → Set σ} (hrip : HasRunningIntersection C)
     {fConstr : ι → MvPolynomial σ ℝ}
@@ -876,9 +913,8 @@ theorem correlativeSparse_perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Finty
   correlativeSparse_perturbed_sos hp hrip hcover hfHat hf_eq (boxBound_pos xStar) fun _ hx ↦
     hxStar.sub_pos_of_lt hρ hx.2
 
-/-- Specialization of `correlativeSparse_perturbed_sos_of_isPOPMinimizer` when `C : Fin p → Set σ`
-satisfies `HasRunningIntersection C` and covers every clique of
-`correlativeSparsityGraph f fConstr`. -/
+/-- Specialization of Theorem 5 (Eq. (22), `newSec4.tex:120-125`) when `C : Fin p → Set σ` satisfies
+`HasRunningIntersection C` and covers every clique of `correlativeSparsityGraph f fConstr`. -/
 theorem correlativeSparse_perturbed_sos_of_clique_cover {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ}
     {p : ℕ} (hp : 1 ≤ p) {C : Fin p → Set σ} (hrip : HasRunningIntersection C)
@@ -905,6 +941,7 @@ section DiscrepancyCounterexamplesAndWitness
 
 /-- Strict-inclusion variant of the running intersection condition quantifying `∃ t : Fin p`
 without restricting `t ≤ h` and requiring strict subset inclusion `⊂`. -/
+@[expose]
 def PaperLiteralRIP {σ : Type*} {p : ℕ} (C : Fin p → Set σ) : Prop :=
   ∀ (h : Fin p) (hh : h.1 + 1 < p),
     ∃ t : Fin p, C ⟨h.1 + 1, hh⟩ ∩ (⋃ (s : Fin p) (_ : s.1 ≤ h.1), C s) ⊂ C t
@@ -988,12 +1025,13 @@ private lemma paperLiteralRIP_three_cycle_fin6 :
     · simp at hs
   · simp at hk
 
-/-- **Counterexample under `PaperLiteralRIP`**: on `Fin 6` with `p = 3`,
-`C = ![{0, 1, 3}, {1, 2, 4}, {0, 2, 5}]`, `fConstr i = 1 - X i ^ 2`, and the scaled three-cycle
-polynomial `f = 10 * (h(X 0, X 1) + h(X 1, X 2) + h(X 0, X 2))`, `PaperLiteralRIP C` holds, every
-`C k` is nonempty, every constraint and objective summand is `C k`-supported, and a global POP
-minimizer `xStar` exists with `boxBound xStar = 1` and `0 < popOptVal f fConstr`, yet at `ρ = 0`
-and `ε = 1` no `rTilde, r : ℕ` admit a sparse SOS decomposition in `∑ k, IsVarsSOS (C k)`. -/
+/-- **Counterexample under `PaperLiteralRIP`** for Theorem 5 (`newSec4.tex:96-125`): on `Fin 6` with
+`p = 3`, `C = ![{0, 1, 3}, {1, 2, 4}, {0, 2, 5}]`, `fConstr i = 1 - X i ^ 2`, and the scaled
+three-cycle polynomial `f = 10 * (h(X 0, X 1) + h(X 1, X 2) + h(X 0, X 2))`, `PaperLiteralRIP C`
+holds, every `C k` is nonempty, every constraint and objective summand is `C k`-supported, and a
+global POP minimizer `xStar` exists with `boxBound xStar = 1` and `0 < popOptVal f fConstr`, yet at
+`ρ = 0` and `ε = 1` no `rTilde, r : ℕ` admit a sparse SOS decomposition in `∑ k, IsVarsSOS (C k)`.
+-/
 theorem not_correlativeSparse_perturbed_sos_of_paperLiteralRIP :
     let C : Fin 3 → Set (Fin 6) := ![{0, 1, 3}, {1, 2, 4}, {0, 2, 5}]
     let fConstr : Fin 6 → MvPolynomial (Fin 6) ℝ := fun i ↦ 1 - X i ^ 2
@@ -1214,8 +1252,9 @@ theorem not_correlativeSparse_boxPenalty_pos_without_cover :
         eval_C, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
       norm_num
 
-/-- Counterexample showing that the positive decomposition summands `g` in
-`exists_correlativeSparse_boxPenalty_decomp` cannot be chosen independently of `r ≥ rTilde`. -/
+/-- Counterexample for Lemma 6 and Remark 7 (`newSec4.tex:135-149`) showing that the positive
+decomposition summands `g` in `exists_correlativeSparse_boxPenalty_decomp` cannot be chosen
+independently of `r ≥ rTilde`. -/
 theorem not_exists_r_indep_correlativeSparse_boxPenalty_decomp :
     let C : Fin 1 → Set (Fin 1) := ![Set.univ]
     let f : MvPolynomial (Fin 1) ℝ := 1

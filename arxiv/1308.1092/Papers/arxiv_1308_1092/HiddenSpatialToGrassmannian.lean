@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Mapping Hidden-Spatial-Geometry onto the Grassmannian School
 
-Formalizes Equations (18)–(22) of Section 4 (`\label{sec4}`) of Alsid and Serna (2015), *Unifying
+Formalizes Equations (18)–(22) of Section 4 of Alsid and Serna (2015), *Unifying
 Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), proving the general
 tetrad–Grassmannian connection correspondence and its `SU(2) / SO(3)` specialization recovering the
 Haagensen–Johnson gauge potential.
@@ -42,9 +42,7 @@ Haagensen–Johnson gauge potential.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 4
-  (`\label{sec4}`, `\label{substitution}`, `\label{temp1}`, `\label{EqTetradGeneral}`,
-  `\label{EqHSGGrassmanianVersionTetradExpression}`, Eqs. (18)–(22), lines 421–448).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 4 (Eqs. (18)–(22), lines 421–448).
 -/
 
 public section
@@ -212,7 +210,7 @@ theorem differentiableAt_tetradToFrame_of_nhds {n N : ℕ}
     (differentiableAt_inv_apply hu_diff hu_det m c).fun_mul
       (differentiableAt_coordTangents_entry hX m r)
 
-/-- Equation (18) (`\label{substitution}`): expressing the Grassmannian connection
+/-- Equation (18): expressing the Grassmannian connection
 `(A_j)^a_b = grassmannianConn (complexifyFrame ∘ F) j x a b` in terms of tetrads and coordinate
 tangent vectors gives `(u^a_i t^i) · ∂_j((u⁻¹)^k_b t_k) = -i (A_j)^a_b`. -/
 theorem tetrad_grassmannian_substitution {n N : ℕ}
@@ -247,7 +245,7 @@ theorem tetrad_grassmannian_substitution {n N : ℕ}
   simp only [star_trivial, frameVec_apply, hFx, hFp, Complex.ofReal_mul]
   ring
 
-/-- Equation (19) (`\label{temp1}`): expanding Eq. (18) by the Leibniz rule and the Gauss
+/-- Equation (19): expanding Eq. (18) by the Leibniz rule and the Gauss
 cotangent-Christoffel formula yields
 `∑_{i,k} u^a_i δ^i_k ∂_j (u⁻¹)^k_b + i (A_j)^a_b + ∑_{i,k} u^a_i (u⁻¹)^k_b Γ^i_{jk} = 0`. -/
 theorem tetrad_grassmannian_inv_eq {n N : ℕ}
@@ -352,7 +350,7 @@ theorem tetrad_grassmannian_inv_eq {n N : ℕ}
   rw [add_right_comm _ (Complex.I * _), ← hcast, hsub]
   ring
 
-/-- Real form of Equation (20) (`\label{EqTetradGeneral}`):
+/-- Real form of Equation (20) (Section 4):
 `∂_j u^a_k + ∑_b (ω_j)^a_b u^b_k - ∑_i u^a_i Γ^i_{jk} = 0` for `ω = realFrameConn F`. -/
 theorem tetrad_grassmannian_realFrameConn_eq_of_eventuallyEq {n N : ℕ}
     {X : (Fin n → ℝ) → (Fin N → ℝ)} {u : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
@@ -430,7 +428,7 @@ theorem tetrad_grassmannian_realFrameConn_eq_of_eventuallyEq {n N : ℕ}
     refine Finset.sum_congr rfl fun b _ ↦ by ring
   linarith [hsum, hexp, hterm1, hterm3]
 
-/-- Equation (20) (`\label{EqTetradGeneral}`): general complex Grassmannian tetrad equation
+/-- Equation (20) (Section 4): general complex Grassmannian tetrad equation
 `∂_j u^a_k - i ∑_b (A_j)^a_b u^b_k - ∑_i u^a_i Γ^i_{jk} = 0`. -/
 theorem tetrad_grassmannian_general_eq_of_eventuallyEq {n N : ℕ}
     {X : (Fin n → ℝ) → (Fin N → ℝ)} {u : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ}
@@ -548,8 +546,8 @@ theorem grassmannianConn_complexifyFrame_so3 {d N : ℕ}
       Complex.ofReal_one, Complex.ofReal_div, Complex.ofReal_ofNat] <;>
     ring
 
-/-- Equation (22) (`\label{EqHSGGrassmanianVersionTetradExpression}`): specializing Eq. (20) to
-`SU(2)/SO(3)` (`grassmannianConn = ∑_c A^c_j • su2Gen c`) recovers Eq. (7) (`\label{connect1}`):
+/-- Equation (22) (Section 4): specializing Eq. (20) to `SU(2)/SO(3)`
+(`grassmannianConn = ∑_c A^c_j • su2Gen c`) recovers Eq. (7):
 `∂_j u^a_k + ∑_{b,c} ε^{abc} A^b_j u^c_k = ∑_i u^a_i Γ^i_{jk}`. -/
 theorem tetrad_grassmannian_so3_eq {N : ℕ}
     {X : (Fin 3 → ℝ) → (Fin N → ℝ)} {u : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ}

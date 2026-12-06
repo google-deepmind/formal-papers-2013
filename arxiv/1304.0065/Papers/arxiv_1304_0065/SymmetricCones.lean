@@ -85,8 +85,8 @@ Corresponds to `{newSec3.tex,newSec4.tex}`:
 
 ## Formalization Notes
 
-- **Normalization domain in `newSec4.tex:215-217` (`arXiv:1304.0065v2`)**: In Subsection
-  `\label{subsec:symcone}`, the scaling constant $M$ in `\label{psi_for_symcone}` is written as
+- **Normalization domain in `newSec4.tex:215-217` (`arXiv:1304.0065v2`)**: In Section 4.3
+  (`newSec4.tex:202`), the scaling constant $M$ in Eq. (24) (`newSec4.tex:213-222`) is written as
   $\sup\{\text{maximum absolute eigenvalue of } G(x) : x \in \bar{K}\}$, taking the supremum over
   the truncated feasible set $\bar{K} = B \cap K$ instead of the ambient coordinate box
   $B = [-b, b]^n$ (contrast `newSec2.tex:32-34`, where $R_j = \max_{x \in B} \lvert f_j(x)\rvert$
@@ -94,14 +94,15 @@ Corresponds to `{newSec3.tex,newSec4.tex}`:
   of $G(x)$ across the entire compact domain). When $G(x)$ attains a positive eigenvalue larger
   than $2M$ at some infeasible box point $x \in B \setminus \bar{K}$, the corresponding spectral
   summand $-\lambda_i(G(x))(1 - \lambda_i(G(x))/M)^{2r}$ tends to $-\infty$ as $r \to \infty$,
-  refuting `\label{th:POPsymcone}` (`not_symCone_perturbed_sos_truncMax` on `J = DiagJordan 2`,
-  `f = X 0 ^ 2`, `G(x) = (4 x_0 + 1, -2 x_0)`, `x^\ast = 0`, `b = 1`, `ρ = -1`, where
-  `symConeTruncMax G 1 = 1` and `f - ρ + ψ_r` evaluates to `2 - 5 * 16 ^ r + 2 * 9 ^ r < 0` at
-  `x = 1 ∈ B` for all `r ≥ 1`). Defining `symConeBoxMax G b` as the supremum over `boxSet σ b`
-  restores uniform control across $B$ and yields `\label{th:POPsymcone}` (`symCone_perturbed_sos`).
+  refuting Theorem 9 (`newSec4.tex:227-233`, see `not_symCone_perturbed_sos_truncMax` on
+  `J = DiagJordan 2`, `f = X 0 ^ 2`, `G(x) = (4 x_0 + 1, -2 x_0)`, `x^\ast = 0`, `b = 1`,
+  `ρ = -1`, where `symConeTruncMax G 1 = 1` and `f - ρ + ψ_r` evaluates to
+  `2 - 5 * 16 ^ r + 2 * 9 ^ r < 0` at `x = 1 ∈ B` for all `r ≥ 1`). Defining `symConeBoxMax G b`
+  as the supremum over `boxSet σ b` restores uniform control across $B$ and yields Theorem 9
+  (`symCone_perturbed_sos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -114,6 +115,7 @@ section JordanPolynomials
 
 /-- Evaluation of a finitely supported `J`-valued multivariate polynomial `G : (σ →₀ ℕ) →₀ J` at
 `x : σ → ℝ`, sending each monomial coefficient `(α, v)` to `eval x (monomial α 1) • v`. -/
+@[expose]
 noncomputable def jordanPolyEval {σ J : Type*} [AddCommGroup J] [Module ℝ J]
     (x : σ → ℝ) (G : (σ →₀ ℕ) →₀ J) : J :=
   G.sum fun α v ↦ eval x (monomial α (1 : ℝ)) • v
@@ -177,6 +179,7 @@ theorem continuous_jordanPolyEval {σ J : Type*} [AddCommGroup J] [Module ℝ J]
     exact ((MvPolynomial.continuous_eval _).smul continuous_const).add ih
 
 /-- The constant `J`-valued multivariate polynomial `Finsupp.single 0 v`. -/
+@[expose]
 noncomputable def jordanPolyConst {σ J : Type*} [Zero J] (v : J) : (σ →₀ ℕ) →₀ J :=
   Finsupp.single 0 v
 
@@ -189,6 +192,7 @@ theorem jordanPolyConst_def {σ J : Type*} [Zero J] (v : J) :
 
 /-- Bilinear Cauchy product of `J`-valued multivariate polynomials induced by multiplication in a
 non-unital non-associative ring `J`. -/
+@[expose]
 noncomputable def jordanPolyMul {σ J : Type*} [NonUnitalNonAssocRing J]
     (G₁ G₂ : (σ →₀ ℕ) →₀ J) : (σ →₀ ℕ) →₀ J :=
   G₁.sum fun α u ↦ G₂.sum fun β v ↦ Finsupp.single (α + β) (u * v)
@@ -211,6 +215,7 @@ theorem jordanPolyMul_def {σ J : Type*} [NonUnitalNonAssocRing J] (G₁ G₂ : 
 
 /-- Recursive Jordan power of a `J`-valued multivariate polynomial: `0 ↦ Finsupp.single 0 1` and
 `k + 1 ↦ jordanPolyMul G (jordanPolyPow G k)`. -/
+@[expose]
 noncomputable def jordanPolyPow {σ J : Type*} [NonAssocRing J]
     (G : (σ →₀ ℕ) →₀ J) : ℕ → ((σ →₀ ℕ) →₀ J)
   | 0 => Finsupp.single 0 1
@@ -232,6 +237,7 @@ theorem jordanPolyPow_succ {σ J : Type*} [NonAssocRing J] (G : (σ →₀ ℕ) 
 
 /-- Scalar multivariate polynomial representing the pointwise real inner product
 `x ↦ ⟪jordanPolyEval x G₁, jordanPolyEval x G₂⟫_ℝ` of two `J`-valued polynomials. -/
+@[expose]
 noncomputable def jordanPolyInner {σ J : Type*} [NormedAddCommGroup J] [InnerProductSpace ℝ J]
     (G₁ G₂ : (σ →₀ ℕ) →₀ J) : MvPolynomial σ ℝ :=
   G₁.sum fun α u ↦ G₂.sum fun β v ↦ monomial (α + β) ⟪u, v⟫_ℝ
@@ -263,8 +269,9 @@ section SymConePOP
 
 variable {σ J : Type*} [EuclideanJordanAlgebra J] [FiniteDimensional ℝ J]
 
-/-- The feasible set `{x : σ → ℝ | jordanPolyEval x G ∈ symmetricCone J}` of a symmetric-cone
-polynomial optimization problem. -/
+/-- The feasible set `{x : σ → ℝ | jordanPolyEval x G ∈ symmetricCone J}` of the symmetric-cone
+polynomial optimization problem Eq. (23) (`newSec4.tex:205-209`). -/
+@[expose]
 def symConeFeasibleSet (G : (σ →₀ ℕ) →₀ J) : Set (σ → ℝ) :=
   {x | jordanPolyEval x G ∈ symmetricCone J}
 
@@ -279,6 +286,7 @@ theorem isClosed_symConeFeasibleSet (G : (σ →₀ ℕ) →₀ J) : IsClosed (s
   CommJordan.isClosed_symmetricCone.preimage (continuous_jordanPolyEval G)
 
 /-- The box-truncated symmetric-cone feasible set `boxSet σ b ∩ symConeFeasibleSet G`. -/
+@[expose]
 def symConeTruncFeasibleSet (G : (σ →₀ ℕ) →₀ J) (b : ℝ) : Set (σ → ℝ) :=
   boxSet σ b ∩ symConeFeasibleSet G
 
@@ -295,6 +303,7 @@ theorem isCompact_symConeTruncFeasibleSet (G : (σ →₀ ℕ) →₀ J) (b : �
 
 /-- The set `{ρ : ℝ | ∀ x ∈ symConeFeasibleSet G, 0 ≤ eval x f - ρ}` of lower bounds of `f` on
 `symConeFeasibleSet G`. -/
+@[expose]
 def symConeLowerBoundSet (f : MvPolynomial σ ℝ) (G : (σ →₀ ℕ) →₀ J) : Set ℝ :=
   {ρ | ∀ x ∈ symConeFeasibleSet G, 0 ≤ eval x f - ρ}
 
@@ -316,8 +325,9 @@ theorem bddAbove_symConeLowerBoundSet_of_nonempty (f : MvPolynomial σ ℝ) {G :
     (hne : (symConeFeasibleSet G).Nonempty) : BddAbove (symConeLowerBoundSet f G) :=
   let ⟨x₀, hx₀⟩ := hne; ⟨eval x₀ f, fun _ hρ ↦ le_eval_of_mem_symConeLowerBoundSet hρ hx₀⟩
 
-/-- Optimal value `sSup (symConeLowerBoundSet f G)` of the symmetric-cone POP minimizing `f`
-subject to `jordanPolyEval x G ∈ symmetricCone J`. -/
+/-- Optimal value `sSup (symConeLowerBoundSet f G)` of the symmetric-cone POP Eq. (23)
+(`newSec4.tex:205-209`) minimizing `f` subject to `jordanPolyEval x G ∈ symmetricCone J`. -/
+@[expose]
 noncomputable def symConeOptVal (f : MvPolynomial σ ℝ) (G : (σ →₀ ℕ) →₀ J) : ℝ :=
   sSup (symConeLowerBoundSet f G)
 
@@ -325,6 +335,7 @@ theorem symConeOptVal_def (f : MvPolynomial σ ℝ) (G : (σ →₀ ℕ) →₀ 
     symConeOptVal f G = sSup (symConeLowerBoundSet f G) := rfl
 
 /-- Global minimizer predicate for `f` over `symConeFeasibleSet G`. -/
+@[expose]
 def IsSymConePOPMinimizer (f : MvPolynomial σ ℝ) (G : (σ →₀ ℕ) →₀ J) (xStar : σ → ℝ) : Prop :=
   xStar ∈ symConeFeasibleSet G ∧ ∀ x ∈ symConeFeasibleSet G, eval xStar f ≤ eval x f
 
@@ -389,6 +400,7 @@ private lemma diagJordan_finset_sum_apply {ι : Type*} {m : ℕ} (s : Finset ι)
 
 /-- Embedding of scalar polynomial inequality constraints `fConstr : Fin m → MvPolynomial σ ℝ`
 into a `DiagJordan m`-valued polynomial via the standard Jordan frame `DiagJordan.basisIdem`. -/
+@[expose]
 noncomputable def diagJordanPoly {σ : Type*} {m : ℕ}
     (fConstr : Fin m → MvPolynomial σ ℝ) : (σ →₀ ℕ) →₀ DiagJordan m :=
   ∑ j : Fin m, ∑ α ∈ (fConstr j).support,
@@ -443,6 +455,7 @@ private lemma eval_monomial_single_one {ν : Type*} (z : ν → ℝ) (v : ν) :
 
 /-- The bilinear symmetric matrix pencil
 `B_k(x, y) = ∑ i, ∑ j, (x i * y j) • B_ij i j + ∑ i, x i • B_i0 i + ∑ j, y j • B_0j j + B_00`. -/
+@[expose]
 noncomputable def bmiSymmMatrix {σ τ κ : Type*} [Fintype σ] [Fintype τ]
     (B_ij : σ → τ → SymmMatrix κ) (B_i0 : σ → SymmMatrix κ) (B_0j : τ → SymmMatrix κ)
     (B_00 : SymmMatrix κ) (x : σ → ℝ) (y : τ → ℝ) : SymmMatrix κ :=
@@ -455,7 +468,8 @@ theorem bmiSymmMatrix_def {σ τ κ : Type*} [Fintype σ] [Fintype τ]
       ∑ i, ∑ j, (x i * y j) • B_ij i j + ∑ i, x i • B_i0 i + ∑ j, y j • B_0j j + B_00 := rfl
 
 /-- `SymmMatrix κ`-valued polynomial in variables `Unit ⊕ (σ ⊕ τ)` representing the bilinear
-matrix inequality slack `s • 1 - B_k(x, y)`. -/
+matrix inequality slack `s • 1 - B_k(x, y)` of Eq. (20) (`newSec3.tex:274-285`). -/
+@[expose]
 noncomputable def bmiSlackPoly {σ τ κ : Type*} [Fintype σ] [Fintype τ]
     (B_ij : σ → τ → SymmMatrix κ) (B_i0 : σ → SymmMatrix κ) (B_0j : τ → SymmMatrix κ)
     (B_00 : SymmMatrix κ) : (Unit ⊕ (σ ⊕ τ) →₀ ℕ) →₀ SymmMatrix κ :=
@@ -526,6 +540,7 @@ theorem jordanPolyEval_bmiSlackPoly_mem_symmetricCone_iff {σ τ κ : Type*}
 
 /-- Feasible region of the bilinear matrix inequality eigenvalue problem: triples `(s, x, y)` with
 `s • 1 - B_k(x, y) ∈ symmetricCone (SymmMatrix κ)`, `x ∈ [0, 1]^σ`, and `y ∈ [0, 1]^τ`. -/
+@[expose]
 def bmiFeasibleSet {σ τ κ : Type*} [Fintype σ] [Fintype τ] [Fintype κ]
     (B_ij : σ → τ → SymmMatrix κ) (B_i0 : σ → SymmMatrix κ) (B_0j : τ → SymmMatrix κ)
     (B_00 : SymmMatrix κ) : Set (ℝ × (σ → ℝ) × (τ → ℝ)) :=
@@ -659,6 +674,7 @@ theorem bddBelow_image_fst_bmiFeasibleSet {σ τ κ : Type*} [Fintype σ] [Finty
 
 /-- Optimal value `sInf (Prod.fst '' bmiFeasibleSet B_ij B_i0 B_0j B_00)` of the bilinear matrix
 inequality eigenvalue problem. -/
+@[expose]
 noncomputable def bmiOptVal {σ τ κ : Type*} [Fintype σ] [Fintype τ] [Fintype κ]
     (B_ij : σ → τ → SymmMatrix κ) (B_i0 : σ → SymmMatrix κ) (B_0j : τ → SymmMatrix κ)
     (B_00 : SymmMatrix κ) : ℝ :=
@@ -747,6 +763,7 @@ private lemma inner_jordanPow_one_sub_smul_eq {J : Type*} [EuclideanJordanAlgebr
 
 /-- Supremum of `maxAbsSpectralVal (jordanPolyEval x G)` over the coordinate hypercube
 `boxSet σ b`. -/
+@[expose]
 noncomputable def symConeBoxMax {σ J : Type*} [EuclideanJordanAlgebra J] [FiniteDimensional ℝ J]
     (G : (σ →₀ ℕ) →₀ J) (b : ℝ) : ℝ :=
   sSup ((fun x ↦ maxAbsSpectralVal (jordanPolyEval x G)) '' boxSet σ b)
@@ -789,6 +806,7 @@ theorem jordanPolyEval_eq_zero_of_mem_boxSet_of_symConeBoxMax_eq_zero {σ J : Ty
 
 /-- Symmetric-cone penalty polynomial `-G(x) • (e - M⁻¹ • G(x))^(2r)` parameterized by an explicit
 scaling constant `M : ℝ`. -/
+@[expose]
 noncomputable def symConePenaltyPolyWith {σ J : Type*} [EuclideanJordanAlgebra J]
     (G : (σ →₀ ℕ) →₀ J) (M : ℝ) (r : ℕ) : MvPolynomial σ ℝ :=
   -jordanPolyInner G (jordanPolyPow (jordanPolyConst (1 : J) - M⁻¹ • G) (2 * r))
@@ -806,7 +824,8 @@ theorem symConePenaltyPolyWith_def {σ J : Type*} [EuclideanJordanAlgebra J]
     jordanPolyEval_sub, jordanPolyEval_const, jordanPolyEval_smul]
 
 /-- Symmetric-cone penalty polynomial `-G(x) • (e - (symConeBoxMax G b)⁻¹ • G(x))^(2r)` scaled by
-the box spectral-radius supremum `symConeBoxMax G b`. -/
+the box spectral-radius supremum `symConeBoxMax G b` (Eq. (24), `newSec4.tex:213-222`). -/
+@[expose]
 noncomputable def symConePenaltyPoly {σ J : Type*} [EuclideanJordanAlgebra J]
     [FiniteDimensional ℝ J] (G : (σ →₀ ℕ) →₀ J) (b : ℝ) (r : ℕ) : MvPolynomial σ ℝ :=
   symConePenaltyPolyWith G (symConeBoxMax G b) r
@@ -1017,12 +1036,11 @@ theorem exists_symConePenalty_pos {σ J : Type*} [EuclideanJordanAlgebra J] [Fin
         linarith
       linarith [mul_pos hα_pos hμ_pos]
 
-/-- **Symmetric-Cone Perturbed Sum-of-Squares Theorem**: if `0 < b` and `eval x f - ρ > 0` across
-`symConeTruncFeasibleSet G b`, then there exists `rTilde ≥ 1` such that
-`f - C ρ + symConePenaltyPoly G b r` is strictly positive on `boxSet σ b` for all `r ≥ rTilde`, and
-moreover for every `ε > 0` there exists `rHat ≥ 1` such that
-`f - C ρ + ε • thetaBoxPoly σ r b + symConePenaltyPoly G b rTilde` is a sum of squares for all
-`r ≥ rHat`. -/
+/-- **Symmetric-Cone Perturbed Sum-of-Squares Theorem** (Theorem 9, `newSec4.tex:227-233`): if `0 <
+b` and `eval x f - ρ > 0` across `symConeTruncFeasibleSet G b`, then there exists `rTilde ≥ 1` such
+that `f - C ρ + symConePenaltyPoly G b r` is strictly positive on `boxSet σ b` for all `r ≥ rTilde`,
+and moreover for every `ε > 0` there exists `rHat ≥ 1` such that `f - C ρ + ε • thetaBoxPoly σ r b +
+symConePenaltyPoly G b rTilde` is a sum of squares for all `r ≥ rHat`. -/
 theorem symCone_perturbed_sos {σ J : Type*} [Fintype σ] [EuclideanJordanAlgebra J]
     [FiniteDimensional ℝ J] {f : MvPolynomial σ ℝ} {G : (σ →₀ ℕ) →₀ J} {b : ℝ} (hb : 0 < b) {ρ : ℝ}
     (hpos : ∀ x ∈ symConeTruncFeasibleSet G b, 0 < eval x f - ρ) :
@@ -1043,8 +1061,9 @@ theorem symCone_perturbed_sos {σ J : Type*} [Fintype σ] [EuclideanJordanAlgebr
     dsimp [g]; abel
   exact hrew ▸ hsos r hr
 
-/-- Specialization of `symCone_perturbed_sos` to a symmetric-cone POP possessing a global minimizer
-`xStar` and any strict lower bound `ρ < symConeOptVal f G` on `boxSet σ (boxBound xStar)`. -/
+/-- Specialization of Theorem 9 (`newSec4.tex:227-233`) to a symmetric-cone
+POP possessing a global minimizer `xStar` and any strict lower bound `ρ < symConeOptVal f G` on
+`boxSet σ (boxBound xStar)`. -/
 theorem symCone_perturbed_sos_of_isSymConePOPMinimizer {σ J : Type*} [Fintype σ]
     [EuclideanJordanAlgebra J] [FiniteDimensional ℝ J] {f : MvPolynomial σ ℝ} {G : (σ →₀ ℕ) →₀ J}
     {xStar : σ → ℝ} (hxStar : IsSymConePOPMinimizer f G xStar) {ρ : ℝ}
@@ -1067,6 +1086,7 @@ section CounterexampleAndWitness
 
 /-- Supremum of `maxAbsSpectralVal (jordanPolyEval x G)` restricted to the truncated feasible set
 `symConeTruncFeasibleSet G b` rather than the full hypercube `boxSet σ b`. -/
+@[expose]
 noncomputable def symConeTruncMax {σ J : Type*} [EuclideanJordanAlgebra J] [FiniteDimensional ℝ J]
     (G : (σ →₀ ℕ) →₀ J) (b : ℝ) : ℝ :=
   sSup ((fun x ↦ maxAbsSpectralVal (jordanPolyEval x G)) '' symConeTruncFeasibleSet G b)
@@ -1083,11 +1103,13 @@ private lemma maxAbsSpectralVal_diagJordan_two (z : DiagJordan 2) :
   rfl
 
 /-- Counterexample showing that normalizing `symConePenaltyPolyWith` by `symConeTruncMax` (over the
-truncated feasible set `symConeTruncFeasibleSet G b`) instead of `symConeBoxMax` (over `boxSet σ b`)
-fails to achieve box positivity: on `J = DiagJordan 2`, `f = X 0 ^ 2`, and
-`G(x) = (4 x_0 + 1, -2 x_0)` with global minimizer `xStar = 0` (`boxBound 0 = 1`) and `ρ = -1`,
-`symConeTruncMax G 1 = 1 > 0` while `f - C (-1) + symConePenaltyPolyWith G (symConeTruncMax G 1) r`
-is strictly negative at `x = 1 ∈ boxSet (Fin 1) 1` for every `r ≥ 1`. -/
+truncated feasible set `symConeTruncFeasibleSet G b`) instead of `symConeBoxMax` (over `boxSet σ b`,
+cf. Eq. (24), `newSec4.tex:213-222`) fails to achieve box positivity and
+refutes Theorem 9 (`newSec4.tex:227-233`): on `J = DiagJordan 2`,
+`f = X 0 ^ 2`, and `G(x) = (4 x_0 + 1, -2 x_0)` with global minimizer `xStar = 0` (`boxBound 0 = 1`)
+and `ρ = -1`, `symConeTruncMax G 1 = 1 > 0` while
+`f - C (-1) + symConePenaltyPolyWith G (symConeTruncMax G 1) r` is strictly negative at
+`x = 1 ∈ boxSet (Fin 1) 1` for every `r ≥ 1`. -/
 theorem not_symCone_perturbed_sos_truncMax :
     let f : MvPolynomial (Fin 1) ℝ := X 0 ^ 2
     let G : (Fin 1 →₀ ℕ) →₀ DiagJordan 2 := diagJordanPoly ![4 * X 0 + 1, -2 * X 0]

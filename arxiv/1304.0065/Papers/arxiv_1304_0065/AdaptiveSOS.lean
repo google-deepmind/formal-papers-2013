@@ -79,21 +79,21 @@ Corresponds to `newSec2.tex`:
 ## Formalization Notes
 
 - **Inline relaxation-order formula in `newSec2.tex:48-49` (`arXiv:1304.0065v2`)**: Following
-  `\label{th:main}`, the prose writes that $-\psi_{\tilde{r}}(x) \in M_{\bar{r}}(f_1, \ldots, f_m)$
-  with $\bar{r} = \tilde{r}\max_j \deg(f_j)$. Since
+  Theorem 1 (`newSec2.tex:26-39`), the prose writes that
+  $-\psi_{\tilde{r}}(x) \in M_{\bar{r}}(f_1, \ldots, f_m)$ with
+  $\bar{r} = \tilde{r}\max_j \deg(f_j)$. Since
   $-\psi_{\tilde{r}} = \sum_{j=1}^m f_j (1 - f_j / R_j)^{2\tilde{r}}$ has multiplier degree
   $2\tilde{r}\deg(f_j)$ and product degree $(2\tilde{r} + 1)\deg(f_j)$, membership in $M_r$ requires
   $r_j = r - \lceil \deg(f_j) / 2 \rceil \ge \tilde{r}\deg(f_j)$, i.e.,
-  $r \ge \tilde{r}\deg(f_j) + \lceil \deg(f_j) / 2 \rceil$ for all $j$ (consistent with equation
-  `\label{choiceR}` at `newSec2.tex:158-161`). On the valid one-variable instance $f(x) = x^2$,
-  $f_1(x) = x$, $x^\ast = 0$ ($b = 1$), and $\tilde{r} = 1$, the naive order gives
-  $\bar{r} = 1 \cdot 1 = 1$, whereas $-\psi_1(x) = x(1 - x)^2$ has degree $3 > 2 = 2\bar{r}$ and
-  therefore cannot lie in $M_1(f_1)$; see
-  `not_neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule_naive` and the sharp sufficient condition
-  `neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule`.
+  $r \ge \tilde{r}\deg(f_j) + \lceil \deg(f_j) / 2 \rceil$ for all $j$ (consistent with Eq. (6),
+  `newSec2.tex:158-161`). On the valid one-variable instance $f(x) = x^2$, $f_1(x) = x$,
+  $x^\ast = 0$ ($b = 1$), and $\tilde{r} = 1$, the naive order gives $\bar{r} = 1 \cdot 1 = 1$,
+  whereas $-\psi_1(x) = x(1 - x)^2$ has degree $3 > 2 = 2\bar{r}$ and therefore cannot lie in
+  $M_1(f_1)$; see `not_neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule_naive` and the sharp
+  sufficient condition `neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_0065
 
@@ -296,10 +296,10 @@ theorem exists_boxPenalty_pos {σ ι : Type*} [Fintype ι]
     rw [eval_boxPenaltyPoly, Finset.sum_eq_zero fun j _ ↦ isEmptyElim j, neg_zero, add_zero]
     exact hpos x hxK
 
-/-- **Perturbed SOS Theorem on Coordinate Boxes**: if `0 < b` and `eval x f - ρ > 0` on
-`truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1` such that
-`f - C ρ + boxPenaltyPoly fConstr b r` is strictly positive on `boxSet σ b` for all `r ≥ rTilde`,
-and moreover for every `ε > 0` there exists `rHat ≥ 1` such that
+/-- **Perturbed SOS Theorem on Coordinate Boxes** (Theorem 1, `newSec2.tex:26-39`):
+if `0 < b` and `eval x f - ρ > 0` on `truncFeasibleSet fConstr b`, then there exists `rTilde ≥ 1`
+such that `f - C ρ + boxPenaltyPoly fConstr b r` is strictly positive on `boxSet σ b` for all
+`r ≥ rTilde`, and moreover for every `ε > 0` there exists `rHat ≥ 1` such that
 `f - C ρ + ε • thetaBoxPoly σ r b + boxPenaltyPoly fConstr b rTilde` is a sum of squares for all
 `r ≥ rHat`. -/
 theorem perturbed_sos_box {σ ι : Type*} [Fintype σ] [Fintype ι]
@@ -322,9 +322,9 @@ theorem perturbed_sos_box {σ ι : Type*} [Fintype σ] [Fintype ι]
     dsimp [g]; abel
   exact hrew ▸ hsos r hr
 
-/-- Specialization of the perturbed box SOS theorem to a POP possessing a global minimizer `xStar`
-and any strict lower bound `ρ < popOptVal f fConstr` on the coordinate box of radius
-`boxBound xStar`. -/
+/-- Specialization of Theorem 1 (`newSec2.tex:26-39`) to a POP possessing a global
+minimizer `xStar` and any strict lower bound `ρ < popOptVal f fConstr` on the coordinate box of
+radius `boxBound xStar`. -/
 theorem perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {xStar : σ → ℝ}
     (hxStar : IsPOPMinimizer f fConstr xStar) {ρ : ℝ} (hρ : ρ < popOptVal f fConstr) :
@@ -338,9 +338,11 @@ theorem perturbed_sos_of_isPOPMinimizer {σ ι : Type*} [Fintype σ] [Fintype ι
   perturbed_sos_box (boxBound_pos xStar)
     ((forall_eval_sub_pos_on_truncFeasibleSet_iff_lt_popOptVal hxStar).mpr hρ)
 
-/-- Whenever `rTilde * (fConstr j).totalDegree + ((fConstr j).totalDegree + 1) / 2 ≤ r` for every
-constraint `j`, the negated penalty polynomial `-boxPenaltyPoly fConstr b rTilde` belongs to the
-truncated quadratic module `InTruncatedQuadraticModule r fConstr`. -/
+/-- Sharp truncated quadratic module order (Eq. (6), `newSec2.tex:158-161`,
+cf. `newSec2.tex:48-49`): whenever
+`rTilde * (fConstr j).totalDegree + ((fConstr j).totalDegree + 1) / 2 ≤ r` for every constraint
+`j`, the negated penalty polynomial `-boxPenaltyPoly fConstr b rTilde` belongs to the truncated
+quadratic module `InTruncatedQuadraticModule r fConstr`. -/
 theorem neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule {σ ι : Type*} [Fintype ι]
     {fConstr : ι → MvPolynomial σ ℝ} {b : ℝ} {rTilde r : ℕ}
     (hr : ∀ j, rTilde * (fConstr j).totalDegree + ((fConstr j).totalDegree + 1) / 2 ≤ r) :
@@ -368,12 +370,12 @@ theorem neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule {σ ι : Type*} [Finty
   · rw [boxPenaltyPoly_def, neg_neg, zero_add]
     exact Finset.sum_congr rfl fun j _ ↦ mul_comm (fConstr j) _
 
-/-- Counterexample witnessing that the naive relaxation order
+/-- Counterexample witnessing that the naive inline order (`newSec2.tex:48-49`)
 `rTilde * max_j (fConstr j).totalDegree` without the `((fConstr j).totalDegree + 1) / 2` term is
 insufficient for membership of `-boxPenaltyPoly` in `InTruncatedQuadraticModule`: for `f = X 0 ^ 2`,
 `fConstr 0 = X 0`, and `xStar = 0`, `rTilde = 1` gives `1 * (fConstr 0).totalDegree = 1`, while
 `-boxPenaltyPoly fConstr (boxBound xStar) 1 = X 0 * (1 - X 0) ^ 2` has degree `3` and does not lie
-in `InTruncatedQuadraticModule 1 fConstr`. -/
+in `InTruncatedQuadraticModule 1 fConstr` (cf. Eq. (6), `newSec2.tex:158-161`). -/
 theorem not_neg_boxPenaltyPoly_mem_inTruncatedQuadraticModule_naive :
     let f : MvPolynomial (Fin 1) ℝ := X 0 ^ 2
     let fConstr : Fin 1 → MvPolynomial (Fin 1) ℝ := fun _ ↦ X 0
@@ -452,11 +454,12 @@ theorem mem_inTruncatedQuadraticModule_add_smul_thetaBoxPoly
       f - C ρ + ε • thetaBoxPoly σ r (boxBound xStar) := by dsimp [p]; abel
   exact hrew ▸ hp_mem.add hneg_mem
 
-/-- Feasibility of the unit-coefficient SOS perturbation systems: for any global POP minimizer
-`xStar` and any strict lower bound `ρ < popOptVal f fConstr`, there exists `rTilde : ℕ` (independent
-of `ε`) such that for every `ε > 0`, there exist `hPlus` in `IsUnitCoeffPoly ∩ IsSumSq` and `h` in
-`IsUnitCoeffPoly` making `f - C ρ + ε • hPlus + boxPenaltyPoly fConstr (boxBound xStar) rTilde` and
-`f - C ρ + ε • h + boxPenaltyPoly fConstr (boxBound xStar) rTilde` sums of squares. -/
+/-- Feasibility of the unit-coefficient SOS perturbation systems Eqs. (3)–(4) (`newSec2.tex:67-81`):
+for any global POP minimizer `xStar` and any strict lower bound `ρ < popOptVal f fConstr`, there
+exists `rTilde : ℕ` (independent of `ε`) such that for every `ε > 0`, there exist `hPlus` in
+`IsUnitCoeffPoly ∩ IsSumSq` and `h` in `IsUnitCoeffPoly` making `f - C ρ + ε • hPlus +
+boxPenaltyPoly fConstr (boxBound xStar) rTilde` and `f - C ρ + ε • h + boxPenaltyPoly fConstr
+(boxBound xStar) rTilde` sums of squares. -/
 theorem exists_unitCoeff_sos_perturbation {σ ι : Type*} [Fintype σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {xStar : σ → ℝ}
     (hxStar : IsPOPMinimizer f fConstr xStar) {ρ : ℝ} (hρ : ρ < popOptVal f fConstr) :
@@ -480,7 +483,9 @@ end PerturbedSOSBox
 section PerturbedSparseApprox
 
 /-- Feasible set `lasserreSOSFeasibleSet (f + ε • thetaBoxPoly σ r b) fConstr r` of Lasserre's
-order-`r` SOS relaxation applied to the perturbed POP objective `f + ε • thetaBoxPoly σ r b`. -/
+order-`r` SOS relaxation Eq. (8) (`newSec2.tex:173-178`) applied to the
+perturbed POP objective `f + ε • thetaBoxPoly σ r b`. -/
+@[expose]
 noncomputable def perturbedLasserreFeasibleSet {σ ι : Type*} [Fintype σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (b ε : ℝ) (r : ℕ) : Set ℝ :=
   lasserreSOSFeasibleSet (f + ε • thetaBoxPoly σ r b) fConstr r
@@ -496,7 +501,9 @@ theorem perturbedLasserreFeasibleSet_def {σ ι : Type*} [Fintype σ] [Fintype �
       InTruncatedQuadraticModule r fConstr (f + ε • thetaBoxPoly σ r b - C ρ) := Iff.rfl
 
 /-- Optimal value `ρ̂(ε, r) = sSup (perturbedLasserreFeasibleSet f fConstr b ε r)` of the order-`r`
-Lasserre SOS relaxation of the `ε`-perturbed POP. -/
+Lasserre SOS relaxation Eq. (8) (`newSec2.tex:173-178`) of the `ε`-perturbed
+POP. -/
+@[expose]
 noncomputable def perturbedLasserreOptVal {σ ι : Type*} [Fintype σ] [Fintype ι]
     (f : MvPolynomial σ ℝ) (fConstr : ι → MvPolynomial σ ℝ) (b ε : ℝ) (r : ℕ) : ℝ :=
   sSup (perturbedLasserreFeasibleSet f fConstr b ε r)
@@ -526,12 +533,12 @@ theorem perturbedSparseSOSFeasibleSet_subset_perturbedLasserreFeasibleSet
   · rw [show ∑ j, σm j * fConstr j = ∑ j, fConstr j * σm j from
       Finset.sum_congr rfl fun j _ ↦ mul_comm _ _, ← heq]; abel
 
-/-- **Perturbed Sparse SOS Two-Sided Approximation Theorem**: without any compactness or Archimedean
-hypothesis on `feasibleSet fConstr`, if `xStar` is a global POP minimizer of `f` on
-`feasibleSet fConstr`, then for every `ε > 0` there exist `rTilde, r : ℕ` such that
-`popOptVal f fConstr - ε ≤ perturbedSparseSOSOptVal f fConstr (boxBound xStar) ε rTilde r` and
-`perturbedSparseSOSOptVal f fConstr (boxBound xStar) ε rTilde r ≤
-  popOptVal f fConstr + ε * ((Fintype.card σ : ℝ) + 1)`. -/
+/-- **Perturbed Sparse SOS Two-Sided Approximation Theorem** (Theorem 2, `newSec2.tex:149-154`):
+without any compactness or Archimedean hypothesis on `feasibleSet fConstr`, if `xStar` is a global
+POP minimizer of `f` on `feasibleSet fConstr`, then for every `ε > 0` there exist `rTilde, r : ℕ`
+such that `popOptVal f fConstr - ε ≤ perturbedSparseSOSOptVal f fConstr (boxBound xStar) ε rTilde r`
+and `perturbedSparseSOSOptVal f fConstr (boxBound xStar) ε rTilde r ≤ popOptVal f fConstr + ε *
+((Fintype.card σ : ℝ) + 1)`. -/
 theorem exists_perturbedSparseSOSOptVal_bounds
     {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {xStar : σ → ℝ}
@@ -598,8 +605,8 @@ theorem exists_perturbedSparseSOSOptVal_bounds
     dsimp [fStar, b] at *; nlinarith
 
 /-- Arbitrary-precision approximation of `popOptVal f fConstr` by `perturbedSparseSOSOptVal` without
-Archimedean assumptions: for every tolerance `δ > 0`, there exist `ε > 0` and `rTilde, r : ℕ` such
-that
+Archimedean assumptions (Theorem 2, `newSec2.tex:149-154`): for every tolerance
+`δ > 0`, there exist `ε > 0` and `rTilde, r : ℕ` such that
 `|perturbedSparseSOSOptVal f fConstr (boxBound xStar) ε rTilde r - popOptVal f fConstr| ≤ δ`. -/
 theorem exists_perturbedSparseSOSOptVal_approx
     {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
@@ -627,6 +634,7 @@ section QuadraticEvenOrder
 
 /-- Multivariate quadratic polynomial `xᵀ P x + cᵀ x + γ` represented in `MvPolynomial σ ℝ` as
 `(∑ i, ∑ k, C (P i k) * X i * X k) + (∑ i, C (c i) * X i) + C γ`. -/
+@[expose]
 noncomputable def quadFormPoly {σ : Type*} [Fintype σ]
     (P : Matrix σ σ ℝ) (c : σ → ℝ) (γ : ℝ) : MvPolynomial σ ℝ :=
   (∑ i : σ, ∑ k : σ, C (P i k) * X i * X k) + (∑ i : σ, C (c i) * X i) + C γ
@@ -645,6 +653,7 @@ theorem quadFormPoly_def {σ : Type*} [Fintype σ] (P : Matrix σ σ ℝ) (c : �
 
 /-- Homogeneous-plus-linear quadratic polynomial `xᵀ P x + cᵀ x = quadFormPoly P c 0` without a
 constant term. -/
+@[expose]
 noncomputable def quadFormLinPoly {σ : Type*} [Fintype σ] (P : Matrix σ σ ℝ) (c : σ → ℝ) :
     MvPolynomial σ ℝ := quadFormPoly P c 0
 
@@ -727,7 +736,8 @@ theorem totalDegree_quadFormPoly_eq_two_iff_ne_zero {σ : Type*} [Fintype σ]
       simpa only [Matrix.transpose_apply] using congrFun (congrFun hP i) k
     linarith
 
-/-- **Even-Order Redundancy of Adaptive SOS (Feasible Set)**: when `1 ≤ r`, `r` is even,
+/-- **Even-Order Redundancy of Adaptive SOS (Feasible Set)** (Proposition 3, `newSec2.tex:319-321`,
+Eqs. (11), (13), `newSec2.tex:342-359`): when `1 ≤ r`, `r` is even,
 `f.totalDegree ≤ 2 * (r - 1)`, and every constraint `fConstr j` has exact total degree `2`, the
 Adaptive SOS feasible set at order `r` coincides with that at order `r - 1`. -/
 theorem adaptiveSOSFeasibleSet_even_eq_pred {σ ι : Type*} [DecidableEq σ] [Fintype ι]
@@ -763,9 +773,10 @@ theorem adaptiveSOSFeasibleSet_even_eq_pred {σ ι : Type*} [DecidableEq σ] [Fi
     exact isBoundedDegreeSOS_of_isSumSq_of_totalDegree_le hσ₀.isSumSq hσ₀_deg
   · exact ⟨σ₀, σm, hσ₀.mono (by omega), fun j ↦ (hsupp_eq j).symm ▸ hσm j, heq⟩
 
-/-- **Even-Order Redundancy of Adaptive SOS (Optimal Value)**: under the hypotheses of
-`adaptiveSOSFeasibleSet_even_eq_pred`, `adaptiveSOSOptVal f fConstr r` equals
-`adaptiveSOSOptVal f fConstr (r - 1)`. -/
+/-- **Even-Order Redundancy of Adaptive SOS (Optimal Value)** (Proposition 3,
+`newSec2.tex:319-321`, Eqs. (11), (13), `newSec2.tex:342-359`):
+under the hypotheses of `adaptiveSOSFeasibleSet_even_eq_pred`, `adaptiveSOSOptVal f fConstr r`
+equals `adaptiveSOSOptVal f fConstr (r - 1)`. -/
 theorem adaptiveSOSOptVal_even_eq_pred {σ ι : Type*} [DecidableEq σ] [Fintype ι]
     {f : MvPolynomial σ ℝ} {fConstr : ι → MvPolynomial σ ℝ} {r : ℕ} (hr_pos : 1 ≤ r)
     (hr_even : Even r) (hf : f.totalDegree ≤ 2 * (r - 1))
@@ -774,10 +785,11 @@ theorem adaptiveSOSOptVal_even_eq_pred {σ ι : Type*} [DecidableEq σ] [Fintype
   rw [adaptiveSOSOptVal_def, adaptiveSOSOptVal_def,
     adaptiveSOSFeasibleSet_even_eq_pred hr_pos hr_even hf hdeg]
 
-/-- **Quadratic Optimization Even-Order Redundancy**: for a quadratic optimization problem with
-objective `quadFormLinPoly P₀ c₀` and quadratic constraints `quadFormPoly (P j) (c j) (γ j)` each of
-total degree `2`, `adaptiveSOSOptVal` at any positive even relaxation order `r` equals that at
-`r - 1`. -/
+/-- **Quadratic Optimization Even-Order Redundancy** (Proposition 3, `newSec2.tex:319-321`,
+unlabeled in source; QOP Eq. (10), `newSec2.tex:311-317`): for a quadratic optimization
+problem with objective `quadFormLinPoly P₀ c₀` and quadratic constraints
+`quadFormPoly (P j) (c j) (γ j)` each of total degree `2`, `adaptiveSOSOptVal` at any positive
+even relaxation order `r` equals that at `r - 1`. -/
 theorem adaptiveSOSOptVal_qop_even_eq_pred {σ ι : Type*} [Fintype σ] [DecidableEq σ] [Fintype ι]
     (P₀ : Matrix σ σ ℝ) (c₀ : σ → ℝ) (P : ι → Matrix σ σ ℝ) (c : ι → σ → ℝ) (γ : ι → ℝ)
     {r : ℕ} (hr_pos : 1 ≤ r) (hr_even : Even r)

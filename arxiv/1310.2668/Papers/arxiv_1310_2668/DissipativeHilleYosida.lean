@@ -16,9 +16,13 @@ public import TauCeti.Analysis.Semigroups.Generation.HilleYosida.Generation
 public import TauCeti.Analysis.Semigroups.Generator.Closed
 
 import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.Analysis.Normed.Module.RCLike.Extend
 import TauCeti.Analysis.Semigroups.Generator.Invariance
+import TauCeti.Analysis.Semigroups.PhaseShift
+import TauCeti.Analysis.Semigroups.Resolvent.Complex
 import TauCeti.Topology.Algebra.Module.LinearPMap.GraphCore
 import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Intertwining
+import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.RestrictScalars
 
 /-!
 # Dissipative Operators, Hille--Yosida Generation, and m-Dissipative Properties
@@ -27,48 +31,65 @@ This module formalizes the dissipative-operator characterization (Theorem 2.1), 
 fundamental properties of dissipative operators (Theorem 2.2), the two-parameter Hille--Yosida
 generation theorem (Theorem 2.3), and the basic scaling and surjectivity properties of
 $m$-dissipative operators (Remark 2.1) of Rasoul Abazari, Assadollah Niknam, and Mahmoud Hassani,
-*The Lumer--Phillips Theorem For Two--parameter $C_0$--semigroups* (`arXiv:1310.2668v1`).
+*The Lumer--Phillips Theorem For Two--parameter $C_0$--semigroups* (`arXiv:1310.2668v1`), in both
+the real Banach-space setting (`[NormedSpace ℝ X]`) and the complex Banach-space setting
+(`[NormedSpace ℂ X]`).
 
 ## Main declarations
 
-* `Papers.«arxiv-1310.2668».dualitySet_nonempty_real`,
-  `Papers.«arxiv-1310.2668».dualitySet_nonempty_complex`: Hahn--Banach nonemptiness of the
+* `Papers.arxiv_1310_2668.dualitySet_nonempty_real`,
+  `Papers.arxiv_1310_2668.dualitySet_nonempty_complex`: Hahn--Banach nonemptiness of the
   normalized duality set $F(x)$.
-* `Papers.«arxiv-1310.2668».dissipative_iff_norm_le`: duality-set dissipativity is equivalent to
-  $\|(\lambda I - A)x\| \ge \lambda \|x\|$ for all $x \in D(A)$ and $\lambda > 0$ (Theorem 2.1).
-* `Papers.«arxiv-1310.2668».dissipative_smul_sub_injective`,
-  `Papers.«arxiv-1310.2668».dissipative_norm_inv_le`,
-  `Papers.«arxiv-1310.2668».dissipative_surjective_iff_forall_and_mem_resolventSet`,
-  `Papers.«arxiv-1310.2668».dissipative_isClosed_iff_isClosed_range_at`,
-  `Papers.«arxiv-1310.2668».dissipative_isClosed_iff_isClosed_range`,
-  `Papers.«arxiv-1310.2668».dissipative_isClosable_of_range_subset_closure_domain`,
-  `Papers.«arxiv-1310.2668».dissipative_closure`, and
-  `Papers.«arxiv-1310.2668».dissipative_closure_range_smul_sub_eq`: the four structural properties
+* `Papers.arxiv_1310_2668.dissipative_iff_norm_le`,
+  `Papers.arxiv_1310_2668.IsComplexDissipative`,
+  `Papers.arxiv_1310_2668.dissipative_iff_norm_le_complex`: duality-set dissipativity is
+  equivalent to $\|(\lambda I - A)x\| \ge \lambda \|x\|$ for all $x \in D(A)$ and $\lambda > 0$,
+  both over $\mathbb{R}$ and via $\mathrm{Re}\langle Ax, x^* \rangle \le 0$ over $\mathbb{C}$
+  (Theorem 2.1).
+* `Papers.arxiv_1310_2668.dissipative_smul_sub_injective`,
+  `Papers.arxiv_1310_2668.dissipative_norm_inv_le`,
+  `Papers.arxiv_1310_2668.dissipative_surjective_iff_forall_and_mem_resolventSet`,
+  `Papers.arxiv_1310_2668.dissipative_surjective_iff_forall_and_mem_resolventSet_complex`,
+  `Papers.arxiv_1310_2668.dissipative_isClosed_iff_isClosed_range_at`,
+  `Papers.arxiv_1310_2668.dissipative_isClosed_iff_isClosed_range`,
+  `Papers.arxiv_1310_2668.dissipative_isClosable_of_range_subset_closure_domain`,
+  `Papers.arxiv_1310_2668.dissipative_closure`, and
+  `Papers.arxiv_1310_2668.dissipative_closure_range_smul_sub_eq`: the four structural properties
   of dissipative operators (Theorem 2.2(i)–(iv)).
-* `Papers.«arxiv-1310.2668».twoParameter_hilleYosida_generation_iff`: two-parameter Hille--Yosida
-  generation theorem characterizing generators $(A_1, A_2)$ of two-parameter $C_0$-semigroups
-  with exponential growth bound $M_0 e^{\omega s + \omega' t}$ (Theorem 2.3).
-* `Papers.«arxiv-1310.2668».dissipative_smul_nonneg`,
-  `Papers.«arxiv-1310.2668».isMDissipative_iff_dissipative_and_surjective_one_sub`, and
-  `Papers.«arxiv-1310.2668».mDissipative_surjective_forall_pos`: scaling and surjectivity
-  properties of $m$-dissipative operators (Remark 2.1; the $m$-dissipative restatement of
-  Theorem 2.4 is in `Papers.«arxiv-1310.2668».TwoParameterLumerPhillips`).
+* `Papers.arxiv_1310_2668.twoParameter_hilleYosida_generation_iff`,
+  `Papers.arxiv_1310_2668.twoParameter_hilleYosida_generation_iff_complex`: two-parameter
+  Hille--Yosida generation theorem characterizing generators $(A_1, A_2)$ of two-parameter
+  $C_0$-semigroups with exponential growth bound $M_0 e^{\omega s + \omega' t}$, on real rays
+  over $\mathbb{R}$ and on open complex half-planes $\{\mathrm{Re}\,\lambda > \omega\}$ over
+  $\mathbb{C}$ (Theorem 2.3).
+* `Papers.arxiv_1310_2668.dissipative_smul_nonneg`,
+  `Papers.arxiv_1310_2668.isMDissipative_iff_dissipative_and_surjective_one_sub`,
+  `Papers.arxiv_1310_2668.mDissipative_surjective_forall_pos`,
+  `Papers.arxiv_1310_2668.IsComplexMDissipative`,
+  `Papers.arxiv_1310_2668.isComplexMDissipative_iff_dissipative_and_surjective_one_sub`, and
+  `Papers.arxiv_1310_2668.complexMDissipative_surjective_forall_pos`: scaling and surjectivity
+  properties of $m$-dissipative operators (Remark 2.1; the $m$-dissipative restatements of
+  Theorem 2.4 are in `Papers.arxiv_1310_2668.TwoParameterLumerPhillips`).
 
 ## Source correspondence
 
 * `main.tex`:
   - Duality set nonemptiness (lines 106–108) — `dualitySet_nonempty_real`,
     `dualitySet_nonempty_complex`.
-  - Theorem 2.1 (lines 118–122) — `dissipative_iff_norm_le`.
+  - Theorem 2.1 (lines 118–122) — `dissipative_iff_norm_le`, `dissipative_iff_norm_le_complex`.
   - Theorem 2.2 (lines 124–136) — `dissipative_smul_sub_injective`, `dissipative_norm_inv_le`,
     `dissipative_surjective_iff_forall_and_mem_resolventSet`,
+    `dissipative_surjective_iff_forall_and_mem_resolventSet_complex`,
     `dissipative_isClosed_iff_isClosed_range_at`, `dissipative_isClosed_iff_isClosed_range`,
     `dissipative_isClosable_of_range_subset_closure_domain`, `dissipative_closure`,
     `dissipative_closure_range_smul_sub_eq`.
-  - Theorem 2.3 (lines 139–153) — `twoParameter_hilleYosida_generation_iff`.
+  - Theorem 2.3 (lines 139–153) — `twoParameter_hilleYosida_generation_iff`,
+    `twoParameter_hilleYosida_generation_iff_complex`.
   - Remark 2.1 (lines 239–242) — `dissipative_smul_nonneg`,
     `isMDissipative_iff_dissipative_and_surjective_one_sub`,
-    `mDissipative_surjective_forall_pos`.
+    `mDissipative_surjective_forall_pos`,
+    `isComplexMDissipative_iff_dissipative_and_surjective_one_sub`,
+    `complexMDissipative_surjective_forall_pos`.
 
 ## Formalization notes
 
@@ -76,10 +97,14 @@ In `main.tex` (lines 145–151), Theorem 2.3 writes closed rays
 $[\omega, \infty) \subset \rho(A_1)$, $[\omega', \infty) \subset \rho(A_2)$, and
 $\mathrm{Re}\,\lambda \ge \omega$ in the denominator $(\mathrm{Re}\,\lambda - \omega)^n$.
 At the endpoint $\lambda = \omega$ the denominator vanishes and $\omega \notin \rho(A_1)$ in
-general (e.g., for $T(s, t) = I$ with $\omega = 0$). Here `twoParameter_hilleYosida_generation_iff`
-uses the open real rays $(\omega, \infty)$ and $(\omega', \infty)$ over real Banach spaces
-`[NormedSpace ℝ X]` and generalizes $\omega, \omega' > 0$ to all $\omega, \omega' \in \mathbb{R}$.
-See `Papers/arxiv-1310.2668/README.md` (`## Formalization Notes`).
+general (e.g., for $T(s, t) = I$ with $\omega = 0$). Both the real-Banach-space theorem
+`twoParameter_hilleYosida_generation_iff` (on open real rays $(\omega, \infty)$ and
+$(\omega', \infty)$) and the complex-Banach-space theorem
+`twoParameter_hilleYosida_generation_iff_complex` (on open complex half-planes
+$\{\lambda \in \mathbb{C} : \mathrm{Re}\,\lambda > \omega\}$ and
+$\{\lambda' \in \mathbb{C} : \mathrm{Re}\,\lambda' > \omega'\}$) generalize
+$\omega, \omega' > 0$ to all $\omega, \omega' \in \mathbb{R}$. See `README.md`
+(`## Formalization Notes`).
 -/
 
 public section
@@ -662,6 +687,438 @@ theorem mDissipative_surjective_forall_pos {A : X →ₗ.[ℝ] X} (hA : IsMDissi
   hA.smul_sub_surjective hlambda
 
 end RemarkMDissipative
+
+/-! ### Complex Banach-space versions: Theorems 2.1–2.3 and Remark 2.1 over `ℂ` -/
+
+section ComplexHilleYosida
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+
+private theorem dualitySet_extendRCLike_mem {x : X} {fr : StrongDual ℝ X}
+    (hfr : fr ∈ TauCeti.dualitySet ℝ x) :
+    fr.extendRCLike (𝕜 := ℂ) ∈ TauCeti.dualitySet ℂ x := by
+  rw [TauCeti.mem_dualitySet_iff] at hfr ⊢
+  have hnorm : ‖(fr.extendRCLike (𝕜 := ℂ) : StrongDual ℂ X)‖ = ‖x‖ := by
+    rw [StrongDual.norm_extendRCLike, hfr.2]
+  refine ⟨?_, hnorm⟩
+  have hre : Complex.re (fr.extendRCLike (𝕜 := ℂ) x) = ‖x‖ ^ 2 := by
+    rw [← RCLike.re_eq_complex_re, StrongDual.re_extendRCLike_apply, hfr.1]
+    norm_cast
+  have hle : ‖(fr.extendRCLike (𝕜 := ℂ) x : ℂ)‖ ≤ ‖x‖ ^ 2 := by
+    calc
+      ‖(fr.extendRCLike (𝕜 := ℂ) x : ℂ)‖ ≤
+          ‖(fr.extendRCLike (𝕜 := ℂ) : StrongDual ℂ X)‖ * ‖x‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+      _ = ‖x‖ ^ 2 := by rw [hnorm, sq]
+  have him : Complex.im (fr.extendRCLike (𝕜 := ℂ) x) = 0 := by
+    have hnormSq : ‖(fr.extendRCLike (𝕜 := ℂ) x : ℂ)‖ ^ 2 =
+        Complex.re (fr.extendRCLike (𝕜 := ℂ) x) ^ 2 +
+          Complex.im (fr.extendRCLike (𝕜 := ℂ) x) ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, sq, sq]
+    have hsq : Complex.re (fr.extendRCLike (𝕜 := ℂ) x) ^ 2 +
+        Complex.im (fr.extendRCLike (𝕜 := ℂ) x) ^ 2 ≤ (‖x‖ ^ 2) ^ 2 := by
+      rw [← hnormSq]
+      exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+    rw [hre] at hsq
+    nlinarith [sq_nonneg (Complex.im (fr.extendRCLike (𝕜 := ℂ) x))]
+  apply Complex.ext
+  · rw [hre]
+    simp [sq]
+  · rw [him]
+    simp [sq]
+
+/-- Restricting a complex duality functional `f ∈ F_ℂ(x)` via `Complex.re` produces a real
+duality functional in `F_ℝ(x)`. -/
+theorem dualitySet_re_restrictScalars_mem {x : X} {f : StrongDual ℂ X}
+    (hf : f ∈ TauCeti.dualitySet ℂ x) :
+    Complex.reCLM.comp (f.restrictScalars ℝ) ∈ TauCeti.dualitySet ℝ x := by
+  rw [TauCeti.mem_dualitySet_iff] at hf
+  rw [TauCeti.mem_dualitySet_iff_norm_le]
+  refine ⟨?_, ?_⟩
+  · change Complex.re (f x) = ‖x‖ ^ 2
+    rw [hf.1]
+    norm_cast
+  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg x) fun y => ?_
+    change ‖(f y).re‖ ≤ ‖x‖ * ‖y‖
+    calc
+      ‖(f y).re‖ ≤ ‖f y‖ := Complex.abs_re_le_norm (f y)
+      _ ≤ ‖f‖ * ‖y‖ := f.le_opNorm y
+      _ = ‖x‖ * ‖y‖ := by rw [hf.2]
+
+/-- Complex dissipativity of `A : X →ₗ.[ℂ] X`: for every `x ∈ D(A)` there exists `x* ∈ F(x)`
+with `Re ⟨A x, x*⟩ ≤ 0`. -/
+def IsComplexDissipative (A : X →ₗ.[ℂ] X) : Prop :=
+  ∀ x : A.domain, ∃ f ∈ TauCeti.dualitySet ℂ (x : X), Complex.re (f (A x)) ≤ 0
+
+/-- Unfolding lemma for `IsComplexDissipative`. -/
+theorem isComplexDissipative_iff (A : X →ₗ.[ℂ] X) :
+    IsComplexDissipative A ↔
+      ∀ x : A.domain, ∃ f ∈ TauCeti.dualitySet ℂ (x : X), Complex.re (f (A x)) ≤ 0 :=
+  Iff.rfl
+
+/-- A complex linear operator `A : X →ₗ.[ℂ] X` is complex dissipative
+(`∃ x* ∈ F(x), Re(x*(Ax)) ≤ 0`) if and only if its real restriction `A.restrictScalars ℝ` is
+dissipative. -/
+theorem isComplexDissipative_iff_isDissipative_restrictScalars (A : X →ₗ.[ℂ] X) :
+    IsComplexDissipative A ↔ IsDissipative (A.restrictScalars ℝ) := by
+  rw [isComplexDissipative_iff, isDissipative_iff_exists_mem_dualitySet_apply_nonpos]
+  constructor
+  · intro h x
+    obtain ⟨f, hf, hle⟩ := h ⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩
+    refine ⟨Complex.reCLM.comp (f.restrictScalars ℝ), dualitySet_re_restrictScalars_mem hf, ?_⟩
+    simpa [LinearPMap.restrictScalars_apply] using hle
+  · intro h x
+    obtain ⟨fr, hfr, hle⟩ := h ⟨(x : X), (A.mem_restrictScalars_domain ℝ).mpr x.2⟩
+    refine ⟨fr.extendRCLike (𝕜 := ℂ), dualitySet_extendRCLike_mem hfr, ?_⟩
+    rw [← RCLike.re_eq_complex_re, StrongDual.re_extendRCLike_apply]
+    simpa [LinearPMap.restrictScalars_apply] using hle
+
+/-- **Theorem 2.1 (Dissipativity characterization, complex Banach space)**: A complex linear
+operator `A : X →ₗ.[ℂ] X` is dissipative (`∀ x ∈ D(A), ∃ x* ∈ F(x), Re⟨A x, x*⟩ ≤ 0`) if and only
+if `λ ‖x‖ ≤ ‖(λ I - A) x‖` for all `x ∈ D(A)` and `λ > 0`. -/
+theorem dissipative_iff_norm_le_complex (A : X →ₗ.[ℂ] X) :
+    (∀ x : A.domain, ∃ f ∈ TauCeti.dualitySet ℂ (x : X), Complex.re (f (A x)) ≤ 0) ↔
+      ∀ (x : A.domain) (lambda : ℝ), 0 < lambda →
+        lambda * ‖(x : X)‖ ≤ ‖(lambda : ℂ) • (x : X) - A x‖ := by
+  rw [← isComplexDissipative_iff, isComplexDissipative_iff_isDissipative_restrictScalars,
+    isDissipative_iff]
+  constructor
+  · intro h x lambda hlam
+    have h1 := h lambda hlam ⟨(x : X), (A.mem_restrictScalars_domain ℝ).mpr x.2⟩
+    simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using h1
+  · intro h lambda hlam x
+    have h1 := h ⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩ lambda hlam
+    simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using h1
+
+/-- For a complex dissipative operator `A : X →ₗ.[ℂ] X`, `(Re λ) ‖x‖ ≤ ‖(λ I - A) x‖` holds for
+every `λ : ℂ` with `0 < λ.re` and every `x ∈ D(A)`. -/
+theorem dissipative_norm_le_complex_re {A : X →ₗ.[ℂ] X} (hA : IsComplexDissipative A)
+    (x : A.domain) {lambda : ℂ} (_hlam : 0 < lambda.re) :
+    lambda.re * ‖(x : X)‖ ≤ ‖lambda • (x : X) - A x‖ := by
+  by_cases hx : (x : X) = 0
+  · simp [hx]
+  have hx_pos : 0 < ‖(x : X)‖ := norm_pos_iff.mpr hx
+  obtain ⟨f, hf, hle⟩ := hA x
+  have hf_mem := (TauCeti.mem_dualitySet_iff).mp hf
+  have hre : lambda.re * ‖(x : X)‖ ^ 2 ≤ Complex.re (f (lambda • (x : X) - A x)) := by
+    have hsq : Complex.re (lambda * f (x : X)) = lambda.re * ‖(x : X)‖ ^ 2 := by
+      rw [hf_mem.1]
+      simp [sq]
+    rw [map_sub, map_smul, smul_eq_mul, Complex.sub_re, hsq]
+    linarith
+  have hnorm : Complex.re (f (lambda • (x : X) - A x)) ≤ ‖(x : X)‖ * ‖lambda • (x : X) - A x‖ := by
+    calc
+      Complex.re (f (lambda • (x : X) - A x)) ≤ ‖f (lambda • (x : X) - A x)‖ :=
+        Complex.re_le_norm _
+      _ ≤ ‖f‖ * ‖lambda • (x : X) - A x‖ := f.le_opNorm _
+      _ = ‖(x : X)‖ * ‖lambda • (x : X) - A x‖ := by rw [hf_mem.2]
+  have hsq : ‖(x : X)‖ * (lambda.re * ‖(x : X)‖) ≤ ‖(x : X)‖ * ‖lambda • (x : X) - A x‖ := by
+    calc
+      ‖(x : X)‖ * (lambda.re * ‖(x : X)‖) = lambda.re * ‖(x : X)‖ ^ 2 := by ring
+      _ ≤ Complex.re (f (lambda • (x : X) - A x)) := hre
+      _ ≤ ‖(x : X)‖ * ‖lambda • (x : X) - A x‖ := hnorm
+  exact le_of_mul_le_mul_left hsq hx_pos
+
+/-- Complex m-dissipativity of `A : X →ₗ.[ℂ] X`: `A` is complex dissipative and `(λ I - A)` maps
+`D(A)` onto `X` for some `λ > 0`. -/
+def IsComplexMDissipative (A : X →ₗ.[ℂ] X) : Prop :=
+  IsComplexDissipative A ∧
+    ∃ lambda : ℝ, 0 < lambda ∧
+      Function.Surjective fun x : A.domain => (lambda : ℂ) • (x : X) - A x
+
+/-- Unfolding lemma for `IsComplexMDissipative`. -/
+theorem isComplexMDissipative_iff (A : X →ₗ.[ℂ] X) :
+    IsComplexMDissipative A ↔
+      IsComplexDissipative A ∧
+        ∃ lambda : ℝ, 0 < lambda ∧
+          Function.Surjective fun x : A.domain => (lambda : ℂ) • (x : X) - A x :=
+  Iff.rfl
+
+/-- A complex operator `A : X →ₗ.[ℂ] X` is complex m-dissipative if and only if its real
+restriction `A.restrictScalars ℝ` is m-dissipative. -/
+theorem isComplexMDissipative_iff_isMDissipative_restrictScalars (A : X →ₗ.[ℂ] X) :
+    IsComplexMDissipative A ↔ IsMDissipative (A.restrictScalars ℝ) := by
+  rw [IsComplexMDissipative, isMDissipative_iff,
+    isComplexDissipative_iff_isDissipative_restrictScalars]
+  refine and_congr_right fun _ => exists_congr fun lambda => and_congr_right fun _ => ?_
+  constructor
+  · intro h y
+    obtain ⟨x, hx⟩ := h y
+    exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mpr x.2⟩,
+      by simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using hx⟩
+  · intro h y
+    obtain ⟨x, hx⟩ := h y
+    exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩,
+      by simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using hx⟩
+
+variable [CompleteSpace X]
+
+/-- **Theorem 2.2(ii) (complex Banach space)**: For a complex dissipative operator `A`,
+`λ I - A` is surjective for some `λ > 0` if and only if it is surjective for every `λ > 0`, in
+which case `(0, ∞) ⊆ ρ(A)` in `ℂ`. -/
+theorem dissipative_surjective_iff_forall_and_mem_resolventSet_complex {A : X →ₗ.[ℂ] X}
+    (hA : IsComplexDissipative A) :
+    (∃ lambda : ℝ, 0 < lambda ∧
+        Function.Surjective fun x : A.domain => (lambda : ℂ) • (x : X) - A x) ↔
+      (∀ lambda : ℝ, 0 < lambda →
+        Function.Surjective fun x : A.domain => (lambda : ℂ) • (x : X) - A x) ∧
+      (Complex.ofReal '' Set.Ioi (0 : ℝ)) ⊆ LinearPMap.resolventSet A := by
+  have hAr : IsDissipative (A.restrictScalars ℝ) :=
+    (isComplexDissipative_iff_isDissipative_restrictScalars A).mp hA
+  have hreal := dissipative_surjective_iff_forall_and_mem_resolventSet hAr
+  constructor
+  · rintro ⟨lam, hlam, hsurj⟩
+    have hm : IsMDissipative (A.restrictScalars ℝ) := by
+      refine hAr.isMDissipative hlam fun y => ?_
+      obtain ⟨x, hx⟩ := hsurj y
+      exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mpr x.2⟩,
+        by simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using hx⟩
+    refine ⟨fun mu hmu y => ?_, ?_⟩
+    · obtain ⟨x, hx⟩ := hm.smul_sub_surjective hmu y
+      exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩,
+        by simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using hx⟩
+    · rintro _ ⟨mu, hmu, rfl⟩
+      exact (LinearPMap.mem_resolventSet_restrictScalars_iff).mp (hm.mem_resolventSet hmu)
+  · rintro ⟨hall, _⟩
+    exact ⟨1, one_pos, hall 1 one_pos⟩
+
+private theorem resolvent_comm_of_commuting_semigroups
+    {u v : StronglyContinuousSemigroup X} {omega omega' M₀ : ℝ}
+    (hbu : u.HasGrowthBound omega M₀) (hbv : v.HasGrowthBound omega' M₀)
+    (hcomm : ∀ s t : ℝ≥0, (u s).comp (v t) = (v t).comp (u s))
+    {lambda lambda' : ℝ} (hlam : omega < lambda) (hlam' : omega' < lambda') :
+    LinearPMap.resolvent v.generator lambda' ∘L LinearPMap.resolvent u.generator lambda =
+      LinearPMap.resolvent u.generator lambda ∘L LinearPMap.resolvent v.generator lambda' := by
+  have hres₁ : lambda ∈ LinearPMap.resolventSet u.generator :=
+    u.mem_resolventSet_generator hbu hlam
+  have hres₂ : lambda' ∈ LinearPMap.resolventSet v.generator :=
+    v.mem_resolventSet_generator hbv hlam'
+  have hcomm_res₁ : ∀ t : ℝ≥0,
+      (v t) ∘L LinearPMap.resolvent u.generator lambda =
+        LinearPMap.resolvent u.generator lambda ∘L (v t) := by
+    intro t
+    have hcomm_pt : ∀ (s : ℝ≥0) (y : X), u s (v t y) = v t (u s y) :=
+      fun s y => DFunLike.congr_fun (hcomm s t) y
+    have hint : u.generator.Intertwines u.generator (v t) := by
+      refine ⟨fun x => ?_, fun x => ?_⟩
+      · have hx' : (x : X) ∈ u.domain := u.generator_domain ▸ x.2
+        have hmem : (v t) (x : X) ∈ u.domain :=
+          (u.generator_commute_of_commute (v t) hcomm_pt ⟨(x : X), hx'⟩).1
+        exact (SetLike.ext_iff.mp u.generator_domain _).mpr hmem
+      · have hx' : (x : X) ∈ u.domain := u.generator_domain ▸ x.2
+        have hc := u.generator_commute_of_commute (v t) hcomm_pt ⟨(x : X), hx'⟩
+        exact hc.2.symm
+    exact hint.comp_eq_of_isResolventAt
+      (LinearPMap.isResolventAt_resolvent hres₁) (LinearPMap.isResolventAt_resolvent hres₁)
+  have hint₂ : v.generator.Intertwines v.generator (LinearPMap.resolvent u.generator lambda) := by
+    refine ⟨fun x => ?_, fun x => ?_⟩
+    · have hx' : (x : X) ∈ v.domain := v.generator_domain ▸ x.2
+      have hmem : (LinearPMap.resolvent u.generator lambda) (x : X) ∈ v.domain :=
+        (v.generator_commute_of_commute (LinearPMap.resolvent u.generator lambda)
+          (fun t y => DFunLike.congr_fun (hcomm_res₁ t) y) ⟨(x : X), hx'⟩).1
+      exact (SetLike.ext_iff.mp v.generator_domain _).mpr hmem
+    · have hx' : (x : X) ∈ v.domain := v.generator_domain ▸ x.2
+      have hc := v.generator_commute_of_commute (LinearPMap.resolvent u.generator lambda)
+        (fun t y => DFunLike.congr_fun (hcomm_res₁ t) y) ⟨(x : X), hx'⟩
+      exact hc.2.symm
+  exact (hint₂.comp_eq_of_isResolventAt
+    (LinearPMap.isResolventAt_resolvent hres₂) (LinearPMap.isResolventAt_resolvent hres₂)).symm
+
+/-- **Theorem 2.3 (Two-parameter Hille--Yosida generation theorem, complex Banach space)**:
+A pair `(A₁, A₂)` of complex linear operators on a complex Banach space `X` is the complex
+infinitesimal generator of a complex-linear two-parameter $C_0$-semigroup `T` satisfying
+`‖T(s, t)‖ ≤ M₀ exp(ω s + ω' t)` for some `M₀ ≥ 1` if and only if:
+(i) `A₁` and `A₂` are closed and densely defined, and
+`R(λ', A₂) ∘ R(λ, A₁) = R(λ, A₁) ∘ R(λ', A₂)` for all `λ, λ' ∈ ℂ` with `Re λ > ω`, `Re λ' > ω'`;
+(ii) `{λ ∈ ℂ | ω < Re λ} ⊆ ρ(A₁)`, `{λ' ∈ ℂ | ω' < Re λ'} ⊆ ρ(A₂)`, and there exists `M ≥ 1`
+such that `‖R(λ, A₁) ^ n‖ ≤ M / (Re λ - ω) ^ n` and `‖R(λ', A₂) ^ n‖ ≤ M / (Re λ' - ω') ^ n`
+for all `n ≥ 1`, `Re λ > ω`, and `Re λ' > ω'`. -/
+theorem twoParameter_hilleYosida_generation_iff_complex
+    (A₁ A₂ : X →ₗ.[ℂ] X) (omega omega' : ℝ) :
+    (∃ (T : TwoParameterC0Semigroup X) (M₀ : ℝ),
+        T.IsComplexGeneratorOf A₁ A₂ ∧
+          T.toTwoParameterSemigroup.HasGrowthBound omega omega' M₀) ↔
+      (A₁.IsClosed ∧ Dense (A₁.domain : Set X) ∧
+        A₂.IsClosed ∧ Dense (A₂.domain : Set X) ∧
+        (∀ lambda lambda' : ℂ, omega < lambda.re → omega' < lambda'.re →
+          LinearPMap.resolvent A₂ lambda' ∘L LinearPMap.resolvent A₁ lambda =
+            LinearPMap.resolvent A₁ lambda ∘L LinearPMap.resolvent A₂ lambda')) ∧
+      ({lambda : ℂ | omega < lambda.re} ⊆ LinearPMap.resolventSet A₁ ∧
+        {lambda' : ℂ | omega' < lambda'.re} ⊆ LinearPMap.resolventSet A₂ ∧
+        ∃ M : ℝ, 1 ≤ M ∧
+          (∀ (n : ℕ) (lambda : ℂ), 1 ≤ n → omega < lambda.re →
+            ‖LinearPMap.resolvent A₁ lambda ^ n‖ ≤ M / (lambda.re - omega) ^ n) ∧
+          (∀ (n : ℕ) (lambda' : ℂ), 1 ≤ n → omega' < lambda'.re →
+            ‖LinearPMap.resolvent A₂ lambda' ^ n‖ ≤ M / (lambda'.re - omega') ^ n)) := by
+  constructor
+  · rintro ⟨T, M₀, hgen, hbT⟩
+    obtain ⟨h₁, h₂, hc₁, hc₂⟩ := (T.isComplexGeneratorOf_iff_complexGenerator A₁ A₂).mp hgen
+    have hb₁ : T.fstSemigroup.HasGrowthBound omega M₀ := by
+      refine StronglyContinuousSemigroup.hasGrowthBound_of_bound hbT.one_le fun s hs => ?_
+      have hs_coe : (s.toNNReal : ℝ) = s := Real.coe_toNNReal s hs
+      simpa [StronglyContinuousSemigroup.realOperator_def, hs_coe] using
+        hbT.bound s.toNNReal 0
+    have hb₂ : T.sndSemigroup.HasGrowthBound omega' M₀ := by
+      refine StronglyContinuousSemigroup.hasGrowthBound_of_bound hbT.one_le fun t ht => ?_
+      have ht_coe : (t.toNNReal : ℝ) = t := Real.coe_toNNReal t ht
+      simpa [StronglyContinuousSemigroup.realOperator_def, ht_coe] using
+        hbT.bound 0 t.toNNReal
+    have hclosed₁ : A₁.IsClosed := hc₁ ▸ T.fstSemigroup.isClosed_complexGenerator h₁
+    have hclosed₂ : A₂.IsClosed := hc₂ ▸ T.sndSemigroup.isClosed_complexGenerator h₂
+    have hdense₁ : Dense (A₁.domain : Set X) := by
+      rw [← hc₁, T.fstSemigroup.complexGenerator_domain h₁, T.fstSemigroup.coe_complexDomain h₁]
+      exact T.fstSemigroup.dense_domain
+    have hdense₂ : Dense (A₂.domain : Set X) := by
+      rw [← hc₂, T.sndSemigroup.complexGenerator_domain h₂, T.sndSemigroup.coe_complexDomain h₂]
+      exact T.sndSemigroup.dense_domain
+    have hres₁ : {lambda : ℂ | omega < lambda.re} ⊆ LinearPMap.resolventSet A₁ := by
+      rw [← hc₁]
+      exact T.fstSemigroup.setOf_lt_re_subset_resolventSet_complexGenerator h₁ hb₁
+    have hres₂ : {lambda' : ℂ | omega' < lambda'.re} ⊆ LinearPMap.resolventSet A₂ := by
+      rw [← hc₂]
+      exact T.sndSemigroup.setOf_lt_re_subset_resolventSet_complexGenerator h₂ hb₂
+    have hpow₁ : ∀ (n : ℕ) (lambda : ℂ), 1 ≤ n → omega < lambda.re →
+        ‖LinearPMap.resolvent A₁ lambda ^ n‖ ≤ M₀ / (lambda.re - omega) ^ n := by
+      intro n lambda _ hlam
+      rw [← hc₁]
+      exact T.fstSemigroup.norm_resolvent_complexGenerator_pow_le h₁ hb₁ hlam n
+    have hpow₂ : ∀ (n : ℕ) (lambda' : ℂ), 1 ≤ n → omega' < lambda'.re →
+        ‖LinearPMap.resolvent A₂ lambda' ^ n‖ ≤ M₀ / (lambda'.re - omega') ^ n := by
+      intro n lambda' _ hlam'
+      rw [← hc₂]
+      exact T.sndSemigroup.norm_resolvent_complexGenerator_pow_le h₂ hb₂ hlam' n
+    refine ⟨⟨hclosed₁, hdense₁, hclosed₂, hdense₂, fun lambda lambda' hlam hlam' => ?_⟩,
+      ⟨hres₁, hres₂, M₀, hbT.one_le, hpow₁, hpow₂⟩⟩
+    let u' := T.fstSemigroup.phaseShift h₁ lambda.im
+    let v' := T.sndSemigroup.phaseShift h₂ lambda'.im
+    have hcomm_uv' : ∀ s t : ℝ≥0, (u' s).comp (v' t) = (v' t).comp (u' s) := by
+      intro s t
+      ext x
+      simp only [u', v', ContinuousLinearMap.comp_apply,
+        StronglyContinuousSemigroup.phaseShift_apply_apply]
+      rw [h₁.map_smul, h₂.map_smul, smul_smul, smul_smul, mul_comm]
+      congr 1
+      exact DFunLike.congr_fun (T.fst_snd_semigroup_comm s t) x
+    have hcomm_gen := resolvent_comm_of_commuting_semigroups
+      (hb₁.phaseShift h₁ lambda.im) (hb₂.phaseShift h₂ lambda'.im) hcomm_uv' hlam hlam'
+    have hres_u' : LinearPMap.resolvent u'.generator lambda.re =
+        (LinearPMap.resolvent A₁ lambda).restrictScalars ℝ := by
+      rw [u'.generator_resolvent_eq (hb₁.phaseShift h₁ lambda.im) hlam, ← hc₁,
+        ← T.fstSemigroup.restrictScalars_resolvent_complexGenerator h₁ hb₁ hlam]
+    have hres_v' : LinearPMap.resolvent v'.generator lambda'.re =
+        (LinearPMap.resolvent A₂ lambda').restrictScalars ℝ := by
+      rw [v'.generator_resolvent_eq (hb₂.phaseShift h₂ lambda'.im) hlam', ← hc₂,
+        ← T.sndSemigroup.restrictScalars_resolvent_complexGenerator h₂ hb₂ hlam']
+    rw [hres_u', hres_v'] at hcomm_gen
+    ext x
+    exact DFunLike.congr_fun hcomm_gen x
+  · rintro ⟨⟨hclosed₁, hdense₁, hclosed₂, hdense₂, hcomm⟩, ⟨hres₁, hres₂, M, hM, hpow₁, hpow₂⟩⟩
+    have hclosed₁_r : (A₁.restrictScalars ℝ).IsClosed := by
+      rw [LinearPMap.IsClosed, LinearPMap.restrictScalars_coe_graph]
+      exact hclosed₁
+    have hclosed₂_r : (A₂.restrictScalars ℝ).IsClosed := by
+      rw [LinearPMap.IsClosed, LinearPMap.restrictScalars_coe_graph]
+      exact hclosed₂
+    have hdense₁_r : Dense ((A₁.restrictScalars ℝ).domain : Set X) := by
+      simpa [LinearPMap.restrictScalars_domain] using hdense₁
+    have hdense₂_r : Dense ((A₂.restrictScalars ℝ).domain : Set X) := by
+      simpa [LinearPMap.restrictScalars_domain] using hdense₂
+    have hres₁_r : Set.Ioi omega ⊆ LinearPMap.resolventSet (A₁.restrictScalars ℝ) := by
+      intro lambda hlam
+      rw [LinearPMap.mem_resolventSet_restrictScalars_iff]
+      exact hres₁ (by simpa using hlam)
+    have hres₂_r : Set.Ioi omega' ⊆ LinearPMap.resolventSet (A₂.restrictScalars ℝ) := by
+      intro lambda' hlam'
+      rw [LinearPMap.mem_resolventSet_restrictScalars_iff]
+      exact hres₂ (by simpa using hlam')
+    have hcomm_r : ∀ lambda lambda' : ℝ, omega < lambda → omega' < lambda' →
+        LinearPMap.resolvent (A₂.restrictScalars ℝ) lambda' ∘L
+          LinearPMap.resolvent (A₁.restrictScalars ℝ) lambda =
+        LinearPMap.resolvent (A₁.restrictScalars ℝ) lambda ∘L
+          LinearPMap.resolvent (A₂.restrictScalars ℝ) lambda' := by
+      intro lambda lambda' hlam hlam'
+      have hc := hcomm (lambda : ℂ) (lambda' : ℂ) (by simpa using hlam) (by simpa using hlam')
+      ext x
+      have hr₁ : (LinearPMap.resolvent A₁ (lambda : ℂ)).restrictScalars ℝ =
+          LinearPMap.resolvent (A₁.restrictScalars ℝ) lambda :=
+        LinearPMap.restrictScalars_resolvent (hres₁_r hlam)
+      have hr₂ : (LinearPMap.resolvent A₂ (lambda' : ℂ)).restrictScalars ℝ =
+          LinearPMap.resolvent (A₂.restrictScalars ℝ) lambda' :=
+        LinearPMap.restrictScalars_resolvent (hres₂_r hlam')
+      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, ← hr₁, ← hr₂]
+      exact DFunLike.congr_fun hc x
+    have hpow₁_r : ∀ (n : ℕ) (lambda : ℝ), 1 ≤ n → omega < lambda →
+        ‖LinearPMap.resolvent (A₁.restrictScalars ℝ) lambda ^ n‖ ≤ M / (lambda - omega) ^ n := by
+      intro n lambda hn hlam
+      have hr₁ : (LinearPMap.resolvent A₁ (lambda : ℂ)).restrictScalars ℝ =
+          LinearPMap.resolvent (A₁.restrictScalars ℝ) lambda :=
+        LinearPMap.restrictScalars_resolvent (hres₁_r hlam)
+      rw [← hr₁]
+      have hpow_eq : ((LinearPMap.resolvent A₁ (lambda : ℂ)).restrictScalars ℝ) ^ n =
+          ((LinearPMap.resolvent A₁ (lambda : ℂ)) ^ n).restrictScalars ℝ := by
+        clear hn
+        induction n with
+        | zero => rfl
+        | succ k ih =>
+          rw [pow_succ, pow_succ, ih]
+          rfl
+      rw [hpow_eq, ContinuousLinearMap.norm_restrictScalars]
+      simpa using hpow₁ n (lambda : ℂ) hn (by simpa using hlam)
+    have hpow₂_r : ∀ (n : ℕ) (lambda' : ℝ), 1 ≤ n → omega' < lambda' →
+        ‖LinearPMap.resolvent (A₂.restrictScalars ℝ) lambda' ^ n‖ ≤ M / (lambda' - omega') ^ n := by
+      intro n lambda' hn hlam'
+      have hr₂ : (LinearPMap.resolvent A₂ (lambda' : ℂ)).restrictScalars ℝ =
+          LinearPMap.resolvent (A₂.restrictScalars ℝ) lambda' :=
+        LinearPMap.restrictScalars_resolvent (hres₂_r hlam')
+      rw [← hr₂]
+      have hpow_eq : ((LinearPMap.resolvent A₂ (lambda' : ℂ)).restrictScalars ℝ) ^ n =
+          ((LinearPMap.resolvent A₂ (lambda' : ℂ)) ^ n).restrictScalars ℝ := by
+        clear hn
+        induction n with
+        | zero => rfl
+        | succ k ih =>
+          rw [pow_succ, pow_succ, ih]
+          rfl
+      rw [hpow_eq, ContinuousLinearMap.norm_restrictScalars]
+      simpa using hpow₂ n (lambda' : ℂ) hn (by simpa using hlam')
+    obtain ⟨T, M₀, hgen, hb⟩ :=
+      (twoParameter_hilleYosida_generation_iff
+        (A₁.restrictScalars ℝ) (A₂.restrictScalars ℝ) omega omega').mpr
+        ⟨⟨hclosed₁_r, hdense₁_r, hclosed₂_r, hdense₂_r, hcomm_r⟩,
+          ⟨hres₁_r, hres₂_r, M, hM, hpow₁_r, hpow₂_r⟩⟩
+    exact ⟨T, M₀, (T.isComplexGeneratorOf_iff A₁ A₂).mpr hgen, hb⟩
+
+/-- **Remark 2.1 (m-dissipativity, complex Banach space)**: On a complex Banach space, an
+operator `A : X →ₗ.[ℂ] X` is complex m-dissipative if and only if it is complex dissipative and
+`I - A` maps `D(A)` onto `X`. -/
+theorem isComplexMDissipative_iff_dissipative_and_surjective_one_sub (A : X →ₗ.[ℂ] X) :
+    IsComplexMDissipative A ↔
+      IsComplexDissipative A ∧ Function.Surjective fun x : A.domain => (x : X) - A x := by
+  constructor
+  · intro h
+    have hm : IsMDissipative (A.restrictScalars ℝ) :=
+      (isComplexMDissipative_iff_isMDissipative_restrictScalars A).mp h
+    refine ⟨h.1, fun y => ?_⟩
+    obtain ⟨x, hx⟩ := hm.smul_sub_surjective one_pos y
+    exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩,
+      by simpa [LinearPMap.restrictScalars_apply] using hx⟩
+  · rintro ⟨hA, hsurj⟩
+    exact ⟨hA, 1, one_pos, fun y => by simpa using hsurj y⟩
+
+/-- **Remark 2.1 (surjectivity, complex Banach space)**: If `A : X →ₗ.[ℂ] X` is complex
+m-dissipative on a complex Banach space, then `λ I - A` maps `D(A)` onto `X` for every
+`λ > 0`. -/
+theorem complexMDissipative_surjective_forall_pos {A : X →ₗ.[ℂ] X}
+    (hA : IsComplexMDissipative A) {lambda : ℝ} (hlambda : 0 < lambda) :
+    Function.Surjective fun x : A.domain => (lambda : ℂ) • (x : X) - A x := by
+  have hm : IsMDissipative (A.restrictScalars ℝ) :=
+    (isComplexMDissipative_iff_isMDissipative_restrictScalars A).mp hA
+  intro y
+  obtain ⟨x, hx⟩ := hm.smul_sub_surjective hlambda y
+  exact ⟨⟨(x : X), (A.mem_restrictScalars_domain ℝ).mp x.2⟩,
+    by simpa [LinearPMap.restrictScalars_apply, Complex.coe_smul] using hx⟩
+
+end ComplexHilleYosida
 
 end Papers.arxiv_1310_2668
 

@@ -22,40 +22,40 @@ the exact parametric models, and the stability reduction lemma from Eszter Gselm
 
 ## Main declarations
 
-- `Papers.«arxiv-1307.0666».IsMRecursiveVec`, `Papers.«arxiv-1307.0666».isMRecursiveVec_def`,
-  `Papers.«arxiv-1307.0666».isMRecursiveVec_iff`: $M$-recursivity of an information measure
+- `Papers.arxiv_1307_0666.IsMRecursiveVec`, `Papers.arxiv_1307_0666.isMRecursiveVec_def`,
+  `Papers.arxiv_1307_0666.isMRecursiveVec_iff`: $M$-recursivity of an information measure
   sequence on $\Gamma_{m + 3}$.
-- `Papers.«arxiv-1307.0666».IsThreeSemiSymmetricVec`,
-  `Papers.«arxiv-1307.0666».isThreeSemiSymmetricVec_def`,
-  `Papers.«arxiv-1307.0666».isThreeSemiSymmetricVec_iff`: $3$-semisymmetry on $\Gamma_3$.
-- `Papers.«arxiv-1307.0666».multInfoLHS`, `Papers.«arxiv-1307.0666».multInfoLHS_def`,
-  `Papers.«arxiv-1307.0666».multInfoLHS_apply`: left-hand expression
+- `Papers.arxiv_1307_0666.IsThreeSemiSymmetricVec`,
+  `Papers.arxiv_1307_0666.isThreeSemiSymmetricVec_def`,
+  `Papers.arxiv_1307_0666.isThreeSemiSymmetricVec_iff`: $3$-semisymmetry on $\Gamma_3$.
+- `Papers.arxiv_1307_0666.multInfoLHS`, `Papers.arxiv_1307_0666.multInfoLHS_def`,
+  `Papers.arxiv_1307_0666.multInfoLHS_apply`: left-hand expression
   $f(x) + M(\mathbf{1} - x) f(y / (\mathbf{1} - x))$ of the fundamental equation.
-- `Papers.«arxiv-1307.0666».IsMultInfoSolution`,
-  `Papers.«arxiv-1307.0666».isMultInfoSolution_def`,
-  `Papers.«arxiv-1307.0666».isMultInfoSolution_iff`: exact solutions of the fundamental equation of
+- `Papers.arxiv_1307_0666.IsMultInfoSolution`,
+  `Papers.arxiv_1307_0666.isMultInfoSolution_def`,
+  `Papers.arxiv_1307_0666.isMultInfoSolution_iff`: exact solutions of the fundamental equation of
   information of multiplicative type $M$ on $D_k$.
-- `Papers.«arxiv-1307.0666».IsApproxMultInfoSolution`,
-  `Papers.«arxiv-1307.0666».isApproxMultInfoSolution_def`,
-  `Papers.«arxiv-1307.0666».isApproxMultInfoSolution_iff`: $\varepsilon$-approximate solutions on
+- `Papers.arxiv_1307_0666.IsApproxMultInfoSolution`,
+  `Papers.arxiv_1307_0666.isApproxMultInfoSolution_def`,
+  `Papers.arxiv_1307_0666.isApproxMultInfoSolution_iff`: $\varepsilon$-approximate solutions on
   $D_k$.
-- `Papers.«arxiv-1307.0666».multInfoModel`, `Papers.«arxiv-1307.0666».multInfoModel_def`,
-  `Papers.«arxiv-1307.0666».multInfoModel_apply`, `Papers.«arxiv-1307.0666».multEntropyModel`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_zero`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_succ`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_two`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_three`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_of_neZero`: exact parametric models for solutions of
+- `Papers.arxiv_1307_0666.multInfoModel`, `Papers.arxiv_1307_0666.multInfoModel_def`,
+  `Papers.arxiv_1307_0666.multInfoModel_apply`, `Papers.arxiv_1307_0666.multEntropyModel`,
+  `Papers.arxiv_1307_0666.multEntropyModel_zero`,
+  `Papers.arxiv_1307_0666.multEntropyModel_succ`,
+  `Papers.arxiv_1307_0666.multEntropyModel_two`,
+  `Papers.arxiv_1307_0666.multEntropyModel_three`,
+  `Papers.arxiv_1307_0666.multEntropyModel_of_neZero`: exact parametric models for solutions of
   the fundamental equation and for $M$-recursive $3$-semisymmetric information measures.
-- `Papers.«arxiv-1307.0666».isMultInfoSolution_of_isMRecursiveVec_and_isThreeSemiSymmetricVec`:
+- `Papers.arxiv_1307_0666.isMultInfoSolution_of_isMRecursiveVec_and_isThreeSemiSymmetricVec`:
   derivation of the fundamental equation for $f(x) = I_2(\mathbf{1} - x, x)$ from $M$-recursivity
   and $3$-semisymmetry.
-- `Papers.«arxiv-1307.0666».isMultInfoSolution_multInfoModel`,
-  `Papers.«arxiv-1307.0666».isMRecursiveVec_multEntropyModel`,
-  `Papers.«arxiv-1307.0666».isThreeSemiSymmetricVec_multEntropyModel`,
-  `Papers.«arxiv-1307.0666».multEntropyModel_two_vecCons_one_sub`: model exactness theorems and
+- `Papers.arxiv_1307_0666.isMultInfoSolution_multInfoModel`,
+  `Papers.arxiv_1307_0666.isMRecursiveVec_multEntropyModel`,
+  `Papers.arxiv_1307_0666.isThreeSemiSymmetricVec_multEntropyModel`,
+  `Papers.arxiv_1307_0666.multEntropyModel_two_vecCons_one_sub`: model exactness theorems and
   two-outcome bridge identity.
-- `Papers.«arxiv-1307.0666».isApproxMultInfoSolution_of_approx_recursivity`: reduction of
+- `Papers.arxiv_1307_0666.isApproxMultInfoSolution_of_approx_recursivity`: reduction of
   approximate recursivity and approximate $3$-semisymmetry on $\Gamma_3$ to
   $(\varepsilon_1 + 2\varepsilon_2)$-approximate solution of the fundamental equation on $D_k$.
 - Non-vacuity and non-tautology witnesses (`isMultInfoSolution_zero`,
@@ -90,7 +90,7 @@ the matching parameter is `d = a - b` (`multEntropyModel_two_vecCons_one_sub`). 
 contain typographical swaps between `x` and `y` in equation `(21)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,11 +100,13 @@ namespace Papers.arxiv_1307_0666
 
 /-! ### Information Measure Properties and the Fundamental Equation -/
 
-/-- A sequence of functions $I_n : \Gamma_n \to \mathbb{R}$ is $M$-recursive if for all
-$m \in \mathbb{N}$ and $p \in \Gamma_{m + 3}$,
+/-- **Definition 1.2(i)** (`main.tex:136-145`): a sequence of functions
+$I_n : \Gamma_n \to \mathbb{R}$ is $M$-recursive if for all $m \in \mathbb{N}$ and
+$p \in \Gamma_{m + 3}$,
 $I_{m + 3}(p) = I_{m + 2}(\mathrm{contractFirstTwoVec}\; p) +
 M(p_0 + p_1)\, I_2(\mathrm{normalizeFirstTwoVec}\; p)$,
 following Lean's convention $0 / (0 + 0) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMRecursiveVec (k : ℕ) (M : (Fin k → ℝ) → ℝ)
     (I : ∀ n, (Fin n → Fin k → ℝ) → ℝ) : Prop :=
   ∀ (m : ℕ) ⦃p : Fin (m + 3) → Fin k → ℝ⦄, p ∈ probSimplexVec k (m + 3) →
@@ -128,8 +130,10 @@ lemma isMRecursiveVec_iff {k : ℕ} {M : (Fin k → ℝ) → ℝ}
           I (m + 2) (contractFirstTwoVec p) + M (p 0 + p 1) * I 2 (normalizeFirstTwoVec p) := by
   simp only [isMRecursiveVec_def, mem_probSimplexVec_iff, and_imp]
 
-/-- A sequence of functions $I_n : \Gamma_n \to \mathbb{R}$ is $3$-semisymmetric if
-$I_3(p_0, p_1, p_2) = I_3(p_0, p_2, p_1)$ for all $p \in \Gamma_3$. -/
+/-- **Definition 1.2(ii)** (`main.tex:146-152`): a sequence of functions
+$I_n : \Gamma_n \to \mathbb{R}$ is $3$-semisymmetric if $I_3(p_0, p_1, p_2) = I_3(p_0, p_2, p_1)$
+for all $p \in \Gamma_3$. -/
+@[expose, nolint defsWithUnderscore]
 def IsThreeSemiSymmetricVec (k : ℕ) (I : ∀ n, (Fin n → Fin k → ℝ) → ℝ) : Prop :=
   ∀ ⦃p : Fin 3 → Fin k → ℝ⦄, p ∈ probSimplexVec k 3 →
     I 3 p = I 3 (swapSecondThirdVec p)
@@ -149,24 +153,26 @@ lemma isThreeSemiSymmetricVec_iff {k : ℕ} {I : ∀ n, (Fin n → Fin k → ℝ
 
 /-- One side of the fundamental equation of information of multiplicative type $M$:
 $f(x) + M(\mathbf{1} - x)\, f(y / (\mathbf{1} - x))$. -/
+@[nolint defsWithUnderscore]
 def multInfoLHS (k : ℕ) (M : (Fin k → ℝ) → ℝ) (f : (Fin k → ℝ) → ℝ)
     (x y : Fin k → ℝ) : ℝ :=
   f x + M (1 - x) * f (fun j ↦ y j / (1 - x j))
 
 lemma multInfoLHS_def (k : ℕ) (M : (Fin k → ℝ) → ℝ) (f : (Fin k → ℝ) → ℝ) :
-    multInfoLHS k M f = fun x y ↦ f x + M (1 - x) * f (fun j ↦ y j / (1 - x j)) :=
+    multInfoLHS k M f = fun x y ↦ f x + M (1 - x) * f (fun j ↦ y j / (1 - x j)) := by
   rfl
 
 @[simp, grind =]
 lemma multInfoLHS_apply (k : ℕ) (M : (Fin k → ℝ) → ℝ) (f : (Fin k → ℝ) → ℝ)
     (x y : Fin k → ℝ) :
-    multInfoLHS k M f x y = f x + M (1 - x) * f (fun j ↦ y j / (1 - x j)) :=
+    multInfoLHS k M f x y = f x + M (1 - x) * f (fun j ↦ y j / (1 - x j)) := by
   rfl
 
 /-- A function $f : \mathbb{R}^k \to \mathbb{R}$ solves the fundamental equation of information
 of multiplicative type $M$ on $D_k$ if
 $\mathrm{multInfoLHS}\; k\; M\; f\; x\; y = \mathrm{multInfoLHS}\; k\; M\; f\; y\; x$
 for all $(x, y) \in D_k$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultInfoSolution (k : ℕ) (M : (Fin k → ℝ) → ℝ) (f : (Fin k → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin k → ℝ⦄, (x, y) ∈ subsimplexVec k →
     multInfoLHS k M f x y = multInfoLHS k M f y x
@@ -192,6 +198,7 @@ fundamental equation of information of multiplicative type $M$ on $D_k$ if
 $\lvert \mathrm{multInfoLHS}\; k\; M\; f\; x\; y -
 \mathrm{multInfoLHS}\; k\; M\; f\; y\; x \rvert \le \varepsilon$
 for all $(x, y) \in D_k$. -/
+@[expose, nolint defsWithUnderscore]
 def IsApproxMultInfoSolution (k : ℕ) (M : (Fin k → ℝ) → ℝ) (ε : ℝ)
     (f : (Fin k → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin k → ℝ⦄, (x, y) ∈ subsimplexVec k →
@@ -217,45 +224,47 @@ lemma isApproxMultInfoSolution_iff {k : ℕ} {M : (Fin k → ℝ) → ℝ} {ε :
 
 /-- Parametric model solution $x \mapsto a M(x) + b (M(\mathbf{1} - x) - 1)$ of the fundamental
 equation of information of multiplicative type $M$. -/
+@[nolint defsWithUnderscore]
 def multInfoModel {k : ℕ} (a b : ℝ) (M : (Fin k → ℝ) → ℝ) (x : Fin k → ℝ) : ℝ :=
   a * M x + b * (M (1 - x) - 1)
 
 lemma multInfoModel_def {k : ℕ} (a b : ℝ) (M : (Fin k → ℝ) → ℝ) :
-    multInfoModel a b M = fun x ↦ a * M x + b * (M (1 - x) - 1) :=
+    multInfoModel a b M = fun x ↦ a * M x + b * (M (1 - x) - 1) := by
   rfl
 
 @[simp, grind =]
 lemma multInfoModel_apply {k : ℕ} (a b : ℝ) (M : (Fin k → ℝ) → ℝ) (x : Fin k → ℝ) :
-    multInfoModel a b M x = a * M x + b * (M (1 - x) - 1) :=
+    multInfoModel a b M x = a * M x + b * (M (1 - x) - 1) := by
   rfl
 
 /-- Parametric model $M$-recursive and $3$-semisymmetric information measure:
 $J_n(p_0, \dots, p_{n - 1}) = c \bigl(\sum_{i = 0}^{n - 1} M(p_i) - 1\bigr) - d (M(p_0) - 1)$
 for $n \ge 1$, and $0$ for $n = 0$. -/
+@[nolint defsWithUnderscore]
 def multEntropyModel {k : ℕ} (c d : ℝ) (M : (Fin k → ℝ) → ℝ) :
     ∀ n, (Fin n → Fin k → ℝ) → ℝ
   | 0, _ => 0
   | _ + 1, p => c * (∑ i, M (p i) - 1) - d * (M (p 0) - 1)
 
 lemma multEntropyModel_zero_def {k : ℕ} (c d : ℝ) (M : (Fin k → ℝ) → ℝ) :
-    multEntropyModel c d M 0 = 0 :=
+    multEntropyModel c d M 0 = 0 := by
   rfl
 
 lemma multEntropyModel_succ_def {k : ℕ} (c d : ℝ) (M : (Fin k → ℝ) → ℝ) (n : ℕ) :
     multEntropyModel c d M (n + 1) =
-      fun p ↦ c * (∑ i, M (p i) - 1) - d * (M (p 0) - 1) :=
+      fun p ↦ c * (∑ i, M (p i) - 1) - d * (M (p 0) - 1) := by
   rfl
 
 @[simp, grind =]
 lemma multEntropyModel_zero {k : ℕ} (c d : ℝ) (M : (Fin k → ℝ) → ℝ)
     (p : Fin 0 → Fin k → ℝ) :
-    multEntropyModel c d M 0 p = 0 :=
+    multEntropyModel c d M 0 p = 0 := by
   rfl
 
 @[simp, grind =]
 lemma multEntropyModel_succ {k : ℕ} (c d : ℝ) (M : (Fin k → ℝ) → ℝ) (n : ℕ)
     (p : Fin (n + 1) → Fin k → ℝ) :
-    multEntropyModel c d M (n + 1) p = c * (∑ i, M (p i) - 1) - d * (M (p 0) - 1) :=
+    multEntropyModel c d M (n + 1) p = c * (∑ i, M (p i) - 1) - d * (M (p 0) - 1) := by
   rfl
 
 @[grind =]
@@ -339,9 +348,9 @@ private lemma subsimplex_recursivity_rhs {k : ℕ} (M : (Fin k → ℝ) → ℝ)
     rw [h0, h1]
   rw [hcontract, hsum, hnorm, multInfoLHS_apply]
 
-/-- If an information measure sequence $I_n$ is $M$-recursive and $3$-semisymmetric, then
-$f(x) := I_2(\mathbf{1} - x, x)$ solves the fundamental equation of information of multiplicative
-type $M$ on $D_k$. -/
+/-- **Theorem 1.1** (`main.tex:155-167`, Eq. (5)): if an information measure sequence $I_n$
+is $M$-recursive and $3$-semisymmetric, then $f(x) := I_2(\mathbf{1} - x, x)$ solves the
+fundamental equation of information of multiplicative type $M$ on $D_k$. -/
 theorem isMultInfoSolution_of_isMRecursiveVec_and_isThreeSemiSymmetricVec
     {k : ℕ} {M : (Fin k → ℝ) → ℝ} {I : ∀ n, (Fin n → Fin k → ℝ) → ℝ}
     (hrec : IsMRecursiveVec k M I) (hsym : IsThreeSemiSymmetricVec k I) :
@@ -415,9 +424,9 @@ private lemma multInfoLHS_multInfoModel {k : ℕ} {M : (Fin k → ℝ) → ℝ} 
     simp only [Pi.mul_apply, Pi.sub_apply, Pi.one_apply, Pi.div_apply]
     field_simp [hpos.ne']
   have hMy : M (1 - x) * M (y / (1 - x)) = M y := by
-    rw [← hM h1x_box hdiv_box, hmul_y]
+    rw [← (isMultOnBox_def k M).mp hM h1x_box hdiv_box, hmul_y]
   have hMsub : M (1 - x) * M (1 - y / (1 - x)) = M (1 - x - y) := by
-    rw [← hM h1x_box h1div_box, hmul_sub]
+    rw [← (isMultOnBox_def k M).mp hM h1x_box h1div_box, hmul_sub]
   change a * M x + b * (M (1 - x) - 1) +
       M (1 - x) * (a * M (y / (1 - x)) + b * (M (1 - y / (1 - x)) - 1)) =
     a * M x + a * M y + b * M (1 - x - y) - b
@@ -447,6 +456,7 @@ theorem isMRecursiveVec_multEntropyModel {k : ℕ} {M : (Fin k → ℝ) → ℝ}
     (hM : IsMultOnBox k M) :
     IsMRecursiveVec k M (multEntropyModel c d M) := by
   intro m p hp
+  rw [mem_probSimplexVec_iff] at hp
   have hp01_box : p 0 + p 1 ∈ unitBoxVec k := by
     rw [mem_unitBoxVec_iff]
     intro j
@@ -488,9 +498,9 @@ theorem isMRecursiveVec_multEntropyModel {k : ℕ} {M : (Fin k → ℝ) → ℝ}
       simp [hp1]
     · exact mul_div_cancel₀ (p 1 j) hpos.ne'
   have hM0 : M (p 0 + p 1) * M (normalizeFirstTwoVec p 0) = M (p 0) := by
-    rw [← hM hp01_box hq0_box, hmul0]
+    rw [← (isMultOnBox_def k M).mp hM hp01_box hq0_box, hmul0]
   have hM1 : M (p 0 + p 1) * M (normalizeFirstTwoVec p 1) = M (p 1) := by
-    rw [← hM hp01_box hq1_box, hmul1]
+    rw [← (isMultOnBox_def k M).mp hM hp01_box hq1_box, hmul1]
   have hsum_p : ∑ i : Fin (m + 3), M (p i) =
       M (p 0) + M (p 1) + ∑ i : Fin (m + 1), M (p i.succ.succ) := by
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
@@ -687,7 +697,8 @@ theorem exists_not_isMultInfoSolution_multInfoModel_not_mult :
       ¬ IsMultOnBox 1 M ∧ ¬ IsMultInfoSolution 1 M (multInfoModel a b M) := by
   let M : (Fin 1 → ℝ) → ℝ := fun x ↦ x 0 + 1
   refine ⟨M, 1, 0, fun hM ↦ ?_, fun hsol ↦ ?_⟩
-  · have h := hM (one_mem_unitBoxVec (k := 1)) (one_mem_unitBoxVec (k := 1))
+  · have h := (isMultOnBox_def 1 M).mp hM
+      (one_mem_unitBoxVec (k := 1)) (one_mem_unitBoxVec (k := 1))
     simp [M] at h
   · let x : Fin 1 → ℝ := fun _ ↦ (1 / 2 : ℝ)
     let y : Fin 1 → ℝ := 0
@@ -706,7 +717,8 @@ theorem exists_not_isMRecursiveVec_multEntropyModel_not_mult :
       ¬ IsMultOnBox 1 M ∧ ¬ IsMRecursiveVec 1 M (multEntropyModel c d M) := by
   let M : (Fin 1 → ℝ) → ℝ := fun x ↦ x 0 + 1
   refine ⟨M, 1, 0, fun hM ↦ ?_, fun hrec ↦ ?_⟩
-  · have h := hM (one_mem_unitBoxVec (k := 1)) (one_mem_unitBoxVec (k := 1))
+  · have h := (isMultOnBox_def 1 M).mp hM
+      (one_mem_unitBoxVec (k := 1)) (one_mem_unitBoxVec (k := 1))
     simp [M] at h
   · let p : Fin 3 → Fin 1 → ℝ := ![fun _ ↦ (1 / 2 : ℝ), fun _ ↦ (1 / 2 : ℝ), 0]
     have hp : p ∈ probSimplexVec 1 3 := by

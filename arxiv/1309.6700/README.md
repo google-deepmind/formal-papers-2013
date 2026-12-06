@@ -29,13 +29,13 @@ sharp amended theorem.
    $G \not\cong K_{2,2}$ and neither $|X| = 1$ nor $|Y| = 0$. (Connectedness is required for the
    equality characterization at $k = 1$; for $k \ge 2$, equality forces connectedness because
    $|X| \ge k \ge 2$ and each component gives strict slack unless there is only one component.)
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:759-830`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:762-833`):
    - `Papers.arxiv_1309_6700.erratum_lemma_one_one_equality_k_one`: constructs
      $G = K_2 \sqcup K_2$ on `Fin 2 ⊕ Fin 2` with parts `X = {inl 0, inr 0}`,
      `Y = {inl 1, inr 1}`, proving `IsBipartiteWith X Y`, covering, `1 ≤ X.card`, `0 ≤ Y.card`,
      `¬ HasPathEndpointsIn G 3 X`, and `G.edgeFinset.card = 2 = (1 - 1) * |X| + 1 * |Y| - 1 * (1 - 1)`,
      together with `IsEmpty (G ≃g K_{|X|,|Y|})`, `X.card ≠ 1`, and `Y.card ≠ 0`.
-4. **Sharp repaired Lean theorems** (`Papers/arxiv-1309.6700/BipartiteLemmas.lean:951-992`):
+4. **Sharp repaired Lean theorems** (`Papers/arxiv_1309_6700/BipartiteLemmas.lean:950-992`):
    - `Papers.arxiv_1309_6700.IsBipartiteWith.card_edgeFinset_le_of_not_hasPathEndpointsIn`
      (inequality for all $k \ge 1$).
    - `Papers.arxiv_1309_6700.IsBipartiteWith.card_edgeFinset_eq_iff_of_not_hasPathEndpointsIn`
@@ -59,12 +59,12 @@ sharp amended theorem.
    2(1) + 3(1) - 6 = -1 < 1$ in $\mathbb{Z}$ (and $0 < 1$ under truncated $\mathbb{N}$
    subtraction). (In Theorem 2.2's application, vertices with $|N(u)| < k$ or $|N^2(u)| < k - 1$
    satisfy the stronger strict row-sum inequality $b(u) \le -3 < 0$ directly.)
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:835-904`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:838-907`):
    - `Papers.arxiv_1309_6700.erratum_lemma_one_two_inequality_missing_card_hyps`: constructs
      $G = P_3$ on `Fin 3` with $u = 0$ and $k = 3$, proving bipartiteness, $P_9$-freeness, no
      $K_{4,4}$ component, and strict violation of Inequality (2) in both $\mathbb{Z}$ and
      $\mathbb{N}$.
-4. **Sharp repaired Lean theorem** (`Papers/arxiv-1309.6700/LayerLemmas.lean:771-796`):
+4. **Sharp repaired Lean theorem** (`Papers/arxiv_1309_6700/LayerLemmas.lean:773-798`):
    - `Papers.arxiv_1309_6700.IsBipartite.crossEdgeCount_neighbor_sphere_two_le`: adds the exact
      hypotheses `hk : 1 ≤ k`, `hkN1 : k ≤ (G.neighborFinset u).card`, and
      `hkN2 : k - 1 ≤ (G.metricSphereFinset u 2).card`.
@@ -86,11 +86,11 @@ sharp amended theorem.
    equality $e(N(0), N^2(0)) = 2 = |N^2(0)|$, yet $G[N(0) \cup N^2(0)] \cong K_{1,2} \sqcup 2 K_1$
    is not isomorphic to $K_{3,2}$, `almostCompleteBipartiteGraph 1 2`, or $K_{1,2} \sqcup K_1$.
    (When $k \ge 2$, the equality characterization in Lemma 1.2 holds without extra connectedness.)
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:911-1093`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:914-1096`):
    - `Papers.arxiv_1309_6700.erratum_lemma_one_two_equality_k_one`: constructs the $6$-vertex
      tree on `Fin 6` at $u = 0, k = 1$, proves every hypothesis and equality, and proves `IsEmpty`
      for all three isomorphism classes in Lemma 1.2(i)–(ii).
-4. **Sharp repaired Lean theorem** (`Papers/arxiv-1309.6700/LayerLemmas.lean:803-866`):
+4. **Sharp repaired Lean theorem** (`Papers/arxiv_1309_6700/LayerLemmas.lean:806-869`):
    - `Papers.arxiv_1309_6700.IsBipartite.crossEdgeCount_neighbor_sphere_two_eq_iff`: states the
      sharp equality characterization under `hk : 2 ≤ k`, `hkN1 : k ≤ (G.neighborFinset u).card`,
      and `hkN2 : k - 1 ≤ (G.metricSphereFinset u 2).card`.
@@ -108,12 +108,12 @@ sharp amended theorem.
    This phrasing omits the requirement that the path avoids $u$ (i.e., lies in $G[N(u) \cup N^2(u)]$
    or $G - u$): a $P_{2k+1}$ in $G$ with both endpoints in $N(u)$ can pass through $u$ without
    forming a $C_{2k+2}$. For example, at $k = 2$, $K_{2,3} - e$ on $5$ vertices (edges `0-2, 0-3, 0-4, 1-3, 1-4`) is bipartite and $C_6$-free, yet `2-0-3-1-4` is a $P_5$ in $G$ with both endpoints `2, 4 ∈ N(0)` because it passes through $u = 0$. The intended step applies Lemma 1.1 to the $u$-avoiding induced subgraph $G[N(u) \cup N^2(u)]$, where any $P_{2k+1}$ with endpoints in $N(u)$ yields a $C_{2k+2}$ through $u$. Theorem 2.1 itself remains completely true.
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:1099-1126`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:1102-1129`):
    - `Papers.arxiv_1309_6700.erratum_theorem_two_one_proof_path_through_center`: constructs
      $K_{2,3} - e$ on `Fin 5`, proving `G.IsBipartite`, `(SimpleGraph.cycleGraph 6).Free G`, and
      `HasPathEndpointsIn G 5 (G.neighborFinset 0 : Set (Fin 5))`.
-4. **Sharp repaired Lean lemma and theorem** (`Papers/arxiv-1309.6700/Defs.lean:707-738`,
-   `Papers/arxiv-1309.6700/BipartiteSpectral.lean:360-439`):
+4. **Sharp repaired Lean lemma and theorem** (`Papers/arxiv_1309_6700/Defs.lean:709-740`,
+   `Papers/arxiv_1309_6700/BipartiteSpectral.lean:361-440`):
    - `Papers.arxiv_1309_6700.not_hasPathEndpointsIn_induce_of_free_cycleGraph`: proves that if
      $G$ is $C_{2k+2}$-free ($k \ge 1$) and $u \notin S$, then `G.induce S` has no $P_{2k+1}$ with
      both endpoints in $N_G(u) \cap S$.
@@ -139,12 +139,12 @@ sharp amended theorem.
    $0 < 1$.) For $t = 2$ ($k = 0$), $P_2$-freeness forces $G$ to be edgeless so the bound holds; for
    all $t \ge 4$, $k \ge 1$ and the bound holds (and for $t = 0, 1$ with $n \ge t$, $P_t$-freeness
    is vacuous).
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:1131-1160`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:1134-1163`):
    - `Papers.arxiv_1309_6700.erratum_theorems_two_two_and_one_four_t_three`: constructs
      $K_2 \sqcup K_1$ on `Fin 2 ⊕ Fin 1`, proving bipartiteness, $P_3$-freeness, `3 ≤ card`,
      `0 < G.adjSpectralRadius`, and `G.adjMinEigenvalue < 0`.
-4. **Sharp repaired Lean theorems** (`Papers/arxiv-1309.6700/BipartiteSpectral.lean:655-721`,
-   `Papers/arxiv-1309.6700/MainTheorems.lean:517-649`):
+4. **Sharp repaired Lean theorems** (`Papers/arxiv_1309_6700/BipartiteSpectral.lean:657-723`,
+   `Papers/arxiv_1309_6700/MainTheorems.lean:520-652`):
    - `Papers.arxiv_1309_6700.IsBipartite.adjSpectralRadius_of_free_pathGraph` and
      `Papers.arxiv_1309_6700.adjMinEigenvalue_of_free_pathGraph` carry the exact guard `t ≠ 3`
      on part (ii).
@@ -164,13 +164,15 @@ sharp amended theorem.
    $\lambda_7(G) = \min\{-1, -2\} = -2$; any spanning bipartite subgraph $H \le G$ obtained by
    keeping $K_{2,2}$ and dropping an edge of $K_3$ satisfies $\lambda_7(H) = -2 = \lambda_7(G)$,
    yet $H$ is bipartite and $G$ is not, so $G \not\cong H$.
-3. **Compiling Lean counterexample** (`Papers/arxiv-1309.6700/MainTheorems.lean:1165-1179`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_1309_6700/MainTheorems.lean:1169-1199`):
    - `Papers.arxiv_1309_6700.erratum_lemma_two_three_disconnected`: instantiates
      $G = K_3 \sqcup K_{2,2}$ on `Fin 3 ⊕ (Fin 2 ⊕ Fin 2)` via
-     `exists_disconnected_caoHong_equality_not_bipartite` and constructs a spanning bipartite
-     $H \le G$ with `H.adjMinEigenvalue = G.adjMinEigenvalue` and `IsEmpty (G ≃g H)`.
-4. **Sharp repaired Lean theorems** (`PaperLib/Combinatorics/SpectralGraph/CaoHong.lean:794-828`,
-   `Papers/arxiv-1309.6700/MainTheorems.lean:321-332`):
+     `exists_disconnected_caoHong_equality_not_bipartite`, constructs a spanning bipartite
+     $H \le G$ with `H.adjMinEigenvalue = G.adjMinEigenvalue` and `IsEmpty (G ≃g H)`, and proves
+     universally that no spanning bipartite $H \le G$ satisfies Lemma 2.3's inequality-plus-equality
+     equivalence on $G$.
+4. **Sharp repaired Lean theorems** (`PaperLib/Combinatorics/SpectralGraph/CaoHong.lean:754-788`,
+   `Papers/arxiv_1309_6700/MainTheorems.lean:321-331`):
    - `SimpleGraph.exists_spanning_isBipartite_adjMinEigenvalue_le` (inequality for arbitrary
      nonempty finite graphs).
    - `SimpleGraph.Connected.exists_spanning_isBipartite_adjMinEigenvalue_le` and
@@ -185,11 +187,11 @@ sharp amended theorem.
 - **Source**: [arXiv:1309.6700](https://arxiv.org/abs/1309.6700) (exact formalized version: `arXiv:1309.6700v1`, submitted 2013-09-25; compiled TeX `main.tex` lines 1–525)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) — [canonical license](https://creativecommons.org/licenses/by/3.0/) and [legal code](https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Sections 5 and 6 of CC BY 3.0, both the original preprint and this adapted formalization are provided *as is*, without warranties or representations of any kind.
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv-1309.6700.lean`, `Papers/arxiv-1309.6700/*.lean`) and companion documentation (`Papers/arxiv-1309.6700/README.md`) are an AI-generated adapted work translating the mathematical definitions, lemmas, and theorems of `arXiv:1309.6700v1` into Lean 4 (`v4.36.0`, `module` system), making explicit the sharp edge-case hypotheses documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_1309_6700/*.lean`) and companion documentation (`README.md`) are an AI-generated adapted work translating the mathematical definitions, lemmas, and theorems of `arXiv:1309.6700v1` into Lean 4 (`v4.36.0`, `module` system), making explicit the sharp edge-case hypotheses documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Root umbrella**: `Papers.arxiv_1309_6700` (`Papers/arxiv-1309.6700.lean`)
+- **Lean library target**: `Papers_arxiv_1309_6700` (`Papers/arxiv_1309_6700/*.lean`)
 - **Coverage**: Covers all definitions and numbered results in the compiled source `main.tex` (`arXiv:1309.6700v1`, lines 1–525, excluding `%`-commented notation lines 309–321 and `%`-commented bibliography entries): Section 1 graph notations, Lemma 1.1, Lemma 1.2, Theorem 1.3, Theorem 1.4, Theorem 2.1, Theorem 2.2, and Lemma 2.3, together with sharp edge-case repairs and compiling counterexamples recorded in `## Formalization Notes`.
 - **Reusable graph & spectral infrastructure used**:
   - `PaperLib.Combinatorics.SimpleGraph.Spanner.Basic` (`SimpleGraph.metricSphereFinset`, `SimpleGraph.metricBallFinset`)
@@ -236,10 +238,9 @@ All paper-specific declarations live under `namespace Papers.arxiv_1309_6700`:
 
 | Module | Lines |
 |:--- | ---: |
-| `Papers/arxiv-1309.6700/Defs.lean` | 1,004 |
-| `Papers/arxiv-1309.6700/BipartiteLemmas.lean` | 995 |
-| `Papers/arxiv-1309.6700/LayerLemmas.lean` | 870 |
-| `Papers/arxiv-1309.6700/BipartiteSpectral.lean` | 725 |
-| `Papers/arxiv-1309.6700/MainTheorems.lean` | 1,183 |
-| `Papers/arxiv-1309.6700.lean` | 103 |
-| **Total (`Papers/arxiv-1309.6700*`)** | **4,880** |
+| `Papers/arxiv_1309_6700/Defs.lean` | 1,006 |
+| `Papers/arxiv_1309_6700/BipartiteLemmas.lean` | 996 |
+| `Papers/arxiv_1309_6700/LayerLemmas.lean` | 873 |
+| `Papers/arxiv_1309_6700/BipartiteSpectral.lean` | 727 |
+| `Papers/arxiv_1309_6700/MainTheorems.lean` | 1,203 |
+| **Total (`Papers/arxiv_1309_6700/*.lean`)** | **4,805** |

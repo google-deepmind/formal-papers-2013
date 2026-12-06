@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Nash Isometric Embeddings, Tetrad-to-Grassmannian Frames, and Gauss Identities
 
-Formalizes the first half of Section 4 (`\label{sec4}`) of Alsid and Serna (2015), *Unifying
+Formalizes the first half of Section 4 of Alsid and Serna (2015), *Unifying
 Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), establishing Nash smooth
 isometric embedding realizations of hidden spatial metrics (Eq. (15)), the tetrad-to-Grassmannian
 frame map and Gram–Schmidt compatibility (Eqs. (16)–(17)), matter-field identifications, and the
@@ -44,8 +44,7 @@ Gauss tangent-Christoffel identities.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 4
-  (`\label{sec4}`, Eqs. (15)–(17), lines 376–420).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 4 (Eqs. (15)–(17), lines 376–420).
 -/
 
 public section
@@ -58,7 +57,7 @@ namespace Papers.arxiv_1308_1092
 noncomputable section
 
 /-- Nash's smooth isometric embedding theorem specialized to smooth second-countable Hausdorff
-Riemannian `n`-manifolds modeled on `EuclideanSpace ℝ (Fin n)` (`\label{sec4}`). -/
+Riemannian `n`-manifolds modeled on `EuclideanSpace ℝ (Fin n)` (Section 4, Eq. (15)). -/
 theorem exists_isIsometricEmbedding_nash_fin {n : ℕ}
     {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
     [T2Space M] [SecondCountableTopology M]
@@ -191,7 +190,7 @@ private theorem orthonormal_tetradToGrassmannian {n N : ℕ} (t : Fin n → Fin 
 
 /-- Mapping from hidden-spatial-geometry coordinate tangents `t_i` and an invertible tetrad `U`
 satisfying `tangentMetric t = tetradMetric U` onto an orthonormal Grassmannian frame
-`e_a = ∑_i (U⁻¹)_{ia} t_i` (`\label{EqTetradGrassmanMap}`, Eq. (16)). -/
+`e_a = ∑_i (U⁻¹)_{ia} t_i` (Section 4, Eq. (16)). -/
 def tetradToGrassmannianFrame {n N : ℕ} (t : Fin n → Fin N → ℝ)
     (U : Matrix (Fin n) (Fin n) ℝ) (ht : tangentMetric t = tetradMetric U)
     (hU : U.det ≠ 0) : finiteOrthonormalFrame ℝ n N :=

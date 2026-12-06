@@ -81,7 +81,7 @@ References `main.tex` (`arXiv:1304.0753v1`, April 2013; manuscript dated `02-03-
   `shaferFink_deg2_strengthening`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Real Topology
@@ -237,7 +237,7 @@ theorem shaferFink_trig_ineq {θ : ℝ} (hθ : θ ∈ Set.Ioo 0 (π / 2)) :
     field_simp [hθ.1.ne']
   exact ⟨heqpi ▸ hpi'', heq3 ▸ h3''⟩
 
-/-- **Shafer--Fink double inequality**: for every `x > 0`,
+/-- **Theorem 1** (`main.tex:60-64`, Shafer--Fink double inequality): for every `x > 0`,
 `3 x / (1 + 2 √(1 + x ^ 2)) < arctan x < π x / (1 + 2 √(1 + x ^ 2))`. -/
 theorem shaferFink_ineq {x : ℝ} (hx : 0 < x) :
     3 * x / (1 + 2 * √(1 + x ^ 2)) < Real.arctan x ∧
@@ -435,7 +435,7 @@ theorem cot_half_eq_cot {x : ℝ} (hx0 : 0 < x) (hxpi : x < π) :
 
 /-- Degree-1 cotangent combination `g₁(x) = -(1 / 3) (x / tan x) + (4 / 3) ((x / 2) / tan (x / 2))`.
 -/
-noncomputable def deg1Comb (x : ℝ) : ℝ :=
+@[expose] noncomputable def deg1Comb (x : ℝ) : ℝ :=
   (-1 / 3 : ℝ) * (x / Real.tan x) + (4 / 3 : ℝ) * ((x / 2) / Real.tan (x / 2))
 
 /-- Definitional unfolding of `deg1Comb`. -/
@@ -469,7 +469,7 @@ theorem deg1Comb_pi_div_two : deg1Comb (π / 2) = π / 3 := by
 
 /-- Degree-2 cotangent combination
 `g₂(x) = (1 / 45) (x / tan x - 20 ((x / 2) / tan (x / 2)) + 64 ((x / 4) / tan (x / 4)))`. -/
-noncomputable def deg2Comb (x : ℝ) : ℝ :=
+@[expose] noncomputable def deg2Comb (x : ℝ) : ℝ :=
   (1 / 45 : ℝ) *
     (x / Real.tan x - 20 * ((x / 2) / Real.tan (x / 2)) +
       64 * ((x / 4) / Real.tan (x / 4)))
@@ -653,7 +653,8 @@ private lemma cot_half_arctan_eq {x : ℝ} (hx : 0 < x) :
   rw [hsq]
   ring
 
-/-- Second proof of the Shafer--Fink double inequality via `deg1Comb_bounds` and `cot_half_eq`. -/
+/-- **Theorem 1** (`main.tex:60-64`, second proof at `main.tex:84-94`): Shafer--Fink double
+inequality proved via `deg1Comb_bounds` and `cot_half_eq`. -/
 theorem shaferFink_ineq_via_cot {x : ℝ} (hx : 0 < x) :
     3 * x / (1 + 2 * √(1 + x ^ 2)) < Real.arctan x ∧
       Real.arctan x < π * x / (1 + 2 * √(1 + x ^ 2)) := by
@@ -775,7 +776,7 @@ theorem mul_cot_comb_deg2_bounds {x : ℝ} (hx : x ∈ Set.Ioc 0 (π / 2)) :
 
 /-- Algebraic denominator appearing in the degree-2 strengthening of the Shafer--Fink inequality:
 `7 + 6 √(1 + x ^ 2) + 16 √2 √(1 + x ^ 2 + √(1 + x ^ 2))`. -/
-noncomputable def deg2Denom (x : ℝ) : ℝ :=
+@[expose] noncomputable def deg2Denom (x : ℝ) : ℝ :=
   7 + 6 * √(1 + x ^ 2) + 16 * √2 * √(1 + x ^ 2 + √(1 + x ^ 2))
 
 /-- Definitional unfolding of `deg2Denom`. -/
@@ -795,7 +796,7 @@ theorem deg2Denom_neg (x : ℝ) : deg2Denom (-x) = deg2Denom x := by
 
 /-- Algebraic kernel `x / deg2Denom x` for the degree-2 strengthening of the Shafer--Fink
 inequality. -/
-noncomputable def deg2Kernel (x : ℝ) : ℝ :=
+@[expose] noncomputable def deg2Kernel (x : ℝ) : ℝ :=
   x / deg2Denom x
 
 /-- Definitional unfolding of `deg2Kernel`. -/
@@ -875,8 +876,8 @@ theorem shaferFink_deg2_strengthening_kernel {x : ℝ} (hx : 0 < x) :
     rw [div_mul_cancel₀ _ h45.ne', one_mul] at h2
     exact h2
 
-/-- Quadratic strengthening of the Shafer--Fink double inequality: for every `x > 0`,
-`π * (3 + 8 * √2) * f x < arctan x < 45 * f x`, where
+/-- **Theorem 2** (`main.tex:114-119`, quadratic strengthening of the Shafer--Fink double
+inequality): for every `x > 0`, `π * (3 + 8 * √2) * f x < arctan x < 45 * f x`, where
 `f x = x / (7 + 6 * √(1 + x ^ 2) + 16 * √2 * √(1 + x ^ 2 + √(1 + x ^ 2)))`. -/
 theorem shaferFink_deg2_strengthening {x : ℝ} (hx : 0 < x) :
     π * (3 + 8 * √2) *

@@ -97,8 +97,7 @@ $(\mathbb{R}_+^k)^3$, and the approximating exact solution $h$ of Eq. (1.1) / Eq
 to be permutation-symmetric, matching Corollary 4.1 (lines 833–835, 852–855) and `[Gse08]`
 (line 124); without symmetry of $h$, unsymmetric solutions exist trivially with $K_1 = 1, K_2 = 0$
 (`exists_unsymmetric_modifiedEntropyOneDim_approx`,
-`exists_unsymmetric_modifiedEntropyVec_approx`). See `Papers/arxiv_1307_0664/README.md`
-(`## Formalization Notes`).
+`exists_unsymmetric_modifiedEntropyVec_approx`). See `README.md ## Formalization Notes`.
 -/
 
 public section
@@ -372,10 +371,11 @@ theorem exists_nontrivial_approx_modifiedEntropyOneDim (α : ℝ) :
     dsimp [δ] at hδ_eq
     norm_num at hδ_eq
 
-/-- General symmetric solution of the one-dimensional modified entropy equation for
-$\alpha \notin \{0, 1\}$: if $f : \mathbb{R}^3 \to \mathbb{R}$ is permutation-symmetric on
-$\mathbb{R}_+^3$ and satisfies `IsModifiedEntropyOneDim α f` on $\mathbb{R}_{++}^3$, then there
-exist $a \in \mathbb{R}$ and $\varphi_1 : \mathbb{R} \to \mathbb{R}$ such that
+/-- General symmetric solution of the one-dimensional modified entropy equation (Corollary 4.1,
+`main.tex:831-850`, `arXiv:1307.0664v1`) for $\alpha \notin \{0, 1\}$: if
+$f : \mathbb{R}^3 \to \mathbb{R}$ is permutation-symmetric on $\mathbb{R}_+^3$ and satisfies
+`IsModifiedEntropyOneDim α f` on $\mathbb{R}_{++}^3$, then there exist $a \in \mathbb{R}$ and
+$\varphi_1 : \mathbb{R} \to \mathbb{R}$ such that
 $f(x, y, z) = a x^\alpha + a y^\alpha + a z^\alpha + \varphi_1(x + y + z)$ for all $x, y, z > 0$.
 -/
 theorem exists_modifiedEntropy_eq_of_ne_zero {α : ℝ} (hα0 : α ≠ 0) (hα1 : α ≠ 1)
@@ -415,11 +415,11 @@ theorem exists_modifiedEntropy_eq_of_ne_zero {α : ℝ} (hα0 : α ≠ 0) (hα1 
     rw [show x + y + z = s from rfl] at hxyz ⊢
     linarith
 
-/-- General symmetric solution of the one-dimensional modified entropy equation at $\alpha = 0$:
-if $f : \mathbb{R}^3 \to \mathbb{R}$ is permutation-symmetric on $\mathbb{R}_+^3$ and satisfies
-`IsModifiedEntropyOneDim 0 f` on $\mathbb{R}_{++}^3$, then there exists
-$\varphi_2 : \mathbb{R} \to \mathbb{R}$ such that $f(x, y, z) = \varphi_2(x + y + z)$ for all
-$x, y, z > 0$. -/
+/-- General symmetric solution of the one-dimensional modified entropy equation (Corollary 4.1,
+`main.tex:831-850`, `arXiv:1307.0664v1`) at $\alpha = 0$: if $f : \mathbb{R}^3 \to \mathbb{R}$ is
+permutation-symmetric on $\mathbb{R}_+^3$ and satisfies `IsModifiedEntropyOneDim 0 f` on
+$\mathbb{R}_{++}^3$, then there exists $\varphi_2 : \mathbb{R} \to \mathbb{R}$ such that
+$f(x, y, z) = \varphi_2(x + y + z)$ for all $x, y, z > 0$. -/
 theorem exists_modifiedEntropy_eq_of_zero {f : ℝ → ℝ → ℝ → ℝ}
     (hf_sym : IsSymmetricTernaryOnNonneg f) (hf_eq : IsModifiedEntropyOneDim 0 f) :
     ∃ φ₂ : ℝ → ℝ, ∀ ⦃x y z : ℝ⦄, 0 < x → 0 < y → 0 < z → f x y z = φ₂ (x + y + z) := by
@@ -434,7 +434,8 @@ theorem exists_modifiedEntropy_eq_of_zero {f : ℝ → ℝ → ℝ → ℝ}
   exact h0
 
 /-- Combined general symmetric solution theorem for the one-dimensional modified entropy equation
-across all $\alpha \in \mathbb{R} \setminus \{1\}$:
+(Corollary 4.1, `main.tex:831-850`, `arXiv:1307.0664v1`) across all
+$\alpha \in \mathbb{R} \setminus \{1\}$:
 - when $\alpha \neq 0$, $f(x, y, z) = a x^\alpha + a y^\alpha + a z^\alpha + \varphi_1(x + y + z)$
   on $\mathbb{R}_{++}^3$ for some $a \in \mathbb{R}$ and $\varphi_1 : \mathbb{R} \to \mathbb{R}$;
 - when $\alpha = 0$, $f(x, y, z) = \varphi_2(x + y + z)$ on $\mathbb{R}_{++}^3$ for some
@@ -608,9 +609,9 @@ theorem isHyersUlamStableModifiedEntropyOneDim_of_nonpos {α : ℝ} (hα : α �
     fun ε₁ ε₂ hε₁ hε₂ f hf_eq hf_sym ↦
       exists_isModifiedEntropyOneDim_approx_of_nonpos hα hε₁ hε₂ hf_eq hf_sym⟩
 
-/-- Open global Hyers–Ulam stability problem for the symmetric one-dimensional modified entropy
-equation across positive degrees $\alpha > 0$ (Eszter Gselmann, *On the stability of the modified
-entropy equation*, `arXiv:1307.0664v1`, DOI: `10.1007/s00025-010-0053-1`): whether
+/-- Open Problem 4.2 (`main.tex:874-895`, `arXiv:1307.0664v1`, DOI:
+`10.1007/s00025-010-0053-1`): global Hyers–Ulam stability problem for the symmetric
+one-dimensional modified entropy equation across positive degrees $\alpha > 0$, asking whether
 `IsHyersUlamStableModifiedEntropyOneDim α` holds for every $\alpha > 0$. -/
 @[expose] def ModifiedEntropyPosParamGlobalStabilityProblem : Prop :=
   ∀ ⦃α : ℝ⦄, 0 < α → IsHyersUlamStableModifiedEntropyOneDim α
@@ -675,11 +676,11 @@ lemma isHyersUlamStableModifiedEntropyVec_iff {k : ℕ} {μ : (Fin k → ℝ) �
                     |f x y z - h x y z| ≤ K₁ * ε₁ + K₂ * ε₂ :=
   Iff.rfl
 
-/-- Open global Hyers–Ulam stability problem for the symmetric $k$-dimensional modified entropy
-equation across positive dimensions $k \ge 1$ and cone-multiplicative functions
-$\mu : \mathbb{R}^k \to \mathbb{R}$ on $\mathbb{R}_{++}^k$ (Eszter Gselmann, *On the stability of
-the modified entropy equation*, `arXiv:1307.0664v1`, DOI: `10.1007/s00025-010-0053-1`): whether
-`IsHyersUlamStableModifiedEntropyVec k μ` holds whenever $k > 0$ and
+/-- Open Problem 4.3 (`main.tex:901-921`, `arXiv:1307.0664v1`, DOI:
+`10.1007/s00025-010-0053-1`): global Hyers–Ulam stability problem for the symmetric
+$k$-dimensional modified entropy equation across positive dimensions $k \ge 1$ and
+cone-multiplicative functions $\mu : \mathbb{R}^k \to \mathbb{R}$ on $\mathbb{R}_{++}^k$, asking
+whether `IsHyersUlamStableModifiedEntropyVec k μ` holds whenever $k > 0$ and
 `IsMultiplicativeOnPosCone k μ`. -/
 @[expose] def ModifiedEntropyVecGlobalStabilityProblem : Prop :=
   ∀ ⦃k : ℕ⦄, 0 < k → ∀ ⦃μ : (Fin k → ℝ) → ℝ⦄, IsMultiplicativeOnPosCone k μ →

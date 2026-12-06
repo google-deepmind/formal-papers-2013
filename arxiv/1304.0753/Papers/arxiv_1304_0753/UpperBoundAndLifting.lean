@@ -80,7 +80,7 @@ lines 151–226):
   `lagrange_lift_abs_sub_lt`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Real Topology
@@ -283,7 +283,7 @@ theorem cos_div_one_sub_ge_cos_half {φ : ℝ} (hφ0 : 0 ≤ φ) (hφ1 : φ < π
     linarith
   exact (Real.log_le_log_iff hcos_half_pos (div_pos hcos_phi_pos hden_pos)).mp hlog_div
 
-/-- Sharpened upper bound for `Real.arctan`: for every `x > 0`,
+/-- **Theorem 4** (`main.tex:154-158`, sharpened upper bound for `Real.arctan`): for every `x > 0`,
 `arctan x < π * x / (4 / π + √2 * √(1 + x ^ 2 + x * √(1 + x ^ 2)))`. -/
 theorem arctan_lt_pi_mul_div_four_div_pi_add {x : ℝ} (hx : 0 < x) :
     Real.arctan x < π * x / (4 / π + √2 * √(1 + x ^ 2 + x * √(1 + x ^ 2))) := by
@@ -378,7 +378,7 @@ theorem arctan_lt_pi_mul_div_four_div_pi_add {x : ℝ} (hx : 0 < x) :
 
 /-- Half-angle substitution `u ↦ u / (1 + √(1 + u ^ 2))`, satisfying
 `tan (θ / 2) = halfAngle (tan θ)` for `θ ∈ (-π / 2, π / 2)`. -/
-noncomputable def halfAngle (u : ℝ) : ℝ :=
+@[expose] noncomputable def halfAngle (u : ℝ) : ℝ :=
   u / (1 + √(1 + u ^ 2))
 
 /-- Definitional unfolding of `Papers.arxiv_1304_0753.halfAngle`. -/
@@ -387,7 +387,7 @@ theorem halfAngle_def (u : ℝ) : halfAngle u = u / (1 + √(1 + u ^ 2)) :=
 
 /-- Half-angle lift of an arctangent approximation `f`, defined by
 `liftArctan f u = 2 * f (halfAngle u)`. -/
-noncomputable def liftArctan (f : ℝ → ℝ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def liftArctan (f : ℝ → ℝ) (u : ℝ) : ℝ :=
   2 * f (halfAngle u)
 
 /-- Definitional unfolding of `Papers.arxiv_1304_0753.liftArctan`. -/
@@ -485,7 +485,8 @@ theorem halfAngle_strictMono : StrictMono halfAngle := by
   rw [arctan_two_mul_halfAngle_eq a, arctan_two_mul_halfAngle_eq b] at h1
   exact Real.arctan_lt_arctan_iff.mp (by linarith)
 
-/-- Lifting two-sided bounds on `Real.arctan` from `[0, 1]` to `(0, ∞)`. -/
+/-- **Lemma 1** (`main.tex:188-194`): lifting two-sided bounds on `Real.arctan` from `[0, 1]` to
+`(0, ∞)`. -/
 theorem arctan_lift_bounds {f g : ℝ → ℝ}
     (h : ∀ u ∈ Icc (0 : ℝ) 1, f u ≤ Real.arctan u ∧ Real.arctan u ≤ g u)
     {x : ℝ} (hx : 0 < x) :
@@ -787,7 +788,7 @@ theorem bddAbove_liftArctan_sub_arctan_Ioi_of_Ioi {f : ℝ → ℝ}
     BddAbove ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioi (0 : ℝ)) :=
   (bddAbove_liftArctan_sub_arctan_Ioi_iff f).mpr (hf.mono (image_mono Ioo_subset_Ioi_self))
 
-/-- Global supremum error lifting identity on `(0, ∞)`:
+/-- **Lemma 2** (`main.tex:206-213`, global supremum error lifting identity on `(0, ∞)`):
 `sSup ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioi 0) =`
 `2 * sSup ((fun u ↦ |f u - Real.arctan u|) '' Ioo 0 1)`. -/
 theorem sSup_liftArctan_sub_arctan_Ioi (f : ℝ → ℝ) :
@@ -795,15 +796,16 @@ theorem sSup_liftArctan_sub_arctan_Ioi (f : ℝ → ℝ) :
       2 * sSup ((fun u ↦ |f u - Real.arctan u|) '' Ioo (0 : ℝ) 1) := by
   rw [image_liftArctan_sub_arctan, halfAngle_image_Ioi, sSup_two_mul_image]
 
-/-- Corrected finite-interval supremum error lifting identity (forward endpoint): for `t > 0`,
-`sSup ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioo 0 t) =`
+/-- **Lemma 2** (`main.tex:206-213`, corrected finite-interval supremum error lifting identity,
+forward endpoint): for `t > 0`, `sSup ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioo 0 t) =`
 `2 * sSup ((fun u ↦ |f u - Real.arctan u|) '' Ioo 0 (halfAngle t))`. -/
 theorem sSup_liftArctan_sub_arctan_Ioo {f : ℝ → ℝ} {t : ℝ} (ht : 0 < t) :
     sSup ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioo (0 : ℝ) t) =
       2 * sSup ((fun u ↦ |f u - Real.arctan u|) '' Ioo (0 : ℝ) (halfAngle t)) := by
   rw [image_liftArctan_sub_arctan, halfAngle_image_Ioo ht, sSup_two_mul_image]
 
-/-- Corrected finite-interval supremum error lifting identity (inverse endpoint): for `t ∈ (0, 1)`,
+/-- **Lemma 2** (`main.tex:206-213`, corrected finite-interval supremum error lifting identity,
+inverse endpoint): for `t ∈ (0, 1)`,
 `sSup ((fun u ↦ |liftArctan f u - Real.arctan u|) '' Ioo 0 (2 * t / (1 - t ^ 2))) =`
 `2 * sSup ((fun u ↦ |f u - Real.arctan u|) '' Ioo 0 t)`. -/
 theorem sSup_liftArctan_sub_arctan_Ioo_inv {f : ℝ → ℝ} {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
@@ -874,7 +876,7 @@ theorem exists_counterexample_lemma2_Ioo :
 
 /-- Quadratic Lagrange interpolation polynomial for `Real.arctan` at nodes `0`, `√2 - 1`, and `1`:
 `(π / 4) * (x * (x - √2 + 1) / (2 - √2)) + (π / 8) * (x * (x - 1) / ((√2 - 1) * (√2 - 2)))`. -/
-noncomputable def lagrangeApprox (x : ℝ) : ℝ :=
+@[expose] noncomputable def lagrangeApprox (x : ℝ) : ℝ :=
   (π / 4) * (x * (x - √2 + 1) / (2 - √2)) +
     (π / 8) * (x * (x - 1) / ((√2 - 1) * (√2 - 2)))
 
@@ -1443,8 +1445,8 @@ theorem two_mul_lagrangeApprox_halfAngle_eq (x : ℝ) :
   field_simp [hden]
   ring
 
-/-- Global uniform approximation on `[0, ∞)`: for every `x ≥ 0`,
-`|Real.arctan x - π * x * ((4 + √2) * (1 + √(1 + x ^ 2)) - √2 * x) /`
+/-- **Theorem 5** (`main.tex:222-226`, global uniform Lagrange approximation on `[0, ∞)`): for every
+`x ≥ 0`, `|Real.arctan x - π * x * ((4 + √2) * (1 + √(1 + x ^ 2)) - √2 * x) /`
 `(8 * (1 + √(1 + x ^ 2)) ^ 2)| < 1 / 115`. -/
 theorem lagrange_lift_abs_sub_lt {x : ℝ} (hx : 0 ≤ x) :
     |Real.arctan x -

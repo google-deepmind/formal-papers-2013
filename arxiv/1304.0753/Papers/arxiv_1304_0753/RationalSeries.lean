@@ -105,7 +105,7 @@ specializations, and the alternating rational approximants `s_n`, `t_n`, and `w_
   lifting-domain discrepancies with compiling counterexamples.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Real Topology
@@ -116,7 +116,7 @@ namespace Papers.arxiv_1304_0753
 
 /-- The `j`-th term of the rational power series expansion of `π / 4 - Real.arctan x` around
 `x = 1`. -/
-noncomputable def arctanAboutOneTerm (x : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def arctanAboutOneTerm (x : ℝ) (j : ℕ) : ℝ :=
   (-(1 - x) ^ 4 / 4) ^ j *
     ((1 - x) / (2 * (4 * j + 1)) + (1 - x) ^ 2 / (2 * (4 * j + 2)) +
       (1 - x) ^ 3 / (4 * (4 * j + 3)))
@@ -594,7 +594,7 @@ theorem arctan_eq_tsum_Icc {u : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 1) :
 /-! ### Approximants `s_n`, `t_n`, and `w_n` -/
 
 /-- The `(n + 1)`-term truncated rational series approximant `s_n(u)` for `Real.arctan u`. -/
-noncomputable def sApprox (n : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def sApprox (n : ℕ) (u : ℝ) : ℝ :=
   ∑ j ∈ Finset.range (n + 1),
     (-4 * u ^ 4 / (u + 1) ^ 4) ^ j *
       (u / ((u + 1) * (4 * j + 1)) + 2 * u ^ 2 / ((u + 1) ^ 2 * (4 * j + 2)) +
@@ -632,7 +632,7 @@ theorem sApprox_eq_sum_arctanAboutOneTerm {u : ℝ} (hu : u ≠ -1) (n : ℕ) :
   ring
 
 /-- The reflected rational approximant `t_n(u) = π / 4 - s_n((1 - u) / (1 + u))`. -/
-noncomputable def tApprox (n : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def tApprox (n : ℕ) (u : ℝ) : ℝ :=
   π / 4 - sApprox n ((1 - u) / (1 + u))
 
 /-- Definitional unfolding of `Papers.arxiv_1304_0753.tApprox`. -/
@@ -664,7 +664,7 @@ theorem tApprox_eq_pi_div_four_sub_sum {u : ℝ} (hu : u ≠ -1) (n : ℕ) :
   rw [tApprox_def, sApprox_eq_sum_arctanAboutOneTerm hv1 n, hinv]
 
 /-- The weighted blend `w_n(u)` of `t_n(u)` and `s_n(u)`. -/
-noncomputable def wApprox (n : ℕ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def wApprox (n : ℕ) (u : ℝ) : ℝ :=
   (u ^ (4 * n + 4) * tApprox n u + (1 - u) ^ (4 * n + 4) * sApprox n u) /
     (u ^ (4 * n + 4) + (1 - u) ^ (4 * n + 4))
 
