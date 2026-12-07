@@ -349,10 +349,10 @@ theorem phiZipper_isBetaInert {α : Type u} {E : Mol α 0 1} {xs : List (Mol α 
 /-- A `φ`-zipper of `β`-inert elements admits no `β⁺` step (`zip_list_1.jpg` middle). -/
 theorem phiZipper_no_betaStep {α : Type u} {E : Mol α 0 1} {xs : List (Mol α 0 1 × Mol α 1 0)}
     {E' : Mol α 1 0} (hE : E.IsBetaInert) (hE' : E'.IsBetaInert)
-    (hxs : ∀ q ∈ xs, q.1.IsBetaInert ∧ q.2.IsBetaInert) (M' : Mol α 0 0) :
-    ¬ EnzymeStep Enzyme.betaPlus (phiZipper E xs E') M' :=
+    (hxs : ∀ q ∈ xs, q.1.IsBetaInert ∧ q.2.IsBetaInert) (M2 : Mol α 0 0) :
+    ¬ EnzymeStep Enzyme.betaPlus (phiZipper E xs E') M2 :=
   no_enzymeStep_betaPlus_of_not_hasBetaRedex
-    (not_hasBetaRedex_of_isBetaInert (phiZipper_isBetaInert hE hE' hxs)) M'
+    (not_hasBetaRedex_of_isBetaInert (phiZipper_isBetaInert hE hE' hxs)) M2
 
 private lemma betaZipperWith_no_betaStep {α : Type u} {E : Mol α 0 1} {E' : Mol α 1 0}
     {inner : Mol α 1 1} {xs : List (Mol α 0 1 × Mol α 1 0)} (hE : E.IsBetaInert)
@@ -436,52 +436,52 @@ private lemma zipPhiLayer_garb {α : Type u} (A : Mol α 0 1) (A' : Mol α 1 0) 
   (comp_congr (.refl _) (comp_garb_left i G _)).trans
     (comp_garb_right (comp (tensor A idWire) fanInNode) _ G)
 
-/-- One `β⁺` step pops the head `(A, A')` of a `β`-zipper as `comp A A'` (`zip_list_101.jpg`). -/
-theorem betaZipper_step {α : Type u} (E : Mol α 0 1) (A : Mol α 0 1) (A' : Mol α 1 0)
-    (xs : List (Mol α 0 1 × Mol α 1 0)) (E' : Mol α 1 0) :
-    EnzymeStep Enzyme.betaPlus (betaZipper E ((A, A') :: xs) E')
-      (tensor (betaZipper E xs E') (comp A A')) :=
+/-- One `β⁺` step pops the head `(A, A2)` of a `β`-zipper as `comp A A2` (`zip_list_101.jpg`). -/
+theorem betaZipper_step {α : Type u} (E : Mol α 0 1) (A : Mol α 0 1) (A2 : Mol α 1 0)
+    (xs : List (Mol α 0 1 × Mol α 1 0)) (E2 : Mol α 1 0) :
+    EnzymeStep Enzyme.betaPlus (betaZipper E ((A, A2) :: xs) E2)
+      (tensor (betaZipper E xs E2) (comp A A2)) :=
   layerZipperWith_step zipBetaLayer (fun _ _ _ _ h ↦ comp_congr (comp_congr (.refl _)
     (tensor_congr h (.refl _))) (.refl _)) zipBetaLayer_garb
     (fun _ _ _ _ h ↦ ((h.tensor_left _).comp_right absNode).comp_left _)
-    (zipBetaLayer_idWire_betaStep A A') E xs E'
+    (zipBetaLayer_idWire_betaStep A A2) E xs E2
 
-/-- A `β`-zipper reduces sequentially under `β⁺` to `comp E E'` and the ordered list of released
+/-- A `β`-zipper reduces sequentially under `β⁺` to `comp E E2` and the ordered list of released
 `comp p.1 p.2` molecules (`zip_list_101.jpg`). -/
 theorem betaZipper_reduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : EnzymeReduces Enzyme.betaPlus (betaZipper E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  chain_ends_reduces betaZipper (fun E p xs E' ↦ betaZipper_step E p.1 p.2 xs E')
-    (fun E E' ↦ chain_nil_iso E E') E xs E'
+    (E2 : Mol α 1 0) : EnzymeReduces Enzyme.betaPlus (betaZipper E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  chain_ends_reduces betaZipper (fun E p xs E2 ↦ betaZipper_step E p.1 p.2 xs E2)
+    (fun E E2 ↦ chain_nil_iso E E2) E xs E2
 
 /-- Lifts `betaZipper_reduces` to `ForwardReduces`. -/
 theorem betaZipper_forwardReduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : ForwardReduces (betaZipper E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  (betaZipper_reduces E xs E').toForwardReduces (Enzyme.isForward_plus .beta)
+    (E2 : Mol α 1 0) : ForwardReduces (betaZipper E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  (betaZipper_reduces E xs E2).toForwardReduces (Enzyme.isForward_plus .beta)
 
-/-- One `φ⁺` step pops the head `(A, A')` of a `φ`-zipper as `comp A A'` (`zip_list_1.jpg`). -/
-theorem phiZipper_step {α : Type u} (E : Mol α 0 1) (A : Mol α 0 1) (A' : Mol α 1 0)
-    (xs : List (Mol α 0 1 × Mol α 1 0)) (E' : Mol α 1 0) :
-    EnzymeStep Enzyme.phiPlus (phiZipper E ((A, A') :: xs) E')
-      (tensor (phiZipper E xs E') (comp A A')) :=
+/-- One `φ⁺` step pops the head `(A, A2)` of a `φ`-zipper as `comp A A2` (`zip_list_1.jpg`). -/
+theorem phiZipper_step {α : Type u} (E : Mol α 0 1) (A : Mol α 0 1) (A2 : Mol α 1 0)
+    (xs : List (Mol α 0 1 × Mol α 1 0)) (E2 : Mol α 1 0) :
+    EnzymeStep Enzyme.phiPlus (phiZipper E ((A, A2) :: xs) E2)
+      (tensor (phiZipper E xs E2) (comp A A2)) :=
   layerZipperWith_step zipPhiLayer (fun _ _ _ _ h ↦ comp_congr (.refl _) (comp_congr h (.refl _)))
     zipPhiLayer_garb (fun _ _ _ _ h ↦ (h.comp_left _).comp_right _)
-    (zipPhiLayer_idWire_phiStep A A') E xs E'
+    (zipPhiLayer_idWire_phiStep A A2) E xs E2
 
-/-- A `φ`-zipper reduces sequentially under `φ⁺` to `comp E E'` and the ordered list of released
+/-- A `φ`-zipper reduces sequentially under `φ⁺` to `comp E E2` and the ordered list of released
 `comp p.1 p.2` molecules (`zip_list_1.jpg` middle). -/
 theorem phiZipper_reduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : EnzymeReduces Enzyme.phiPlus (phiZipper E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  chain_ends_reduces phiZipper (fun E p xs E' ↦ phiZipper_step E p.1 p.2 xs E')
-    (fun E E' ↦ chain_nil_iso E E') E xs E'
+    (E2 : Mol α 1 0) : EnzymeReduces Enzyme.phiPlus (phiZipper E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  chain_ends_reduces phiZipper (fun E p xs E2 ↦ phiZipper_step E p.1 p.2 xs E2)
+    (fun E E2 ↦ chain_nil_iso E E2) E xs E2
 
 /-- Lifts `phiZipper_reduces` to `ForwardReduces`. -/
 theorem phiZipper_forwardReduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : ForwardReduces (phiZipper E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  (phiZipper_reduces E xs E').toForwardReduces (Enzyme.isForward_plus .phi)
+    (E2 : Mol α 1 0) : ForwardReduces (phiZipper E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  (phiZipper_reduces E xs E2).toForwardReduces (Enzyme.isForward_plus .phi)
 
 /-- One `φ⁺` step unlocks the innermost layer `(D, D')` of a mixed zipper (`zip_list_1.jpg`). -/
 theorem mixedZipper_phi_unlock {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
@@ -556,17 +556,17 @@ private lemma phiLock_betaShielded {α : Type u} : BetaShielded (phiLock (α := 
 /-- A locked `β`-zipper of `β`-inert elements admits no `β⁺` step (`zip_list_4.jpg`). -/
 theorem lockedBetaZipper_no_betaStep {α : Type u} {E : Mol α 0 1}
     {xs : List (Mol α 0 1 × Mol α 1 0)} {E' : Mol α 1 0} (hE : E.IsBetaInert)
-    (hE' : E'.IsBetaInert) (hxs : ∀ q ∈ xs, q.1.IsBetaInert ∧ q.2.IsBetaInert) (M' : Mol α 0 0) :
-    ¬ EnzymeStep Enzyme.betaPlus (lockedBetaZipper E xs E') M' :=
-  betaZipperWith_no_betaStep hE hE' phiLock_betaShielded phiLock_isBetaInert hxs M'
+    (hE' : E'.IsBetaInert) (hxs : ∀ q ∈ xs, q.1.IsBetaInert ∧ q.2.IsBetaInert) (M2 : Mol α 0 0) :
+    ¬ EnzymeStep Enzyme.betaPlus (lockedBetaZipper E xs E') M2 :=
+  betaZipperWith_no_betaStep hE hE' phiLock_betaShielded phiLock_isBetaInert hxs M2
 
-/-- One `φ⁺` step unlocks a locked `β`-zipper, releasing `loopMol` and `betaZipper E xs E'`. -/
+/-- One `φ⁺` step unlocks a locked `β`-zipper, releasing `loopMol` and `betaZipper E xs E2`. -/
 theorem lockedBetaZipper_unlock {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) :
-    EnzymeStep Enzyme.phiPlus (lockedBetaZipper E xs E') (tensor (betaZipper E xs E') loopMol) :=
+    (E2 : Mol α 1 0) :
+    EnzymeStep Enzyme.phiPlus (lockedBetaZipper E xs E2) (tensor (betaZipper E xs E2) loopMol) :=
   layerZipperWith_step zipBetaLayer (fun _ _ _ _ h ↦ comp_congr (comp_congr (.refl _)
     (tensor_congr h (.refl _))) (.refl _)) zipBetaLayer_garb
-    (fun _ _ _ _ h ↦ ((h.tensor_left _).comp_right absNode).comp_left _) phiLock_phiStep E xs E'
+    (fun _ _ _ _ h ↦ ((h.tensor_left _).comp_right absNode).comp_left _) phiLock_phiStep E xs E2
 
 /-- A locked `β`-zipper reduces via `φ⁺` unlocking followed by sequential `β⁺` unwinding. -/
 theorem lockedBetaZipper_forwardReduces {α : Type u} (E : Mol α 0 1)
@@ -596,17 +596,17 @@ private lemma lockedArrow_two_steps {α : Type u} {e₁ e₂ : Enzyme} {M₁ M�
         loopMol).congr (.refl _) ((tensor_garb_assoc (comp A A') loopMol loopMol).trans
           (tensor_congr (.refl _) (molIso_loops_tensor_loops 1 1)))⟩
 
-/-- Unlocking `lockedArrow A A'` via `β⁺` first and then `φ⁺` (`zip_list_301.jpg`). -/
-theorem lockedArrow_beta_then_phi {α : Type u} (A : Mol α 0 1) (A' : Mol α 1 0) :
-    ∃ M, EnzymeStep Enzyme.betaPlus (lockedArrow A A') M ∧
-      EnzymeStep Enzyme.phiPlus M (tensor (comp A A') (loopsMol 2)) :=
-  lockedArrow_two_steps betaLock_betaStep phiLock_phiStep A A' (.inl (.refl _))
+/-- Unlocking `lockedArrow A A2` via `β⁺` first and then `φ⁺` (`zip_list_301.jpg`). -/
+theorem lockedArrow_beta_then_phi {α : Type u} (A : Mol α 0 1) (A2 : Mol α 1 0) :
+    ∃ M, EnzymeStep Enzyme.betaPlus (lockedArrow A A2) M ∧
+      EnzymeStep Enzyme.phiPlus M (tensor (comp A A2) (loopsMol 2)) :=
+  lockedArrow_two_steps betaLock_betaStep phiLock_phiStep A A2 (.inl (.refl _))
 
-/-- Unlocking `lockedArrow A A'` via `φ⁺` first and then `β⁺` (`zip_list_301.jpg`). -/
-theorem lockedArrow_phi_then_beta {α : Type u} (A : Mol α 0 1) (A' : Mol α 1 0) :
-    ∃ M, EnzymeStep Enzyme.phiPlus (lockedArrow A A') M ∧
-      EnzymeStep Enzyme.betaPlus M (tensor (comp A A') (loopsMol 2)) :=
-  lockedArrow_two_steps phiLock_phiStep betaLock_betaStep A A' (.inr (.refl _))
+/-- Unlocking `lockedArrow A A2` via `φ⁺` first and then `β⁺` (`zip_list_301.jpg`). -/
+theorem lockedArrow_phi_then_beta {α : Type u} (A : Mol α 0 1) (A2 : Mol α 1 0) :
+    ∃ M, EnzymeStep Enzyme.phiPlus (lockedArrow A A2) M ∧
+      EnzymeStep Enzyme.betaPlus M (tensor (comp A A2) (loopsMol 2)) :=
+  lockedArrow_two_steps phiLock_phiStep betaLock_betaStep A A2 (.inr (.refl _))
 
 /-- `lockedArrow A A'` unlocks in `ForwardReduces` (`zip_list_301.jpg`). -/
 theorem lockedArrow_forwardReduces {α : Type u} (A : Mol α 0 1) (A' : Mol α 1 0) :

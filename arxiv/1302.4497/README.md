@@ -1,5 +1,7 @@
 # Calculation of the Determinant in the Wheeler-De Witt Equation (`arXiv:1302.4497`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Carlos A. Jiménez-Orjuela and Nelson Vanegas-Arbeláez, *Calculation of the determinant in the Wheeler-De Witt equation* (`arXiv:1302.4497`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Carlos A. Jiménez-Orjuela and Nelson Vanegas-Arbeláez,
 - **Title**: *Calculation of the determinant in the Wheeler-De Witt equation*
 - **Author(s)**: Carlos A. Jiménez-Orjuela, Nelson Vanegas-Arbeláez
 - **Copyright**: Copyright © 2013 Carlos A. Jiménez-Orjuela, Nelson Vanegas-Arbeláez (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1302.4497 (`arXiv:1302.4497`); arXiv math-ph (2013)
+- **Source**: https://arxiv.org/abs/1302.4497 (`arXiv:1302.4497v1`); arXiv math-ph (2013)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

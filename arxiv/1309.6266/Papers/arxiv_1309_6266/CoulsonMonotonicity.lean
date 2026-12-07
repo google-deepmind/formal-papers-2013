@@ -58,7 +58,7 @@ standard Lean axioms.
   unconditionally.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Real MeasureTheory
 
@@ -69,17 +69,29 @@ namespace Papers.arxiv_1309_6266
 section CoulsonLogNorm
 
 /-- Repaired Coulson log-norm integrand `(1 / x^2) log |x^n φ_S(i / x)|` (**Corollary 3.5**). -/
-noncomputable def coulsonLogNormIntegrand {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def coulsonLogNormIntegrand {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (x : ℝ) : ℝ :=
   (x ^ 2)⁻¹ * Real.log ‖(x : ℂ) ^ Fintype.card V *
     (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I / x)‖
 
+theorem coulsonLogNormIntegrand_def {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) (x : ℝ) :
+    coulsonLogNormIntegrand S x =
+      (x ^ 2)⁻¹ * Real.log ‖(x : ℂ) ^ Fintype.card V *
+        (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I / x)‖ := by rfl
+
 /-- Unamended complex-logarithm integrand `(1 / x^2) Complex.log (x^n φ_S(i / x))` from
 the printed statement of **Corollary 3.5** (not integrable in general, e.g. for `bfC_2`). -/
-noncomputable def coulsonComplexLogIntegrand {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def coulsonComplexLogIntegrand {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (x : ℝ) : ℂ :=
   ((x : ℂ) ^ 2)⁻¹ * Complex.log ((x : ℂ) ^ Fintype.card V *
     (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I / x))
+
+theorem coulsonComplexLogIntegrand_def {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) (x : ℝ) :
+    coulsonComplexLogIntegrand S x =
+      ((x : ℂ) ^ 2)⁻¹ * Complex.log ((x : ℂ) ^ Fintype.card V *
+        (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I / x)) := by rfl
 
 private noncomputable def pairLogIntegrand (z : ℂ) (x : ℝ) : ℝ :=
   (x ^ 2)⁻¹ * Real.log ‖Complex.I - z * x‖ +
@@ -919,13 +931,10 @@ on `(0, 1)`. -/
 theorem coulson_complex_log_not_integrable :
     ¬ MeasureTheory.Integrable (coulsonComplexLogIntegrand (SignedDigraph.negCycle 2)) := by
   intro hint
-  have him_int : MeasureTheory.Integrable
-      (fun x : ℝ ↦ (coulsonComplexLogIntegrand (SignedDigraph.negCycle 2) x).im) := by
-    simpa [Complex.imCLM_apply] using Complex.imCLM.integrable_comp hint
   have him_Ioo : MeasureTheory.IntegrableOn
       (fun x : ℝ ↦ (coulsonComplexLogIntegrand (SignedDigraph.negCycle 2) x).im)
-      (Set.Ioo (0 : ℝ) 1) :=
-    him_int.integrableOn
+      (Set.Ioo (0 : ℝ) 1) := by
+    simpa [Complex.imCLM_apply] using (Complex.imCLM.integrable_comp hint).integrableOn
   have hchar : (SignedDigraph.negCycle 2).charpoly = Polynomial.X ^ 2 + 1 :=
     SignedDigraph.negCycle_charpoly (by decide)
   have heq : Set.EqOn
@@ -941,30 +950,21 @@ theorem coulson_complex_log_not_integrable :
       rw [Fintype.card_fin, hchar]
       simp only [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_one,
         Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]
-      have hsq : (Complex.I / (x : ℂ)) ^ 2 = -1 / (x : ℂ) ^ 2 := by
-        rw [div_pow, Complex.I_sq]
-      rw [hsq]
-      push_cast
-      field_simp [Complex.ofReal_ne_zero.mpr hx0]
-      ring
-    have harg : Complex.arg ((x ^ 2 - 1 : ℝ) : ℂ) = Real.pi :=
-      Complex.arg_ofReal_of_neg hlt
+      rw [div_pow, Complex.I_sq]
+      push_cast; field_simp [Complex.ofReal_ne_zero.mpr hx0]; ring
     have hlog_im : (Complex.log ((x ^ 2 - 1 : ℝ) : ℂ)).im = Real.pi := by
-      rw [Complex.log_im, harg]
+      rw [Complex.log_im, Complex.arg_ofReal_of_neg hlt]
     have hmul : (((x : ℂ) ^ 2)⁻¹ * Complex.log ((x ^ 2 - 1 : ℝ) : ℂ)).im =
         (x ^ 2)⁻¹ * Real.pi := by
-      have hreal : (((x : ℂ) ^ 2)⁻¹) = (((x ^ 2)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
-      rw [hreal, Complex.im_ofReal_mul, hlog_im]
+      rw [show (((x : ℂ) ^ 2)⁻¹) = (((x ^ 2)⁻¹ : ℝ) : ℂ) by push_cast; rfl,
+        Complex.im_ofReal_mul, hlog_im]
     dsimp [coulsonComplexLogIntegrand]
     rw [heval, hmul, show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hx.1.le,
       Real.rpow_natCast]
     ring
-  have hpi_int : MeasureTheory.IntegrableOn (fun x : ℝ ↦ Real.pi * x ^ (-2 : ℝ))
-      (Set.Ioo (0 : ℝ) 1) :=
-    him_Ioo.congr_fun (fun x hx ↦ (heq hx).symm) measurableSet_Ioo
-  have hpow_int : MeasureTheory.IntegrableOn (fun x : ℝ ↦ x ^ (-2 : ℝ)) (Set.Ioo (0 : ℝ) 1) := by
-    have h := hpi_int.const_mul (Real.pi)⁻¹
-    exact h.congr (Filter.Eventually.of_forall fun x ↦ by simp [Real.pi_ne_zero])
+  have hpow_int : MeasureTheory.IntegrableOn (fun x : ℝ ↦ x ^ (-2 : ℝ)) (Set.Ioo (0 : ℝ) 1) :=
+    ((him_Ioo.congr_fun (fun x hx ↦ (heq hx).symm) measurableSet_Ioo).const_mul (Real.pi)⁻¹).congr
+      (Filter.Eventually.of_forall fun x ↦ by simp [Real.pi_ne_zero])
   rw [intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one] at hpow_int
   norm_num at hpow_int
 
@@ -977,55 +977,48 @@ section UniformCycleLength
 namespace SignedDigraph
 
 /-- A signed digraph `S` lies in `S_{n, h}` if every directed cycle of `S` has length `h`. -/
-def IsUniformCycleLength {V : Type*} (S : SignedDigraph V) (h : ℕ) : Prop :=
+@[expose] def IsUniformCycleLength {V : Type*} (S : SignedDigraph V) (h : ℕ) : Prop :=
   ∀ C : List V, S.IsDirectedCycle' C → C.length = h
+
+theorem isUniformCycleLength_def {V : Type*} (S : SignedDigraph V) (h : ℕ) :
+    S.IsUniformCycleLength h ↔ ∀ C : List V, S.IsDirectedCycle' C → C.length = h := by rfl
 
 /-- Coefficient `c^*(S, m) = (# positive linear subdigraphs of order m) - (# negative linear
 subdigraphs of order m)` (**Theorem 3.6**). -/
-noncomputable def cStar {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def cStar {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (m : ℕ) : ℤ :=
   ∑ L ∈ S.linearSubdigraphs m, S.linearSign L
 
 theorem cStar_def {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (m : ℕ) :
-    S.cStar m = ∑ L ∈ S.linearSubdigraphs m, S.linearSign L := rfl
+    S.cStar m = ∑ L ∈ S.linearSubdigraphs m, S.linearSign L := by rfl
 
 theorem cStar_eq_pos_sub_neg {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (m : ℕ) :
     S.cStar m =
       (((S.linearSubdigraphs m).filter fun L ↦ S.linearSign L = 1).card : ℤ) -
       (((S.linearSubdigraphs m).filter fun L ↦ S.linearSign L = -1).card : ℤ) := by
-  classical
   let sPos := (S.linearSubdigraphs m).filter fun L ↦ S.linearSign L = 1
   let sNeg := (S.linearSubdigraphs m).filter fun L ↦ S.linearSign L = -1
   have hpart : S.linearSubdigraphs m = sPos ∪ sNeg := by
-    ext L
-    simp only [sPos, sNeg, Finset.mem_union, Finset.mem_filter]
-    constructor
-    · intro hL
-      rcases S.linearSign_eq_one_or_neg_one (S.mem_linearSubdigraphs_iff.mp hL) with h1 | h1
-      · exact Or.inl ⟨hL, h1⟩
-      · exact Or.inr ⟨hL, h1⟩
-    · rintro (⟨hL, _⟩ | ⟨hL, _⟩) <;> exact hL
-  have hdisj : Disjoint sPos sNeg := by
-    rw [Finset.disjoint_left]
-    intro L hL1 hL2
-    have h1 := (Finset.mem_filter.mp hL1).2
-    have h2 := (Finset.mem_filter.mp hL2).2
-    omega
+    ext L; simp only [sPos, sNeg, Finset.mem_union, Finset.mem_filter]
+    exact ⟨fun hL ↦ (S.linearSign_eq_one_or_neg_one (S.mem_linearSubdigraphs_iff.mp hL)).elim
+      (fun h ↦ Or.inl ⟨hL, h⟩) (fun h ↦ Or.inr ⟨hL, h⟩), fun h ↦ h.elim And.left And.left⟩
+  have hdisj : Disjoint sPos sNeg := Finset.disjoint_left.mpr fun L hL1 hL2 ↦ by
+    have h1 := (Finset.mem_filter.mp hL1).2; have h2 := (Finset.mem_filter.mp hL2).2; omega
   have hp1 : ∑ L ∈ sPos, S.linearSign L = (sPos.card : ℤ) := by
-    calc ∑ L ∈ sPos, S.linearSign L
-      _ = ∑ _ ∈ sPos, (1 : ℤ) := Finset.sum_congr rfl fun L hL ↦ (Finset.mem_filter.mp hL).2
-      _ = (sPos.card : ℤ) := by simp
+    trans ∑ _L ∈ sPos, (1 : ℤ)
+    · exact Finset.sum_congr rfl fun L hL ↦ (Finset.mem_filter.mp hL).2
+    · simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
   have hn1 : ∑ L ∈ sNeg, S.linearSign L = -(sNeg.card : ℤ) := by
-    calc ∑ L ∈ sNeg, S.linearSign L
-      _ = ∑ _ ∈ sNeg, (-1 : ℤ) := Finset.sum_congr rfl fun L hL ↦ (Finset.mem_filter.mp hL).2
-      _ = -(sNeg.card : ℤ) := by simp
-  have hf1 : (S.linearSubdigraphs m).filter (fun L ↦ S.linearSign L = 1) = sPos := by
-    ext L; simp only [sPos, Finset.mem_filter]
-  have hf2 : (S.linearSubdigraphs m).filter (fun L ↦ S.linearSign L = -1) = sNeg := by
-    ext L; simp only [sNeg, Finset.mem_filter]
-  rw [hf1, hf2, cStar_def, hpart, Finset.sum_union hdisj, hp1, hn1, sub_eq_add_neg]
+    trans ∑ _L ∈ sNeg, (-1 : ℤ)
+    · exact Finset.sum_congr rfl fun L hL ↦ (Finset.mem_filter.mp hL).2
+    · simp only [Finset.sum_const, nsmul_eq_mul, mul_neg_one]
+  rw [cStar_def]
+  calc ∑ L ∈ S.linearSubdigraphs m, S.linearSign L
+    _ = ∑ L ∈ sPos ∪ sNeg, S.linearSign L := by rw [hpart]
+    _ = ∑ L ∈ sPos, S.linearSign L + ∑ L ∈ sNeg, S.linearSign L := Finset.sum_union hdisj
+    _ = (sPos.card : ℤ) - (sNeg.card : ℤ) := by rw [hp1, hn1, sub_eq_add_neg]
 
 private theorem linearSubdigraph_cycles_card_of_isUniformCycleLength {V : Type*}
     [Fintype V] [DecidableEq V] {S : SignedDigraph V} {h m : ℕ}
@@ -1127,21 +1120,41 @@ namespace SignedDigraph
 
 /-- Membership in `S^*_{n, h}` (**Definition 3.7**): every directed cycle has length `h` and
 `c^*(S, kh) ≥ 0` for all `1 ≤ k ≤ ⌊n / h⌋`. -/
-def IsNonnegCStar {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def IsNonnegCStar {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (h : ℕ) : Prop :=
   S.IsUniformCycleLength h ∧ ∀ k ∈ Finset.Icc 1 (Fintype.card V / h), 0 ≤ S.cStar (k * h)
 
+theorem isNonnegCStar_def {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) (h : ℕ) :
+    S.IsNonnegCStar h ↔
+      S.IsUniformCycleLength h ∧ ∀ k ∈ Finset.Icc 1 (Fintype.card V / h), 0 ≤ S.cStar (k * h) := by
+  rfl
+
 /-- Quasi-order `S₁ ⪯ S₂` on `S^*_{n, h}` (**Definition 3.7**). -/
-def CStarLE {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+@[expose] def CStarLE {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
     (S₁ : SignedDigraph V₁) (S₂ : SignedDigraph V₂) (h : ℕ) : Prop :=
   Fintype.card V₁ = Fintype.card V₂ ∧
     ∀ k ∈ Finset.Icc 1 (Fintype.card V₁ / h), S₁.cStar (k * h) ≤ S₂.cStar (k * h)
 
+theorem cStarLE_def {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+    (S₁ : SignedDigraph V₁) (S₂ : SignedDigraph V₂) (h : ℕ) :
+    S₁.CStarLE S₂ h ↔
+      Fintype.card V₁ = Fintype.card V₂ ∧
+        ∀ k ∈ Finset.Icc 1 (Fintype.card V₁ / h), S₁.cStar (k * h) ≤ S₂.cStar (k * h) := by
+  rfl
+
 /-- Strict quasi-order `S₁ ≺ S₂` on `S^*_{n, h}` (**Definition 3.7**). -/
-def CStarLT {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+@[expose] def CStarLT {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
     (S₁ : SignedDigraph V₁) (S₂ : SignedDigraph V₂) (h : ℕ) : Prop :=
   S₁.CStarLE S₂ h ∧
     ∃ k ∈ Finset.Icc 1 (Fintype.card V₁ / h), S₁.cStar (k * h) < S₂.cStar (k * h)
+
+theorem cStarLT_def {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+    (S₁ : SignedDigraph V₁) (S₂ : SignedDigraph V₂) (h : ℕ) :
+    S₁.CStarLT S₂ h ↔
+      S₁.CStarLE S₂ h ∧
+        ∃ k ∈ Finset.Icc 1 (Fintype.card V₁ / h), S₁.cStar (k * h) < S₂.cStar (k * h) := by
+  rfl
 
 theorem cStarLE_refl {V : Type*} [Fintype V] [DecidableEq V] (S : SignedDigraph V) (h : ℕ) :
     S.CStarLE S h := ⟨rfl, fun _ _ ↦ le_rfl⟩
@@ -1164,7 +1177,7 @@ private theorem neg_one_pow_mul_inv_I_pow_four_mul_add_two (k t : ℕ) :
   rw [mul_comm k (4 * t + 2), pow_mul, hbase, ← mul_pow]
   norm_num
 
-private theorem coulsonLogNormIntegrand_ae_eq_cStar {V : Type*} [Fintype V] [DecidableEq V]
+theorem coulsonLogNormIntegrand_ae_eq_cStar {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) {t : ℕ} (hS : S.IsNonnegCStar (4 * t + 2)) :
     (fun x : ℝ ↦ coulsonLogNormIntegrand S x) =ᵐ[MeasureTheory.volume]
       (fun x : ℝ ↦ (x ^ 2)⁻¹ * Real.log
@@ -1209,47 +1222,39 @@ private theorem coulsonLogNormIntegrand_ae_eq_cStar {V : Type*} [Fintype V] [Dec
     · refine Finset.sum_congr rfl fun k hk ↦ ?_
       have hk_le : k * h ≤ n :=
         (Nat.mul_le_mul_right h (Finset.mem_Icc.mp hk).2).trans (Nat.div_mul_le_self n h)
-      have hpow_split : (x : ℂ) ^ n * ((Complex.I / x) ^ (n - k * h)) =
+      have hpow_split : (x : ℂ) ^ n * (Complex.I / x) ^ (n - k * h) =
           Complex.I ^ n * (Complex.I⁻¹) ^ (k * h) * (x : ℂ) ^ (k * h) := by
         have hsub : (x : ℂ) ^ n = (x : ℂ) ^ (k * h) * (x : ℂ) ^ (n - k * h) := by
           rw [← pow_add, Nat.add_sub_of_le hk_le]
-        have hI_split : Complex.I ^ n = Complex.I ^ (k * h) * Complex.I ^ (n - k * h) := by
-          rw [← pow_add, Nat.add_sub_of_le hk_le]
-        rw [div_pow]
-        calc (x : ℂ) ^ n * (Complex.I ^ (n - k * h) / (x : ℂ) ^ (n - k * h))
-          _ = (x : ℂ) ^ (k * h) * ((x : ℂ) ^ (n - k * h) / (x : ℂ) ^ (n - k * h)) *
-                Complex.I ^ (n - k * h) := by
-              conv_lhs => rw [hsub]
-              ring
-          _ = (x : ℂ) ^ (k * h) * Complex.I ^ (n - k * h) := by
-              rw [div_self (pow_ne_zero _ hcx), mul_one]
-          _ = Complex.I ^ n * (Complex.I⁻¹) ^ (k * h) * (x : ℂ) ^ (k * h) := by
-              conv_rhs => rw [hI_split]
-              calc (x : ℂ) ^ (k * h) * Complex.I ^ (n - k * h)
-                _ = (Complex.I ^ (k * h) * (Complex.I⁻¹) ^ (k * h)) *
-                      Complex.I ^ (n - k * h) * (x : ℂ) ^ (k * h) := by
-                    rw [← mul_pow, mul_inv_cancel₀ Complex.I_ne_zero, one_pow, one_mul]
-                    ring
-                _ = Complex.I ^ (k * h) * Complex.I ^ (n - k * h) *
-                      (Complex.I⁻¹) ^ (k * h) * (x : ℂ) ^ (k * h) := by ring
+        have hI : Complex.I ^ n * (Complex.I⁻¹) ^ (k * h) = Complex.I ^ (n - k * h) := by
+          conv_lhs => rw [show n = (n - k * h) + k * h by omega]
+          rw [pow_add, mul_assoc, ← mul_pow, mul_inv_cancel₀ Complex.I_ne_zero, one_pow, mul_one]
+        rw [div_pow, hsub, mul_assoc, mul_div_cancel₀ _ (pow_ne_zero _ hcx), ← hI]; ring
       change (x : ℂ) ^ n * ((-1 : ℂ) ^ k * (S.cStar (k * h) : ℂ) * (Complex.I / x) ^ (n - k * h)) =
           Complex.I ^ n * ((S.cStar (k * h) : ℂ) * (x : ℂ) ^ (k * h))
       calc (x : ℂ) ^ n * ((-1 : ℂ) ^ k * (S.cStar (k * h) : ℂ) * (Complex.I / x) ^ (n - k * h))
-        _ = ((-1 : ℂ) ^ k * (S.cStar (k * h) : ℂ)) *
+        _ = (-1 : ℂ) ^ k * (S.cStar (k * h) : ℂ) *
               ((x : ℂ) ^ n * (Complex.I / x) ^ (n - k * h)) := by ring
-        _ = Complex.I ^ n * (((-1 : ℂ) ^ k * (Complex.I⁻¹) ^ (k * h)) *
-              (((S.cStar (k * h) : ℝ) * x ^ (k * h) : ℝ) : ℂ)) := by
-            rw [hpow_split]; push_cast; ring
-        _ = Complex.I ^ n * (((S.cStar (k * h) : ℝ) * x ^ (k * h) : ℝ) : ℂ) := by
-            rw [neg_one_pow_mul_inv_I_pow_four_mul_add_two k t, one_mul]
+        _ = ((-1 : ℂ) ^ k * (Complex.I⁻¹) ^ (k * h)) *
+              (Complex.I ^ n * (S.cStar (k * h) : ℂ) * (x : ℂ) ^ (k * h)) := by
+            rw [hpow_split]; ring
         _ = Complex.I ^ n * ((S.cStar (k * h) : ℂ) * (x : ℂ) ^ (k * h)) := by
-            push_cast; ring
+            rw [neg_one_pow_mul_inv_I_pow_four_mul_add_two k t, one_mul]; ring
   have hnorm : ‖(x : ℂ) ^ n * (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I / x)‖ =
       1 + ∑ k ∈ Finset.Icc 1 (n / h), (S.cStar (k * h) : ℝ) * x ^ (k * h) := by
     rw [hev, norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul, Complex.norm_real,
       Real.norm_of_nonneg (by linarith [hpos_val x])]
   dsimp [coulsonLogNormIntegrand]
   rw [hnorm]
+
+/-- Integrability of the rewritten log-`c^*` integrand in **Theorem 3.8**
+(`coulson_log_cStar_formula`). -/
+theorem integrable_coulson_log_cStar {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) {t : ℕ} (hS : S.IsNonnegCStar (4 * t + 2)) :
+    MeasureTheory.Integrable (fun x : ℝ ↦
+      (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (Fintype.card V / (4 * t + 2)),
+        (S.cStar (k * (4 * t + 2)) : ℝ) * x ^ (k * (4 * t + 2)))) :=
+  (integrable_coulsonLogNormIntegrand S).congr (coulsonLogNormIntegrand_ae_eq_cStar S hS)
 
 /-- **Theorem 3.8 (integral formula)**: For `h = 4t + 2` and `S ∈ S^*_{n, h}`,
 `E(S) = (1 / π) ∫_{-∞}^{∞} (1 / x^2) log (1 + ∑_{k=1}^{⌊n / h⌋} c^*(S, kh) x^{kh}) dx`. -/
@@ -1276,104 +1281,215 @@ theorem energy_lt_of_cStarLT {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V�
     (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₁.cStar (k * h) : ℝ) * x ^ (k * h))
   let f₂ : ℝ → ℝ := fun x ↦
     (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₂.cStar (k * h) : ℝ) * x ^ (k * h))
-  have hf₁_ae := coulsonLogNormIntegrand_ae_eq_cStar S₁ hS₁
-  have hf₂_ae := coulsonLogNormIntegrand_ae_eq_cStar S₂ hS₂
   have hf₁_int : MeasureTheory.Integrable f₁ :=
-    (integrable_coulsonLogNormIntegrand S₁).congr hf₁_ae
+    (integrable_coulsonLogNormIntegrand S₁).congr (coulsonLogNormIntegrand_ae_eq_cStar S₁ hS₁)
   have hf₂_int : MeasureTheory.Integrable f₂ := by
-    have h2 := (integrable_coulsonLogNormIntegrand S₂).congr hf₂_ae
-    simpa only [f₂, hn] using h2
+    simpa only [f₂, hn] using (integrable_coulsonLogNormIntegrand S₂).congr
+      (coulsonLogNormIntegrand_ae_eq_cStar S₂ hS₂)
   have hpow_pos : ∀ k : ℕ, ∀ x : ℝ, x ≠ 0 → 0 < x ^ (k * h) := fun k x hx ↦ by
-    have heven : k * h = 2 * (k * (2 * t + 1)) := by dsimp [h]; ring
-    rw [heven, pow_mul]
+    rw [show k * h = 2 * (k * (2 * t + 1)) by dsimp [h]; ring, pow_mul]
     exact pow_pos (sq_pos_of_ne_zero hx) _
-  have hpos1 : ∀ x : ℝ,
-      0 < 1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₁.cStar (k * h) : ℝ) * x ^ (k * h) := fun x ↦ by
-    have hnn : 0 ≤ ∑ k ∈ Finset.Icc 1 (n / h), (S₁.cStar (k * h) : ℝ) * x ^ (k * h) := by
-      refine Finset.sum_nonneg fun k hk ↦ mul_nonneg (by exact_mod_cast hS₁.2 k hk) ?_
-      have heven : k * h = 2 * (k * (2 * t + 1)) := by dsimp [h]; ring
-      rw [heven, pow_mul]; positivity
+  have hpos_of : ∀ (c : ℕ → ℤ), (∀ k ∈ Finset.Icc 1 (n / h), 0 ≤ c k) → ∀ x : ℝ,
+      0 < 1 + ∑ k ∈ Finset.Icc 1 (n / h), (c k : ℝ) * x ^ (k * h) := fun c hc x ↦ by
+    have hnn : 0 ≤ ∑ k ∈ Finset.Icc 1 (n / h), (c k : ℝ) * x ^ (k * h) := by
+      refine Finset.sum_nonneg fun k hk ↦ mul_nonneg (by exact_mod_cast hc k hk) ?_
+      rw [show k * h = 2 * (k * (2 * t + 1)) by dsimp [h]; ring, pow_mul]; positivity
     linarith
-  have hlt_pt : ∀ x : ℝ, x ≠ 0 → f₁ x < f₂ x := by
-    intro x hx
+  have hpos1 := hpos_of (fun k ↦ S₁.cStar (k * h)) hS₁.2
+  have hpos2 := hpos_of (fun k ↦ S₂.cStar (k * h)) fun k hk ↦ hS₂.2 k (hn.symm ▸ hk)
+  have hlt_pt : ∀ x : ℝ, x ≠ 0 → f₁ x < f₂ x := fun x hx ↦ by
     rcases hlt.2 with ⟨k₀, hk₀, hlt_k₀⟩
     have hsum_lt : ∑ k ∈ Finset.Icc 1 (n / h), (S₁.cStar (k * h) : ℝ) * x ^ (k * h) <
         ∑ k ∈ Finset.Icc 1 (n / h), (S₂.cStar (k * h) : ℝ) * x ^ (k * h) := by
-      refine Finset.sum_lt_sum ?_ ⟨k₀, hk₀, ?_⟩
-      · intro k hk
-        exact mul_le_mul_of_nonneg_right (Int.cast_le.mpr (hlt.1.2 k hk)) (hpow_pos k x hx).le
-      · exact mul_lt_mul_of_pos_right (Int.cast_lt.mpr hlt_k₀) (hpow_pos k₀ x hx)
-    have hlt_arg : 1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₁.cStar (k * h) : ℝ) * x ^ (k * h) <
-        1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₂.cStar (k * h) : ℝ) * x ^ (k * h) := by linarith
-    have hlog_lt := Real.log_lt_log (hpos1 x) hlt_arg
-    exact mul_lt_mul_of_pos_left hlog_lt (inv_pos.mpr (sq_pos_of_ne_zero hx))
+      refine Finset.sum_lt_sum (fun k hk ↦ mul_le_mul_of_nonneg_right
+        (Int.cast_le.mpr (hlt.1.2 k hk)) (hpow_pos k x hx).le)
+        ⟨k₀, hk₀, mul_lt_mul_of_pos_right (Int.cast_lt.mpr hlt_k₀) (hpow_pos k₀ x hx)⟩
+    exact mul_lt_mul_of_pos_left (Real.log_lt_log (hpos1 x) (by linarith))
+      (inv_pos.mpr (sq_pos_of_ne_zero hx))
   have hae_vol0 : ∀ᵐ (x : ℝ) ∂MeasureTheory.volume, x ≠ 0 := by
     rw [MeasureTheory.ae_iff]
     exact MeasureTheory.measure_mono_null (fun _ hx ↦ not_not.mp hx)
       (MeasureTheory.measure_singleton _)
-  have hIic_le : ∫ x in Set.Iic (1 : ℝ), f₁ x ≤ ∫ x in Set.Iic (1 : ℝ), f₂ x := by
-    refine MeasureTheory.setIntegral_mono_ae hf₁_int.integrableOn hf₂_int.integrableOn ?_
-    filter_upwards [hae_vol0] with x hx
-    exact (hlt_pt x hx).le
-  have hIoi2_le : ∫ x in Set.Ioi (2 : ℝ), f₁ x ≤ ∫ x in Set.Ioi (2 : ℝ), f₂ x := by
-    refine MeasureTheory.setIntegral_mono_on hf₁_int.integrableOn hf₂_int.integrableOn
+  have hIic_le : ∫ x in Set.Iic (1 : ℝ), f₁ x ≤ ∫ x in Set.Iic (1 : ℝ), f₂ x :=
+    MeasureTheory.setIntegral_mono_ae hf₁_int.integrableOn hf₂_int.integrableOn
+      (hae_vol0.mono fun x hx ↦ (hlt_pt x hx).le)
+  have hIoi2_le : ∫ x in Set.Ioi (2 : ℝ), f₁ x ≤ ∫ x in Set.Ioi (2 : ℝ), f₂ x :=
+    MeasureTheory.setIntegral_mono_on hf₁_int.integrableOn hf₂_int.integrableOn
       measurableSet_Ioi fun x hx ↦ (hlt_pt x (by linarith [hx.out])).le
-  have hcont1 : ContinuousOn f₁ (Set.Icc 1 2) := by
-    refine ContinuousOn.mul ?_ ?_
-    · exact (continuousOn_id.pow 2).inv₀ fun x hx ↦ by
-        have hx' : x ∈ Set.Icc (1 : ℝ) 2 := hx
-        have hpos : 0 < x := lt_of_lt_of_le zero_lt_one hx'.1
-        exact pow_ne_zero 2 hpos.ne'
-    · refine Real.continuousOn_log.comp (Continuous.continuousOn (by fun_prop)) ?_
-      intro x _ hx0
-      exact (hpos1 x).ne' (Set.mem_singleton_iff.mp hx0)
-  have hcont2 : ContinuousOn f₂ (Set.Icc 1 2) := by
-    refine ContinuousOn.mul ?_ ?_
-    · exact (continuousOn_id.pow 2).inv₀ fun x hx ↦ by
-        have hx' : x ∈ Set.Icc (1 : ℝ) 2 := hx
-        have hpos : 0 < x := lt_of_lt_of_le zero_lt_one hx'.1
-        exact pow_ne_zero 2 hpos.ne'
-    · refine Real.continuousOn_log.comp (Continuous.continuousOn (by fun_prop)) ?_
-      intro x _ hx0
-      have hpos2 : 0 < 1 + ∑ k ∈ Finset.Icc 1 (n / h), (S₂.cStar (k * h) : ℝ) * x ^ (k * h) := by
-        have hnn : 0 ≤ ∑ k ∈ Finset.Icc 1 (n / h), (S₂.cStar (k * h) : ℝ) * x ^ (k * h) := by
-          refine Finset.sum_nonneg fun k hk ↦ ?_
-          have hk' : k ∈ Finset.Icc 1 (Fintype.card V₂ / h) := by rwa [hn]
-          refine mul_nonneg (by exact_mod_cast hS₂.2 k hk') ?_
-          have heven : k * h = 2 * (k * (2 * t + 1)) := by dsimp [h]; ring
-          rw [heven, pow_mul]; positivity
-        linarith
-      exact hpos2.ne' (Set.mem_singleton_iff.mp hx0)
+  have hcont_of : ∀ (c : ℕ → ℤ),
+      (∀ x : ℝ, 0 < 1 + ∑ k ∈ Finset.Icc 1 (n / h), (c k : ℝ) * x ^ (k * h)) →
+      ContinuousOn (fun x : ℝ ↦ (x ^ 2)⁻¹ *
+        Real.log (1 + ∑ k ∈ Finset.Icc 1 (n / h), (c k : ℝ) * x ^ (k * h)))
+        (Set.Icc 1 2) := fun c hp ↦
+    ContinuousOn.mul
+      ((continuousOn_pow 2).inv₀ fun x hx ↦ pow_ne_zero 2 (by linarith [hx.1]))
+      (Real.continuousOn_log.comp (Continuous.continuousOn (by fun_prop))
+        fun x _ hx0 ↦ (hp x).ne' (Set.mem_singleton_iff.mp hx0))
   have hIoc12_lt : ∫ x in Set.Ioc (1 : ℝ) 2, f₁ x < ∫ x in Set.Ioc (1 : ℝ) 2, f₂ x := by
     have hlt_int := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
-      (by norm_num : (1 : ℝ) < 2) hcont1 hcont2
+      (by norm_num : (1 : ℝ) < 2)
+      (hcont_of (fun k ↦ S₁.cStar (k * h)) hpos1) (hcont_of (fun k ↦ S₂.cStar (k * h)) hpos2)
       (fun x hx ↦ (hlt_pt x (by linarith [hx.1])).le)
       ⟨3 / 2, ⟨by norm_num, by norm_num⟩, hlt_pt (3 / 2) (by norm_num)⟩
     rwa [intervalIntegral.integral_of_le (by norm_num),
       intervalIntegral.integral_of_le (by norm_num)] at hlt_int
   have htot : ∫ x : ℝ, f₁ x < ∫ x : ℝ, f₂ x := by
-    have hsplit1 : Set.Iic (1 : ℝ) ∪ Set.Ioc 1 2 = Set.Iic 2 :=
-      Set.Iic_union_Ioc_eq_Iic (by norm_num)
-    have hsplit2 : Set.Iic (2 : ℝ) ∪ Set.Ioi 2 = Set.univ := Set.Iic_union_Ioi
     rw [← MeasureTheory.setIntegral_univ (f := f₁), ← MeasureTheory.setIntegral_univ (f := f₂),
-      ← hsplit2,
+      ← Set.Iic_union_Ioi (a := (2 : ℝ)),
       MeasureTheory.setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
         hf₁_int.integrableOn hf₁_int.integrableOn,
       MeasureTheory.setIntegral_union (Set.Iic_disjoint_Ioi le_rfl) measurableSet_Ioi
         hf₂_int.integrableOn hf₂_int.integrableOn,
-      ← hsplit1,
+      ← Set.Iic_union_Ioc_eq_Iic (by norm_num : (1 : ℝ) ≤ 2),
       MeasureTheory.setIntegral_union (Set.Iic_disjoint_Ioc le_rfl) measurableSet_Ioc
         hf₁_int.integrableOn hf₁_int.integrableOn,
       MeasureTheory.setIntegral_union (Set.Iic_disjoint_Ioc le_rfl) measurableSet_Ioc
         hf₂_int.integrableOn hf₂_int.integrableOn]
     linarith
   rw [coulson_log_cStar_formula S₁ hS₁, coulson_log_cStar_formula S₂ hS₂]
-  have h2_eq : ∫ x : ℝ,
-      (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (Fintype.card V₂ / h),
-        (S₂.cStar (k * h) : ℝ) * x ^ (k * h)) = ∫ x : ℝ, f₂ x := by
-    simp only [f₂, hn]
+  have h2_eq : ∫ x : ℝ, (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (Fintype.card V₂ / h),
+      (S₂.cStar (k * h) : ℝ) * x ^ (k * h)) = ∫ x : ℝ, f₂ x := by simp only [f₂, hn]
   rw [h2_eq]
   exact mul_lt_mul_of_pos_left htot (inv_pos.mpr Real.pi_pos)
+
+/-- Non-degenerate `3`-vertex sidigraph in `S^*_{3, 2}`: one positive `K_2` on `{0, 1}` plus
+one isolated vertex (`c^*(S₁, 2) = 1`, `E(S₁) = 2`). -/
+@[expose] def cStarWitnessK2 : SignedDigraph (Fin 3) where
+  arcSign u v := if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then some .pos else none
+
+theorem cStarWitnessK2_arcSign (u v : Fin 3) :
+    cStarWitnessK2.arcSign u v =
+      if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then some .pos else none := by rfl
+
+/-- Non-degenerate `3`-vertex sidigraph in `S^*_{3, 2}`: symmetric positive path `0 ↔ 1 ↔ 2`
+(`c^*(S₂, 2) = 2`, `E(S₂) = 2√2`). -/
+@[expose] def cStarWitnessP3 : SignedDigraph (Fin 3) where
+  arcSign u v :=
+    if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) then
+      some .pos
+    else none
+
+theorem cStarWitnessP3_arcSign (u v : Fin 3) :
+    cStarWitnessP3.arcSign u v =
+      if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) then
+        some .pos
+      else none := by rfl
+
+private theorem isUniformCycleLength_two_of_star {V : Type*} (S : SignedDigraph V) (center : V)
+    (hadj : ∀ u v, S.digraph.Adj u v → (u = center ∨ v = center) ∧ u ≠ v) :
+    S.IsUniformCycleLength 2 := by
+  intro C hC
+  rw [isDirectedCycle'_iff_forall] at hC
+  rcases hC with ⟨hne, hnd, hstep⟩
+  have hpos : 0 < C.length := List.length_pos_iff.mpr hne
+  have hne1 : C.length ≠ 1 := fun h1 ↦ by
+    have hs := hstep 0 hpos
+    simp only [h1, zero_add, Nat.mod_self] at hs
+    exact (hadj C[0] C[0] hs).2 rfl
+  by_contra hne2
+  have hgt2 : 2 < C.length := by omega
+  have hs0 := hstep 0 hpos
+  simp only [zero_add, Nat.mod_eq_of_lt (by omega : 1 < C.length)] at hs0
+  have hs1 := hstep 1 (by omega)
+  simp only [Nat.mod_eq_of_lt hgt2] at hs1
+  have h01 := hadj C[0] C[1] hs0
+  have h12 := hadj C[1] C[2] hs1
+  have hnd' := List.nodup_iff_injective_getElem.mp hnd
+  rcases h01.1 with h0c | h1c
+  · have h2c : C[2] = center := h12.1.resolve_left fun h ↦ by
+      have := @hnd' ⟨1, by omega⟩ ⟨0, hpos⟩ (h.trans h0c.symm); simp at this
+    have := @hnd' ⟨2, hgt2⟩ ⟨0, hpos⟩ (h2c.trans h0c.symm); simp at this
+  · have hm := hstep (C.length - 1) (by omega)
+    simp only [Nat.sub_add_cancel hpos, Nat.mod_self] at hm
+    rcases (hadj _ _ hm).1 with hlc | h0c
+    · have := @hnd' ⟨C.length - 1, by omega⟩ ⟨1, by omega⟩ (hlc.trans h1c.symm)
+      simp at this; omega
+    · have := @hnd' ⟨0, hpos⟩ ⟨1, by omega⟩ (h0c.trans h1c.symm); simp at this
+
+theorem cStarWitnessK2_isUniformCycleLength : cStarWitnessK2.IsUniformCycleLength 2 :=
+  isUniformCycleLength_two_of_star cStarWitnessK2 1 fun u v huv ↦ by
+    rw [digraph_adj, cStarWitnessK2_arcSign] at huv
+    fin_cases u <;> fin_cases v <;> simp_all
+
+theorem cStarWitnessP3_isUniformCycleLength : cStarWitnessP3.IsUniformCycleLength 2 :=
+  isUniformCycleLength_two_of_star cStarWitnessP3 1 fun u v huv ↦ by
+    rw [digraph_adj, cStarWitnessP3_arcSign] at huv
+    fin_cases u <;> fin_cases v <;> simp_all
+
+private theorem fin3_uniform2_cStar_two (S : SignedDigraph (Fin 3))
+    (hS : S.IsUniformCycleLength 2) (b : ℤ)
+    (hs2 : (S.adjMatrix ℤ).skewCharpolyCoeff 2 = -b) : S.cStar 2 = b := by
+  have h1 := S.charpoly_of_isUniformCycleLength (by decide) hS
+  have h2 : S.charpoly = ∑ k ∈ Finset.range 4,
+      Polynomial.C ((S.adjMatrix ℝ).skewCharpolyCoeff k) * Polynomial.X ^ (3 - k) := by
+    rw [charpoly_def, Matrix.charpoly_eq_sum_skewCharpolyCoeff, Fintype.card_fin]
+  rw [show Finset.Icc 1 (Fintype.card (Fin 3) / 2) = {1} by decide,
+    Finset.sum_singleton, Fintype.card_fin] at h1
+  have hc := congrArg (fun p : ℝ[X] ↦ p.coeff 1) (h1.symm.trans h2)
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_one] at hc
+  simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_C_mul] at hc
+  norm_num at hc
+  have hcast : (S.adjMatrix ℝ).skewCharpolyCoeff 2 =
+      ((S.adjMatrix ℤ).skewCharpolyCoeff 2 : ℝ) := by
+    rw [Matrix.skewCharpolyCoeff_eq_sum_minors _ (by simp [Fintype.card_fin]),
+      Matrix.skewCharpolyCoeff_eq_sum_minors _ (by simp [Fintype.card_fin])]
+    simp only [Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_sum]
+    refine congrArg (fun x : ℝ ↦ (-1 : ℝ) ^ 2 * x) (Finset.sum_congr rfl fun s _ ↦ ?_)
+    have hsub : (S.adjMatrix ℝ).submatrix (fun i : s ↦ i.1) (fun i : s ↦ i.1) =
+        ((Int.castRingHom ℝ).mapMatrix
+          ((S.adjMatrix ℤ).submatrix (fun i : s ↦ i.1) (fun i : s ↦ i.1))) := by
+      ext i j; simp [(S.adjMatrix_map (Int.castRingHom ℝ)).symm]
+    rw [hsub, ← RingHom.map_det]; simp
+  rw [hcast, hs2, Int.cast_neg] at hc
+  exact Int.cast_inj.mp (by linarith : (S.cStar 2 : ℝ) = (b : ℝ))
+
+theorem cStarWitnessK2_cStar_two : cStarWitnessK2.cStar 2 = 1 :=
+  fin3_uniform2_cStar_two cStarWitnessK2 cStarWitnessK2_isUniformCycleLength 1
+    (by rw [Matrix.skewCharpolyCoeff_eq_sum_minors _ (by decide)]; decide)
+
+theorem cStarWitnessP3_cStar_two : cStarWitnessP3.cStar 2 = 2 :=
+  fin3_uniform2_cStar_two cStarWitnessP3 cStarWitnessP3_isUniformCycleLength 2
+    (by rw [Matrix.skewCharpolyCoeff_eq_sum_minors _ (by decide)]; decide)
+
+theorem cStarWitnessK2_isNonnegCStar : cStarWitnessK2.IsNonnegCStar (4 * 0 + 2) :=
+  ⟨cStarWitnessK2_isUniformCycleLength, fun k hk ↦ by
+    rcases Finset.mem_singleton.mp (by simpa [Fintype.card_fin] using hk) with rfl
+    simp [cStarWitnessK2_cStar_two]⟩
+
+theorem cStarWitnessP3_isNonnegCStar : cStarWitnessP3.IsNonnegCStar (4 * 0 + 2) :=
+  ⟨cStarWitnessP3_isUniformCycleLength, fun k hk ↦ by
+    rcases Finset.mem_singleton.mp (by simpa [Fintype.card_fin] using hk) with rfl
+    simp [cStarWitnessP3_cStar_two]⟩
+
+theorem cStarWitness_cStarLT : cStarWitnessK2.CStarLT cStarWitnessP3 (4 * 0 + 2) :=
+  ⟨⟨rfl, fun k hk ↦ by
+    rcases Finset.mem_singleton.mp (by simpa [Fintype.card_fin] using hk) with rfl
+    simp [cStarWitnessK2_cStar_two, cStarWitnessP3_cStar_two]⟩,
+    1, by simp [Fintype.card_fin], by simp [cStarWitnessK2_cStar_two, cStarWitnessP3_cStar_two]⟩
+
+/-- Concrete instantiation of **Theorem 3.6** and **Theorem 3.8** on the non-degenerate pair
+`cStarWitnessK2 ≺ cStarWitnessP3` in `S^*_{3, 2}`. -/
+theorem cStarWitness_energy_lt :
+    cStarWitnessK2.energy < cStarWitnessP3.energy :=
+  energy_lt_of_cStarLT cStarWitnessK2_isNonnegCStar cStarWitnessP3_isNonnegCStar
+    cStarWitness_cStarLT
+
+theorem cStarWitnessP3_charpoly_uniform :
+    cStarWitnessP3.charpoly =
+      Polynomial.X ^ 3 +
+        ∑ k ∈ Finset.Icc 1 (3 / 2),
+          Polynomial.C ((-1 : ℝ) ^ k * (cStarWitnessP3.cStar (k * 2) : ℝ)) *
+            Polynomial.X ^ (3 - k * 2) :=
+  cStarWitnessP3.charpoly_of_isUniformCycleLength (by decide)
+    cStarWitnessP3_isUniformCycleLength
+
+theorem cStarWitnessP3_coulson_log_cStar_formula :
+    cStarWitnessP3.energy =
+      (Real.pi)⁻¹ * ∫ x : ℝ,
+        (x ^ 2)⁻¹ * Real.log (1 + ∑ k ∈ Finset.Icc 1 (3 / (4 * 0 + 2)),
+          (cStarWitnessP3.cStar (k * (4 * 0 + 2)) : ℝ) * x ^ (k * (4 * 0 + 2))) :=
+  coulson_log_cStar_formula cStarWitnessP3 cStarWitnessP3_isNonnegCStar
 
 end SignedDigraph
 

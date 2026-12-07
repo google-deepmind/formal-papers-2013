@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -47,7 +47,7 @@ field `K` with `char(K) ≠ 2` (`Invertible (2 : K)`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 7.4, algebraically closed
+- `main.tex` (`arXiv:1301.6349v4`, Section 7.4, algebraically closed
   dimension-4 classification theorems).
 
 ## Formalization Notes

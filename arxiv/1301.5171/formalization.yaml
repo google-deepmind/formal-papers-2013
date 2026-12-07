@@ -23,9 +23,9 @@ sources:
     url: "https://arxiv.org/abs/1301.5171"
     source_category: "arxiv"
     arxiv: "1301.5171"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2013-01-22"
-    updated_date: "2013-01-22"
+    updated_date: "2013-06-08"
 
 classification:
   arxiv:

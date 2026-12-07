@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalizes the foundational abelian Wilson-loop and Kaluza–Klein identities of Section 2 and
 Section 2.1 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge Theory*
-(`arXiv:1308.1092v1`), proved under standard Lean axioms. (Sections 2.2 and 2.4 on the
+(`arXiv:1308.1092v3`), proved under standard Lean axioms. (Sections 2.2 and 2.4 on the
 Grassmannian school and hidden time dependence of electric fields are formalized in
 `GrassmannianSchool.lean`.)
 
@@ -51,7 +51,7 @@ Grassmannian school and hidden time dependence of electric fields are formalized
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2 (Eq. (1), Fig. 2, lines 118–148) and
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 2 (Eq. (1), Fig. 2, lines 118–148) and
   Section 2.1 (lines 149–162).
 -/
 

@@ -1,5 +1,7 @@
 # Formalization of *The automatic additivity of $\xi$-Lie derivations on von Neumann algebras* (`arXiv:1302.3927v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All theorem, lemma, and claim statements in Zhaofang Bai, Shuanping Du, and Yu Guo, *"The automatic additivity of $\xi$-Lie derivations on von Neumann algebras"* (`arXiv:1302.3927v1`, `main.tex`) hold mathematically without modification of hypotheses. One internal proof step in Section 3 requires an alternative argument when the fixed core-free projection has a commutative corner:

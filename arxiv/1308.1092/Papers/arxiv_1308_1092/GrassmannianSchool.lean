@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 Formalizes the Grassmannian gauge-theory representation (Section 2.2) and the hidden time
 dependence of electric fields (Section 2.4) from Alsid and Serna (2015),
-*Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), proved under
+*Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v3`), proved under
 standard Lean axioms. (The local flat-space Narasimhan–Ramanan realization is proved in
 `NarasimhanRamananRealization.lean`.)
 
@@ -63,7 +63,7 @@ standard Lean axioms. (The local flat-space Narasimhan–Ramanan realization is 
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2.2
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 2.2
   (lines 163–234) and Section 2.4 (lines 276–307).
 -/
 

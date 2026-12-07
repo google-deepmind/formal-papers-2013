@@ -14,7 +14,7 @@ import TauCeti.RingTheory.Jacobson.Basic
 # The Endomorphism Ring of a Square-Free Injective Module: Main Results
 
 This module formalizes Section 2 and the main abstract equivalence of Mai Hoang Bien,
-*The endomorphism ring of a square-free injective module* (`arXiv:1309.0409v1`), over an arbitrary
+*The endomorphism ring of a square-free injective module* (`arXiv:1309.0409v4`), over an arbitrary
 associative unital ring `R` and injective right `R`-module `M` (`[Module Rᵐᵒᵖ M]`):
 
 * **Necessity under one-sided quasi-duo endomorphism rings**: if `S = Module.End Rᵐᵒᵖ M` is either

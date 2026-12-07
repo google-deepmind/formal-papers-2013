@@ -10,11 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1310_1536.Defs
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import TauCeti.InformationTheory.Coding.Basic
+
+import Papers.arxiv_1310_1536.Defs
 
 /-!
 # Symmetric Gaussian Interference Channel and Normal-Graph Iterative Decoding
@@ -243,7 +244,8 @@ def CCUnBPSKBranch.x₂Pair (P₂ : ℝ) (b : CCUnBPSKBranch) : ℝ × ℝ :=
   (bpskMod P₂ b.c₂.1, bpskMod P₂ b.c₂.2)
 
 /-- Symmetric GIFC output $\mathbf{y}_1 = \mathbf{x}_1 + \sqrt{a}\,\mathbf{x}_2 + \mathbf{n}_1$
-at Receiver 1 (Section III.C, eq. (28)). -/
+at Receiver 1 (Section III.C, eq. (28),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:699-704`). -/
 def symmetricGIFCOutput₁ {N : ℕ} (a : ℝ) (x₁ x₂ n₁ : Fin N → ℝ) : Fin N → ℝ :=
   fun i ↦ x₁ i + Real.sqrt a * x₂ i + n₁ i
 
@@ -259,7 +261,8 @@ theorem symmetricGIFCOutput₁_def {N : ℕ} (a : ℝ) (x₁ x₂ n₁ : Fin N �
     symmetricGIFCOutput₁ a x₁ x₂ n₁ i = x₁ i + Real.sqrt a * x₂ i + n₁ i := by rfl
 
 /-- Symmetric GIFC output $\mathbf{y}_2 = \mathbf{x}_2 + \sqrt{a}\,\mathbf{x}_1 + \mathbf{n}_2$
-at Receiver 2 (Section III.C, eq. (29)). -/
+at Receiver 2 (Section III.C, eq. (29),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:699-704`). -/
 def symmetricGIFCOutput₂ {N : ℕ} (a : ℝ) (x₁ x₂ n₂ : Fin N → ℝ) : Fin N → ℝ :=
   fun i ↦ x₂ i + Real.sqrt a * x₁ i + n₂ i
 
@@ -321,9 +324,10 @@ $\mathbf{c}\mathbf{H}^T = 0$. -/
   rw [parityCheckCode_def, LinearMap.mem_ker, Matrix.mulVecLin_apply, syndrome_eq_mulVec]
 
 /-- Concatenated Kite + convolutional coding scheme for the symmetric GIFC (Section IV.A,
-Fig. 5), where $N = 2 N'$. Sender 1 encodes via Kite code $K_1$ with
-parity-check matrix $\mathbf{H}_1$, and Sender 2 encodes via Kite code $K_2$ with
-parity-check matrix $\mathbf{H}_2$ concatenated with $G(D) = [1 + D + D^2,\; 1 + D^2]$. -/
+Fig. 5, `An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:757-785`),
+where $N = 2 N'$. Sender 1 encodes via Kite code $K_1$ with parity-check matrix $\mathbf{H}_1$,
+and Sender 2 encodes via Kite code $K_2$ with parity-check matrix $\mathbf{H}_2$ concatenated
+with $G(D) = [1 + D + D^2,\; 1 + D^2]$. -/
 structure StructuredGIFCCodingScheme (L₁ L₂ R₁ R₂ N' : ℕ) where
   /-- Parity-check matrix $\mathbf{H}_1$ of Sender 1's Kite code $K_1$. -/
   H₁ : Matrix (Fin R₁) (Fin (2 * N')) (ZMod 2)
@@ -373,7 +377,8 @@ section NormalGraphExtrinsic
 
 /-- Unnormalized outgoing likelihood message $P_{Z_i}^{(S^{(0)} \to S^{(i)})}(z)$ from a
 normal-graph subsystem $S^{(0)}$ with constraint set `S` along edge `i` given incoming edge
-messages `msgIn` (Section IV.B.1, Fig. 6, eq. (30)). -/
+messages `msgIn` (Section IV.B.1, Fig. 6, eq. (30),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:889-902`). -/
 def extrinsicLikelihood {n : ℕ} {α : Fin n → Type*} [∀ j, Fintype (α j)]
     (S : Set (∀ j, α j)) (msgIn : ∀ j, α j → ℝ) (i : Fin n) (z : α i) : ℝ :=
   let _ : DecidablePred (· ∈ S) := Classical.decPred _
@@ -455,7 +460,8 @@ end NormalGraphExtrinsic
 section ChannelLikelihoodsAndDecoding
 
 /-- Initial likelihood message $P_{C_{1,j}}^{(\Sigma_1 \to K_1)}(c)$ under the Gaussian
-interference approximation $X_{2,j} \sim \mathcal{N}(0, a P_2)$ (Section IV.B.2, eq. (31)). -/
+interference approximation $X_{2,j} \sim \mathcal{N}(0, a P_2)$ (Section IV.B.2, eq. (31),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1027-1036`). -/
 def gaussianApproxInitMsg (P₁ P₂ a y : ℝ) (c : ZMod 2) : ℝ :=
   (1 / Real.sqrt (2 * Real.pi * (1 + a * P₂))) *
     Real.exp (- (y - bpskMod P₁ c) ^ 2 / (2 * (1 + a * P₂)))
@@ -580,8 +586,8 @@ theorem gaussianPDFReal_conv_eq_gaussianApproxInitMsg {a P₂ : ℝ} (ha : 0 < a
     _ = (√(2 * π * (1 + v)))⁻¹ * Real.exp (-d ^ 2 / (2 * (1 + v))) := by rw [hNorm]
 
 /-- Initial likelihood message $P_{C_{1,j}}^{(\Sigma_1 \to K_1)}(c)$ when knowing the BPSK
-signaling of the interference $X_{2,j} \in \{\pm\sqrt{P_2}\}$
-(Section IV.B.3, eq. (34)). -/
+signaling of the interference $X_{2,j} \in \{\pm\sqrt{P_2}\}$ (Section IV.B.3, eq. (34),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1128-1139`). -/
 def bpskMixtureInitMsg (P₁ P₂ a y : ℝ) (c : ZMod 2) : ℝ :=
   (1 / 2) * (1 / Real.sqrt (2 * Real.pi)) *
       Real.exp (- (y - bpskMod P₁ c - Real.sqrt (a * P₂)) ^ 2 / 2) +

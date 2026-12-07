@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -18,7 +18,7 @@ import Papers.arxiv_1304_1829.WitnessColorOne
 # Theorem 3: Lower Bound `w*(2, 4) ≥ 30830`
 
 This module formalizes **Theorem 3** (`BJP_Nov-AVT.tex:214-217`) of Tom Brown, Veselin Jungić,
-and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v1`, under
+and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v3`, under
 standard Lean axioms:
 
 1. Defines the explicit `2`-coloring `coloring30829 : ℕ → Fin 2` of `[1, 30829]` extending the
@@ -44,7 +44,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- Theorem 3 & seed `[1, 10]` (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v1`).
+- Theorem 3 & seed `[1, 10]` (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v3`).
 
 ## Formalization Notes
 

@@ -80,11 +80,11 @@ formulas in Haltmeier (`arXiv:1310.0239v1`):
 
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
-* Corollary 1.2 (`cone.tex:294-355`): 1D coordinate/sphere reductions
+* Corollary 1.2 (`thm:fbp-23d`, `cone.tex:294-355`): 1D coordinate/sphere reductions
   `euclideanFinOneEquiv`, `integral_toSphere_fin_one_shift`,
   `integral_toSphere_fin_one_shift_unit`, and `hilbertFirstReal`.
-* `cone.tex:357-364`: `fourierPhys_deriv`, `hilbertTransformPV_eq_fourierPhys_integral`,
-  `deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst`,
+* Corollary 1.2 proof (`it:fbp-2d`, `it:fbp-3d`, `cone.tex:357-364`): `fourierPhys_deriv`,
+  `hilbertTransformPV_eq_fourierPhys_integral`, `deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst`,
   `deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst_re`,
   `rieszFirst_conicalRadon_three_eq_neg_laplacian`, and
   `rieszFirst_conicalRadon_three_re_eq_neg_laplacian`.
@@ -421,8 +421,8 @@ theorem hasDerivAt_hilbertFirstReal_conicalRadon (p : ℝ) (f : 𝓓(upperHalfSp
     rfl
   rwa [heq] at hd
 
-/-- Planar (`d = 2`) filtration identity `∂_u H_u ℛ^{(p)} f = ℐ^{-1} ℛ^{(p)} f` in `ℂ`-valued
-form for `θ ∈ (0, π / 2)`. -/
+/-- Corollary 1.2 proof (`cone.tex:358-362`): planar (`d = 2`) filtration identity
+`∂_u H_u ℛ^{(p)} f = ℐ^{-1} ℛ^{(p)} f` in `ℂ`-valued form for `θ ∈ (0, π / 2)`. -/
 theorem deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst (p : ℝ)
     (f : 𝓓(upperHalfSpace 2, ℝ)) (u : ℝ) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :
     ((deriv (fun w ↦ hilbertFirstReal
@@ -440,8 +440,8 @@ theorem deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst (p : ℝ)
     rieszNegOrder_euclideanFinOneEquiv]
   rfl
 
-/-- Planar (`d = 2`) filtration identity `∂_u H_u ℛ^{(p)} f = Re (ℐ^{-1} ℛ^{(p)} f)` in
-`ℝ`-valued form for `θ ∈ (0, π / 2)`. -/
+/-- Corollary 1.2 proof (`cone.tex:358-362`): planar (`d = 2`) filtration identity
+`∂_u H_u ℛ^{(p)} f = Re (ℐ^{-1} ℛ^{(p)} f)` in `ℝ`-valued form for `θ ∈ (0, π / 2)`. -/
 theorem deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst_re (p : ℝ)
     (f : 𝓓(upperHalfSpace 2, ℝ)) (u : ℝ) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :
     deriv (fun w ↦ hilbertFirstReal
@@ -507,9 +507,9 @@ theorem rieszFirst_odd_eq_iterate_laplacian (m : ℕ)
   push_cast
   rfl
 
-/-- Odd-dimensional local filtration identity for the conical Radon transform (`d = 2 * m + 1`):
-`ℐ^{(1 - (2m + 1))} ℛ^{(p)} f (u, θ) = (-1) ^ m * (Δ_u ^ m ℛ^{(p)} f (·, θ))(u)` for
-`θ ∈ (0, π / 2)`. -/
+/-- Odd-dimensional local filtration identity (`cone.tex:370-372`) for the conical Radon
+transform (`d = 2 * m + 1`): `ℐ^{(1 - (2m + 1))} ℛ^{(p)} f (u, θ) =
+  (-1) ^ m * (Δ_u ^ m ℛ^{(p)} f (·, θ))(u)` for `θ ∈ (0, π / 2)`. -/
 theorem rieszFirst_conicalRadon_odd_eq_iterate_laplacian (m : ℕ) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ)) (u : EuclideanSpace ℝ (Fin (2 * m + 1 - 1)))
     {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :
@@ -521,7 +521,7 @@ theorem rieszFirst_conicalRadon_odd_eq_iterate_laplacian (m : ℕ) (p : ℝ)
     (contDiff_conicalRadon_left (2 * m + 1) p f hθ) u
 
 /-- Real-part form of `rieszFirst_conicalRadon_odd_eq_iterate_laplacian` for odd dimensions
-`d = 2 * m + 1`. -/
+`d = 2 * m + 1` (`cone.tex:370-372`). -/
 theorem rieszFirst_conicalRadon_odd_re_eq_iterate_laplacian (m : ℕ) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ)) (u : EuclideanSpace ℝ (Fin (2 * m + 1 - 1)))
     {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :
@@ -530,8 +530,8 @@ theorem rieszFirst_conicalRadon_odd_re_eq_iterate_laplacian (m : ℕ) (p : ℝ)
   have h := congrArg Complex.re (rieszFirst_conicalRadon_odd_eq_iterate_laplacian m p f u hθ)
   rwa [Complex.ofReal_re] at h
 
-/-- Three-dimensional (`d = 3`) local filtration identity `ℐ^{-2} ℛ^{(p)} f = -Δ_u ℛ^{(p)} f` in
-`ℂ`-valued form for `θ ∈ (0, π / 2)`. -/
+/-- Corollary 1.2(b) proof (`cone.tex:363`): three-dimensional (`d = 3`) local filtration
+identity `ℐ^{-2} ℛ^{(p)} f = -Δ_u ℛ^{(p)} f` in `ℂ`-valued form for `θ ∈ (0, π / 2)`. -/
 theorem rieszFirst_conicalRadon_three_eq_neg_laplacian (p : ℝ)
     (f : 𝓓(upperHalfSpace 3, ℝ)) (u : EuclideanSpace ℝ (Fin (3 - 1)))
     {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :
@@ -540,8 +540,8 @@ theorem rieszFirst_conicalRadon_three_eq_neg_laplacian (p : ℝ)
   have h := rieszFirst_conicalRadon_odd_eq_iterate_laplacian 1 p f u hθ
   simpa using h
 
-/-- Three-dimensional (`d = 3`) local filtration identity `Re (ℐ^{-2} ℛ^{(p)} f) = -Δ_u ℛ^{(p)} f`
-in `ℝ`-valued form for `θ ∈ (0, π / 2)`. -/
+/-- Corollary 1.2(b) proof (`cone.tex:363`): three-dimensional (`d = 3`) local filtration
+identity `Re (ℐ^{-2} ℛ^{(p)} f) = -Δ_u ℛ^{(p)} f` in `ℝ`-valued form for `θ ∈ (0, π / 2)`. -/
 theorem rieszFirst_conicalRadon_three_re_eq_neg_laplacian (p : ℝ)
     (f : 𝓓(upperHalfSpace 3, ℝ)) (u : EuclideanSpace ℝ (Fin (3 - 1)))
     {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :

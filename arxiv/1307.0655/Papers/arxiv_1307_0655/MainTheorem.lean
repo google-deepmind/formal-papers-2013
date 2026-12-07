@@ -9,8 +9,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.FunctionalEquation.ConeHom
+public import PaperLib.Analysis.FunctionalEquation.InfoEquation
 public import Papers.arxiv_1307_0655.Defs
 
+import PaperLib.Analysis.FunctionalEquation.Associativity
 import Papers.arxiv_1307_0655.Section1Preliminaries
 
 /-!
@@ -28,18 +31,18 @@ without any regularity assumptions, under standard Lean axioms.
 ## Main declarations
 
 - `Papers.arxiv_1307_0655.tracePair`, `tracePair_def`, `tracePair_apply`:
-  the two-variable section `F u v = f 0 u v` (`\eqref{Fdef}`).
+  the two-variable section `F u v = f 0 u v` (Equation (2.4)).
 - `Papers.arxiv_1307_0655.infoSection`, `infoSection_def`, `infoSection_apply`:
-  the information-function section `h t = F (1 - t) t = f 0 (1 - t) t` (`\eqref{hdef}`).
+  the information-function section `h t = F (1 - t) t = f 0 (1 - t) t` (Equation (2.5)).
 - `Papers.arxiv_1307_0655.tracePair_symm`, `infoSection_symm`,
   `eq_tracePair_add_mul_infoSection`, `tracePair_add_mul_infoSection_symm`,
   `infoSection_isFEIMOn`:
-  symmetry identities (`\eqref{Fsym}`, `\eqref{hsym}`), the reduced decomposition (`\eqref{eq8}`),
-  the two-variable swap identity (`\eqref{eq9}`), and the reduction of `infoSection f` to the
+  symmetry identities (Equations (2.6) and (2.7)), the reduced decomposition (Equation (2.8)),
+  the two-variable swap identity (Equation (2.9)), and the reduction of `infoSection f` to the
   fundamental equation of information of multiplicative type on `Real.unitOpenBox ι`.
 - `Papers.arxiv_1307_0655.modified_entropy_general_solution`:
-  Theorem `\label{main}`, classifying all solutions `(μ, f)` into Case I (`μ` a projection),
-  Case II (`μ ≡ 1`), and Case III (`μ` neither a projection nor identically `1`).
+  Theorem 2.1 (`main.tex:328-614`), classifying all solutions `(μ, f)` into Case I (`μ` a
+  projection), Case II (`μ ≡ 1`), and Case III (`μ` neither a projection nor identically `1`).
 - `Papers.arxiv_1307_0655.modified_entropy_case1_boundary_counterexample`:
   counterexample on `Fin 1 → ℝ` showing that the Case I formula need not extend to the boundary
   of `Real.posOrthant (Fin 1)` when `μ ≡ 0`.
@@ -47,12 +50,12 @@ without any regularity assumptions, under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Definitions `\eqref{Fdef}` and `\eqref{hdef}` (lines 360–367): `tracePair`, `infoSection`.
-  - Equations `\eqref{Fsym}`, `\eqref{hsym}`, `\eqref{eq8}`, `\eqref{eq9}` (lines 368–386):
+  - Definitions Equation (2.4) and Equation (2.5) (lines 360–367): `tracePair`, `infoSection`.
+  - Equations (2.6)–(2.9) (lines 368–386):
     `tracePair_symm`, `infoSection_symm`, `eq_tracePair_add_mul_infoSection`,
     `tracePair_add_mul_infoSection_symm`.
   - FEIM reduction on `D` (lines 388–395): `infoSection_isFEIMOn`.
-  - Theorem `\label{main}` and proof (lines 328–614): `modified_entropy_general_solution`.
+  - Theorem 2.1 and proof (lines 328–614): `modified_entropy_general_solution`.
 -/
 
 public section
@@ -61,7 +64,7 @@ namespace Papers.arxiv_1307_0655
 
 section Section2Reductions
 
-/-- Auxiliary two-variable section `F u v = f 0 u v` (`\eqref{Fdef}`). -/
+/-- Auxiliary two-variable section `F u v = f 0 u v` (Equation (2.4), `main.tex:361-363`). -/
 @[expose] def tracePair {ι : Type*} (f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ) (u v : ι → ℝ) : ℝ :=
   f 0 u v
 
@@ -76,7 +79,8 @@ theorem tracePair_apply {ι : Type*} (f : (ι → ℝ) → (ι → ℝ) → (ι 
     tracePair f u v = f 0 u v :=
   rfl
 
-/-- Information-function section `h t = F (1 - t) t = f 0 (1 - t) t` (`\eqref{hdef}`). -/
+/-- Information-function section `h t = F (1 - t) t = f 0 (1 - t) t`
+(Equation (2.5), `main.tex:365-367`). -/
 @[expose] def infoSection {ι : Type*} (f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ) (t : ι → ℝ) : ℝ :=
   f 0 (1 - t) t
 
@@ -91,7 +95,7 @@ theorem infoSection_apply {ι : Type*} (f : (ι → ℝ) → (ι → ℝ) → (�
     infoSection f t = f 0 (1 - t) t :=
   rfl
 
-/-- Symmetry `\eqref{Fsym}` of `tracePair f` on `Real.openPosOrthant ι`. -/
+/-- Symmetry (Equation (2.6), `main.tex:369-371`) of `tracePair f` on `Real.openPosOrthant ι`. -/
 theorem tracePair_symm {ι : Type*} {f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ}
     (hf : IsSymmetric3 (Real.posOrthant ι) f) {u v : ι → ℝ}
     (hu : u ∈ Real.openPosOrthant ι) (hv : v ∈ Real.openPosOrthant ι) :
@@ -100,7 +104,8 @@ theorem tracePair_symm {ι : Type*} {f : (ι → ℝ) → (ι → ℝ) → (ι �
     (Real.openPosOrthant_subset_posOrthant ι hu)
     (Real.openPosOrthant_subset_posOrthant ι hv)
 
-/-- Reflection symmetry `\eqref{hsym}` of `infoSection f` on `Real.unitOpenBox ι`. -/
+/-- Reflection symmetry (Equation (2.7), `main.tex:373-375`) of `infoSection f` on
+`Real.unitOpenBox ι`. -/
 theorem infoSection_symm {ι : Type*} {f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ}
     (hf : IsSymmetric3 (Real.posOrthant ι) f) {t : ι → ℝ}
     (ht : t ∈ Real.unitOpenBox ι) :
@@ -111,8 +116,8 @@ theorem infoSection_symm {ι : Type*} {f : (ι → ℝ) → (ι → ℝ) → (ι
     (Real.unitOpenBox_subset_openPosOrthant ι h1t)
     (Real.unitOpenBox_subset_openPosOrthant ι ht)
 
-/-- Reduced representation `\eqref{eq8}` of `f x y z` in terms of `tracePair f` and
-`infoSection f` on `Real.openPosOrthant ι`. -/
+/-- Reduced representation (Equation (2.8), `main.tex:377-380`) of `f x y z` in terms of
+`tracePair f` and `infoSection f` on `Real.openPosOrthant ι`. -/
 theorem eq_tracePair_add_mul_infoSection {ι : Type*} {μ : (ι → ℝ) → ℝ}
     {f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ}
     (hf : IsSymmetric3 (Real.posOrthant ι) f)
@@ -131,7 +136,8 @@ theorem eq_tracePair_add_mul_infoSection {ι : Type*} {μ : (ι → ℝ) → ℝ
     hf.swap_yz h0 (Real.openPosOrthant_subset_posOrthant ι hdiv1)
       (Real.openPosOrthant_subset_posOrthant ι hdiv2)]
 
-/-- Two-variable swap identity `\eqref{eq9}` derived from `\eqref{eq8}` and symmetry in `(x, y)`. -/
+/-- Two-variable swap identity (Equation (2.9), `main.tex:382-386`) derived from Equation (2.8)
+and symmetry in `(x, y)`. -/
 theorem tracePair_add_mul_infoSection_symm {ι : Type*} {μ : (ι → ℝ) → ℝ}
     {f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ}
     (hf : IsSymmetric3 (Real.posOrthant ι) f)
@@ -146,7 +152,7 @@ theorem tracePair_add_mul_infoSection_symm {ι : Type*} {μ : (ι → ℝ) → �
     (Real.openPosOrthant_subset_posOrthant ι hy)
     (Real.openPosOrthant_subset_posOrthant ι hz)
 
-/-- Substituting `z = 1 - x - y` into `\eqref{eq9}` shows that `(μ, infoSection f)` satisfies
+/-- Substituting `z = 1 - x - y` into Equation (2.9) shows that `(μ, infoSection f)` satisfies
 the fundamental equation of information of multiplicative type on `Real.unitOpenBox ι`. -/
 theorem infoSection_isFEIMOn {ι : Type*} {μ : (ι → ℝ) → ℝ}
     {f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ}
@@ -219,10 +225,9 @@ private lemma eq_add_of_symm_swap_add_openPosOrthant {k : ℕ} {H : (Fin k → �
     (fun _ _ hu hv ↦ Real.add_mem_openPosOrthant hu hv) hsymm hswap
   exact (maksa_associativity fun _ hu _ hv _ hw ↦ hassoc hu hv hw).1
 
-/-- **General solution of the modified entropy equation** (Theorem `\label{main}`,
-`main.tex:328-614`): for multiplicative `μ` on `Real.openPosOrthant (Fin k)` and three-variable `f`
-symmetric on `Real.posOrthant (Fin k)` satisfying `IsModifiedEntropyEqOn` on
-`Real.openPosOrthant (Fin k)`:
+/-- **General solution of the modified entropy equation** (Theorem 2.1, `main.tex:328-614`): for
+multiplicative `μ` on `Real.openPosOrthant (Fin k)` and three-variable `f` symmetric on
+`Real.posOrthant (Fin k)` satisfying `IsModifiedEntropyEqOn` on `Real.openPosOrthant (Fin k)`:
 - Case I (`μ` a projection): `f x y z = μ x * l x + μ y * l y + μ z * l z + ψ₁ (x + y + z)` on
   `Real.openPosOrthant (Fin k)` for some logarithmic `l` and arbitrary `ψ₁`;
 - Case II (`μ ≡ 1`): `f x y z = ψ₂ (x + y + z)` on `Real.openPosOrthant (Fin k)`;
@@ -446,10 +451,11 @@ theorem modified_entropy_general_solution {k : ℕ} {μ : (Fin k → ℝ) → �
       rw [eq_tracePair_add_mul_infoSection hf heq hx hy hz, h_mul_info hy hz]
       linarith
 
-/-- **Boundary counterexample for Case I of Theorem `\label{main}`**: on `Fin 1 → ℝ`, with
-`μ ≡ 0` and `f` equal to `0` when at least two arguments lie in `Real.openPosOrthant (Fin 1)`
-and `1` otherwise, `(μ, f)` satisfies all hypotheses of Theorem `\label{main}`, yet no
-representation `f x y z = μ x * l x + μ y * l y + μ z * l z + ψ₁ (x + y + z)` can hold on all of
+/-- **Boundary counterexample for Case I of Theorem 2.1** (`main.tex:334-341`): on `Fin 1 → ℝ`,
+with `μ ≡ 0` and `f` equal to `0` when at least two arguments lie in
+`Real.openPosOrthant (Fin 1)` and `1` otherwise, `(μ, f)` satisfies all hypotheses of
+Theorem 2.1, yet no representation
+`f x y z = μ x * l x + μ y * l y + μ z * l z + ψ₁ (x + y + z)` can hold on all of
 `Real.posOrthant (Fin 1)` (disagreeing at `(0, 0, 3)` vs `(1, 1, 1)`). -/
 theorem modified_entropy_case1_boundary_counterexample :
     let μ : (Fin 1 → ℝ) → ℝ := fun _ ↦ 0

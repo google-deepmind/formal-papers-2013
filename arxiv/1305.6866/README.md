@@ -1,5 +1,7 @@
 # Examples of Cyclically-Interval Non-Colorable Bipartite Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of R. R. Kamalian's preprint *"Examples of cyclically-interval non-colorable bipartite graphs"* (`arXiv:1305.6866v1` / `arXiv:1305.6866v1`, 2013).
 
 ## Source & Attribution

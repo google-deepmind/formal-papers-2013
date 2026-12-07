@@ -88,7 +88,7 @@ limit over open absolutely convex symmetric zero neighborhoods.
   `exists_equilibrium_twoAgentWitness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_1033
 
@@ -114,6 +114,7 @@ property on $K \subseteq X \times Y$ if for every convex balanced neighborhood $
 there exists an upper hemicontinuous correspondence $S : X \times Y \to \mathcal{P}(X)$ with convex
 values in $E$ such that for every $p = (x, y) \in K$, $S(p)$ is nonempty,
 $S(p) \subseteq T(p) + V$ in $E$, and $x \notin \overline{S(p)}$ in $X$. -/
+@[expose]
 def HasEUSCSProperty {E Y : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [TopologicalSpace Y] {X : Set E}
     (K : Set (X × Y)) (T : X × Y → Set X) : Prop :=
@@ -170,6 +171,7 @@ theorem hasEUSCSProperty_iff_isAbsConvexSymmNhds {E Y : Type*} [AddCommGroup E] 
 /-- Coordinate-splitting homeomorphism identifying a product topological space $\prod_{j \in I} X_j$
 with $X_i \times \prod_{j \ne i} X_j$ at coordinate $i \in I$, without assuming decidable equality
 on the index type $I$. -/
+@[expose]
 noncomputable def piSplitHomeomorph {I : Type*} {X : I → Type*}
     [∀ j, TopologicalSpace (X j)] (i : I) :
     (∀ j, X j) ≃ₜ X i × (∀ j : {j : I // j ≠ i}, X j) :=
@@ -205,6 +207,7 @@ lemma piSplitHomeomorph_symm_apply_ne {I : Type*} {X : I → Type*}
 /-- Agent-$i$ e-upper semicontinuous selection property on $W \subseteq \prod_{j \in I} X_j$ for a
 correspondence $T : \prod_{j \in I} X_j \to \mathcal{P}(X_i)$, defined by transporting $W$ and $T$
 across `piSplitHomeomorph i` to $X_i \times \prod_{j \ne i} X_j$. -/
+@[expose]
 def HasAgentEUSCSProperty {I : Type*} {E : I → Type*} [∀ j, AddCommGroup (E j)]
     [∀ j, Module ℝ (E j)] [∀ j, TopologicalSpace (E j)] {X : ∀ j, Set (E j)}
     (i : I) (W : Set (∀ j, X j)) (T : (∀ j, X j) → Set (X i)) : Prop :=
@@ -291,6 +294,7 @@ section Counterexamples
 
 /-- Literal un-repaired version of `HasEUSCSProperty` omitting the requirement
 $(S(p)).\mathrm{Nonempty}$ for $p \in K$. -/
+@[expose]
 def HasWeakEUSCSProperty {E Y : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [TopologicalSpace Y] {X : Set E}
     (K : Set (X × Y)) (T : X × Y → Set X) : Prop :=
@@ -333,6 +337,7 @@ theorem hasWeakEUSCSProperty_always {E Y : Type*} [AddCommGroup E] [Module ℝ E
   simp
 
 /-- Agent-$i$ counterpart of `HasWeakEUSCSProperty` on $W \subseteq \prod_{j \in I} X_j$. -/
+@[expose]
 def HasWeakAgentEUSCSProperty {I : Type*} {E : I → Type*} [∀ j, AddCommGroup (E j)]
     [∀ j, Module ℝ (E j)] [∀ j, TopologicalSpace (E j)] {X : ∀ j, Set (E j)}
     (i : I) (W : Set (∀ j, X j)) (T : (∀ j, X j) → Set (X i)) : Prop :=
@@ -400,6 +405,7 @@ theorem not_forall_equilibrium_without_nonempty_selection :
 
 /-- Constant singleton second-constraint correspondence $B_{()}(x) = \{0\}$ on $X_{()} = [0, 1]$ for
 the counterexample omitting $A_i(x) \cap P_i(x) \subseteq \overline{B_i(x)}$. -/
+@[expose]
 def constraintSubsetCounterexampleB (_ : Unit) (_ : Unit → Icc (0 : ℝ) 1) :
     Set (Icc (0 : ℝ) 1) :=
   {⟨0, by norm_num⟩}
@@ -415,8 +421,9 @@ lemma mem_constraintSubsetCounterexampleB_iff {i : Unit} {x : Unit → Icc (0 : 
 
 /-- First-constraint and preference correspondence on $X_{()} = [0, 1]$ equal to $\{1\}$ when
 $x_{()} < 1/2$ and $\emptyset$ when $x_{()} \ge 1/2$. -/
-noncomputable def constraintSubsetCounterexampleAP (_ : Unit) (x : Unit → Icc (0 : ℝ) 1) :
-    Set (Icc (0 : ℝ) 1) :=
+@[expose]
+noncomputable def constraintSubsetCounterexampleAP (_ : Unit)
+    (x : Unit → Icc (0 : ℝ) 1) : Set (Icc (0 : ℝ) 1) :=
   if (x () : ℝ) < 1 / 2 then {⟨1, by norm_num⟩} else ∅
 
 lemma constraintSubsetCounterexampleAP_def (i : Unit) (x : Unit → Icc (0 : ℝ) 1) :
@@ -810,8 +817,9 @@ section TwoAgentWitness
 
 /-- Constraint correspondence $B_i(x) = [0, 1/2] \subseteq [0, 1]$ for the two-agent (`Fin 2`)
 benchmark economy on $X_i = [0, 1]$. -/
-noncomputable def twoAgentWitnessConstraint (_ : Fin 2) (_ : Fin 2 → Icc (0 : ℝ) 1) :
-    Set (Icc (0 : ℝ) 1) :=
+@[expose]
+noncomputable def twoAgentWitnessConstraint (_ : Fin 2)
+    (_ : Fin 2 → Icc (0 : ℝ) 1) : Set (Icc (0 : ℝ) 1) :=
   Subtype.val ⁻¹' Icc (0 : ℝ) (1 / 2)
 
 lemma twoAgentWitnessConstraint_def (i : Fin 2) (x : Fin 2 → Icc (0 : ℝ) 1) :
@@ -825,6 +833,7 @@ lemma mem_twoAgentWitnessConstraint_iff {i : Fin 2} {x : Fin 2 → Icc (0 : ℝ)
 
 /-- Chateauneuf order-interval preference correspondence
 $P_i(x) = \{y \in [0, 1] \mid x_i + 1/4 < y\}$ for agent $i \in \mathrm{Fin}\,2$. -/
+@[expose]
 noncomputable def twoAgentWitnessPreference (i : Fin 2) :
     (Fin 2 → Icc (0 : ℝ) 1) → Set (Icc (0 : ℝ) 1) :=
   orderIntervalPreference i (fun y : Icc (0 : ℝ) 1 ↦ (y : ℝ) + 1 / 4) Subtype.val

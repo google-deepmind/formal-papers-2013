@@ -59,7 +59,7 @@ This module formalizes Section 6 of S. Pirzada and Mushtaq A. Bhat, *Energy of s
 
 - Section 6 (`arXiv:1309.6266v1`, lines 513–545): Theorem 6.1, Corollary 6.2, Example 6.3,
   Corollary 6.4, Corollary 6.5, Theorem 6.6 `(I)`–`(II)`, and Theorem 6.7 `(I)`–`(II)`.
-  (Figure 2 in Section 6 is formalized in `Papers/arxiv-1309.6266/ZeroEnergyExamples.lean`.)
+  (Figure 2 in Section 6 is formalized in `Papers/arxiv_1309_6266/ZeroEnergyExamples.lean`.)
 
 ## Formalization Notes
 

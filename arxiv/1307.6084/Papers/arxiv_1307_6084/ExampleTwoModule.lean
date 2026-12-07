@@ -10,7 +10,7 @@ import TauCeti.RingTheory.PowerSeries.ProdOneSubXPow
 /-!
 # Module-Level Characterization and Realization for $2 - 3X - 2X^2 + 2X^3 + 4X^4$
 
-Formalization of Example 2.2 (`main.tex`, `arXiv:1307.6084v2`):
+Formalization of Example 2.2 (`main.tex`, `arXiv:1307.6084v3`):
 for any finitely generated nonnegatively $\mathbb{Z}$-graded `MvPolynomial σ K`-module `(M, ℳ)`
 whose Hilbert–Poincaré series equals `example2Poly / (1 - X)^{\dim M}`, necessarily
 `4 ≤ \dim M` and `hdepth_1(M) = \dim M - 4`, together with an explicit family of genuine
@@ -30,7 +30,7 @@ All declarations reside in `Papers.«arxiv-1307.6084»`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1307.6084v2`, Section 2, Example 2.2):
+- `main.tex` (`arXiv:1307.6084v3`, Section 2, Example 2.2):
   `zHilbertDepth_of_hilbertPowerSeries_eq_example2Poly`, `Example2RealizationModule`,
   `example2RealizationModule_zModuleDim`,
   `example2RealizationModule_hilbertSerreNumerator_and_zHilbertDepth`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Nash Isometric Embeddings, Tetrad-to-Grassmannian Frames, and Gauss Identities
 
 Formalizes the first half of Section 4 of Alsid and Serna (2015), *Unifying
-Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), establishing Nash smooth
+Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v3`), establishing Nash smooth
 isometric embedding realizations of hidden spatial metrics (Eq. (15)), the tetrad-to-Grassmannian
 frame map and Gram–Schmidt compatibility (Eqs. (16)–(17)), matter-field identifications, and the
 Gauss tangent-Christoffel identities.
@@ -44,7 +44,7 @@ Gauss tangent-Christoffel identities.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 4 (Eqs. (15)–(17), lines 376–420).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 4 (Eqs. (15)–(17), lines 376–420).
 -/
 
 public section

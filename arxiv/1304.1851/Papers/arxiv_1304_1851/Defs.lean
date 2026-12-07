@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Zhong, Wenyi Zhang, Martin Haenggi,
-   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v1),
+   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v2),
    https://arxiv.org/abs/1304.1851, DOI: https://doi.org/10.1109/TWC.2013.122313.131613.
    Original paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -45,13 +45,11 @@ frequency-hopping multiple access (FHMA) and slotted ALOHA, proved under standar
 
 ## Source correspondence
 
-- `paper.tex`, Section II (`\label{sec:model}`, L170–255) and
-  Section III-E (`\label{sec:bounded}`, L654–683): `unitBallVolume`, `unboundedPathLoss`,
-  `boundedPathLoss`, `spectralEfficiency`, `palmPoissonConfigMeasure`.
-- Section III-A & III-B (`\label{sec:mean_var}`, L263–555): `pathLossRatio`, `sincFactor`,
-  `interferenceConst`, `noiseConst` (L276, L332); conditional success probabilities
-  `fhmaCondSuccessProb` (Eq. 6, `\label{equ:succ}`) and `alohaCondSuccessProb` (Eq. 15,
-  `\label{equ:succ_aloha}`); closed-form expressions `fhmaMeanDelay` (Eq. 5),
+- `paper.tex`, Section II (L170–255) and Section III-E (L654–683): `unitBallVolume`,
+  `unboundedPathLoss`, `boundedPathLoss`, `spectralEfficiency`, `palmPoissonConfigMeasure`.
+- Section III-A & III-B (L263–555): `pathLossRatio`, `sincFactor`, `interferenceConst`,
+  `noiseConst` (L276, L332); conditional success probabilities `fhmaCondSuccessProb` (Eq. 6) and
+  `alohaCondSuccessProb` (Eq. 15); closed-form expressions `fhmaMeanDelay` (Eq. 5),
   `fhmaDelayVariance` (Eq. 11), `alohaMeanDelay` (Eq. 14), `alohaDelayVariance` (Eq. 17),
   `boundedFhmaMeanDelay` (Eq. 29), and `boundedFhmaDelayVariance` (Eq. 30, corrected; see
   `README.md#formalization-notes`).

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module formalizes the parameters, rational enclosures, transferred renormalization
 operators, return maps, compact region $\mathcal{L}$, and vertical slices from Section 4 of
-M. Pourbarat, *Stable intersection of middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v1`),
+M. Pourbarat, *Stable intersection of middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v2`),
 in Lean with standard axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Zhong, Wenyi Zhang, Martin Haenggi,
-   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v1),
+   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v2),
    https://arxiv.org/abs/1304.1851, DOI: https://doi.org/10.1109/TWC.2013.122313.131613.
    Original paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -25,8 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Mean and Variance of Local Delay for FHMA and Slotted ALOHA
 
-Formalizes Section III (`\label{sec:mean_var}`, `paper.tex`,
-lines 260–607) under standard Lean axioms:
+Formalizes Section III (`paper.tex:260–607`) under standard Lean axioms:
 
 - **Section III-A-1 (FHMA mean local delay)**: Theorem 1 (`fhma_mean_local_delay`, Eq. 5),
   infinite delay at `N = 1` (`lintegral_inv_fhmaCondSuccessProb_one_eq_top`,
@@ -417,9 +416,9 @@ private lemma fhma_palm_inv_moments {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (lam :
         ← Real.exp_nat_mul, ← Real.exp_add, hval_u2, add_comm, Nat.cast_ofNat]
       congr 1; ring
 
-/-- **Theorem 1** (`thm:ld fh`, Eq. 5, lines 266–333): For `N ≥ 2` sub-bands and `d < α`, the
-two-stage Palm packet local delay in FHMA is integrable with exact mean
-`D(N) = N * exp(A / ((N - 1)^{1 - δ} N^δ) + B / N)`. -/
+/-- **Theorem 1** (Eq. 5, `paper.tex:266–333`):
+For `N ≥ 2` sub-bands and `d < α`, the two-stage Palm packet local delay in FHMA is integrable with
+exact mean `D(N) = N * exp(A / ((N - 1)^{1 - δ} N^δ) + B / N)`. -/
 public theorem fhma_mean_local_delay {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (lam : ℝ≥0)
     {α r₀ θ W N₀ : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ)
     (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -580,7 +579,45 @@ private lemma ae_fhmaCondSuccessProb_one_ne_zero {d : ℕ} [NeZero d] (lam : ℝ
       (hfin.mem_toFinset.mpr ⟨x.2, by simpa [Metric.mem_ball] using hlt⟩))
     simp [u_in, hball]
 
-/-- **Theorem 1 (`N = 1` divergence)** (`thm:ld fh`, Eq. 5 footnote, lines 270–276 and 327–330):
+private lemma lintegral_dtsSumKernel_fhma_one_eq_top {d N : ℕ} [NeZero d] (hN : 1 ≤ N)
+    {lam : ℝ≥0} (hlam : 0 < lam) {α r₀ θ : ℝ} (hdα : (d : ℝ) < α)
+    (hr₀ : 0 < r₀) (hθ : 0 < θ) {W N₀ : ℝ} (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀)
+    (x₀ : EuclideanSpace ℝ (Fin d)) :
+    ∫⁻ n : ℕ, (n : ℝ≥0∞)
+      ∂(dtsSumKernel N ∘ₘ ((palmPoissonConfigMeasure d lam x₀).map
+        (fun ω ↦ clampUnitInterval (fhmaCondSuccessProb d 1 α r₀ θ W N₀ x₀ ω)))) = ∞ := by
+  have hα : 0 < α := (Nat.cast_nonneg d).trans_lt hdα
+  have h1 := lintegral_inv_fhmaCondSuccessProb_one_eq_top hlam hα hr₀ hθ W N₀ x₀
+  let Q := fhmaCondSuccessProb d 1 α r₀ θ W N₀ x₀
+  let φ : PointConfig (EuclideanSpace ℝ (Fin d)) → unitInterval := fun ω ↦ clampUnitInterval (Q ω)
+  have hQ_le : ∀ ω, Q ω ≤ 1 := fhmaCondSuccessProb_le_one 1 hr₀ hθ.le hW hN₀ x₀
+  have hφ : Measurable φ := (measurable_id.ennreal_toReal.min measurable_const).subtype_mk.comp
+    (measurable_fhmaCondSuccessProb 1 hα hr₀ hθ.le W N₀ x₀)
+  have hm_ker : Measurable fun q : unitInterval ↦ ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumKernel N q :=
+    Measurable.lintegral_kernel_prod_right'
+      ((Measurable.of_discrete : Measurable (Nat.cast : ℕ → ℝ≥0∞)).comp measurable_snd)
+  rw [Measure.lintegral_bind (dtsSumKernel N).aemeasurable Measurable.of_discrete.aemeasurable,
+    lintegral_map hm_ker hφ]
+  have hae : (fun ω ↦ ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumKernel N (φ ω)) =ᵐ[
+      palmPoissonConfigMeasure d lam x₀] fun ω ↦ (N : ℝ≥0∞) * (Q ω)⁻¹ := by
+    filter_upwards [ae_fhmaCondSuccessProb_one_ne_zero lam hdα hr₀ hθ W N₀ x₀] with ω hω0
+    have hle1 : (Q ω).toReal ≤ 1 :=
+      ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using hQ_le ω)
+    have htop : Q ω ≠ ⊤ := ((hQ_le ω).trans_lt (by simp)).ne
+    have hφval : (φ ω : ℝ) = (Q ω).toReal := min_eq_left hle1
+    have hq0 : φ ω ≠ 0 := fun h ↦ hω0 ((ENNReal.toReal_eq_zero_iff (Q ω)).mp
+      (hφval ▸ congrArg Subtype.val h) |>.resolve_right htop)
+    have hlin := ofReal_integral_eq_lintegral_ofReal (integrable_cast_dtsSumMeasure N (φ ω))
+      (Filter.Eventually.of_forall fun n : ℕ ↦ Nat.cast_nonneg n)
+    simp only [ENNReal.ofReal_natCast] at hlin
+    change ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumMeasure N (φ ω) = (N : ℝ≥0∞) * (Q ω)⁻¹
+    rw [← hlin, integral_dtsSumMeasure N hq0, div_eq_mul_inv,
+      ENNReal.ofReal_mul (Nat.cast_nonneg N), ENNReal.ofReal_natCast, hφval,
+      ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hω0 htop), ENNReal.ofReal_toReal htop]
+  rw [lintegral_congr_ae hae, lintegral_const_mul' _ _ (ENNReal.natCast_ne_top N), h1]
+  exact ENNReal.mul_top (Nat.cast_ne_zero.mpr (by omega))
+
+/-- **Theorem 1 (`N = 1` divergence)** (Eq. 5 footnote, `paper.tex:270–276,327–330`):
 With `N = 1` sub-band (no frequency hopping) and `0 < lam, r₀, θ`, `d < α`, both the reciprocal
 conditional success probability and the packet local delay have infinite expectation `D(1) = ∞`. -/
 public theorem fhma_mean_local_delay_one_eq_top {d : ℕ} [NeZero d]
@@ -589,36 +626,10 @@ public theorem fhma_mean_local_delay_one_eq_top {d : ℕ} [NeZero d]
     (x₀ : EuclideanSpace ℝ (Fin d)) :
     ∫⁻ ω, (fhmaCondSuccessProb d 1 α r₀ θ W N₀ x₀ ω)⁻¹
         ∂palmPoissonConfigMeasure d lam x₀ = ∞ ∧
-      ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂fhmaLocalDelayMeasure d 1 lam α r₀ θ W N₀ x₀ = ∞ := by
-  have hα : 0 < α := (Nat.cast_nonneg d).trans_lt hdα
-  have h1 := lintegral_inv_fhmaCondSuccessProb_one_eq_top hlam hα hr₀ hθ W N₀ x₀
-  refine ⟨h1, ?_⟩
-  let Q := fhmaCondSuccessProb d 1 α r₀ θ W N₀ x₀
-  let φ : PointConfig (EuclideanSpace ℝ (Fin d)) → unitInterval := fun ω ↦ clampUnitInterval (Q ω)
-  have hQ_le : ∀ ω, Q ω ≤ 1 := fhmaCondSuccessProb_le_one 1 hr₀ hθ.le hW hN₀ x₀
-  have hφ : Measurable φ := (measurable_id.ennreal_toReal.min measurable_const).subtype_mk.comp
-    (measurable_fhmaCondSuccessProb 1 hα hr₀ hθ.le W N₀ x₀)
-  have hm_ker : Measurable fun q : unitInterval ↦ ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumKernel 1 q :=
-    Measurable.lintegral_kernel_prod_right'
-      ((Measurable.of_discrete : Measurable (Nat.cast : ℕ → ℝ≥0∞)).comp measurable_snd)
-  rw [fhmaLocalDelayMeasure_def, Measure.lintegral_bind (dtsSumKernel 1).aemeasurable
-    Measurable.of_discrete.aemeasurable, lintegral_map hm_ker hφ]
-  have hae : (fun ω ↦ ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumKernel 1 (φ ω)) =ᵐ[
-      palmPoissonConfigMeasure d lam x₀] fun ω ↦ (Q ω)⁻¹ := by
-    filter_upwards [ae_fhmaCondSuccessProb_one_ne_zero lam hdα hr₀ hθ W N₀ x₀] with ω hω0
-    have hle1 : (Q ω).toReal ≤ 1 :=
-      ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using hQ_le ω)
-    have htop : Q ω ≠ ⊤ := ((hQ_le ω).trans_lt (by simp)).ne
-    have hφval : (φ ω : ℝ) = (Q ω).toReal := min_eq_left hle1
-    have hq0 : φ ω ≠ 0 := fun h ↦ hω0 ((ENNReal.toReal_eq_zero_iff (Q ω)).mp
-      (hφval ▸ congrArg Subtype.val h) |>.resolve_right htop)
-    have hlin := ofReal_integral_eq_lintegral_ofReal (integrable_cast_dtsSumMeasure 1 (φ ω))
-      (Filter.Eventually.of_forall fun n : ℕ ↦ Nat.cast_nonneg n)
-    simp only [ENNReal.ofReal_natCast] at hlin
-    change ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂dtsSumMeasure 1 (φ ω) = (Q ω)⁻¹
-    rw [← hlin, integral_dtsSumMeasure 1 hq0, Nat.cast_one, hφval, one_div,
-      ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hω0 htop), ENNReal.ofReal_toReal htop]
-  rwa [lintegral_congr_ae hae]
+      ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂fhmaLocalDelayMeasure d 1 lam α r₀ θ W N₀ x₀ = ∞ :=
+  ⟨lintegral_inv_fhmaCondSuccessProb_one_eq_top hlam ((Nat.cast_nonneg d).trans_lt hdα) hr₀ hθ
+      W N₀ x₀,
+    lintegral_dtsSumKernel_fhma_one_eq_top le_rfl hlam hdα hr₀ hθ hW hN₀ x₀⟩
 
 /-- **Static FHMA remark** (lines 366–371): When sub-band allocation is static across time slots,
 each link remains on a single fixed sub-band (`N = 1`) with thinned interferer intensity
@@ -632,7 +643,22 @@ public theorem static_fhma_mean_local_delay_eq_top {d N : ℕ} [NeZero d] (hN : 
   (fhma_mean_local_delay_one_eq_top
     (div_pos hlam (Subtype.mk_lt_mk.mpr (Nat.cast_pos.mpr hN))) hdα hr₀ hθ hW hN₀ x₀).2
 
-/-! ### 3. FHMA Local Delay Variance — Theorem 2 (Eq. 8, L398–463) -/
+/-- **Static FHMA remark (`N`-slot packet delay)** (lines 366–371): with a fixed sub-band of
+bandwidth `W / N` across all `N` slots, the `N`-slot packet delay still has infinite mean. -/
+public theorem static_fhma_packet_mean_local_delay_eq_top {d N : ℕ} [NeZero d] (hN : 1 ≤ N)
+    {lam : ℝ≥0} (hlam : 0 < lam) {α r₀ θ W N₀ : ℝ} (hdα : (d : ℝ) < α)
+    (hr₀ : 0 < r₀) (hθ : 0 < θ) (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀)
+    (x₀ : EuclideanSpace ℝ (Fin d)) :
+    ∫⁻ n : ℕ, (n : ℝ≥0∞)
+      ∂(dtsSumKernel N ∘ₘ
+        ((palmPoissonConfigMeasure d (lam / ⟨(N : ℝ), Nat.cast_nonneg N⟩) x₀).map
+          (fun ω ↦ clampUnitInterval
+            (fhmaCondSuccessProb d 1 α r₀ θ (W / (N : ℝ)) N₀ x₀ ω)))) = ∞ :=
+  lintegral_dtsSumKernel_fhma_one_eq_top hN
+    (div_pos hlam (Subtype.mk_lt_mk.mpr (Nat.cast_pos.mpr hN)))
+    hdα hr₀ hθ (div_nonneg hW (Nat.cast_nonneg N)) hN₀ x₀
+
+/-! ### 3. FHMA Local Delay Variance — Theorem 2 (Eq. 11, L398–463) -/
 
 private lemma variance_natCast_of_moments (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (hint_sq : Integrable (fun n : ℕ ↦ (n : ℝ) ^ 2) μ) :
@@ -643,7 +669,7 @@ private lemma variance_natCast_of_moments (μ : Measure ℕ) [IsProbabilityMeasu
       (Measurable.of_discrete (f := (Nat.cast : ℕ → ℝ))).aestronglyMeasurable).mpr hint_sq
   rw [variance_eq_sub hmem]; simp only [Pi.pow_apply]
 
-/-- **Theorem 2** (`thm:var fp`, Eq. 11, lines 398–463): For `N ≥ 2` sub-bands and `d < α`, the
+/-- **Theorem 2** (Eq. 11, `paper.tex:398–463`): For `N ≥ 2` sub-bands and `d < α`, the
 two-stage Palm packet local delay in FHMA has finite second moment and exact variance
 `V(N) = N(N + 1) exp((2N - 1 - δ) A / (N^δ (N - 1)^{2 - δ}) + 2B / N) - D(N) - D(N)^2`. -/
 public theorem fhma_local_delay_variance {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (lam : ℝ≥0)
@@ -665,7 +691,7 @@ public theorem fhma_local_delay_variance {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (
   rw [variance_natCast_of_moments _ hint_sq, hval2, hval1, hval_q1, hval_q2,
     fhmaDelayVariance_def, mul_div_cancel₀ _ hN0]
 
-/-! ### 4. ALOHA Mean and Variance — Theorems 3 and 4 (Eqs. 11 & 13, L474–555) -/
+/-! ### 4. ALOHA Mean and Variance — Theorems 3 and 4 (Eqs. 14 & 17, L474–555) -/
 
 private lemma alohaInterfererFactor_inv_sub_one {d : ℕ} {α r₀ θ p : ℝ}
     (hr₀ : 0 < r₀) (hθ : 0 < θ) (hp1 : p < 1) (x : EuclideanSpace ℝ (Fin d)) :
@@ -797,9 +823,9 @@ private lemma aloha_palm_inv_moments {d : ℕ} [NeZero d] (lam : ℝ≥0)
         ← Real.exp_neg, neg_neg, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add, hval_u2,
         add_comm, Nat.cast_ofNat]
 
-/-- **Theorem 3** (`thm:ld aloha`, Eq. 14, lines 474–510): For slotted ALOHA with transmit
-probability `0 < p < 1` and `d < α`, the two-stage Palm packet local delay is integrable with
-exact mean `D̃(p) = (1 / p) * exp(p A / (1 - p)^{1 - δ} + B)`. -/
+/-- **Theorem 3** (Eq. 14, `paper.tex:474–510`): For slotted ALOHA with transmit probability
+`0 < p < 1` and `d < α`, the two-stage Palm packet local delay is integrable with exact mean
+`D̃(p) = (1 / p) * exp(p A / (1 - p)^{1 - δ} + B)`. -/
 public theorem aloha_mean_local_delay {d : ℕ} [NeZero d] (lam : ℝ≥0)
     {α r₀ θ W N₀ p : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ)
     (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀) (hp0 : 0 < p) (hp1 : p < 1)
@@ -813,7 +839,7 @@ public theorem aloha_mean_local_delay {d : ℕ} [NeZero d] (lam : ℝ≥0)
     ((Nat.cast_nonneg d).trans_lt hdα) hr₀ hθ hW hN₀ hp0.le hp1.le x₀ hne hint1
   exact ⟨hint_m, hval_m.trans hval1⟩
 
-/-- Divergence of slotted ALOHA mean local delay at `p = 1` (Eq. 14 boundary, line 521). -/
+/-- Divergence of slotted ALOHA mean local delay at `p = 1` (Eq. 14 boundary, `paper.tex:521`). -/
 public theorem aloha_mean_local_delay_one_eq_top {d : ℕ} [NeZero d]
     {lam : ℝ≥0} (hlam : 0 < lam) {α r₀ θ W N₀ : ℝ} (hdα : (d : ℝ) < α)
     (hr₀ : 0 < r₀) (hθ : 0 < θ) (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀)
@@ -838,10 +864,9 @@ public theorem aloha_mean_local_delay_one_eq_top {d : ℕ} [NeZero d]
   rw [hprob, hmeas]
   exact fhma_mean_local_delay_one_eq_top hlam hdα hr₀ hθ hW hN₀ x₀
 
-/-- **Theorem 4** (`thm:var aloha`, Eq. 17, lines 514–555): For slotted ALOHA with transmit
-probability `0 < p < 1` and `d < α`, the two-stage Palm packet local delay has finite second
-moment and exact variance
-`Ṽ(p) = (2 / p^2) exp((2 - p - δ p) p A / (1 - p)^{2 - δ} + 2 B) - D̃(p) - D̃(p)^2`. -/
+/-- **Theorem 4** (Eq. 17, `paper.tex:514–555`): For slotted ALOHA with transmit probability
+`0 < p < 1` and `d < α`, the two-stage Palm packet local delay has finite second moment and exact
+variance `Ṽ(p) = (2 / p^2) exp((2 - p - δ p) p A / (1 - p)^{2 - δ} + 2 B) - D̃(p) - D̃(p)^2`. -/
 public theorem aloha_local_delay_variance {d : ℕ} [NeZero d] (lam : ℝ≥0)
     {α r₀ θ W N₀ p : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ)
     (hW : 0 ≤ W) (hN₀ : 0 ≤ N₀) (hp0 : 0 < p) (hp1 : p < 1)
@@ -1085,11 +1110,9 @@ private lemma exp_order2_bound {M : ℝ} (hM : 0 ≤ M) :
 
 private lemma exp_order3_bound {M : ℝ} (hM : 0 ≤ M) :
     ∀ y ∈ Icc (0 : ℝ) M, |Real.exp y - (1 + y + y ^ 2 / 2)| ≤ Real.exp M * y ^ 3 :=
-  abs_le_mul_pow_succ_of_hasDerivAt
-    (φ := fun s : ℝ ↦ Real.exp s - (1 + s + s ^ 2 / 2))
+  abs_le_mul_pow_succ_of_hasDerivAt (φ := fun s : ℝ ↦ Real.exp s - (1 + s + s ^ 2 / 2))
     (φ' := fun s : ℝ ↦ Real.exp s - (1 + s)) (a := M) (K := Real.exp M) (k := 2)
-    (Real.exp_nonneg M) (by simp)
-    (fun s _ ↦ ((Real.hasDerivAt_exp s).sub
+    (Real.exp_nonneg M) (by simp) (fun s _ ↦ ((Real.hasDerivAt_exp s).sub
       (((hasDerivAt_const s (1 : ℝ)).add (hasDerivAt_id s)).add
         ((hasDerivAt_pow 2 s).div_const 2))).congr_deriv (by norm_num))
     (fun s hs ↦ exp_order2_bound hM s ⟨by linarith [hs.1, hM], hs.2⟩)
@@ -1107,21 +1130,17 @@ private lemma exp_comp_taylor_bounds {E c₁ c₂ K U V t : ℝ}
   have hM : 0 ≤ M := mul_nonneg hK (by norm_num)
   have hE_le_M : E ≤ M := hE_le_K.trans (mul_le_mul_of_nonneg_left ht_le hK)
   have hE_sq : E ^ 2 ≤ K ^ 2 * t ^ 2 := by rw [← mul_pow]; exact pow_le_pow_left₀ hE_nn hE_le_K 2
-  have hE_cube : E ^ 3 ≤ K ^ 3 * t ^ 3 := by
-    rw [← mul_pow]; exact pow_le_pow_left₀ hE_nn hE_le_K 3
+  have hE_cube : E ^ 3 ≤ K ^ 3 * t ^ 3 := by rw [← mul_pow]; exact pow_le_pow_left₀ hE_nn hE_le_K 3
   refine ⟨?_, ?_⟩
   · rw [show Real.exp E - (1 + c₁ * t) = (Real.exp E - (1 + E)) + (E - c₁ * t) by ring]
-    have h1 : |Real.exp E - (1 + E)| ≤ Real.exp M * (K ^ 2 * t ^ 2) :=
-      (exp_order2_bound hM E ⟨by linarith, hE_le_M⟩).trans
-        (mul_le_mul_of_nonneg_left hE_sq (Real.exp_nonneg _))
-    have htri := (abs_add_le _ _).trans (add_le_add h1 hE_diff)
-    linarith
+    have h1 := (exp_order2_bound hM E ⟨by linarith, hE_le_M⟩).trans
+      (mul_le_mul_of_nonneg_left hE_sq (Real.exp_nonneg _))
+    linarith [(abs_add_le _ _).trans (add_le_add h1 hE_diff)]
   · rw [show Real.exp E - (1 + c₁ * t + (c₁ ^ 2 / 2 + c₂) * t ^ 2) =
       (Real.exp E - (1 + E + E ^ 2 / 2)) + (E - (c₁ * t + c₂ * t ^ 2)) +
         (E ^ 2 - (c₁ * t) ^ 2) / 2 by ring]
-    have h1 : |Real.exp E - (1 + E + E ^ 2 / 2)| ≤ Real.exp M * (K ^ 3 * t ^ 3) :=
-      (exp_order3_bound hM E ⟨hE_nn, hE_le_M⟩).trans
-        (mul_le_mul_of_nonneg_left hE_cube (Real.exp_nonneg _))
+    have h1 := (exp_order3_bound hM E ⟨hE_nn, hE_le_M⟩).trans
+      (mul_le_mul_of_nonneg_left hE_cube (Real.exp_nonneg _))
     have hsq_diff : |E ^ 2 - (c₁ * t) ^ 2| ≤ U * (K + c₁) * t ^ 3 := by
       rw [show E ^ 2 - (c₁ * t) ^ 2 = (E - c₁ * t) * (E + c₁ * t) by ring,
         abs_mul, abs_of_nonneg (add_nonneg hE_nn (mul_nonneg hc₁ ht0.le))]
@@ -1140,35 +1159,31 @@ private lemma fhma_exp1_rewrite {N : ℕ} (hN : 2 ≤ N) (δ A B : ℝ) :
     A / (((N : ℝ) - 1) ^ (1 - δ) * (N : ℝ) ^ δ) + B / (N : ℝ) =
       (A * (1 - (N : ℝ)⁻¹) ^ (δ - 1) + B) * (N : ℝ)⁻¹ := by
   have hN0 : 0 < (N : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hN1 : 0 < (N : ℝ) - 1 := by have : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN; linarith
   have h1t : 0 < 1 - (N : ℝ)⁻¹ := by
-    have : ((N : ℝ) - 1) / (N : ℝ) = 1 - (N : ℝ)⁻¹ := by field_simp [hN0.ne']
-    rw [← this]; positivity
+    have : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN
+    linarith [inv_le_one_of_one_le₀ (by linarith : (1 : ℝ) ≤ (N : ℝ) / 2),
+      show (N : ℝ)⁻¹ ≤ 1 / 2 by exact (inv_le_comm₀ hN0 (by norm_num)).mpr (by linarith)]
   have hp := one_sub_inv_rpow hN (1 - δ); rw [one_div] at hp
   have hpow : ((N : ℝ) - 1) ^ (1 - δ) * (N : ℝ) ^ δ = (N : ℝ) * (1 - (N : ℝ)⁻¹) ^ (1 - δ) := by
     rw [hp, Real.rpow_sub hN0, Real.rpow_one]
-    have hN_pow : (N : ℝ) ^ δ ≠ 0 := (Real.rpow_pos_of_pos hN0 _).ne'
-    field_simp [hN0.ne', hN_pow]
+    field_simp [hN0.ne', (Real.rpow_pos_of_pos hN0 δ).ne']
   rw [hpow, show (1 : ℝ) - δ = -(δ - 1) by ring, Real.rpow_neg h1t.le]
-  have h1tp : (1 - (N : ℝ)⁻¹) ^ (δ - 1) ≠ 0 := (Real.rpow_pos_of_pos h1t _).ne'
-  field_simp [hN0.ne', h1tp]
+  field_simp [hN0.ne', (Real.rpow_pos_of_pos h1t (δ - 1)).ne']
 
 private lemma fhma_exp2_rewrite {N : ℕ} (hN : 2 ≤ N) (δ A B : ℝ) :
     (2 * (N : ℝ) - 1 - δ) * A / ((N : ℝ) ^ δ * ((N : ℝ) - 1) ^ (2 - δ)) + 2 * B / (N : ℝ) =
       ((2 - (1 + δ) * (N : ℝ)⁻¹) * A * (1 - (N : ℝ)⁻¹) ^ (δ - 2) + 2 * B) * (N : ℝ)⁻¹ := by
   have hN0 : 0 < (N : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hN1 : 0 < (N : ℝ) - 1 := by have : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN; linarith
   have h1t : 0 < 1 - (N : ℝ)⁻¹ := by
-    have : ((N : ℝ) - 1) / (N : ℝ) = 1 - (N : ℝ)⁻¹ := by field_simp [hN0.ne']
-    rw [← this]; positivity
+    have : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN
+    have : (N : ℝ)⁻¹ ≤ 1 / 2 := (inv_le_comm₀ hN0 (by norm_num)).mpr (by linarith)
+    linarith
   have hp := one_sub_inv_rpow hN (2 - δ); rw [one_div] at hp
   have hpow : (N : ℝ) ^ δ * ((N : ℝ) - 1) ^ (2 - δ) = (N : ℝ) ^ 2 * (1 - (N : ℝ)⁻¹) ^ (2 - δ) := by
     rw [hp, Real.rpow_sub hN0, Real.rpow_two]
-    have hN_pow : (N : ℝ) ^ δ ≠ 0 := (Real.rpow_pos_of_pos hN0 _).ne'
-    field_simp [hN0.ne', hN_pow]
+    field_simp [hN0.ne', (Real.rpow_pos_of_pos hN0 δ).ne']
   rw [hpow, show (2 : ℝ) - δ = -(δ - 2) by ring, Real.rpow_neg h1t.le]
-  have h1tp : (1 - (N : ℝ)⁻¹) ^ (δ - 2) ≠ 0 := (Real.rpow_pos_of_pos h1t _).ne'
-  field_simp [hN0.ne', h1tp]; ring
+  field_simp [hN0.ne', (Real.rpow_pos_of_pos h1t (δ - 2)).ne']; ring
 
 private lemma fhma_exp1_taylor_bounds {δ A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) :
     ∃ S₁ R₁ : ℝ, 0 ≤ S₁ ∧ 0 ≤ R₁ ∧ ∀ {N : ℕ}, 2 ≤ N →
@@ -1184,10 +1199,10 @@ private lemma fhma_exp1_taylor_bounds {δ A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ 
     Real.exp (K₁ * (1 / 2)) * K₁ ^ 3 + A * C₂ + A * C₁ * (K₁ + (A + B)) * (1 / 2),
     by positivity, by positivity, fun {N} hN ↦ ?_⟩
   intro t E₁
-  have hN2 : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN
-  have hN0 : 0 < (N : ℝ) := by linarith
+  have hN0 : 0 < (N : ℝ) := by
+    have : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN; linarith
   have ht0 : 0 < t := inv_pos.mpr hN0
-  have ht_le : t ≤ 1 / 2 := (inv_le_comm₀ hN0 (by norm_num)).mpr (by linarith)
+  have ht_le : t ≤ 1 / 2 := (inv_le_comm₀ hN0 (by norm_num)).mpr (by norm_num; exact_mod_cast hN)
   have ht_mem : t ∈ Icc (0 : ℝ) (1 / 2) := ⟨ht0.le, ht_le⟩
   have hp1_nn : 0 ≤ (1 - t) ^ (δ - 1) := Real.rpow_nonneg (by linarith) _
   have hE₁_eq : E₁ = (A * (1 - t) ^ (δ - 1) + B) * t := fhma_exp1_rewrite hN δ A B
@@ -1224,10 +1239,9 @@ private lemma fhma_exp2_taylor_bounds {δ A B : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : �
     Real.exp (K₂ * (1 / 2)) * K₂ ^ 3 + V₂ + U₂ * (K₂ + (2 * A + 2 * B)) * (1 / 2),
     by positivity, by positivity, fun {N} hN ↦ ?_⟩
   intro t E₂
-  have hN2 : (2 : ℝ) ≤ (N : ℝ) := Nat.ofNat_le_cast.mpr hN
-  have hN0 : 0 < (N : ℝ) := by linarith
+  have hN0 : 0 < (N : ℝ) := Nat.cast_pos.mpr (by omega)
   have ht0 : 0 < t := inv_pos.mpr hN0
-  have ht_le : t ≤ 1 / 2 := (inv_le_comm₀ hN0 (by norm_num)).mpr (by linarith)
+  have ht_le : t ≤ 1 / 2 := (inv_le_comm₀ hN0 (by norm_num)).mpr (by norm_num; exact_mod_cast hN)
   have ht_mem : t ∈ Icc (0 : ℝ) (1 / 2) := ⟨ht0.le, ht_le⟩
   have h1d : 0 ≤ 1 + δ := by linarith
   have hp2_nn : 0 ≤ (1 - t) ^ (δ - 2) := Real.rpow_nonneg (by linarith) _
@@ -1295,7 +1309,7 @@ public theorem fhmaMeanDelay_asymptotic {δ A B : ℝ}
   have hNt : (N : ℝ) * (S₁ * t ^ 2) = S₁ * t := by dsimp only [t]; field_simp [hN0.ne']
   linarith
 
-/-- **Proposition 1 (FHMA variance asymptotic expansion)** (Eq. `equ:var_lim`, lines 568–572):
+/-- **Proposition 1 (FHMA variance asymptotic expansion)** (Eq. 20, `paper.tex:568–572`):
 `V(N) = (2 - δ) A + B + O(1 / N)` as `N → ∞`. -/
 public theorem fhmaDelayVariance_asymptotic {δ A B : ℝ}
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B) :
@@ -1327,8 +1341,7 @@ public theorem fhmaDelayVariance_asymptotic {δ A B : ℝ}
   obtain ⟨he₁, hr₁⟩ := hb1 hN
   obtain ⟨he₂, hr₂⟩ := hb2 hN
   have hq₁ : |q₁| ≤ Q₁ * t ^ 2 := by
-    have ht3 : t ^ 3 ≤ (1 / 2) * t ^ 2 := by
-      have := mul_le_mul_of_nonneg_right ht_le (sq_nonneg t); linarith
+    have ht3 : t ^ 3 ≤ (1 / 2) * t ^ 2 := by nlinarith [sq_nonneg t]
     have habs : |q₁| ≤ ((A + B) ^ 2 / 2 + (1 - δ) * A) * t ^ 2 + |r₁| := by
       rw [← abs_of_nonneg (show 0 ≤ ((A + B) ^ 2 / 2 + (1 - δ) * A) * t ^ 2 by positivity)]
       exact abs_add_le _ _
@@ -1337,8 +1350,7 @@ public theorem fhmaDelayVariance_asymptotic {δ A B : ℝ}
   have hq1_sq : q₁ ^ 2 ≤ Q₁ ^ 2 * (1 / 2) * t ^ 3 := by
     have hsq : q₁ ^ 2 ≤ (Q₁ * t ^ 2) ^ 2 := by
       rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hq₁ 2
-    have ht4 : t ^ 4 ≤ (1 / 2) * t ^ 3 := by
-      have := mul_le_mul_of_nonneg_right ht_le (pow_nonneg ht0.le 3); linarith
+    have ht4 : t ^ 4 ≤ (1 / 2) * t ^ 3 := by nlinarith [pow_nonneg ht0.le 3]
     nlinarith [show (Q₁ * t ^ 2) ^ 2 = Q₁ ^ 2 * t ^ 4 by ring, sq_nonneg Q₁]
   have hV_id : fhmaDelayVariance N δ A B - ((2 - δ) * A + B) =
       (N : ℝ) ^ 2 * (r₂ - 2 * r₁ - 2 * (A + B) * t * q₁ - q₁ ^ 2) + (N : ℝ) * (e₂ - e₁) := by
@@ -1396,17 +1408,14 @@ private lemma isTheta_of_eventually_two_sided {f g : ℕ → ℝ} {L : ℝ} (hL 
     rw [Real.norm_of_nonneg (hg N),
       Real.norm_of_nonneg (le_trans (mul_nonneg (half_pos hL).le (hg N)) hlo)]
     have hmul := mul_le_mul_of_nonneg_left hlo (div_nonneg zero_le_two hL.le)
-    have hid : (2 / L) * ((L / 2) * g N) = g N := by field_simp [hL.ne']
-    linarith
+    rw [← mul_assoc, show (2 / L) * (L / 2) = 1 by field_simp [hL.ne'], one_mul] at hmul; exact hmul
 
-/-- **Proposition 1 (FHMA variance `Θ(1)` scaling)** (Eq. `equ:var_lim`, line 571):
-When `(2 - δ) A + B > 0`, `V(N) = Θ(1)` as `N → ∞`. -/
+/-- **Proposition 1 (FHMA variance `Θ(1)` scaling)** (Eq. 20, `paper.tex:571`): When
+`(2 - δ) A + B > 0`, `V(N) = Θ(1)` as `N → ∞`. -/
 public theorem fhmaDelayVariance_isTheta_one {δ A B : ℝ}
-    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hpos : 0 < (2 - δ) * A + B) :
+    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B) (hpos : 0 < (2 - δ) * A + B) :
     Asymptotics.IsTheta Filter.atTop
-      (fun N : ℕ ↦ fhmaDelayVariance N δ A B)
-      (fun _ : ℕ ↦ (1 : ℝ)) := by
+      (fun N : ℕ ↦ fhmaDelayVariance N δ A B) (fun _ : ℕ ↦ (1 : ℝ)) := by
   obtain ⟨C, hC⟩ := (fhmaDelayVariance_asymptotic hδ0 hδ1 hA hB).bound
   have hinv_tendsto : Tendsto (fun N : ℕ ↦ C * |(N : ℝ)⁻¹|) Filter.atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).abs.const_mul C
@@ -1416,12 +1425,11 @@ public theorem fhmaDelayVariance_isTheta_one {δ A B : ℝ}
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_le] at h1
   simp only [mul_one]; constructor <;> linarith [h1.1, h1.2]
 
-/-- **Proposition 1 (ALOHA variance `Θ(N^2)` scaling)** (Eq. `equ:var_lim_aloha`, lines 573–576):
-For slotted ALOHA with `p = 1 / N`, `Ṽ(1 / N) = Θ(N^2)` as `N → ∞`. -/
+/-- **Proposition 1 (ALOHA variance `Θ(N^2)` scaling)** (Eq. 21, `paper.tex:573–576`): For
+slotted ALOHA with `p = 1 / N`, `Ṽ(1 / N) = Θ(N^2)` as `N → ∞`. -/
 public theorem alohaDelayVariance_one_div_isTheta_sq {δ A B : ℝ}
     (_hδ0 : 0 ≤ δ) (_hδ1 : δ ≤ 1) (_hA : 0 ≤ A) (_hB : 0 ≤ B) :
-    Asymptotics.IsTheta Filter.atTop
-      (fun N : ℕ ↦ alohaDelayVariance (1 / (N : ℝ)) δ A B)
+    Asymptotics.IsTheta Filter.atTop (fun N : ℕ ↦ alohaDelayVariance (1 / (N : ℝ)) δ A B)
       (fun N : ℕ ↦ (N : ℝ) ^ 2) := by
   let L : ℝ := Real.exp (2 * B)
   have hinv : Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹) Filter.atTop (𝓝 0) :=
@@ -1441,8 +1449,7 @@ public theorem alohaDelayVariance_one_div_isTheta_sq {δ A B : ℝ}
     simpa using ((hlin.mul_const A).mul hpow).mul hinv
   have hratio : Tendsto (fun N : ℕ ↦ alohaDelayVariance (1 / (N : ℝ)) δ A B / (N : ℝ) ^ 2)
       Filter.atTop (𝓝 L) := by
-    have hlim : Tendsto
-        (fun N : ℕ ↦
+    have hlim : Tendsto (fun N : ℕ ↦
           2 * Real.exp ((2 - (1 + δ) * (N : ℝ)⁻¹) * A * (1 - (N : ℝ)⁻¹) ^ (δ - 2) * (N : ℝ)⁻¹ +
             2 * B) -
           (N : ℝ)⁻¹ * Real.exp (A * (1 - (N : ℝ)⁻¹) ^ (δ - 1) * (N : ℝ)⁻¹ + B) -
@@ -1450,14 +1457,13 @@ public theorem alohaDelayVariance_one_div_isTheta_sq {δ A B : ℝ}
         Filter.atTop (𝓝 L) := by
       have ht1 := ((Real.continuous_exp.tendsto _).comp
         (hE2.add (tendsto_const_nhds (x := 2 * B)))).const_mul 2
-      have ht2 := hinv.mul ((Real.continuous_exp.tendsto _).comp
-        (hE1.add (tendsto_const_nhds (x := B))))
+      have ht2 := hinv.mul
+        ((Real.continuous_exp.tendsto _).comp (hE1.add (tendsto_const_nhds (x := B))))
       have ht3 := (Real.continuous_exp.tendsto _).comp
         ((hE1.const_mul 2).add (tendsto_const_nhds (x := 2 * B)))
       convert (ht1.sub ht2).sub ht3 using 1
       · ext N; simp
-      · dsimp only [L]
-        simp only [zero_add, mul_zero, zero_mul, sub_zero, two_mul, add_sub_cancel_right]
+      · dsimp only [L]; simp [two_mul]
     refine hlim.congr' ?_
     filter_upwards [Filter.eventually_ge_atTop 2] with N hN
     have hN0 : 0 < (N : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -1476,12 +1482,10 @@ public theorem alohaDelayVariance_one_div_isTheta_sq {δ A B : ℝ}
       rw [mul_pow, ← Real.exp_nat_mul]; congr 2; push_cast; field_simp [hN0.ne']
     rw [hpref, hsq_exp]; field_simp [hN0.ne']
   refine isTheta_of_eventually_two_sided (L := L) (Real.exp_pos _) (fun N ↦ sq_nonneg (N : ℝ)) ?_
-  filter_upwards [hratio.eventually
-      (Icc_mem_nhds (a := L / 2) (b := 2 * L) (by linarith [Real.exp_pos (2 * B)])
-        (by linarith [Real.exp_pos (2 * B)])),
+  filter_upwards [hratio.eventually (Icc_mem_nhds (a := L / 2) (b := 2 * L)
+      (by linarith [Real.exp_pos (2 * B)]) (by linarith [Real.exp_pos (2 * B)])),
     Filter.eventually_ge_atTop 2] with N hI hN
   have hsq_pos : 0 < (N : ℝ) ^ 2 := sq_pos_of_pos (Nat.cast_pos.mpr (by omega))
   exact ⟨(le_div_iff₀ hsq_pos).mp hI.1, (div_le_iff₀ hsq_pos).mp hI.2⟩
 
 end Papers.arxiv_1304_1851
-

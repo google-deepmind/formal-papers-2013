@@ -23,7 +23,8 @@ sources:
     year: 2013
     url: "https://arxiv.org/abs/1304.2472v1"
     source_category: "arxiv"
-    arxiv: "1304.2472v1"
+    arxiv: "1304.2472"
+    arxiv_version: "v1"
     submitted_date: "2013-04-09"
 
 classification:

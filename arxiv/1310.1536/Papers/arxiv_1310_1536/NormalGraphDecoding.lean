@@ -33,14 +33,16 @@ public section
 noncomputable section
 
 open scoped BigOperators ENNReal NNReal Topology Matrix
-open Filter MeasureTheory ProbabilityTheory Real Set InformationTheory
+open Filter MeasureTheory ProbabilityTheory Real Set
 
 namespace Papers.arxiv_1310_1536
 
 section IterativeDecodingAlgorithms
 
 /-- Hard-decision rule selecting `0` iff $P^{(\text{in})}(0)P^{(\text{ext})}(0) >
-P^{(\text{in})}(1)P^{(\text{ext})}(1)$ and `1` otherwise (eqs. (32), (33), (35)). -/
+P^{(\text{in})}(1)P^{(\text{ext})}(1)$ and `1` otherwise (Section IV.B.2, IV.B.4,
+eqs. (32), (33), (35),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1050-1072,1200-1210`). -/
 def hardDecisionBit (pIn pExt : ZMod 2 → ℝ) : ZMod 2 :=
   if pIn 0 * pExt 0 > pIn 1 * pExt 1 then 0 else 1
 
@@ -241,7 +243,8 @@ private def spaHardDecisionStep {L₁ R₁ N : ℕ}
   let cHat : Fin N → ZMod 2 := fun j ↦ hardDecisionBit (pC₁Ch j) (spaRes.2 j)
   (spaRes.1, spaRes.2, uHat, cHat)
 
-/-- **Algorithm 2** (`"knowing only the power of the interference"`, Section IV.B.2):
+/-- **Algorithm 2** (`"knowing only the power of the interference"`, Section IV.B.2,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1089-1121`):
 SPA iterative decoder initialized with Gaussian interference approximation
 messages `gaussianApproxInitMsg` (eq. (31)). Returns `some (uHat₁, cHat₁)` upon achieving zero
 syndrome within `J` iterations, and `none` on decoding failure. -/
@@ -258,7 +261,8 @@ def algGaussianDecode {L₁ R₁ N : ℕ}
       (r.1, r.2.2.1, r.2.2.2))
     H₁ J mu₀
 
-/-- **Algorithm 3** (`"knowing the signaling of the interference"`, Section IV.B.3):
+/-- **Algorithm 3** (`"knowing the signaling of the interference"`, Section IV.B.3,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1141-1172`):
 SPA iterative decoder initialized with BPSK mixture messages
 `bpskMixtureInitMsg` (eq. (34)). -/
 def algBPSKDecode {L₁ R₁ N : ℕ}
@@ -274,9 +278,10 @@ def algBPSKDecode {L₁ R₁ N : ℕ}
       (r.1, r.2.2.1, r.2.2.2))
     H₁ J mu₀
 
-/-- **Algorithm 4** (`"BCJR-once"`, Section IV.B.4): runs BCJR once on the
-4-state convolutional interference trellis $\mathcal{T}$ with uniform priors, followed by `J`
-SPA iterations on $K_1$. -/
+/-- **Algorithm 4** (`"BCJR-once"`, Section IV.B.4,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1214-1250`):
+runs BCJR once on the 4-state convolutional interference trellis $\mathcal{T}$ with uniform
+priors, followed by `J` SPA iterations on $K_1$. -/
 def algBCJROnceDecode {L₁ R₁ N' : ℕ}
     (H₁ : Matrix (Fin R₁) (Fin (2 * N')) (ZMod 2)) (sysIdx : Fin L₁ → Fin (2 * N'))
     (P₁ P₂ a : ℝ) (y₁ : Fin (2 * N') → ℝ) (J : ℕ) :
@@ -292,8 +297,10 @@ def algBCJROnceDecode {L₁ R₁ N' : ℕ}
       (r.1, r.2.2.1, r.2.2.2))
     H₁ J mu₀
 
-/-- **Algorithm 5** (`"BCJR-repeat"`, Section IV.B.4): alternates BCJR updates
-on $\mathcal{T}$ (with uniform $V_2$ prior) and SPA updates on $K_1$ at every iteration. -/
+/-- **Algorithm 5** (`"BCJR-repeat"`, Section IV.B.4,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1252-1289`):
+alternates BCJR updates on $\mathcal{T}$ (with uniform $V_2$ prior) and SPA updates on $K_1$ at
+every iteration. -/
 def algBCJRRepeatDecode {L₁ R₁ N' : ℕ}
     (H₁ : Matrix (Fin R₁) (Fin (2 * N')) (ZMod 2)) (sysIdx : Fin L₁ → Fin (2 * N'))
     (P₁ P₂ a : ℝ) (y₁ : Fin (2 * N') → ℝ) (J : ℕ) :
@@ -309,8 +316,9 @@ def algBCJRRepeatDecode {L₁ R₁ N' : ℕ}
       ((r.1, r.2.1), r.2.2.1, r.2.2.2))
     H₁ J st₀
 
-/-- **Algorithm 6** (`"knowing the whole structure"`, Section IV.B.5): jointly
-iterates BCJR on $\mathcal{T}$, SPA on $K_1$, and SPA on $K_2$ (with parity-check matrix
+/-- **Algorithm 6** (`"knowing the whole structure"`, Section IV.B.5,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:1302-1345`):
+jointly iterates BCJR on $\mathcal{T}$, SPA on $K_1$, and SPA on $K_2$ (with parity-check matrix
 $\mathbf{H}_2$). -/
 def algWholeStructureDecode {L₁ R₁ R₂ N' : ℕ}
     (H₁ : Matrix (Fin R₁) (Fin (2 * N')) (ZMod 2))

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Counterexamples for Compiled Source Statement Discrepancies
 
 Formalizes compiling counterexamples on genuine carriers for the two statement discrepancies
-found in Section 2 (`arXiv:1306.5879v1`, `H.tex`) of M. Pourbarat, *Stable intersection of
+found in Section 2 (`arXiv:1306.5879v2`, `H.tex`) of M. Pourbarat, *Stable intersection of
 middle-$\alpha$ Cantor sets*, under standard Lean axioms:
 
 1. Nonlinear transition map target (`H.tex`, lines 239–240): the source specifies

@@ -10,7 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1310_1536.Defs
+public import PaperLib.InformationTheory.ChannelCapacity.Defs
+
+import Papers.arxiv_1310_1536.Defs
 
 /-!
 # Markov Source Trellises, Product Trellis, and BCJR Algorithm 1
@@ -40,7 +42,8 @@ section TrellisAndBCJR
 
 /-- A time-invariant Markov source trellis $\mathcal{T}$ with state set $\mathcal{S}$, symbol
 alphabet $\mathcal{X}$, deterministic next-state transition $s^+ = \mathrm{nextState}(s^-, x)$,
-and conditional branch emission distribution $P(x \mid s^-)$ (Section III.B). -/
+and conditional branch emission distribution $P(x \mid s^-)$ (Section III.B,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:506-536`). -/
 structure MarkovSourceTrellis (S X : Type*) where
   /-- Deterministic right state $s^+(b)$ determined by left state $s^-(b)$ and label $x(b)$. -/
   nextState : S → X → S
@@ -107,8 +110,7 @@ def MarkovSourceTrellis.seqPMF {S X : Type*} (T : MarkovSourceTrellis S X) (s₀
 
 @[simp] theorem MarkovSourceTrellis.seqPMF_zero {S X : Type*}
     (T : MarkovSourceTrellis S X) (s₀ : S) :
-    T.seqPMF s₀ 0 = PMF.pure Fin.elim0 := by
-  simp [MarkovSourceTrellis.seqPMF]
+    T.seqPMF s₀ 0 = PMF.pure Fin.elim0 := by rfl
 
 /-- **Trellis Sequence Factorization (Section III.B)**: the probability of
 emitting $x_1, \ldots, x_n$ from initial state $s_0$ factors as the product of branch
@@ -252,13 +254,13 @@ def productTrellis {S₁ X₁ S₂ X₂ : Type*}
 
 /-- Single-letter Receiver 1 marginal transition distribution
 $P(y_{1,t} \mid x_{1,t}, x_{2,t}) = \sum_{y_{2,t}} W(y_{1,t}, y_{2,t} \mid x_{1,t}, x_{2,t})$
-(Section III.B, eqs. (21)–(22)). -/
+(Section III.B, eqs. (21)–(22),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:607-611`). -/
 def singleMarginal₁ {X₁ X₂ Y₁ Y₂ : Type*}
     (w : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂)) (x₁ : X₁) (x₂ : X₂) : PMF Y₁ :=
   (w (x₁, x₂)).map Prod.fst
 
-/-- Definitional unfolding of `singleMarginal₁`. -/
-lemma singleMarginal₁_def {X₁ X₂ Y₁ Y₂ : Type*}
+private lemma singleMarginal₁_def {X₁ X₂ Y₁ Y₂ : Type*}
     (w : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂)) (x₁ : X₁) (x₂ : X₂) :
     singleMarginal₁ w x₁ x₂ = (w (x₁, x₂)).map Prod.fst := by rfl
 
@@ -698,7 +700,8 @@ theorem bcjrAlpha_eq_posterior {S₁ X₁ S₂ X₂ Y₁ Y₂ : Type*}
       jointStateObsProb T₁ T₂ w s₀ n y₁ s / obsPrefixProb T₁ T₂ w s₀ n y₁ :=
   (bcjr_forward_soundness T₁ T₂ w s₀ n y₁ hpos).2.2 s
 
-/-- **Soundness of Algorithm 1's Entropy-Rate Estimate (Section III.B, Algorithm 1, step 5(b))**:
+/-- **Soundness of Algorithm 1's Entropy-Rate Estimate** (Section III.B, Algorithm 1, step 5(b),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:636-662`):
 whenever `obsPrefixProb T₁ T₂ w s₀ n y₁ > 0`, Algorithm 1's output
 $-\frac{1}{n} \sum_{t=1}^n \log c_t$ equals $-\frac{1}{n} \log P({\bf y}_1 \mid s_0)$. -/
 theorem bcjrEntropyRateEstimate_eq_neg_log_obsPrefixProb {S₁ X₁ S₂ X₂ Y₁ Y₂ : Type*}

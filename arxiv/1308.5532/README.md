@@ -1,5 +1,7 @@
 # On Spherical Slant Helices in Euclidean 3-Space (`arXiv:1308.5532`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On Spherical Slant Helices in Euclidean 3-Space* by Çetin Camcı, Levent Kula, and Mesut Altınok (`arXiv:1308.5532`).
 
 ## Formalization Notes
@@ -79,7 +81,7 @@ The notes below record verified mathematical discrepancies found in the compiled
 - **Title**: *On Spherical Slant Helices in Euclidean 3-Space*
 - **Author(s)**: Cetin Camci, Levent Kula, Mesut Altinok
 - **Copyright**: Copyright © 2013 Cetin Camci, Levent Kula, Mesut Altinok (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1308.5532 (`arXiv:1308.5532`, submitted 2013-08-26, updated 2013-09-25); arXiv math.DG (2013)
+- **Source**: https://arxiv.org/abs/1308.5532 (`arXiv:1308.5532v3`, submitted 2013-08-26, updated 2013-09-25); arXiv math.DG (2013)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

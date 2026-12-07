@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_1306_6081.CohortSizeBound
 
 /-!
-# New-Cohort Charging Argument and Step-Progress Theorem (`arXiv:1306.6081v1`)
+# New-Cohort Charging Argument and Step-Progress Theorem (`arXiv:1306.6081v3`)
 
 This module formalizes the charging argument and Step 9 cohort construction from Section 5 of Boris
-Bukh's paper *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v1`, 2013-06-25): assuming
+Bukh's paper *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v3`, 2013-06-25): assuming
 invariants `1`–`14` and that none of Steps 1–8 can be executed while $\mathcal{F} \neq \mathcal{B}$,
 there exists a valid Step 9 new-cohort witness $(b, \mathcal{D}, r, \varepsilon)$. Both the strict
 `1 - α < ±χ(x)` nearly-frozen sets (`nearFrozenPos`, `nearFrozenNeg`, `charge`, matching the strict

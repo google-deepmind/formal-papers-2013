@@ -1,5 +1,7 @@
 # Congruence Successions in Compositions (`arXiv:1307.7390v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Toufik Mansour, Mark Shattuck, and Mark C. Wilson, *Congruence successions in compositions* (`arXiv:1307.7390v1`, `main.tex`). All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero custom axioms, on canonical carriers (`Composition n`, `Polynomial`, `PowerSeries`, and `MvPowerSeries`).
 
 ## Formalization Notes

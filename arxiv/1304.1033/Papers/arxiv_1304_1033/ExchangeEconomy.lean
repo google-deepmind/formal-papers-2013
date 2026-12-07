@@ -91,7 +91,7 @@ construct an explicit two-agent, two-state boundary equilibrium in $\overline{B_
   `isAbstractEconomyEquilibrium_asymInfoWitness`, `isAsymInfoEquilibrium_asymInfoWitness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_1033
 
@@ -118,7 +118,9 @@ variable {I : Type*} {X : I → Type*} [∀ i, TopologicalSpace (X i)]
 /-- Profile $x^\ast \in \prod_{i \in I} X_i$ is an equilibrium of the two-constraint abstract
 economy $(X_i, A_i, P_i, B_i)_{i \in I}$ if $x_i^\ast \in \overline{B_i}(x^\ast)$ and
 $A_i(x^\ast) \cap P_i(x^\ast) = \emptyset$ for every agent $i \in I$. -/
-def IsAbstractEconomyEquilibrium (A P B : ∀ i, (∀ j, X j) → Set (X i)) (xStar : ∀ i, X i) : Prop :=
+@[expose]
+def IsAbstractEconomyEquilibrium (A P B : ∀ i, (∀ j, X j) → Set (X i))
+    (xStar : ∀ i, X i) : Prop :=
   ∀ i, xStar i ∈ graphAdherence (B i) xStar ∧ A i xStar ∩ P i xStar = ∅
 
 lemma isAbstractEconomyEquilibrium_def (A P B : ∀ i, (∀ j, X j) → Set (X i)) (xStar : ∀ i, X i) :
@@ -145,7 +147,9 @@ lemma IsAbstractEconomyEquilibrium.inter_eq_empty
 
 /-- Single-constraint Borglin–Keiding specialization of `IsAbstractEconomyEquilibrium` obtained
 when both constraint correspondences coincide ($A_i = B_i$ for every $i \in I$). -/
-def IsBorglinKeidingEquilibrium (B P : ∀ i, (∀ j, X j) → Set (X i)) (xStar : ∀ i, X i) : Prop :=
+@[expose]
+def IsBorglinKeidingEquilibrium (B P : ∀ i, (∀ j, X j) → Set (X i))
+    (xStar : ∀ i, X i) : Prop :=
   IsAbstractEconomyEquilibrium B P B xStar
 
 lemma isBorglinKeidingEquilibrium_def (B P : ∀ i, (∀ j, X j) → Set (X i)) (xStar : ∀ i, X i) :
@@ -178,6 +182,7 @@ variable {I : Type*} {X : I → Type*}
 
 /-- Standard strict utility preference correspondence sending a profile $x \in \prod_j X_j$ to
 $\{y \in X_i \mid u(x_i) < u(y)\}$ for a real-valued utility $u : X_i \to \mathbb{R}$. -/
+@[expose]
 def strictUtilityPreference (i : I) (u : X i → ℝ) (x : ∀ j, X j) : Set (X i) :=
   {y : X i | u (x i) < u y}
 
@@ -195,6 +200,7 @@ lemma notMem_strictUtilityPreference_self (i : I) (u : X i → ℝ) (x : ∀ j, 
 
 /-- Chateauneuf order-interval preference correspondence sending a profile $x \in \prod_j X_j$ to
 $\{y \in X_i \mid u(x_i) < v(y)\}$ for threshold functions $u, v : X_i \to \mathbb{R}$. -/
+@[expose]
 def orderIntervalPreference (i : I) (u v : X i → ℝ) (x : ∀ j, X j) : Set (X i) :=
   {y : X i | u (x i) < v y}
 
@@ -283,6 +289,7 @@ section ConsumptionOrthant
 /-- Nonnegative consumption orthant $\mathbb{R}_+^{\mathrm{Option}\,\Omega \times L}$ of two-period
 state-contingent commodity bundles, indexing period $0$ by `none` and future state $s \in \Omega$
 by `some s`. -/
+@[expose]
 def consumptionOrthant (Ω L : Type*) : Set (Option Ω × L → ℝ) := {y | ∀ k, 0 ≤ y k}
 
 lemma consumptionOrthant_def (Ω L : Type*) :
@@ -312,6 +319,7 @@ section PricePairing
 variable {K : Type*} [Fintype K]
 
 /-- Finite-dimensional bilinear price-bundle pairing $p \cdot y = \sum_{k \in K} p_k y_k$. -/
+@[expose]
 def pricePairing (p y : K → ℝ) : ℝ := ∑ k, p k * y k
 
 lemma pricePairing_def (p y : K → ℝ) : pricePairing p y = ∑ k, p k * y k := rfl
@@ -368,7 +376,9 @@ section FeasibilityAndInfo
 /-- Allocation $x = (x^i)_{i \in I}$ is physically feasible with respect to initial endowments
 $e = (e^i)_{i \in I}$ if $\sum_{i \in I} x_k^i \le \sum_{i \in I} e_k^i$ for every dated-contingent
 commodity $k \in \mathrm{Option}\,\Omega \times L$. -/
-def IsPhysicallyFeasible {I Ω L : Type*} [Fintype I] (e x : I → consumptionOrthant Ω L) : Prop :=
+@[expose]
+def IsPhysicallyFeasible {I Ω L : Type*} [Fintype I]
+    (e x : I → consumptionOrthant Ω L) : Prop :=
   ∀ k : Option Ω × L, ∑ i, (x i : Option Ω × L → ℝ) k ≤ ∑ i, (e i : Option Ω × L → ℝ) k
 
 lemma isPhysicallyFeasible_def {I Ω L : Type*} [Fintype I] (e x : I → consumptionOrthant Ω L) :
@@ -386,7 +396,9 @@ lemma isPhysicallyFeasible_def {I Ω L : Type*} [Fintype I] (e x : I → consump
 \mathcal{P}(\mathbb{R}_+^{\mathrm{Option}\,\Omega \times L})$ sending a price $p \in \Delta$ to the
 set of bundles whose second-period coordinates agree across states indistinguishable under
 $\pi_i(p)$. -/
-def asymInfoSet {Ω L Signal : Type*} (πi : StdSimplex ℝ (Option Ω × L) → Ω → Signal)
+@[expose]
+def asymInfoSet {Ω L Signal : Type*}
+    (πi : StdSimplex ℝ (Option Ω × L) → Ω → Signal)
     (p : StdSimplex ℝ (Option Ω × L)) : Set (consumptionOrthant Ω L) :=
   {y : consumptionOrthant Ω L | ∀ s s', πi p s = πi p s' →
     ∀ g : L, (y : Option Ω × L → ℝ) (some s, g) = (y : Option Ω × L → ℝ) (some s', g)}
@@ -408,6 +420,7 @@ variable {I Ω L : Type*} {S : I → Type*}
 price-dependent private signals $\widehat{\pi}_i(p) : \Omega \to S_i$ if for every agent $i \in I$
 and every pair of states $s, s' \in \Omega$ with $\widehat{\pi}_i(p)(s) = \widehat{\pi}_i(p)(s')$,
 agent $i$'s second-period consumption satisfies $x_s^i = x_{s'}^i$. -/
+@[expose]
 def IsInformationallyFeasible (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → Ω → S i)
     (p : StdSimplex ℝ (Option Ω × L)) (x : I → consumptionOrthant Ω L) : Prop :=
   ∀ i s s', πHat i p s = πHat i p s' →
@@ -441,6 +454,7 @@ variable {Ω L : Type*} [Fintype Ω] [Fintype L]
 /-- Strict budget correspondence $B_i : \Delta \to \mathcal{P}(\mathbb{R}_+^{\mathrm{Option}\,\Omega
 \times L})$ of an agent with endowment $e^i$, sending $p \in \Delta$ to
 $\{y \in \mathbb{R}_+^{\mathrm{Option}\,\Omega \times L} \mid p \cdot y < p \cdot e^i\}$. -/
+@[expose]
 def asymInfoBudget (ei : consumptionOrthant Ω L) (p : StdSimplex ℝ (Option Ω × L)) :
     Set (consumptionOrthant Ω L) :=
   {y : consumptionOrthant Ω L |
@@ -489,6 +503,7 @@ variable {I Ω L : Type*} [Fintype I] [Fintype Ω] [Fintype L] {S : I → Type*}
 information $(I, \Omega, \widehat{\pi}_i, Q_i', e^i)_{i \in I}$ if $x^\ast$ is physically feasible,
 $(x^\ast)^i \in \overline{I_i}(p^\ast) \cap \overline{B_i}(p^\ast)$ for every $i \in I$, and no
 bundle $y \in Q_i'(x^\ast) \cap I_i(p^\ast)$ belongs to the strict budget set $B_i(p^\ast)$. -/
+@[expose]
 def IsAsymInfoEquilibrium (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → Ω → S i)
     (Q' : I → (I → consumptionOrthant Ω L) → Set (consumptionOrthant Ω L))
     (e xStar : I → consumptionOrthant Ω L) (pStar : StdSimplex ℝ (Option Ω × L)) : Prop :=
@@ -536,6 +551,7 @@ variable {I Ω L : Type*}
 
 /-- Canonical homeomorphism between allocation-price pairs $(x, p) \in (\prod_{i \in I} X_i) \times
 \Delta$ and profiles of the associated $(|I| + 1)$-player abstract economy over `Option I`. -/
+@[expose]
 noncomputable def assocProfileEquiv :
     ((I → consumptionOrthant Ω L) × StdSimplex ℝ (Option Ω × L)) ≃ₜ
       (∀ idx : Option I, assocEconomySpace I Ω L idx) where
@@ -562,7 +578,9 @@ noncomputable def assocProfileEquiv :
 
 /-- Information constraint correspondence $I_{\mathrm{idx}}$ of the associated abstract economy,
 equal to $I_i(p)$ for consumer `some i` and the full simplex $\Delta$ for `none`. -/
-def assocInfoConstraint {S : I → Type*} (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → Ω → S i) :
+@[expose]
+def assocInfoConstraint {S : I → Type*}
+    (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → Ω → S i) :
     ∀ idx : Option I, (∀ j : Option I, assocEconomySpace I Ω L j) →
       Set (assocEconomySpace I Ω L idx)
   | some i, z => asymInfoSet (πHat i) (z none)
@@ -586,6 +604,7 @@ variable {I Ω L : Type*} [Fintype Ω] [Fintype L]
 
 /-- First constraint correspondence $A_{\mathrm{idx}}$ of the associated abstract economy, equal to
 the strict budget set $B_i(p)$ for consumer `some i` and the full simplex $\Delta$ for `none`. -/
+@[expose]
 def assocSmallConstraint (e : I → consumptionOrthant Ω L) :
     ∀ idx : Option I, (∀ j : Option I, assocEconomySpace I Ω L j) →
       Set (assocEconomySpace I Ω L idx)
@@ -607,7 +626,9 @@ variable {S : I → Type*} (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → �
 
 /-- Second constraint correspondence $B_{\mathrm{idx}}(z) = A_{\mathrm{idx}}(z) \cap
 I_{\mathrm{idx}}(z)$ of the associated $(|I| + 1)$-player abstract economy. -/
-def assocBigConstraint (idx : Option I) (z : ∀ j : Option I, assocEconomySpace I Ω L j) :
+@[expose]
+def assocBigConstraint (idx : Option I)
+    (z : ∀ j : Option I, assocEconomySpace I Ω L j) :
     Set (assocEconomySpace I Ω L idx) :=
   assocSmallConstraint e idx z ∩ assocInfoConstraint πHat idx z
 
@@ -671,6 +692,7 @@ variable (e : I → consumptionOrthant Ω L)
 /-- Base preference correspondence $Q_{\mathrm{idx}}$ of the associated abstract economy, equal to
 $Q_i'(x)$ for consumer `some i` and $\{q \in \Delta \mid p \cdot \sum_i (x^i - e^i) < q \cdot
 \sum_i (x^i - e^i)\}$ for the market maker `none`. -/
+@[expose]
 def assocBasePreference :
     ∀ idx : Option I, (∀ j : Option I, assocEconomySpace I Ω L j) →
       Set (assocEconomySpace I Ω L idx)
@@ -713,7 +735,9 @@ variable {S : I → Type*} (πHat : ∀ i, StdSimplex ℝ (Option Ω × L) → �
 
 /-- Preference correspondence $P_{\mathrm{idx}}(z) = Q_{\mathrm{idx}}(z) \cap I_{\mathrm{idx}}(z)$
 of the associated $(|I| + 1)$-player abstract economy. -/
-def assocPreference (idx : Option I) (z : ∀ j : Option I, assocEconomySpace I Ω L j) :
+@[expose]
+def assocPreference (idx : Option I)
+    (z : ∀ j : Option I, assocEconomySpace I Ω L j) :
     Set (assocEconomySpace I Ω L idx) :=
   assocBasePreference e Q' idx z ∩ assocInfoConstraint πHat idx z
 
@@ -800,6 +824,7 @@ variable {X Ω L Signal : Type*} [Fintype L]
 $G_i : X \times \Delta \to \mathcal{P}(\mathbb{R}^{\Omega \times L})$, consisting of all portfolios
 $y \in \mathbb{R}^{\Omega \times L}$ satisfying $p_s \cdot y(s) \le p_s \cdot y(s')$ whenever
 states $s, s' \in \Omega$ are indistinguishable under agent $i$'s signal $f_i(s') = f_i(s)$. -/
+@[expose]
 def uncertainDeliveryConstraint (fi : Ω → Signal) (xp : X × StdSimplex ℝ (Ω × L)) :
     Set (Ω × L → ℝ) :=
   {y : Ω × L → ℝ | ∀ s s' : Ω, fi s' = fi s →
@@ -868,7 +893,9 @@ section AsymInfoWitness
 /-- Two-agent asymmetric signal family on two future states $\Omega = \mathrm{Fin}\,2$: agent $0$
 observes the exact state ($s \mapsto s$), while agent $1$ receives a constant uninformative signal
 ($s \mapsto 0$). -/
-def asymInfoWitnessSignal : ∀ _ : Fin 2, StdSimplex ℝ (Option (Fin 2) × Fin 1) → Fin 2 → Fin 2
+@[expose]
+def asymInfoWitnessSignal :
+    ∀ _ : Fin 2, StdSimplex ℝ (Option (Fin 2) × Fin 1) → Fin 2 → Fin 2
   | 0, _, s => s
   | 1, _, _ => 0
 lemma asymInfoWitnessSignal_def (i : Fin 2) (p : StdSimplex ℝ (Option (Fin 2) × Fin 1))
@@ -883,6 +910,7 @@ lemma asymInfoWitnessSignal_def (i : Fin 2) (p : StdSimplex ℝ (Option (Fin 2) 
 
 /-- Strictly positive unit endowments $e_k^i = 1$ for both agents across all dated-contingent
 commodities in $\mathrm{Option}\,(\mathrm{Fin}\,2) \times \mathrm{Fin}\,1$. -/
+@[expose]
 def asymInfoWitnessEndowment : Fin 2 → consumptionOrthant (Fin 2) (Fin 1) :=
   fun _ ↦ ⟨fun _ ↦ 1, fun _ ↦ zero_le_one⟩
 lemma asymInfoWitnessEndowment_def (i : Fin 2) :
@@ -893,6 +921,7 @@ lemma asymInfoWitnessEndowment_def (i : Fin 2) :
 
 /-- Strictly monotone aggregate consumption preference correspondence $Q_i'(x) = \{y \mid
 \sum_k x_k^i < \sum_k y_k\}$ for the two-agent asymmetric-information witness economy. -/
+@[expose]
 def asymInfoWitnessPref (i : Fin 2) (x : Fin 2 → consumptionOrthant (Fin 2) (Fin 1)) :
     Set (consumptionOrthant (Fin 2) (Fin 1)) :=
   {y | ∑ k, (x i : Option (Fin 2) × Fin 1 → ℝ) k < ∑ k, (y : Option (Fin 2) × Fin 1 → ℝ) k}
@@ -908,6 +937,7 @@ lemma asymInfoWitnessPref_def (i : Fin 2) (x : Fin 2 → consumptionOrthant (Fin
 /-- Uniform barycenter equilibrium price vector $p^\ast \in \Delta$ assigning weight $1/3$ to each
 of the three dated-contingent commodities in $\mathrm{Option}\,(\mathrm{Fin}\,2) \times
 \mathrm{Fin}\,1$. -/
+@[expose]
 noncomputable def asymInfoWitnessPrice : StdSimplex ℝ (Option (Fin 2) × Fin 1) :=
   StdSimplex.barycenter
 lemma asymInfoWitnessPrice_def : asymInfoWitnessPrice = StdSimplex.barycenter := rfl

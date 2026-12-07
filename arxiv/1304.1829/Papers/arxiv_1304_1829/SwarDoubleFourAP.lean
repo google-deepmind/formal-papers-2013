@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -22,7 +22,7 @@ This module develops and proves sound a bit-parallel SIMD-within-a-register (SWA
 arbitrary-precision `ℕ` integers for certifying that a `2`-coloring of `[1, N]` (`N < 32768`)
 contains no monochromatic double `4`-term arithmetic progression, used to prove Theorem 3
 (`w*(2, 4) ≥ 30830`) of Tom Brown, Veselin Jungić, and Andrew Poelstra,
-*On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v1`, under standard Lean axioms:
+*On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v3`, under standard Lean axioms:
 
 1. **Packed `16`-bit lanes (`laneAt`, `pow65536`, `treePack`)**:
    encodes strictly increasing sequences in `[1, 32767]` as `16`-bit lanes (`< 32768`) inside a
@@ -48,7 +48,7 @@ contains no monochromatic double `4`-term arithmetic progression, used to prove 
 
 ## Source correspondence
 
-Supports Theorem 3 (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v1`).
+Supports Theorem 3 (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v3`).
 
 ## Formalization Notes
 

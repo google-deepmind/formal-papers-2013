@@ -1,5 +1,7 @@
 # Perturbation Analysis for the Generalized Inverses with Prescribed Idempotents in Banach Algebras (`arXiv:1301.4314v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jianbing Cao and Yifeng Xue, *Perturbation analysis for the
 generalized inverses with prescribed idempotents in Banach algebras* (`arXiv:1301.4314v1`), proved
 under standard Lean axioms on `Mathlib` and `PaperLib`. All declarations are scoped inside

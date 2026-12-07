@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ This module diagonalizes the adjacency matrix $W = J_K \otimes_k \mathrm{circ}(\
 the mask graph $G(K, A)$ on $\mathrm{Fin}\,K \times \mathbb{Z}_M$ via tensor products of
 all-ones/contrast vectors with discrete complex sinusoids, proving the exact identity
 $\mathrm{spg}(G(K, A)) = 1 - \frac{M}{|A|} \|A\|_u$ (`Lemma 5` /
-`\label{lemma.spectral gap vs fourier bias}`) from Section 2 of `arXiv:1303.4458v1`.
+`\label{lemma.spectral gap vs fourier bias}`) from Section 2 of `arXiv:1303.4458v2`.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ $\mathrm{spg}(G(K, A)) = 1 - \frac{M}{|A|} \|A\|_u$ (`Lemma 5` /
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`, Section 2):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`, Section 2):
 - `Lemma 5` (`\label{lemma.spectral gap vs fourier bias}`, lines 192–236):
   `spectralGap_maskGraph`, `spectralGap_maskGraph_le_one`.
 

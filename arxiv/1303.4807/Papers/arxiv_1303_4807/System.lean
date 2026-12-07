@@ -47,7 +47,7 @@ positively invariant compact box `Ω`, and the diagonal-dominance parameter cond
 
 ## Source correspondence
 
-* Source file in `arXiv:1303.4807`:
+* Source file in `arXiv:1303.4807v1`:
   - System `(1.2)` (Section 1, lines 84–92): `State`, `CompetitivePatchParams`, `patchField`,
     `IsSolutionOn`, `IsGlobalSolution`.
   - Assumption `(H_1)` and `f^L, f^M` (Section 2, lines 125–145): `CompetitivePatchParams.H1`,
@@ -61,12 +61,12 @@ positively invariant compact box `Ω`, and the diagonal-dominance parameter cond
 
 ## Formalization notes
 
-See `Papers/arxiv-1303.4807/README.md` (`## Formalization Notes`) for the sign discrepancy in the
+See `README.md` (`## Formalization Notes`) for the sign discrepancy in the
 upper-right derivative bound (Section 3, line 297) requiring `IsDiagonalDominantOn` rather than
 `IsPrintedConditionOn`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -77,11 +77,11 @@ namespace Papers.arxiv_1303_4807
 section Bounds
 
 /-- Infimum `f^L = inf_{t ∈ [0, ∞)} f(t)` of a real-valued function on `[0, ∞)`. -/
-noncomputable def infNonneg (f : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def infNonneg (f : ℝ → ℝ) : ℝ :=
   sInf (f '' Set.Ici 0)
 
 /-- Supremum `f^M = sup_{t ∈ [0, ∞)} f(t)` of a real-valued function on `[0, ∞)`. -/
-noncomputable def supNonneg (f : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def supNonneg (f : ℝ → ℝ) : ℝ :=
   sSup (f '' Set.Ici 0)
 
 /-- Definitional unfolding of `infNonneg`. -/
@@ -163,11 +163,11 @@ section SystemDefs
 abbrev State := Fin 4 → ℝ
 
 /-- Closed nonnegative orthant `ℝ^4_{+0} = {z ∈ ℝ⁴ | ∀ i, 0 ≤ z i}`. -/
-def nonnegOrthant : Set State :=
+@[expose] def nonnegOrthant : Set State :=
   {z | ∀ i, 0 ≤ z i}
 
 /-- Open positive orthant `(0, ∞)^4 = {z ∈ ℝ⁴ | ∀ i, 0 < z i}`. -/
-def posOrthant : Set State :=
+@[expose] def posOrthant : Set State :=
   {z | ∀ i, 0 < z i}
 
 /-- Definitional characterization of membership in `nonnegOrthant`. -/
@@ -219,7 +219,7 @@ structure CompetitivePatchParams where
 
 /-- Standing assumption `(H_1)`: all 14 coefficient functions are nonnegative and Bohr almost
 periodic (hence continuous and bounded). -/
-def CompetitivePatchParams.H1 (P : CompetitivePatchParams) : Prop :=
+@[expose] def CompetitivePatchParams.H1 (P : CompetitivePatchParams) : Prop :=
   (∀ t, 0 ≤ P.r₁ t) ∧ IsAlmostPeriodic P.r₁ ∧
   (∀ t, 0 ≤ P.r₂ t) ∧ IsAlmostPeriodic P.r₂ ∧
   (∀ t, 0 ≤ P.s₁ t) ∧ IsAlmostPeriodic P.s₁ ∧
@@ -236,7 +236,7 @@ def CompetitivePatchParams.H1 (P : CompetitivePatchParams) : Prop :=
   (∀ t, 0 ≤ P.D₂ t) ∧ IsAlmostPeriodic P.D₂
 
 /-- Vector field of the two-species two-patch competitive Lotka-Volterra diffusion system. -/
-def patchField (P : CompetitivePatchParams) (t : ℝ) (z : State) : State :=
+@[expose] def patchField (P : CompetitivePatchParams) (t : ℝ) (z : State) : State :=
   ![z 0 * (P.r₁ t - P.a₁₁ t * z 0 - P.a₁₂ t * z 1) + P.D₁ t * (z 2 - z 0),
     z 1 * (P.r₂ t - P.a₂₁ t * z 0 - P.a₂₂ t * z 1) + P.D₂ t * (z 3 - z 1),
     z 2 * (P.s₁ t - P.b₁₁ t * z 2 - P.b₁₂ t * z 3) + P.D₁ t * (z 0 - z 2),
@@ -275,7 +275,8 @@ theorem patchField_three (P : CompetitivePatchParams) (t : ℝ) (z : State) :
       z 3 * (P.s₂ t - P.b₂₁ t * z 2 - P.b₂₂ t * z 3) + P.D₂ t * (z 1 - z 3) := rfl
 
 /-- Adjoint product vector field `(patchField P t z, patchField P t z̃)` on `ℝ⁴ × ℝ⁴`. -/
-def adjointField (P : CompetitivePatchParams) (t : ℝ) (w : State × State) : State × State :=
+@[expose] def adjointField (P : CompetitivePatchParams) (t : ℝ) (w : State × State) :
+    State × State :=
   (patchField P t w.1, patchField P t w.2)
 
 /-- Definitional unfolding of `adjointField`. -/
@@ -293,11 +294,11 @@ theorem adjointField_snd (P : CompetitivePatchParams) (t : ℝ) (w : State × St
     (adjointField P t w).2 = patchField P t w.2 := rfl
 
 /-- A trajectory `z : ℝ → State` solves the system on an interval `I ⊆ ℝ` within `I`. -/
-def IsSolutionOn (P : CompetitivePatchParams) (I : Set ℝ) (z : ℝ → State) : Prop :=
+@[expose] def IsSolutionOn (P : CompetitivePatchParams) (I : Set ℝ) (z : ℝ → State) : Prop :=
   ∀ t ∈ I, HasDerivWithinAt z (patchField P t (z t)) I t
 
 /-- A trajectory `z : ℝ → State` solves the system globally for all `t ∈ ℝ`. -/
-def IsGlobalSolution (P : CompetitivePatchParams) (z : ℝ → State) : Prop :=
+@[expose] def IsGlobalSolution (P : CompetitivePatchParams) (z : ℝ → State) : Prop :=
   ∀ t : ℝ, HasDerivAt z (patchField P t (z t)) t
 
 /-- Every global solution restricts to a within-interval solution on any subset `I ⊆ ℝ`. -/
@@ -382,12 +383,11 @@ structure PositiveBox where
   y₂L_le : y₂L ≤ y₂M
 
 /-- Subset `Ω ⊆ ℝ⁴` defined by a `PositiveBox`. -/
-def PositiveBox.toSet (B : PositiveBox) : Set State :=
+@[expose] def PositiveBox.toSet (B : PositiveBox) : Set State :=
   {z | z 0 ∈ Set.Icc B.x₁L B.x₁M ∧ z 1 ∈ Set.Icc B.y₁L B.y₁M ∧
        z 2 ∈ Set.Icc B.x₂L B.x₂M ∧ z 3 ∈ Set.Icc B.y₂L B.y₂M}
 
 /-- Definitional membership characterization for `PositiveBox.toSet`. -/
-@[simp]
 theorem PositiveBox.mem_toSet_iff {B : PositiveBox} {z : State} :
     z ∈ B.toSet ↔
       z 0 ∈ Set.Icc B.x₁L B.x₁M ∧ z 1 ∈ Set.Icc B.y₁L B.y₁M ∧
@@ -407,7 +407,7 @@ theorem PositiveBox.toSet_subset_posOrthant (B : PositiveBox) : B.toSet ⊆ posO
 /-- The lower-left corner `(x₁L, y₁L, x₂L, y₂L)` belongs to `B.toSet`. -/
 theorem PositiveBox.lowerCorner_mem (B : PositiveBox) :
     ![B.x₁L, B.y₁L, B.x₂L, B.y₂L] ∈ B.toSet := by
-  simp [B.x₁L_le, B.y₁L_le, B.x₂L_le, B.y₂L_le]
+  simp [PositiveBox.mem_toSet_iff, B.x₁L_le, B.y₁L_le, B.x₂L_le, B.y₂L_le]
 
 /-- `B.toSet` is nonempty. -/
 theorem PositiveBox.nonempty_toSet (B : PositiveBox) : B.toSet.Nonempty :=
@@ -436,12 +436,12 @@ theorem PositiveBox.isCompact_toSet (B : PositiveBox) : IsCompact B.toSet := by
     fin_cases i <;> exact isCompact_Icc
   have heq : B.toSet = box := by
     ext z
-    simp [box, Fin.forall_fin_succ]
+    simp [PositiveBox.mem_toSet_iff, box, Fin.forall_fin_succ]
   rw [heq]
   exact hcomp
 
 /-- Minimum lower coordinate bound `min(x₁L, y₁L, x₂L, y₂L)` of a `PositiveBox`. -/
-def PositiveBox.minLower (B : PositiveBox) : ℝ :=
+@[expose] def PositiveBox.minLower (B : PositiveBox) : ℝ :=
   min (min B.x₁L B.y₁L) (min B.x₂L B.y₂L)
 
 /-- `B.minLower` is strictly positive. -/
@@ -461,20 +461,21 @@ theorem PositiveBox.minLower_le_of_mem {B : PositiveBox} {z : State} (hz : z ∈
   · exact ((min_le_right _ _).trans (min_le_right _ _)).trans hy₂.1
 
 /-- Forward positive invariance of a set `S ⊆ State` for trajectories starting at any `t₀ ∈ ℝ`. -/
-def CompetitivePatchParams.IsPositivelyInvariantOn (P : CompetitivePatchParams)
+@[expose] def CompetitivePatchParams.IsPositivelyInvariantOn (P : CompetitivePatchParams)
     (S : Set State) : Prop :=
   ∀ t₀ z₀, z₀ ∈ S → ∀ z : ℝ → State, z t₀ = z₀ → IsSolutionOn P (Set.Ici t₀) z →
     ∀ t ≥ t₀, z t ∈ S
 
 /-- Global forward attraction of all positive-initial-value trajectories into `S ⊆ State`. -/
-def CompetitivePatchParams.IsAttractingSet (P : CompetitivePatchParams) (S : Set State) : Prop :=
+@[expose] def CompetitivePatchParams.IsAttractingSet (P : CompetitivePatchParams) (S : Set State) :
+    Prop :=
   ∀ z₀ ∈ posOrthant, ∀ z : ℝ → State, z 0 = z₀ → IsSolutionOn P (Set.Ici 0) z →
     ∃ T ≥ 0, ∀ t ≥ T, z t ∈ S
 
 /-- Sharp diagonal-dominance inequalities on `B`:
 `a₁₁^L > a₂₁^M + D₁^M / x₂^L`, `b₁₁^L > b₂₁^M + D₁^M / x₁^L`,
 `a₂₂^L > a₁₂^M + D₂^M / y₂^L`, `b₂₂^L > b₁₂^M + D₂^M / y₁^L`. -/
-noncomputable def CompetitivePatchParams.IsDiagonalDominantOn
+@[expose] noncomputable def CompetitivePatchParams.IsDiagonalDominantOn
     (P : CompetitivePatchParams) (B : PositiveBox) : Prop :=
   infNonneg P.a₁₁ > supNonneg P.a₂₁ + supNonneg P.D₁ / B.x₂L ∧
   infNonneg P.b₁₁ > supNonneg P.b₂₁ + supNonneg P.D₁ / B.x₁L ∧
@@ -494,7 +495,7 @@ theorem CompetitivePatchParams.IsDiagonalDominantOn_iff
 /-- Printed sum inequalities from the source manuscript:
 `a₁₁^L + a₂₁^L > D₁^M / x₂^L`, `b₁₁^L + b₂₁^L > D₁^M / x₁^L`,
 `a₁₂^L + a₂₂^L > D₂^M / y₂^L`, `b₁₂^L + b₂₂^L > D₂^M / y₁^L`. -/
-noncomputable def CompetitivePatchParams.IsPrintedConditionOn
+@[expose] noncomputable def CompetitivePatchParams.IsPrintedConditionOn
     (P : CompetitivePatchParams) (B : PositiveBox) : Prop :=
   infNonneg P.a₁₁ + infNonneg P.a₂₁ > supNonneg P.D₁ / B.x₂L ∧
   infNonneg P.b₁₁ + infNonneg P.b₂₁ > supNonneg P.D₁ / B.x₁L ∧

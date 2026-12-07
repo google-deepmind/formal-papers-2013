@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,9 +17,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Classification of 3-Dimensional Nilpotent Jordan Algebras (`arXiv:1301.6349v1`, Sec. 7.3)
+# Classification of 3-Dimensional Nilpotent Jordan Algebras (`arXiv:1301.6349v4`, Sec. 7.3)
 
-Part 1 of Section 7.3 (`arXiv:1301.6349v1`): structural reduction over arbitrary fields `K`, exact
+Part 1 of Section 7.3 (`arXiv:1301.6349v4`): structural reduction over arbitrary fields `K`, exact
 `J33 K α ≃ₙₐ[K] J33 K β` criterion over arbitrary fields `K`, `J33Alt K ≃ₙₐ[K] J33 K (-1)` for
 `[Invertible (2 : K)]`, pairwise separations, the 4-algebra classification over algebraically
 closed fields (`char ≠ 2`), the 5-algebra classification over `ℝ`, and associativity in dimension

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -22,7 +22,7 @@ This module formalizes Proposition 1, the Section 2 reduction to Brown–Freedma
 squares, Theorems 1 and 2 (`w*(2, 3) = 17` and `w*(3, 3) ≥ 414`), and the gap-bounded structural
 bridges and exact evaluations (`w*(3, 3) = w*(3, 3; 17)`, `w*(3; 3, 3) = 17`, `w*(3; 2, 2) = 7`)
 from Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*,
-`arXiv:1304.1829v1` (`arXiv:1304.1829`), proved under standard Lean axioms.
+`arXiv:1304.1829v3` (`arXiv:1304.1829`), proved under standard Lean axioms.
 
 ## Main declarations
 

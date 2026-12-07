@@ -182,14 +182,14 @@ theorem traceLoops_eq_zero_of_exit {S T : Type*} {k : ℕ}
 theorem trace_eq_inl {α : Type u} {m n k : ℕ} (M : Mol α (m + k) (n + k))
     {x : Fin m ⊕ NodeOutPort M.node} {y : Fin n ⊕ NodeInPort M.node}
     (h : traceRawWire k M (.inl x) = .inl y) : (trace k M).wire x = y :=
-  (traceEquiv_apply_eq_iff _ _ _).mpr (.base h)
+  (traceEquiv_apply_eq_iff (traceRawWire k M) x y).mpr (.base h)
 
 /-- Two-step feedback path criterion for `(trace k M).wire x = y`. -/
 theorem trace_eq_step {α : Type u} {m n k : ℕ} (M : Mol α (m + k) (n + k))
     {x : Fin m ⊕ NodeOutPort M.node} {l : Fin k} {y : Fin n ⊕ NodeInPort M.node}
     (h₁ : traceRawWire k M (.inl x) = .inr l) (h₂ : traceRawWire k M (.inr l) = .inl y) :
     (trace k M).wire x = y :=
-  (traceEquiv_apply_eq_iff _ _ _).mpr (.step h₁ (.base h₂))
+  (traceEquiv_apply_eq_iff (traceRawWire k M) x y).mpr (.step h₁ (.base h₂))
 
 /-- If `M.loops = 0` and every feedback input enters an internal node, `(trace k M).loops = 0`. -/
 theorem trace_loops_zero_of_no_exit {α : Type u} {m n k : ℕ}

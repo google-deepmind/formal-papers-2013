@@ -43,7 +43,7 @@ Theorem 3.3, Corollary 3.5, and Theorem 3.8 of S. Pirzada and Mushtaq A. Bhat,
   vanishing of `∫ (1 / x^2) log |1 - x^2| dx = 0`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Real MeasureTheory
 

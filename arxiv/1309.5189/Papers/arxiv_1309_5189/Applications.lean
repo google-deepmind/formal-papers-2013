@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pingzhi Yuan and Lihua You,
-   "On the similarity of Tensors", arXiv:1309.5189 (v1), https://arxiv.org/abs/1309.5189v1.
+   "On the similarity of Tensors", arXiv:1309.5189 (v2), https://arxiv.org/abs/1309.5189v2.
    Original paper copyright (c) 2013 Pingzhi Yuan and Lihua You, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see Sections 5-6
    of https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 # Zero-Nonzero Patterns, Triangular Tensors, and Failure of Tensor Jordan Form
 
 Formalization of Section 3 of Pingzhi Yuan and Lihua You,
-*"On the similarity of Tensors"* (`arXiv:1309.5189v1`).
+*"On the similarity of Tensors"* (`arXiv:1309.5189v2`).
 
 Building on the monomial-matrix characterization of tensor similarity for order `m ≥ 3` from
 `Papers.arxiv_1309_5189.Similarity`, we study zero-nonzero patterns `Z(A)`, nonzero entry counts
@@ -102,7 +102,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
 
 ## Source correspondence
 
-* Section 3 (`main.tex`, `arXiv:1309.5189v1`, lines 226–393):
+* Section 3 (`main.tex`, `arXiv:1309.5189v2`, lines 226–393):
   - Zero-nonzero pattern `Z(A)` and scalar indicator `Z(a)` (lines 226–227) ->
     `Papers.arxiv_1309_5189.zeroOneIndicator`, `Papers.arxiv_1309_5189.zeroPattern`,
     `Papers.arxiv_1309_5189.toMatrix_zeroPattern_ofMatrix`.
@@ -168,7 +168,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
 
 ## Formalization notes
 
-* In Remark 3.4 (`arXiv:1309.5189v1`, lines 296–317), the second rows of the displayed `2 × 2`
+* In Remark 3.4 (`arXiv:1309.5189v2`, lines 296–317), the second rows of the displayed `2 × 2`
   matrices `P = [[1, 1], [1, 0]]` and `Q = [[1, -1], [1, 0]]` contain a clerical swap of `[0, 1]`
   to `[1, 0]`: as printed, `P * Q ≠ 1` and `P * A * Q ≠ B`
   (`Papers.arxiv_1309_5189.remark34_printed_mul_ne_one`,
@@ -179,7 +179,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
   (`Papers.arxiv_1309_5189.remark34_repaired_mul_eq_one`,
   `Papers.arxiv_1309_5189.remark34_repaired_conj_eq_matrixB`,
   `Papers.arxiv_1309_5189.remark34_isSimilar_and_nnz_ne`).
-* Following Definition 3.5 (`arXiv:1309.5189v1`, lines 327 and 332), where a triangular tensor is
+* Following Definition 3.5 (`arXiv:1309.5189v2`, lines 327 and 332), where a triangular tensor is
   defined as one that is *either* upper or lower triangular, line 332 writes *"Clearly, a
   triangular tensor is both an upper and a low triangular tensor"*. Taken literally, this conflates
   the disjunction defining triangular tensors with the conjunction characterizing diagonal tensors

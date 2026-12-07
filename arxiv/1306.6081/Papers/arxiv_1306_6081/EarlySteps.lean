@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_1306_6081.CoordinateUpdate
 
 /-!
-# Invariant Preservation for Steps 1–5 (`arXiv:1306.6081v1`)
+# Invariant Preservation for Steps 1–5 (`arXiv:1306.6081v3`)
 
 This module establishes the shared invariant-preservation lemmas for banner counts, danger bounds,
 and general-pool $\chi$ bounds across single-step updates, and proves invariant preservation for
-Steps 1–5 of Boris Bukh's algorithm (`arXiv:1306.6081v1`).
+Steps 1–5 of Boris Bukh's algorithm (`arXiv:1306.6081v3`).
 
 ## Main declarations
 

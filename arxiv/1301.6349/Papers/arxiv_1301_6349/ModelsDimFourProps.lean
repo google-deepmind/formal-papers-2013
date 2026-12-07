@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -30,7 +30,7 @@ four-dimensional models `J41`..`J413`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 7.4): central-component
+- `main.tex` (`arXiv:1301.6349v4`, Section 7.4): central-component
   split `J_{4,1}`..`J_{4,4}` and non-split classification `J_{4,5}`..`J_{4,13}`.
 
 ## Formalization Notes

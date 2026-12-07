@@ -622,9 +622,10 @@ private lemma random_code_user_avg_le {U V Y : Type*} [Fintype U] [Fintype V] [F
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         field_simp [hM₁_pos.ne']
 
-/-- **Lemma 1 (Section III.A, eq. (11))**: for any independent input process pair
-$(\mathbf{X}_1, \mathbf{X}_2) \in S_I$, blocklength $n \ge 1$, message sizes
-$M_n^{(1)}, M_n^{(2)} \ge 1$, and $\gamma > 0$, there exists an
+/-- **Lemma 1** (Section III.A, eq. (11),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:342-362`):
+for any independent input process pair $(\mathbf{X}_1, \mathbf{X}_2) \in S_I$, blocklength
+$n \ge 1$, message sizes $M_n^{(1)}, M_n^{(2)} \ge 1$, and $\gamma > 0$, there exists an
 $(n, M_n^{(1)}, M_n^{(2)}, \varepsilon_n^{(1)}, \varepsilon_n^{(2)})$ code whose average error
 probabilities satisfy
 $$\varepsilon_n^{(1)} + \varepsilon_n^{(2)} \le
@@ -1008,9 +1009,11 @@ private lemma single_user_converse_bound {U V Y : Type*} [Fintype U] [Fintype Y]
           rw [PMF.sum_toReal_eq_one (channelOutputPMF p₁ K_eff), mul_one]
   linarith
 
-/-- **Lemma 2 (Section III.A, eq. (13), User 1)**: for any blocklength $n \ge 1$, message sizes
-$M_n^{(1)}, M_n^{(2)} \ge 1$, code $C$, and $\gamma > 0$, letting $X_1^n, X_2^n$ place uniform
-probability mass $1/M_n^{(1)}, 1/M_n^{(2)}$ on the codebooks of Encoder 1 and Encoder 2,
+/-- **Lemma 2** (Section III.A, eq. (13), User 1,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:404-413`):
+for any blocklength $n \ge 1$, message sizes $M_n^{(1)}, M_n^{(2)} \ge 1$, code $C$, and
+$\gamma > 0$, letting $X_1^n, X_2^n$ place uniform probability mass $1/M_n^{(1)}, 1/M_n^{(2)}$
+on the codebooks of Encoder 1 and Encoder 2,
 $\varepsilon_n^{(1)} \ge \Pr\{i_n(X_1^n; Y_1^n) \le \frac{1}{n}\log M_n^{(1)} - \gamma\}
   - e^{-n\gamma}$. -/
 theorem converse_error_lower_bound₁ {X₁ X₂ Y₁ Y₂ : Type*}
@@ -1030,8 +1033,9 @@ theorem converse_error_lower_bound₁ {X₁ X₂ Y₁ Y₂ : Type*}
     C.pairwiseDisjoint_decSet₁ (marginalChannel₁ W n) (γ := γ)
   simpa [err₁_def, generalInfoDensity_def, effectiveChannel₁_def, hX₁, hX₂] using h
 
-/-- **Lemma 2 (Section III.A, eq. (13), User 2)**: symmetric Verdú–Han converse bound for
-Receiver 2:
+/-- **Lemma 2** (Section III.A, eq. (13), User 2,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:404-413`):
+symmetric Verdú–Han converse bound for Receiver 2:
 $\varepsilon_n^{(2)} \ge \Pr\{i_n(X_2^n; Y_2^n) \le \frac{1}{n}\log M_n^{(2)} - \gamma\}
   - e^{-n\gamma}$. -/
 theorem converse_error_lower_bound₂ {X₁ X₂ Y₁ Y₂ : Type*}

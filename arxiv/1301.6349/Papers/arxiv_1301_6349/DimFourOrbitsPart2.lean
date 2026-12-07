@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Orbit 3: Four-Dimensional Central Extensions of `J33 α` and `J33Alt`
 
 Formalization of Orbit 3 of Section 7.4 (`main.tex`,
-`arXiv:1301.6349v1`). Source discrepancies: the `Aut(J33^α)` diagonal condition omits `α` on
+`arXiv:1301.6349v4`). Source discrepancies: the `Aut(J33^α)` diagonal condition omits `α` on
 `a₁₂² + α a₂₂² = α a₃₃` (repaired in `aut_J33_iff`); intermediate cocycle action formulas have
 typos; the real orbit table temporarily shifts labels before the final real classification
 theorems.

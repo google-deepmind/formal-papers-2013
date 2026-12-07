@@ -39,7 +39,7 @@ All declarations reside in `Papers.«arxiv-1307.6084»`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1307.6084v2`, Section 1, Section 2, Appendix):
+- `main.tex` (`arXiv:1307.6084v3`, Section 1, Section 2, Appendix):
   - Definition 1.2: `powerSeriesJet`, `coeff_powerSeriesJet`, `eval_one_powerSeriesJet`,
     `hasNonnegCoeffs_powerSeriesJet_iff`.
   - Algorithm 1.3 and Appendix `proc hdepth`: `inverseOneSubTPowJet`,

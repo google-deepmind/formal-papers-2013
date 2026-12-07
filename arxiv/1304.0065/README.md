@@ -1,5 +1,7 @@
 # A Perturbed Sums of Squares Theorem for Polynomial Optimization and its Applications
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Masakazu Muramatsu, Hayato Waki, and Levent Tunçel**, *A Perturbed Sums of Squares Theorem for Polynomial Optimization and its Applications* (`arXiv:1304.0065v2`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms, zero external megatheorems, and zero unproven conjecture hypotheses.
 
 ## Formalization Notes

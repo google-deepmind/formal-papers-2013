@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 This module formalizes the Cheeger-style edge-boundary expansion inequality and the giant
 connected component persistence theorem under edge or vertex deletion (`Lemma 1` /
 `\label{lemma.spectral gap vs connectivity}`) from Section 2 of Bandeira, Chen, and Mixon
-(`arXiv:1303.4458v1`).
+(`arXiv:1303.4458v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ connected component persistence theorem under edge or vertex deletion (`Lemma 1`
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`, Section 2):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`, Section 2):
 - `Lemma 1` (`\label{lemma.spectral gap vs connectivity}`, lines 119–123):
   `edgeBoundary_card_ge_of_spectralGap`, `exists_connectedComponent_natCard_ge_of_deleteEdges`,
   `exists_induce_connectedComponent_natCard_ge_of_card_le`.

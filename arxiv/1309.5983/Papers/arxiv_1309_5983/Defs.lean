@@ -20,7 +20,7 @@ public import PaperLib.GroupTheory.ExteriorPower.NonabelianExterior
 
 Formalization of the foundational subgroup and degree definitions of Section 1 of
 Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor degree of finite groups"*
-(`arXiv:1309.5983v1`, `main.tex`, lines 66–72 and 87–91):
+(`arXiv:1309.5983v2`, `main.tex`, lines 66–72 and 87–91):
 
 1. **Elementwise centralizers and centers in $G$**:
    `Papers.«arxiv-1309.5983».tensorCentralizerSelf` ($C_G^\otimes(x)$),
@@ -74,7 +74,7 @@ Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor degree of f
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1309.5983v1`):
+* `main.tex` (`arXiv:1309.5983v2`):
   - Section 1, lines 66–67 (`C_G^\otimes(x)`, `Z^\otimes(G)`):
     `Papers.«arxiv-1309.5983».tensorCentralizerSelf`,
     `Papers.«arxiv-1309.5983».tensorCentralizerSelf_le_centralizer`,

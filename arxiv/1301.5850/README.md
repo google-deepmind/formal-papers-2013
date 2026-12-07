@@ -1,5 +1,7 @@
 # Atomic Polyadic Algebras of Infinite Dimension (`arXiv:1301.5850v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, upstream results, and formal counterexamples to the main
 claims of **Tarek Sayed Ahmed**, *Atomic polyadic algebras of infinite dimension are completely
 representable* (`arXiv:1301.5850v1`, active source file `completereppolyadic2.tex`).
@@ -12,8 +14,7 @@ omitting-types statement (`OTT`, `completereppolyadic2.tex:608-618`) admit an ex
 counterexample constructed in `Papers/arxiv_1301_5850/Counterexample.lean` and
 `Papers/arxiv_1301_5850/KeislerLogic.lean`. Downstream `Corollary 1.6`
 (`completereppolyadic2.tex:536-537`), whose proof relies directly on `Theorem 1.5`, is therefore not
-formalized; see [Refuted Key Results](#refuted-key-results) and
-[Formalization Notes](#formalization-notes).
+formalized; see [Formalization Notes](#formalization-notes).
 
 > **Source archive note**: The `arXiv:1301.5850v1` submission archive contains the active main file
 > `completereppolyadic2.tex` together with two un-`\input`ed standalone `.tex` files
@@ -135,29 +136,6 @@ $i \mapsto \min(s(i), N)$:
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1.5** (`completereppolyadic2.tex:380-382`, `arXiv:1301.5850v1`): Disproved under all
-  standing and local hypotheses by `Papers.arxiv_1301_5850.not_theorem_1_5` and, for every
-  infinite ordinal $\alpha \ge \omega$, by
-  `Papers.arxiv_1301_5850.exists_atomic_not_completelyRepresentable_of_omega0_le` (joint
-  hypothesis non-vacuity witness: `Papers.arxiv_1301_5850.theorem_1_5_hypotheses_nonvacuous`); see
-  [Formalization Notes](#formalization-notes).
-- **Theorem 2.2** (`completereppolyadic2.tex:567-569`, `arXiv:1301.5850v1`): Disproved under all
-  standing and local hypotheses for Keisler's equality-free logic $\mathfrak{L}$ with infinitary
-  predicates by `Papers.arxiv_1301_5850.not_theorem_2_2` and
-  `Papers.arxiv_1301_5850.not_exists_atomicModel_boundedRangeTheory` (joint hypothesis
-  non-vacuity witness: `Papers.arxiv_1301_5850.theorem_2_2_hypotheses_nonvacuous`); see
-  [Formalization Notes](#formalization-notes).
-- **Statement `OTT`** (`completereppolyadic2.tex:608-618`, `arXiv:1301.5850v1`): Disproved (even
-  under the strengthened substitution-invariance hypothesis $\prod \mathsf{s}_\tau X = 0$ for all
-  $\tau \in {}^\alpha \alpha$ from `completereppolyadic2.tex:617`) by
-  `Papers.arxiv_1301_5850.not_omitting_types_theorem`; see
-  [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Theorem 1.5): **Corollary 1.6**
-(`completereppolyadic2.tex:536-537`, `arXiv:1301.5850v1`).
 
 ## Module Map
 

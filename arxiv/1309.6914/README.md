@@ -1,5 +1,7 @@
 # Chemical Concrete Machine (`arXiv:1309.6914v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 (`v4.36.0`, `module` system) formalization of Marius
 Buliga, *"Chemical concrete machine"* (`arXiv:1309.6914v1`, compiled source
 `concrete_machine.tex` and referenced diagrams), proved entirely
@@ -62,23 +64,27 @@ Every formalizable definition, diagram construction, proposition, and theorem in
    and the inductive theorem `betaZipper_isMultiplier` (`zip_split_1.jpg`–`zip_split_4.jpg`).
 4. **Distributivity propagators, $B, C, K, W', W$ combinators, conditionals, and Turing
    universality** (`DistPropagators`, `Combinators`, `BCKWReductions`, `Conditionals`,
-   `Universality`):
+   `GarbMultiplier`, `Universality`):
    Formalizes Section 4 (Definition 4.1, Theorem 4.2, `global_fanout.jpg`, `ad.jpg`,
    `ad_1.jpg`, `bckw_2.jpg`–`bckw_8.jpg`, `bckw_1111.jpg`–`bck_113.jpg`), proving that every
-   combinator molecule is a multiplier (`bMol_isMultiplier`, `cMol_isMultiplier`, `kMol_isMultiplier`,
-   `wPrimeMol_isMultiplier`, `wMol_isMultiplier`, `IsMultiplier.appMol`), atom preservation
-   (`not_isMultiplier_atomNode`), elimination of `GLOBAL FAN-OUT` inside arbitrary contexts
-   (`globalFanOut_eliminated_of_isMultiplier`, `globalFanOut_cospan_of_isCombinatorMol`), weak
+   syntactic combinator molecule is a multiplier (`IsSyntacticCombinator.isMultiplier`,
+   `bMol_isMultiplier`, `cMol_isMultiplier`, `kMol_isMultiplier`, `wPrimeMol_isMultiplier`,
+   `wMol_isMultiplier`, `IsMultiplier.appMol`) while separating syntactic combinators from
+   reduction-closed `IsCombinatorMol` molecules retaining `GARB` (`not_isMultiplier_bGarb`,
+   `exists_isCombinatorMol_not_isMultiplier`), atom preservation (`not_isMultiplier_atomNode`),
+   elimination of `GLOBAL FAN-OUT` inside arbitrary contexts (`globalFanOut_eliminated_of_isMultiplier`,
+   `globalFanOut_eliminated_of_syntactic`, `globalFanOut_cospan_of_isCombinatorMol`), weak
    simulation of Curry's $\{B, C, K, W\}$ system (`forwardGarbReduces_of_bckwReduces`,
    `ccm_bckw_universality`), nontriviality (`Quot BCKWTerm.Step` combinatory completeness with
    `K ≠ B` and non-joinable `TRUE` vs. `FALSE`), dynamical/algebraic separation of `wPrimeMol` ($W'$)
-   from Curry's `wMol` ($W$), and reaction-site uniqueness across `IFTHENELSE TRUE/FALSE A B`.
+   from Curry's `wMol` ($W$), `β⁺`-only conditional evaluation (`ifThenElse_true_betaReduces`,
+   `ifThenElse_false_betaReduces`), and reaction-site uniqueness across `IFTHENELSE TRUE/FALSE A B`.
 
 ## Module & Theorem Index
 
 | Module | Key Declarations & Mathematical Content | Source Correspondence |
 | :--- | :--- | :--- |
-| [`Papers.arxiv_1309_6914`](Papers/arxiv_1309_6914/) | Root entry point re-exporting all 19 modules | Full paper (`arXiv:1309.6914v1`) |
+| [`Papers.arxiv_1309_6914`](Papers/arxiv_1309_6914/) | Package directory containing all 20 modules | Full paper (`arXiv:1309.6914v1`) |
 | [`TraceWire`](Papers/arxiv_1309_6914/TraceWire.lean) | `traceIter`, `TracePath`, `traceEquiv`, `inPureCycle`, `cycleMin`, `traceLoops`, `traceEquiv_congr`, `traceLoops_congr` | Definition 2.1, Definition 2.2 wire tracing & loop counts |
 | [`NestedTrace`](Papers/arxiv_1309_6914/NestedTrace.lean) | `assocTraceEquiv`, `combineTraceMap`, `traceEquiv_add`, `traceLoops_add` | Nested boundary-gluing coherence |
 | [`PortNet`](Papers/arxiv_1309_6914/PortNet.lean) | `NodeKind`, `Mol`, `MolIso`, `emptyMol`, `idWire`, `permMol`, `idMol`, `loopMol`, `appNode`, `fanOutNode`, `fanInNode`, `absNode`, `terminalNode`, `atomNode` | Definition 2.1, `ess_101.jpg`, `convention_1.jpg`, `ess_2.jpg` |
@@ -94,14 +100,21 @@ Every formalizable definition, diagram construction, proposition, and theorem in
 | [`ZippersAndLocks`](Papers/arxiv_1309_6914/ZippersAndLocks.lean) | `betaZipper`, `phiZipper`, `mixedZipper`, `betaZipper_reduces`, `betaZipper_uniqueBetaRedex`, `lockedBetaZipper`, `lockedArrow`, `lockedArrow_no_betaOnly`, `lockedArrow_no_phiOnly` | Section 3, `zip_list_1.jpg`–`zip_list_401.jpg` |
 | [`SetsAndMultipliers`](Papers/arxiv_1309_6914/SetsAndMultipliers.lean) | `betaSet`, `phiSet`, `mixedSet`, `pairSwitch`, `pairSwitch_beta_reduces`, `pairSwitch_phi_reduces`, `zipBetaLayer_isPropagator`, `betaZipper_isMultiplier` | Section 3, `zip_list_2..5.jpg`, `zip_split_1..5.jpg` |
 | [`DistPropagators`](Papers/arxiv_1309_6914/DistPropagators.lean) | `appMol`, `beta_abs_trace`, `beta_abs_trace_zero`, `absLadder`, `IsDistPropagator`, `appNode_isDistPropagator`, `absTerm_isPropagator`, `trace_absLadder_isMultiplier`, `IsMultiplier.appMol` | Section 4, `ad.jpg`, `ad_1.jpg`, `bckw_3.jpg`, `bckw_6.jpg` |
-| [`Combinators`](Papers/arxiv_1309_6914/Combinators.lean) | `bMol`, `cMol`, `wPrimeMol`, `kMol`, `iMol`, `wMol`, `trueMol`, `falseMol`, `ifThenElseMol`, `bMol_isMultiplier`, `cMol_isMultiplier`, `kMol_isMultiplier`, `kMol_not_joinable_falseMol`, `kMol_not_joinable_bMol` | Section 4 (Definition 4.1, `bckw_2.jpg`, `bckw_3.jpg`, `bckw_6.jpg`, `bckw_1111.jpg`) |
-| [`BCKWReductions`](Papers/arxiv_1309_6914/BCKWReductions.lean) | `wPrimeMol_isMultiplier`, `wMol_isMultiplier`, `ifThenElseMol_isMultiplier`, `bMol_forwardReduces`, `cMol_forwardReduces`, `wPrimeMol_forwardReduces`, `kMol_forwardGarbReduces`, `wMol_forwardGarbReduces`, `ifThenElse_true_forwardReduces`, `ifThenElse_false_forwardReduces` | Section 4 (Theorem 4.2, `bckw_4.jpg`, `bckw_112.jpg`, `bck_113.jpg`) |
+| [`Combinators`](Papers/arxiv_1309_6914/Combinators.lean) | `bMol`, `cMol`, `wPrimeMol`, `kMol`, `iMol`, `wMol`, `trueMol`, `falseMol`, `ifThenElseMol`, `bMol_isMultiplier`, `cMol_isMultiplier`, `kMol_isMultiplier`, `kMol_not_joinable_falseMol`, `kMol_not_joinable_bMol` | Section 4 (`bckw_2.jpg`, `bckw_3.jpg`, `bckw_6.jpg`, `bckw_1111.jpg`) |
+| [`BCKWReductions`](Papers/arxiv_1309_6914/BCKWReductions.lean) | `wPrimeMol_isMultiplier`, `wMol_isMultiplier`, `ifThenElseMol_isMultiplier`, `bMol_forwardReduces`, `cMol_forwardReduces`, `wPrimeMol_forwardReduces`, `kMol_forwardGarbReduces`, `wMol_forwardGarbReduces`, `ifThenElse_true_betaReduces`, `ifThenElse_false_betaReduces`, `ifThenElse_true_forwardReduces`, `ifThenElse_false_forwardReduces` | Section 4 (`bckw_4.jpg`, `bckw_112.jpg`, `bck_113.jpg`) |
 | [`Conditionals`](Papers/arxiv_1309_6914/Conditionals.lean) | `IsRootAbs`, `RootNotAbs`, `ifThenElse_apply_uniqueBetaRedex`, `ifThenElse_true_uniqueBetaRedex`, `ifThenElse_false_uniqueBetaRedex`, `true_apply_uniqueBetaRedex`, `false_apply_uniqueBetaRedex`, `ifThenElse_true_step1_not_uniqueBetaRedex` | Section 4 (`bckw_112.jpg`, `bck_113.jpg`) |
-| [`Universality`](Papers/arxiv_1309_6914/Universality.lean) | `IsSyntacticCombinator`, `IsCombinatorMol`, `not_isMultiplier_atomNode`, `globalFanOut_eliminated_of_isMultiplier`, `globalFanOut_cospan_of_isCombinatorMol`, `ofBCKWTerm`, `forwardGarbReduces_of_bckwReduces`, `bckwQuotAlgebra`, `ccm_bckw_universality`, `wPrime_ne_wComb_bckwAlgebra` | Section 4 (Definition 4.1, Theorem 4.2, `global_fanout.jpg`, `bckw_2.jpg`) |
+| [`GarbMultiplier`](Papers/arxiv_1309_6914/GarbMultiplier.lean) | `bGarb`, `not_isMultiplier_bGarb` | Definition 4.1 `GARB`-retaining non-multiplier witness |
+| [`Universality`](Papers/arxiv_1309_6914/Universality.lean) | `IsSyntacticCombinator`, `IsSyntacticCombinator.isMultiplier`, `IsCombinatorMol`, `not_isMultiplier_atomNode`, `globalFanOut_eliminated_of_isMultiplier`, `globalFanOut_eliminated_of_syntactic`, `globalFanOut_cospan_of_isCombinatorMol`, `isCombinatorMol_bGarb`, `exists_isCombinatorMol_not_isMultiplier`, `ofBCKWTerm`, `forwardGarbReduces_of_bckwReduces`, `bckwQuotAlgebra`, `ccm_bckw_universality`, `wPrime_ne_wComb_bckwAlgebra` | Definition 4.1, Theorem 4.2, `global_fanout.jpg`, `bckw_2.jpg` |
+
+Exact core correspondence (`concrete_machine.tex`):
+- **Definition 2.1** (label: `defmol`, `concrete_machine.tex:332-334`): `Papers.arxiv_1309_6914.Mol` (`Papers/arxiv_1309_6914/PortNet.lean`)
+- **Definition 2.2** (label: `defmov`, `concrete_machine.tex:396-446`): `Papers.arxiv_1309_6914.EnzymeStep` and `Papers.arxiv_1309_6914.ForwardReduces` (`Papers/arxiv_1309_6914/Moves.lean`)
+- **Definition 4.1** (label: `defcomb`, `concrete_machine.tex:600-614`): `Papers.arxiv_1309_6914.IsCombinatorMol` (`Papers/arxiv_1309_6914/Universality.lean`)
+- **Theorem 4.2** (label: `th1`, `concrete_machine.tex:618-621`): `Papers.arxiv_1309_6914.ccm_bckw_universality` (`Papers/arxiv_1309_6914/Universality.lean`)
 
 ## Formalization Notes
 
-Four statement discrepancies and formalization notes discovered while formalizing Marius Buliga,
+Six statement discrepancies and formalization notes discovered while formalizing Marius Buliga,
 *"Chemical concrete machine"* (`arXiv:1309.6914v1`,
 `concrete_machine.tex` and referenced diagrams), in Lean 4 under
 standard Lean axioms are documented below with compiling counterexamples and references:
@@ -118,6 +131,19 @@ standard Lean axioms are documented below with compiling counterexamples and ref
    `β⁺` redex for `β`-inert payloads `A, B`, the first `β⁺` step inside `3 β⁺` of
    `IFTHENELSE TRUE A B` (`ifThenElse_true_step1_not_uniqueBetaRedex` in `Conditionals.lean`) passes
    through an intermediate molecule with two simultaneous `β⁺` sites.
+5. Definition 2.2 lists bidirectional (`+` and `-`) moves (`concrete_machine.tex:372`), whereas
+   operational computation (`ForwardMove`, `ForwardReduces`, `ForwardGarbReduces` in `Moves.lean`)
+   restricts to directed forward enzymes (`e.pol = .plus ∨ e.rule = .coComm ∨ e.rule = .coAssoc`)
+   plus unidirectional `GARB` shedding because unrestricted bidirectional moves collapse all
+   `0 → 1` molecules (`eqvGen_allMoves_garb_collapses`, `cospan_forwardGarbReduces` in
+   `MovesInvariants.lean`).
+6. Definition 4.1 (`concrete_machine.tex:600-614`) closes combinator molecules under CCM moves
+   (`IsCombinatorMol`), whereas literal `IsMultiplier` and direct `GLOBAL FAN-OUT` elimination
+   (`IsSyntacticCombinator.isMultiplier`, `globalFanOut_eliminated_of_syntactic` in
+   `Universality.lean`) hold for syntactic combinators (`IsSyntacticCombinator`) and fail for
+   `GARB`-retaining reduced combinator molecules such as `bGarb` (`not_isMultiplier_bGarb` in
+   `GarbMultiplier.lean`, `exists_isCombinatorMol_not_isMultiplier` and
+   `globalFanOut_cospan_of_isCombinatorMol` in `Universality.lean`).
 
 ---
 
@@ -129,7 +155,7 @@ standard Lean axioms are documented below with compiling counterexamples and ref
   controlling `CO-ASSOC` ordering and alternatively introducing a dedicated move or `bckw_7.jpg`).
 - **Mathematical finding**: Tracing backward along `M.wire.symm` through `.fanOut` nodes assigns to
   each reachable port a unique root-to-output binary branch word (`RootFanOutCode` in
-  `Papers/arxiv-1309.6914/Disentangle.lean`). Both orientations of `CO-ASSOC` (`α⁺` and `α⁻`)
+  `Papers/arxiv_1309_6914/Disentangle.lean`). Both orientations of `CO-ASSOC` (`α⁺` and `α⁻`)
   preserve the strict lexicographic order of `RootFanOutCode` branch words across external outputs
   inside any arbitrary (possibly cyclic) context `C`, whereas `disentangleLHS` reverses external
   outputs `1` and `2` (`[true, false]` vs. `[false, true]`) relative to `disentangleRHS`.
@@ -200,6 +226,56 @@ standard Lean axioms are documented below with compiling counterexamples and ref
   redexes (`ifThenElse_true_step1_not_uniqueBetaRedex` in `Conditionals.lean`): one between `TRUE`'s
   outer abstraction and the second application node, and one between the remaining outer abstraction
   and `A`'s application node.
+
+---
+
+### 5. Directed `ForwardMove` / `ForwardGarbReduces` vs. Bidirectional Definition 2.2 Moves (`concrete_machine.tex:372`, `Moves.lean:352,457,516,718-727`, `MovesInvariants.lean:875-935`)
+
+- **Compiled source statement**: Definition 2.2 (`concrete_machine.tex:372, 396-446`) presents
+  all 12 local reaction rules (`β, φ, δ₁, δ₂, α, χ, π₁..π₅, loopElim`) in both `+` and `-`
+  polarities as bidirectional chemical reaction moves.
+- **Mathematical finding & collapse obstruction**: Allowing unrestricted bidirectional moves
+  (`AllMovesGarbStep`, permitting `-` creation moves alongside `+` elimination and `GARB`
+  shedding) collapses all `0 → 1` molecules into a single equivalence class
+  (`eqvGen_allMoves_garb_collapses` in `MovesInvariants.lean:934`, via `φ⁻ + χ + φ⁺ + GARB`).
+  Moreover, even directed `ForwardGarbReduces` is non-confluent with a universal forward cospan
+  (`cospan_forwardGarbReduces` in `MovesInvariants.lean:875`, via `χ⁻ + φ⁺ + GARB`), so closing
+  `ForwardGarbReduces` symmetrically also collapses.
+- **Lean formalization**: `Enzyme.IsForward` (`Moves.lean:352`) restricts operational computation
+  (`ForwardMove`, `ForwardReduces`, `ForwardGarbReduces`, `Moves.lean:457,516,718-727`) to
+  directed forward enzymes (`e.pol = .plus ∨ e.rule = .coComm ∨ e.rule = .coAssoc`, omitting
+  `β⁻, φ⁻, δ₁⁻, δ₂⁻, π₁⁻..π₅⁻, loopElim⁻`) together with unidirectional `GARB` shedding
+  (`ForwardGarbStep.shedGarb`). Under this directed semantics, distinct inert cores remain
+  non-joinable (`embedsCore_of_forwardGarbReduces`, `not_joinable_of_inertCore_backRootPort_ne` in
+  `MovesInvariants.lean`).
+
+---
+
+### 6. Definition 4.1 Reduction Closure (`IsSyntacticCombinator` vs. `IsCombinatorMol`) and `GLOBAL FAN-OUT` (`concrete_machine.tex:600-614, 639-643`, `Universality.lean:279-404`, `GarbMultiplier.lean`)
+
+- **Compiled source statement**: Definition 4.1 (`concrete_machine.tex:600-614`) defines
+  combinator molecules as closed under CCM moves (clause 3), and the proof of Theorem 4.2
+  (`concrete_machine.tex:639-643`) asserts that every combinator molecule is a multiplier and
+  admits local elimination of `GLOBAL FAN-OUT` (`global_fanout.jpg`).
+- **Mathematical finding & counterexample**: Literal `IsMultiplier` and direct local
+  `GLOBAL FAN-OUT` elimination hold for the syntactic combinator subclass
+  `IsSyntacticCombinator` (built from `{B, C, K, W', W}` and `appMol` without reduction steps,
+  clauses 1–2), whereas general reduction-closed combinator molecules (`IsCombinatorMol`, clause 3)
+  need not be literal multipliers. Specifically, `bGarb := tensor kMol (comp kMol terminalNode)`
+  satisfies `IsCombinatorMol bGarb` via `(K K) K ↠ bGarb` (`isCombinatorMol_bGarb`, using
+  `kMol_forwardReduces_garb`), yet `comp bGarb fanOutNode` cannot forward-reduce to
+  `tensor bGarb bGarb`: the disconnected `comp kMol terminalNode` `GARB` component is frozen under
+  every connected forward LHS, while `comp kMol fanOutNode` allows at most two `δ₂⁺` steps,
+  capping total `.abs` nodes at `6 < 8 = (tensor bGarb bGarb).countNodes isAbsKind`
+  (`not_isMultiplier_bGarb` in `GarbMultiplier.lean`, `exists_isCombinatorMol_not_isMultiplier` in
+  `Universality.lean`; similarly, even `GARB`-free connected reduced combinator molecules
+  containing a terminated abstraction stall after `δ₂⁺`).
+- **Lean formalization**: `Universality.lean` proves literal `IsMultiplier`
+  (`IsSyntacticCombinator.isMultiplier`) and direct `GLOBAL FAN-OUT` elimination
+  (`globalFanOut_eliminated_of_syntactic`) for `IsSyntacticCombinator`, provides the
+  `ForwardGarbReduces` cospan `globalFanOut_cospan_of_isCombinatorMol` for general
+  `IsCombinatorMol` (recovering `tensor A A` from a syntactic ancestor `A₀`), and formalizes the
+  explicit refutation `exists_isCombinatorMol_not_isMultiplier`.
 
 ## Verification
 

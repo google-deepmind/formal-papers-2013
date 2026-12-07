@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pingzhi Yuan and Lihua You,
-   "On the similarity of Tensors", arXiv:1309.5189 (v1), https://arxiv.org/abs/1309.5189v1.
+   "On the similarity of Tensors", arXiv:1309.5189 (v2), https://arxiv.org/abs/1309.5189v2.
    Original paper copyright (c) 2013 Pingzhi Yuan and Lihua You, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see Sections 5-6
    of https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permutation
 # Similarity of Order-`m` Hypermatrices and Monomial-Matrix Characterization (`m ≥ 3`)
 
 Formalization of Sections 1 and 2 of Pingzhi Yuan and Lihua You,
-*"On the similarity of Tensors"* (`arXiv:1309.5189v1`).
+*"On the similarity of Tensors"* (`arXiv:1309.5189v2`).
 
 We connect order-`2` hypermatrices with square matrices via `Hypermatrix.ofMatrix`
 (`PaperLib.Combinatorics.Hypergraph.EvenSpectralIndep`) and
@@ -78,7 +78,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
 
 ## Source correspondence
 
-* Section 1 (`main.tex`, `arXiv:1309.5189v1`, lines 84–125):
+* Section 1 (`main.tex`, `arXiv:1309.5189v2`, lines 84–125):
   - Pearson majorization matrix & Shao general product associativity (lines 87–98) ->
     `Hypermatrix.ofMatrix`, `Papers.arxiv_1309_5189.toMatrix`,
     `Papers.arxiv_1309_5189.majorizationMatrix`,
@@ -92,7 +92,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
   - Proposition 1.4 ->
     `Papers.arxiv_1309_5189.isUnit_left_and_right_of_matrixConj_unitTensor_eq`,
     `Papers.arxiv_1309_5189.isUnit_left_and_right_of_matrixConj_unitTensor_eq_complex`.
-* Section 2 (`main.tex`, `arXiv:1309.5189v1`, lines 128–225):
+* Section 2 (`main.tex`, `arXiv:1309.5189v2`, lines 128–225):
   - Lemma 2.1 ->
     `Papers.arxiv_1309_5189.rightMulMatrix_unitTensor_eq_zero_of_tail_ne`,
     `Papers.arxiv_1309_5189.mul_majorizationMatrix_rightMulMatrix_unitTensor`,
@@ -124,7 +124,7 @@ All declarations introduced in this module live in `namespace Papers.arxiv_1309_
 
 ## Formalization notes
 
-* In Definition 1.3 (`arXiv:1309.5189v1`, line 113), the displayed formula writes
+* In Definition 1.3 (`arXiv:1309.5189v2`, line 113), the displayed formula writes
   `B = D^{-(m-1)} A Q` with a clerical `Q` on the right in place of `D`; the intended formula
   `B = D^{1-m} A D` used subsequently in lines 222 and 234 is formalized in
   `Papers.arxiv_1309_5189.IsDiagSimilar`.

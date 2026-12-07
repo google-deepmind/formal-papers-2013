@@ -12,7 +12,7 @@ import TauCeti.Algebra.Module.Injective.DivisionRing
 import TauCeti.RingTheory.Jacobson.Basic
 
 /-!
-# Intended-Domain and Formalization-Notes Counterexample Witnesses (`arXiv:1309.0409v1`)
+# Intended-Domain and Formalization-Notes Counterexample Witnesses (`arXiv:1309.0409v4`)
 
 This module supplies concrete intended-domain witnesses and compiling counterexamples accompanying
 `Papers/arxiv_1309_0409/Results.lean` and `Papers/arxiv_1309_0409/README.md`
@@ -61,7 +61,7 @@ This module supplies concrete intended-domain witnesses and compiling counterexa
 
 Accompanies `Papers/arxiv_1309_0409/README.md` (`## Formalization Notes`) with compiling
 counterexamples on genuine injective modules satisfying all standing assumptions of
-`arXiv:1309.0409v1`.
+`arXiv:1309.0409v4`.
 -/
 
 public section

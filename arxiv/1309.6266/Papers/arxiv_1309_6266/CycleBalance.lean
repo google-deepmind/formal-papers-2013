@@ -25,7 +25,7 @@ digraphs* (`arXiv:1309.6266v1`), under standard Lean axioms.
 ## Main declarations
 
 - **Basic figures and undirected Sachs theorem (`Theorem 1.2`)**: `BasicFigure`,
-  `BasicFigure.componentCount`, `BasicFigure.cycleCount`, `SimpleGraph.IsDicycle`,
+  `BasicFigure.componentCount`, `BasicFigure.cycleCount`, `isGraphDicycle`,
   `SignedSimpleGraph.IsBasicFigure`, `SignedSimpleGraph.basicFigures`,
   `SignedSimpleGraph.undirectedCycleSign`,
   `SignedSimpleGraph.skewCharpolyCoeff_eq_sum_basicFigures`.
@@ -46,7 +46,7 @@ digraphs* (`arXiv:1309.6266v1`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1309_6266
 
@@ -66,10 +66,16 @@ structure BasicFigure (V : Type*) where
 namespace BasicFigure
 
 /-- Number of components `p(L) = |E(L)| + c(L)` of a basic figure `L`. -/
-def componentCount {V : Type*} (B : BasicFigure V) : ℕ := B.edges.card + B.cycles.card
+@[expose] def componentCount {V : Type*} (B : BasicFigure V) : ℕ := B.edges.card + B.cycles.card
+
+theorem componentCount_def {V : Type*} (B : BasicFigure V) :
+    B.componentCount = B.edges.card + B.cycles.card := by rfl
 
 /-- Number of cyclic components `c(L)` of a basic figure `L`. -/
-def cycleCount {V : Type*} (B : BasicFigure V) : ℕ := B.cycles.card
+@[expose] def cycleCount {V : Type*} (B : BasicFigure V) : ℕ := B.cycles.card
+
+theorem cycleCount_def {V : Type*} (B : BasicFigure V) :
+    B.cycleCount = B.cycles.card := by rfl
 
 noncomputable instance instDecidableEq {V : Type*} : DecidableEq (BasicFigure V) :=
   fun B₁ B₂ ↦ by
@@ -80,9 +86,14 @@ end BasicFigure
 
 /-- A permutation `c : Equiv.Perm V` is a directed simple cycle of length `≥ 3` in `G` if it is a
 single cycle of support size `≥ 3` whose arcs lie in `G`. -/
-def isGraphDicycle {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose] def isGraphDicycle {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (c : Equiv.Perm V) : Prop :=
   c.IsCycle ∧ 3 ≤ c.support.card ∧ ∀ u ∈ c.support, G.Adj u (c u)
+
+theorem isGraphDicycle_iff {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (c : Equiv.Perm V) :
+    isGraphDicycle G c ↔ c.IsCycle ∧ 3 ≤ c.support.card ∧ ∀ u ∈ c.support, G.Adj u (c u) := by
+  rfl
 
 theorem isGraphDicycle_inv {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     {c : Equiv.Perm V} (hc : isGraphDicycle G c) : isGraphDicycle G c⁻¹ :=
@@ -104,7 +115,7 @@ namespace SignedSimpleGraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Predicate for `B : BasicFigure V` to be a basic figure of `Sg` of order `k`. -/
-def IsBasicFigure (Sg : SignedSimpleGraph V) (k : ℕ) (B : BasicFigure V) : Prop :=
+@[expose] def IsBasicFigure (Sg : SignedSimpleGraph V) (k : ℕ) (B : BasicFigure V) : Prop :=
   (∀ e ∈ B.edges, e ∈ Sg.graph.edgeSet) ∧
     (∀ C ∈ B.cycles, ∃ c, isGraphDicycle Sg.graph c ∧ C = s(c, c⁻¹)) ∧
     (∀ ⦃e₁⦄, e₁ ∈ B.edges → ∀ ⦃e₂⦄, e₂ ∈ B.edges → e₁ ≠ e₂ → Disjoint e₁.toFinset e₂.toFinset) ∧
@@ -113,8 +124,20 @@ def IsBasicFigure (Sg : SignedSimpleGraph V) (k : ℕ) (B : BasicFigure V) : Pro
     (∀ ⦃e⦄, e ∈ B.edges → ∀ ⦃C⦄, C ∈ B.cycles → Disjoint e.toFinset (SimpleGraph.cycleSupport C)) ∧
     (B.edges.biUnion Sym2.toFinset ∪ B.cycles.biUnion SimpleGraph.cycleSupport).card = k
 
+theorem isBasicFigure_def (Sg : SignedSimpleGraph V) (k : ℕ) (B : BasicFigure V) :
+    Sg.IsBasicFigure k B ↔
+      (∀ e ∈ B.edges, e ∈ Sg.graph.edgeSet) ∧
+        (∀ C ∈ B.cycles, ∃ c, isGraphDicycle Sg.graph c ∧ C = s(c, c⁻¹)) ∧
+        (∀ ⦃e₁⦄, e₁ ∈ B.edges → ∀ ⦃e₂⦄, e₂ ∈ B.edges → e₁ ≠ e₂ → Disjoint e₁.toFinset e₂.toFinset) ∧
+        (∀ ⦃C₁⦄, C₁ ∈ B.cycles → ∀ ⦃C₂⦄, C₂ ∈ B.cycles → C₁ ≠ C₂ →
+          Disjoint (SimpleGraph.cycleSupport C₁) (SimpleGraph.cycleSupport C₂)) ∧
+        (∀ ⦃e⦄, e ∈ B.edges → ∀ ⦃C⦄, C ∈ B.cycles →
+          Disjoint e.toFinset (SimpleGraph.cycleSupport C)) ∧
+        (B.edges.biUnion Sym2.toFinset ∪ B.cycles.biUnion SimpleGraph.cycleSupport).card = k :=
+  by rfl
+
 /-- All permutations on `V` of support size `k` whose arcs belong to `G`. -/
-noncomputable def allRoutings (G : SimpleGraph V) (k : ℕ) : Finset (Equiv.Perm V) := by
+@[expose] noncomputable def allRoutings (G : SimpleGraph V) (k : ℕ) : Finset (Equiv.Perm V) := by
   classical
   exact Finset.univ.filter fun σ : Equiv.Perm V ↦
     σ.support.card = k ∧ ∀ u ∈ σ.support, G.Adj u (σ u)
@@ -124,8 +147,11 @@ theorem mem_allRoutings_iff {G : SimpleGraph V} {k : ℕ} {σ : Equiv.Perm V} :
   classical simp [allRoutings]
 
 /-- Sign product of `Sg` around a directed permutation cycle `c`. -/
-def permDicycleSign (Sg : SignedSimpleGraph V) (c : Equiv.Perm V) : ℤ :=
+@[expose] def permDicycleSign (Sg : SignedSimpleGraph V) (c : Equiv.Perm V) : ℤ :=
   ∏ u ∈ c.support, Sg.signInt s(u, c u)
+
+theorem permDicycleSign_def (Sg : SignedSimpleGraph V) (c : Equiv.Perm V) :
+    Sg.permDicycleSign c = ∏ u ∈ c.support, Sg.signInt s(u, c u) := by rfl
 
 theorem permDicycleSign_inv (Sg : SignedSimpleGraph V) (c : Equiv.Perm V) :
     permDicycleSign Sg c⁻¹ = permDicycleSign Sg c := by
@@ -142,7 +168,7 @@ private theorem permDicycleSign_swap_eq_one (Sg : SignedSimpleGraph V) {u v : V}
   simp [Equiv.swap_apply_left, Equiv.swap_apply_right, Sym2.eq_swap]
 
 /-- Integer sign `s(Z) ∈ {-1, 1}` of an undirected cycle component `Z = s(c, c⁻¹)`. -/
-def undirectedCycleSign (Sg : SignedSimpleGraph V) (C : Sym2 (Equiv.Perm V)) : ℤ :=
+@[expose] def undirectedCycleSign (Sg : SignedSimpleGraph V) (C : Sym2 (Equiv.Perm V)) : ℤ :=
   C.lift ⟨fun c₁ c₂ ↦ if permDicycleSign Sg c₁ = permDicycleSign Sg c₂ then
     permDicycleSign Sg c₁ else 1, fun c₁ c₂ ↦ by
       dsimp only
@@ -155,19 +181,43 @@ def undirectedCycleSign (Sg : SignedSimpleGraph V) (C : Sym2 (Equiv.Perm V)) : �
       · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h h1),
           ite_eq_right_iff.mpr (fun h ↦ absurd h h2)]⟩
 
+theorem undirectedCycleSign_def (Sg : SignedSimpleGraph V) (C : Sym2 (Equiv.Perm V)) :
+    Sg.undirectedCycleSign C =
+      C.lift ⟨fun c₁ c₂ ↦ if permDicycleSign Sg c₁ = permDicycleSign Sg c₂ then
+        permDicycleSign Sg c₁ else 1, fun c₁ c₂ ↦ by
+          dsimp only
+          by_cases h1 : permDicycleSign Sg c₁ = permDicycleSign Sg c₂ <;>
+            by_cases h2 : permDicycleSign Sg c₂ = permDicycleSign Sg c₁
+          · rw [ite_eq_left_iff.mpr (fun h ↦ absurd h1 h),
+              ite_eq_left_iff.mpr (fun h ↦ absurd h2 h), h1]
+          · exact absurd h1.symm h2
+          · exact absurd h2.symm h1
+          · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h h1),
+              ite_eq_right_iff.mpr (fun h ↦ absurd h h2)]⟩ := by rfl
+
 @[simp] theorem undirectedCycleSign_pair_inv (Sg : SignedSimpleGraph V) (c : Equiv.Perm V) :
     Sg.undirectedCycleSign s(c, c⁻¹) = permDicycleSign Sg c := by
-  simp [undirectedCycleSign, permDicycleSign_inv]
+  simp [undirectedCycleSign, permDicycleSign_inv Sg c]
 
 /-- Extract the basic figure underlying a permutation `σ` (`2`-cycles become edges, cycles of
 length `≥ 3` become unordered pairs `s(c, c⁻¹)`). -/
-def toBasicFigure (σ : Equiv.Perm V) : BasicFigure V where
+@[expose] def toBasicFigure (σ : Equiv.Perm V) : BasicFigure V where
   edges := (σ.cycleFactorsFinset.filter (fun c ↦ c.support.card = 2)).biUnion
     fun c ↦ c.support.image fun u ↦ s(u, c u)
   cycles := (σ.cycleFactorsFinset.filter (fun c ↦ 3 ≤ c.support.card)).image fun c ↦ s(c, c⁻¹)
 
+theorem toBasicFigure_edges (σ : Equiv.Perm V) :
+    (toBasicFigure σ).edges =
+      (σ.cycleFactorsFinset.filter (fun c ↦ c.support.card = 2)).biUnion
+        fun c ↦ c.support.image fun u ↦ s(u, c u) := by rfl
+
+theorem toBasicFigure_cycles (σ : Equiv.Perm V) :
+    (toBasicFigure σ).cycles =
+      (σ.cycleFactorsFinset.filter (fun c ↦ 3 ≤ c.support.card)).image fun c ↦ s(c, c⁻¹) := by rfl
+
 /-- Finite set `\pounds_k(Sg)` of all basic figures of order `k` in `Sg`. -/
-noncomputable def basicFigures (Sg : SignedSimpleGraph V) (k : ℕ) : Finset (BasicFigure V) :=
+@[expose] noncomputable def basicFigures (Sg : SignedSimpleGraph V) (k : ℕ) :
+    Finset (BasicFigure V) :=
   (allRoutings Sg.graph k).image toBasicFigure
 
 private def swapOfEdge (e : Sym2 V) : Equiv.Perm V := e.lift ⟨Equiv.swap, Equiv.swap_comm⟩

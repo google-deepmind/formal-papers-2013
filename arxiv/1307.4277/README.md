@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1307.4277v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Eszter Gselmann's paper *Characterization of derivations through
 their actions on certain elementary functions* (`arXiv:1307.4277v1`, `2013-07-16`), proved entirely
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -24,11 +26,11 @@ certain elementary functions*, 2013).
   - `theorem2_rpow`, `theorem2`, `theorem6_rpow`, and `theorem6` include the explicit hypotheses
     `0 < a` and `a ≠ 1`.
   - `Papers.arxiv_1307_4277.counterexample_theorem2_rpow_one`
-    (`Papers/arxiv-1307.4277/ElementaryCharacterization.lean`) constructs an additive homomorphism
+    (`Papers/arxiv_1307_4277/ElementaryCharacterization.lean`) constructs an additive homomorphism
     `d : ℝ →+ ℝ` satisfying the regularity hypothesis of Theorem 2(a) at `a = 1` for which no
     `ℚ`-derivation `χ : Derivation ℚ ℝ ℝ` satisfies `d x = χ x + d 1 * x` for all `x`.
   - `Papers.arxiv_1307_4277.counterexample_theorem6_rpow_one`
-    (`Papers/arxiv-1307.4277/Stability.lean`) constructs, for every `ε ≥ 0`, an additive function
+    (`Papers/arxiv_1307_4277/Stability.lean`) constructs, for every `ε ≥ 0`, an additive function
     `f : ℝ → ℝ` satisfying hypotheses (A) and (B) of Theorem 6 (Section 3 stability theorem) at
     `a = 1` for which no `l : ℝ` and `χ : Derivation ℚ ℝ ℝ` satisfy
     `|f x - (χ x + l * x)| ≤ ε` for all `x`.

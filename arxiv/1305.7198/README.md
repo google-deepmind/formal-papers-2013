@@ -1,6 +1,8 @@
-# Formalization of `arXiv:1305.7198v1`
+# Formalization of `arXiv:1305.7198v2`
 
-Lean 4 formalization of Yong Luo, *"Weakly convex biharmonic hypersurfaces in nonpositive curvature space forms are minimal"* (`arXiv:1305.7198v1`, published at DOI [`10.1007/s00025-013-0328-4`](https://doi.org/10.1007/s00025-013-0328-4)), under `namespace Papers.arxiv_1305_7198`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yong Luo, *"Weakly convex biharmonic hypersurfaces in nonpositive curvature space forms are minimal"* (`arXiv:1305.7198v2`, published at DOI [`10.1007/s00025-013-0328-4`](https://doi.org/10.1007/s00025-013-0328-4)), under `namespace Papers.arxiv_1305_7198`.
 
 All definitions, equations, intermediate steps, and main rigidity theorems from `main.tex` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms or open-conjecture assumptions.
 
@@ -9,12 +11,12 @@ All definitions, equations, intermediate steps, and main rigidity theorems from 
 - **Title**: *Weakly convex biharmonic hypersurfaces in nonpositive curvature space forms are minimal*
 - **Author(s)**: Yong Luo
 - **Copyright**: Copyright © 2013 Yong Luo (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1305.7198 (`arXiv:1305.7198v1`); DOI: https://doi.org/10.1007/s00025-013-0328-4; Published (math.DG, DOI 10.1007/s00025-013-0328-4)
+- **Source**: https://arxiv.org/abs/1305.7198 (`arXiv:1305.7198v2`); DOI: https://doi.org/10.1007/s00025-013-0328-4; Published (math.DG, DOI 10.1007/s00025-013-0328-4)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-*(Note: `arXiv:1305.7198v1`, submitted `2013-05-30`.)*
+*(Note: `arXiv:1305.7198v2`, submitted `2013-05-30`.)*
 
 ## Module Map
 

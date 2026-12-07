@@ -32,20 +32,20 @@ import Mathlib.Data.Fin.VecNotation
 
 Provides explicit constant positive parameter counterexamples proved solely under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) refuting the literal printed statements of:
-- Lemma 2.2 (`arXiv:1303.4807`, lines 152–159): `counterexample_printed_lemma22`;
-- Theorems 3.1 and 4.1 (`arXiv:1303.4807`, lines 219–228 and 430–432):
+- Lemma 2.2 (`arXiv:1303.4807v1`, lines 152–159): `counterexample_printed_lemma22`;
+- Theorems 3.1 and 4.1 (`arXiv:1303.4807v1`, lines 219–228 and 430–432):
   `counterexample_printed_theorem31_theorem41`.
 
 ## Main declarations
 
 * `lemma22CounterexampleParams`, `lemma22CounterexampleParams_H1`,
   `lemma22CounterexampleParams_printed_ineqs`, `counterexample_printed_lemma22`.
-* `thm31CounterexampleParams`, `thm31CounterexampleBox`, `thm31Counterexample_zA`,
-  `thm31Counterexample_zB`, `counterexample_printed_theorem31_theorem41`.
+* `thm31CounterexampleParams`, `thm31CounterexampleBox`, `thm31CounterexampleZA`,
+  `thm31CounterexampleZB`, `counterexample_printed_theorem31_theorem41`.
 
 ## Formalization notes
 
-See `Papers/arxiv-1303.4807/README.md` (`## Formalization Notes`).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -84,7 +84,7 @@ private lemma const_params_H1 (r₁ r₂ s₁ s₂ a₁₁ a₁₂ a₂₁ a₂�
 
 /-- Concrete constant strictly positive parameter family (`r = s = 3`, `aᵢᵢ = bᵢᵢ = 1`,
 `aᵢⱼ = bᵢⱼ = 2`, `D = 1`) refuting the printed statement of Lemma 2.2. -/
-noncomputable def lemma22CounterexampleParams : CompetitivePatchParams where
+@[expose] noncomputable def lemma22CounterexampleParams : CompetitivePatchParams where
   r₁ := fun _ ↦ 3
   r₂ := fun _ ↦ 3
   s₁ := fun _ ↦ 3
@@ -118,7 +118,7 @@ theorem lemma22CounterexampleParams_printed_ineqs :
   simp only [nonneg_infNonneg_const, nonneg_supNonneg_const]
   norm_num
 
-/-- **Disproof of printed Lemma 2.2 (`arXiv:1303.4807`, lines 152–159)**: even when `(H_1)` and
+/-- **Disproof of printed Lemma 2.2 (`arXiv:1303.4807v1`, lines 152–159)**: even when `(H_1)` and
 all four printed inequalities `D₁^M < r₁^L, D₂^M < r₂^L, D₁^M < s₁^L, D₂^M < s₂^L` hold, the
 forward trajectory from `(2, 1/2, 2, 1/2) ∈ posOrthant` satisfies `y₁(t) → 0`, so no compact
 subset `K ⊆ posOrthant` can attract all positive-initial-value solutions. -/
@@ -345,7 +345,7 @@ theorem counterexample_printed_lemma22 :
 /-- Concrete constant strictly positive parameter family refuting the printed statements of
 Theorems 3.1 and 4.1 (`r₁ = r₂ = 57/4`, `s₁ = s₂ = 111/16`, `a₁₁ = a₂₂ = 13`, `a₁₂ = a₂₁ = 1`,
 `b₁₁ = b₂₂ = 1`, `b₁₂ = b₂₁ = 19/16`, `D₁ = D₂ = 1`). -/
-noncomputable def thm31CounterexampleParams : CompetitivePatchParams where
+@[expose] noncomputable def thm31CounterexampleParams : CompetitivePatchParams where
   r₁ := fun _ ↦ 57 / 4
   r₂ := fun _ ↦ 57 / 4
   s₁ := fun _ ↦ 111 / 16
@@ -363,7 +363,7 @@ noncomputable def thm31CounterexampleParams : CompetitivePatchParams where
 
 /-- Explicit positively invariant, globally attracting compact positive box
 `[1/2, 2]^2 × [1/8, 8]^2` for `thm31CounterexampleParams`. -/
-noncomputable def thm31CounterexampleBox : PositiveBox where
+@[expose] noncomputable def thm31CounterexampleBox : PositiveBox where
   x₁L := 1 / 2
   x₁M := 2
   y₁L := 1 / 2
@@ -382,10 +382,22 @@ noncomputable def thm31CounterexampleBox : PositiveBox where
   y₂L_le := by norm_num
 
 /-- First positive equilibrium `z_A = (1, 5/4, 1, 5)` inside `thm31CounterexampleBox.toSet`. -/
-noncomputable def thm31Counterexample_zA : State := ![1, 5 / 4, 1, 5]
+noncomputable def thm31CounterexampleZA : State := ![1, 5 / 4, 1, 5]
+
+/-- Coordinate evaluation of `thm31CounterexampleZA`. -/
+theorem thm31CounterexampleZA_def :
+    thm31CounterexampleZA 0 = 1 ∧ thm31CounterexampleZA 1 = 5 / 4 ∧
+    thm31CounterexampleZA 2 = 1 ∧ thm31CounterexampleZA 3 = 5 := by
+  dsimp [thm31CounterexampleZA]; norm_num
 
 /-- Second positive equilibrium `z_B = (5/4, 1, 5, 1)` inside `thm31CounterexampleBox.toSet`. -/
-noncomputable def thm31Counterexample_zB : State := ![5 / 4, 1, 5, 1]
+noncomputable def thm31CounterexampleZB : State := ![5 / 4, 1, 5, 1]
+
+/-- Coordinate evaluation of `thm31CounterexampleZB`. -/
+theorem thm31CounterexampleZB_def :
+    thm31CounterexampleZB 0 = 5 / 4 ∧ thm31CounterexampleZB 1 = 1 ∧
+    thm31CounterexampleZB 2 = 5 ∧ thm31CounterexampleZB 3 = 1 := by
+  dsimp [thm31CounterexampleZB]; norm_num
 
 private lemma thm31_H1 : thm31CounterexampleParams.H1 :=
   const_params_H1 (57 / 4) (57 / 4) (111 / 16) (111 / 16) 13 1 1 13 1 (19 / 16) (19 / 16) 1 1 1
@@ -749,7 +761,7 @@ private lemma thm31_attracting :
   exact ⟨⟨(hp1_low t ht5).1, (hp1_2 t ht4).1⟩, ⟨(hp1_low t ht5).2, (hp1_2 t ht4).2⟩,
     ⟨hp2_low.1, (hp2_8 t ht3).1⟩, ⟨hp2_low.2, (hp2_8 t ht3).2⟩⟩
 
-/-- **Disproof of printed Theorems 3.1 and 4.1 (`arXiv:1303.4807`, lines 219–228, 430–432)**:
+/-- **Disproof of printed Theorems 3.1 and 4.1 (`arXiv:1303.4807v1`, lines 219–228, 430–432)**:
 `thm31CounterexampleParams` satisfies `(H_1)`, the printed inequalities of Lemma 2.2, positive
 invariance and global attraction of the compact positive box `thm31CounterexampleBox`, and the
 printed sum inequalities `IsPrintedConditionOn thm31CounterexampleBox`; nevertheless, it admits two
@@ -764,14 +776,14 @@ theorem counterexample_printed_theorem31_theorem41 :
     thm31CounterexampleParams.IsPositivelyInvariantOn thm31CounterexampleBox.toSet ∧
     thm31CounterexampleParams.IsAttractingSet thm31CounterexampleBox.toSet ∧
     thm31CounterexampleParams.IsPrintedConditionOn thm31CounterexampleBox ∧
-    IsGlobalSolution thm31CounterexampleParams (fun _ ↦ thm31Counterexample_zA) ∧
-    IsGlobalSolution thm31CounterexampleParams (fun _ ↦ thm31Counterexample_zB) ∧
-    (∀ _t : ℝ, thm31Counterexample_zA ∈ thm31CounterexampleBox.toSet) ∧
-    (∀ _t : ℝ, thm31Counterexample_zB ∈ thm31CounterexampleBox.toSet) ∧
-    IsAlmostPeriodic (fun _ : ℝ ↦ thm31Counterexample_zA) ∧
-    IsAlmostPeriodic (fun _ : ℝ ↦ thm31Counterexample_zB) ∧
-    thm31Counterexample_zA ≠ thm31Counterexample_zB ∧
-    ¬ Filter.Tendsto (fun _ : ℝ ↦ thm31Counterexample_zA - thm31Counterexample_zB)
+    IsGlobalSolution thm31CounterexampleParams (fun _ ↦ thm31CounterexampleZA) ∧
+    IsGlobalSolution thm31CounterexampleParams (fun _ ↦ thm31CounterexampleZB) ∧
+    (∀ _t : ℝ, thm31CounterexampleZA ∈ thm31CounterexampleBox.toSet) ∧
+    (∀ _t : ℝ, thm31CounterexampleZB ∈ thm31CounterexampleBox.toSet) ∧
+    IsAlmostPeriodic (fun _ : ℝ ↦ thm31CounterexampleZA) ∧
+    IsAlmostPeriodic (fun _ : ℝ ↦ thm31CounterexampleZB) ∧
+    thm31CounterexampleZA ≠ thm31CounterexampleZB ∧
+    ¬ Filter.Tendsto (fun _ : ℝ ↦ thm31CounterexampleZA - thm31CounterexampleZB)
         Filter.atTop (𝓝 0) := by
   refine ⟨thm31_H1, ?_, thm31_pos_inv, thm31_attracting, ?_, ?_, ?_, ?_, ?_,
     isAlmostPeriodic_const _, isAlmostPeriodic_const _, ?_, ?_⟩
@@ -783,28 +795,28 @@ theorem counterexample_printed_theorem31_theorem41 :
     simp only [nonneg_infNonneg_const, nonneg_supNonneg_const]
     norm_num
   · intro t
-    have hzero : patchField thm31CounterexampleParams t thm31Counterexample_zA = 0 := by
+    have hzero : patchField thm31CounterexampleParams t thm31CounterexampleZA = 0 := by
       ext i; fin_cases i <;> simp [patchField_zero, patchField_one, patchField_two,
-        patchField_three, thm31CounterexampleParams, thm31Counterexample_zA] <;> norm_num
-    rw [hzero]; exact hasDerivAt_const t thm31Counterexample_zA
+        patchField_three, thm31CounterexampleParams, thm31CounterexampleZA] <;> norm_num
+    rw [hzero]; exact hasDerivAt_const t thm31CounterexampleZA
   · intro t
-    have hzero : patchField thm31CounterexampleParams t thm31Counterexample_zB = 0 := by
+    have hzero : patchField thm31CounterexampleParams t thm31CounterexampleZB = 0 := by
       ext i; fin_cases i <;> simp [patchField_zero, patchField_one, patchField_two,
-        patchField_three, thm31CounterexampleParams, thm31Counterexample_zB] <;> norm_num
-    rw [hzero]; exact hasDerivAt_const t thm31Counterexample_zB
+        patchField_three, thm31CounterexampleParams, thm31CounterexampleZB] <;> norm_num
+    rw [hzero]; exact hasDerivAt_const t thm31CounterexampleZB
   · intro _; rw [PositiveBox.mem_toSet_iff]
-    dsimp [thm31Counterexample_zA, thm31CounterexampleBox]; norm_num
+    dsimp [thm31CounterexampleZA, thm31CounterexampleBox]; norm_num
   · intro _; rw [PositiveBox.mem_toSet_iff]
-    dsimp [thm31Counterexample_zB, thm31CounterexampleBox]; norm_num
+    dsimp [thm31CounterexampleZB, thm31CounterexampleBox]; norm_num
   · intro heq
     have h0 := congrFun heq 0
-    dsimp [thm31Counterexample_zA, thm31Counterexample_zB] at h0
+    dsimp [thm31CounterexampleZA, thm31CounterexampleZB] at h0
     norm_num at h0
   · intro hlim
-    have h0 : (thm31Counterexample_zA - thm31Counterexample_zB) 0 = 0 := by
+    have h0 : (thm31CounterexampleZA - thm31CounterexampleZB) 0 = 0 := by
       have := tendsto_const_nhds_iff.mp hlim
       exact congrFun this 0
-    dsimp [thm31Counterexample_zA, thm31Counterexample_zB] at h0
+    dsimp [thm31CounterexampleZA, thm31CounterexampleZB] at h0
     norm_num at h0
 
 end Counterexamples

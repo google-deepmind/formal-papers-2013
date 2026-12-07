@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Zhong, Wenyi Zhang, Martin Haenggi,
-   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v1),
+   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v2),
    https://arxiv.org/abs/1304.1851, DOI: https://doi.org/10.1109/TWC.2013.122313.131613.
    Original paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -56,9 +56,8 @@ their first and second moments to conditional success probability moments on
 
 ## Source correspondence
 
-- `paper.tex`, Section III-A-1 (Eqs. 5, 7, `\label{equ:pdfdelta}`,
-  L297–333): `dtsMeasure`, `dtsMeasure_real_eq`, `integral_dtsMeasure`,
-  `fhmaLocalDelayMeasure`, `integral_fhmaLocalDelayMeasure_eq`,
+- `paper.tex`, Section III-A-1 (Eqs. 5, 7, L297–333): `dtsMeasure`, `dtsMeasure_real_eq`,
+  `integral_dtsMeasure`, `fhmaLocalDelayMeasure`, `integral_fhmaLocalDelayMeasure_eq`,
   `integral_inv_norm_rpow_add`, `lintegral_inv_norm_rpow_eq_top`.
 - Section III-A-2 (Eqs. 11–13, L412–463): `dtsSumMeasure`, `variance_dtsMeasure`,
   `variance_dtsSumMeasure`, `integral_sq_fhmaLocalDelayMeasure_eq`,
@@ -101,7 +100,7 @@ public theorem measurable_dtsMeasure : Measurable dtsMeasure := by
   exact (Measure.measurable_map _ (Measurable.of_discrete : Measurable fun n : ℕ ↦ n + 1)).comp
     TauCeti.Probability.measurable_geometricMeasure
 
-/-- Exact PMF `ℙ(Δ_Φ = k) = (1 - q)^{k - 1} q` for `q ≠ 0` and `1 ≤ k` (Eq. 7). -/
+/-- Exact PMF `ℙ(Δ_Φ = k) = (1 - q)^{k - 1} q` (Eq. 7) for `q ≠ 0` and `1 ≤ k`. -/
 public theorem dtsMeasure_real_eq {q : unitInterval} (hq : q ≠ 0) {k : ℕ} (hk : 1 ≤ k) :
     (dtsMeasure q).real {k} = (1 - (q : ℝ)) ^ (k - 1) * (q : ℝ) := by
   have hpre : (fun n : ℕ ↦ n + 1) ⁻¹' ({k} : Set ℕ) = {k - 1} := by

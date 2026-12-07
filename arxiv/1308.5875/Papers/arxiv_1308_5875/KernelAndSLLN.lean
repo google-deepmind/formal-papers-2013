@@ -10,8 +10,8 @@ import Mathlib.Analysis.PSeries
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ Formalizes the Frobenius-norm diminishing covariance adaptation lemma (Lemma 8),
 Robbins–Monro log-scale step bound (Eq. (7)), the uniform transition-kernel difference bound
 (Lemma 9), the jointly measurable parameterized VBAM Markov kernel, the strong law of large numbers
 (Theorem 1 core), 1D Student-`t` proposal reversibility/invariance helpers (Remark 10), and a
-non-vacuous witness on `ℝ^2` from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875`).
+non-vacuous witness on `ℝ^2` from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`).
 
 All results are proved under standard Lean axioms.
 -/
@@ -39,7 +39,7 @@ open scoped Matrix ENNReal RealInnerProductSpace
 
 namespace Papers.arxiv_1308_5875
 
-/-! ### 1. Frobenius Norm Helper and Lemma 8 (`lem:sigmadifference`) -/
+/-! ### 1. Frobenius Norm Helper and Lemma 8 -/
 
 /-- Frobenius norm `‖A‖_F = (∑ i, ∑ j, (A i j)^2)^{1/2}` of a real `d × d` matrix. -/
 def frobNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
@@ -216,9 +216,10 @@ theorem vbakfInnerStepLiteral_sigma_sub {n d : ℕ}
   field_simp [hnu]
   ring
 
-/-- **Diminishing covariance increments (Lemma 8)**: if at each step `k ≥ 1` either truncation
-keeps `Sigma k = Sigma (k - 1)` or `Sigma k` satisfies the VB-AKF fixed-point equation with
-`ρ = 1`, `B = 1`, and `nu k = nu (k - 1) + 1 > d + 1`, and the Frobenius norms of `Sigma (k - 1)`,
+/-- **Lemma 8** (Diminishing covariance increments,
+`Revised_VBAM_corrected.tex:934-944`): if at each step `k ≥ 1` either truncation keeps
+`Sigma k = Sigma (k - 1)` or `Sigma k` satisfies the VB-AKF fixed-point equation with `ρ = 1`,
+`B = 1`, and `nu k = nu (k - 1) + 1 > d + 1`, and the Frobenius norms of `Sigma (k - 1)`,
 `H k * P k * (H k)ᵀ`, and the outer product `(y k - H k *ᵥ m k) (y k - H k *ᵥ m k)ᵀ` are
 uniformly bounded by `cSigma`, `cP`, `cXi`, then
 `‖Sigma k - Sigma (k - 1)‖_F ≤ (cSigma + cP + cXi) * (nu k - d - 1)⁻¹`. -/
@@ -368,7 +369,7 @@ theorem abs_vbamScaleUpdate_sub_le {deltaLambda alphaBar gammaK alphaK lamPrev :
           mul_le_mul (mul_le_mul_of_nonneg_left h1e hinv_nn) hgamma1.le zero_le_one
             (mul_nonneg hinv_nn (Real.exp_pos 1).le)
 
-/-! ### 3. Lemma 9 (`lem:kernel-diff`) -/
+/-! ### 3. Lemma 9 -/
 
 private lemma isFeasibleCov_smul_of_mem_Icc {d : ℕ} {deltaLambda mu₁ mu₂ lam : ℝ}
     {Sigma : Matrix (Fin d) (Fin d) ℝ} (hdelta : 0 < deltaLambda) (hmu₁ : 0 < mu₁)
@@ -437,10 +438,11 @@ private lemma tvDist_vbamKernel_le_split {d : ℕ} {piHat : EuclideanSpace ℝ (
             (mul_le_mul_of_nonneg_right hlam₂_abs (frobNorm_nonneg _))
   exact htv.trans (mul_le_mul_of_nonneg_left hfro_le (by positivity))
 
-/-- **Uniform kernel difference bound in total variation (Lemma 9)**: if the feasible covariance
-and scale sequences satisfy `‖Σ_k - Σ_{k-1}‖_F ≤ cSigmaDiff * a_k` and
-`|λ_k - λ_{k-1}| ≤ cLambda * γ_k`, then there exists `cD > 0` independent of `k` and `θ` such
-that `tvDist (Π_{λ_k Σ_k}(θ, ·)) (Π_{λ_{k-1} Σ_{k-1}}(θ, ·)) ≤ cD * (a_k + γ_k)`. -/
+/-- **Lemma 9** (Uniform kernel difference bound in total variation,
+`Revised_VBAM_corrected.tex:990-1008`): if the feasible covariance and scale sequences satisfy
+`‖Σ_k - Σ_{k-1}‖_F ≤ cSigmaDiff * a_k` and `|λ_k - λ_{k-1}| ≤ cLambda * γ_k`, then there exists
+`cD > 0` independent of `k` and `θ` such that
+`tvDist (Π_{λ_k Σ_k}(θ, ·)) (Π_{λ_{k-1} Σ_{k-1}}(θ, ·)) ≤ cD * (a_k + γ_k)`. -/
 theorem lem_kernel_diff_tvDist {d : ℕ} {piHat : EuclideanSpace ℝ (Fin d) → ℝ}
     (hpi : Measurable piHat) {deltaLambda mu₁ mu₂ : ℝ} (hdelta : 0 < deltaLambda)
     (hdelta1 : deltaLambda ≤ 1) (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
@@ -488,9 +490,9 @@ theorem lem_kernel_diff_tvDist {d : ℕ} {piHat : EuclideanSpace ℝ (Fin d) →
   exact h1.trans
     ((mul_le_mul_of_nonneg_left hinner hcDelta_pos.le).trans_eq (by dsimp only [cD]; ring))
 
-/-- **Uniform kernel difference bound on bounded observables (Lemma 9, integral form)**:
-there exists `cD > 0` independent of `k`, `θ`, and `f` such that for all `k ≥ 1`, all `θ`,
-and every measurable `f` with `|f| ≤ 1`,
+/-- **Lemma 9** (Uniform kernel difference bound on bounded observables,
+`Revised_VBAM_corrected.tex:990-1008`, integral form): there exists `cD > 0` independent of `k`,
+`θ`, and `f` such that for all `k ≥ 1`, all `θ`, and every measurable `f` with `|f| ≤ 1`,
 `|Π_{λ_k Σ_k} f(θ) - Π_{λ_{k-1} Σ_{k-1}} f(θ)| ≤ (2 * cD) * (a_k + γ_k)`. -/
 theorem lem_kernel_diff_integral {d : ℕ} {piHat : EuclideanSpace ℝ (Fin d) → ℝ}
     (hpi : Measurable piHat) {deltaLambda mu₁ mu₂ : ℝ} (hdelta : 0 < deltaLambda)
@@ -523,7 +525,7 @@ theorem lem_kernel_diff_integral {d : ℕ} {piHat : EuclideanSpace ℝ (Fin d) �
   have hnn : 0 ≤ a k + gamma k := add_nonneg (ha k hk) (hgamma k hk)
   nlinarith
 
-/-! ### 4. Jointly Measurable Parameterized VBAM Kernel and Theorem 1 (`th:slln` Core) -/
+/-! ### 4. Jointly Measurable Parameterized VBAM Kernel and Theorem 1 Core -/
 
 /-- Feasible VBAM parameter space: pairs `(λ, Σ)` with `λ ∈ [deltaLambda, deltaLambda⁻¹]` and
 `mu₁ • 1 ≤ Σ ≤ mu₂ • 1`. -/
@@ -732,7 +734,28 @@ theorem th_slln_of_diminishing {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
   let S : Set (EuclideanSpace ℝ (Fin d)) := {x | 0 < piHat x}
   have hS : MeasurableSet S := measurableSet_lt measurable_const hpi
   have hpi_int : Integrable piHat volume := by
-    by_contra hni; rw [integral_undef hni] at hpi_int_pos; exact lt_irrefl 0 hpi_int_pos
+    let B : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall 0 (max R 0)
+    have hfin : IsFiniteMeasure (volume.restrict B) :=
+      ⟨by simpa [Measure.restrict_apply_univ] using
+        (measure_closedBall_lt_top : volume B < ⊤)⟩
+    have h_on : IntegrableOn piHat B volume :=
+      Integrable.of_bound (μ := volume.restrict B) hpi.aestronglyMeasurable M_pi
+        (ae_of_all _ fun x ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (hpi_nonneg x)]
+          exact hpi_le x)
+    have hind : Integrable (B.indicator piHat) volume :=
+      (integrable_indicator_iff measurableSet_closedBall).mpr h_on
+    have heq : B.indicator piHat = piHat := by
+      ext x
+      by_cases hx : x ∈ B
+      · exact Set.indicator_of_mem hx piHat
+      · rw [Set.indicator_of_notMem hx]
+        have hlt : R < ‖x‖ := by
+          have hx' : max R 0 < dist x 0 := not_le.mp (by simpa [B, Metric.mem_closedBall] using hx)
+          rw [dist_zero_right] at hx'
+          exact lt_of_le_of_lt (le_max_left R 0) hx'
+        exact (hR_supp x hlt).symm
+    rwa [heq] at hind
   have hZ_eq : ∫⁻ x, ENNReal.ofReal (piHat x) ∂volume = ENNReal.ofReal (∫ x, piHat x ∂volume) :=
     (ofReal_integral_eq_lintegral_ofReal hpi_int (ae_of_all volume hpi_nonneg)).symm
   have : IsProbabilityMeasure π :=

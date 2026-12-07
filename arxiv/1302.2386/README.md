@@ -1,27 +1,20 @@
 # Multi-Channel System Reliability and Controlled-Invariance Entropy (`arXiv:1302.2386`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Getachew K Befekadu, *On a connection between the reliability of multi-channel systems and the notion of controlled-invariance entropy* (`arXiv:1302.2386`, `main.tex`).
 
-All formalized definitions, positive theorems, non-vacuity witnesses, and formal refutations in `Papers/arxiv_1302_2386/` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. Because two foundational geometric-control results in Section 2.2 of the preprint (Corollary 1 and Theorem 2) do not hold as stated under their own standing hypotheses, this formalization proves all sound definitions and theorems in full and provides formal standard-Lean-axioms disproofs (paired with standing-hypothesis non-vacuity witnesses) for the refuted claims rather than introducing conditional wrappers for strictly dependent downstream claims; see `## Refuted Key Results` and `## Formalization Notes` below.
+All formalized definitions, positive theorems, non-vacuity witnesses, and formal refutations in `Papers/arxiv_1302_2386/` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. Because two foundational geometric-control results in Section 2.2 of the preprint (Corollary 1 and Theorem 2) do not hold as stated under their own standing hypotheses, this formalization proves all sound definitions and theorems in full and provides formal standard-Lean-axioms disproofs (paired with standing-hypothesis non-vacuity witnesses) for those claims rather than introducing conditional wrappers for strictly dependent downstream claims; see `## Formalization Notes` below.
 
 ## Source & Attribution
 
 - **Title**: *On a connection between the reliability of multi-channel systems and the notion of controlled-invariance entropy*
 - **Author(s)**: Getachew K Befekadu
 - **Copyright**: Copyright © 2013 Getachew K Befekadu (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1302.2386 (`arXiv:1302.2386`); arXiv math.DS (2013)
+- **Source**: https://arxiv.org/abs/1302.2386 (`arXiv:1302.2386v2`); arXiv math.DS (2013)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two key results in Section 2.2 of `main.tex` are formally refuted in `namespace Papers.arxiv_1302_2386` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with joint satisfiability of all standing and local hypotheses verified separately:
-
-- **Corollary 1 (`\label{C1}`, Eq. (8), `main.tex:208-213`, `arXiv:1302.2386`)** — Disproved by `Papers.arxiv_1302_2386.corollary1_disproof`, `Papers.arxiv_1302_2386.corollary1_disproof_proper`, `Papers.arxiv_1302_2386.corollary1_concrete_eq8_set_empty`, `Papers.arxiv_1302_2386.eq8_simultaneous_friend_implies_isAInvariant`, and `Papers.arxiv_1302_2386.eq8_nonlinear_friend_implies_isAInvariant` (with standing-hypothesis non-vacuity witness `Papers.arxiv_1302_2386.corollary1_standing_hypotheses_nonvacuous`); detailed in `## Formalization Notes` below.
-  - Strictly dependent downstream claim (depends on refuted Corollary 1; no conditional wrapper): Corollary 2 (`\label{C2}`, Eqs. (17)–(19), `main.tex:306-319`, whose invariant target $\tilde{\mathscr{V}}_{\mathcal{K}}^*$ in Eq. (18) explicitly depends on Corollary 1's simultaneous feedback set $\mathcal{K}$).
-- **Theorem 2 (`\label{T2}`, Eqs. (9)–(12) and gap-metric compactness, `main.tex:218-239`, `arXiv:1302.2386`)** — Disproved across four component claims by `Papers.arxiv_1302_2386.theorem2_lattice_disproof` (non-lattice antichain), `Papers.arxiv_1302_2386.theorem2_eq9_uniqueness_disproof` and `Papers.arxiv_1302_2386.theorem2_eq9_uniqueness_disproof_fullSpace` (non-uniqueness of $\tilde{\mathscr{V}}$), `Papers.arxiv_1302_2386.theorem2_range_and_formula_disproof` ($\mathrm{Im}\,B_j \not\subseteq \mathscr{V}_j^*$ and failure of the closed-loop characterization), and `Papers.arxiv_1302_2386.theorem2_gap_compactness_disproof` (non-closedness / non-compactness of controlled-invariant subspaces in the gap metric), with standing-hypothesis non-vacuity witness `Papers.arxiv_1302_2386.theorem2_standing_hypotheses_nonvacuous`; detailed in `## Formalization Notes` below.
-  - Strictly dependent downstream claims (depend on refuted Theorem 2; no conditional wrappers): Theorem 3 (`\label{T3}`, Eq. (16), `main.tex:289-301`, which explicitly assumes Theorem 2: `"Suppose that Theorem~\ref{T2} holds true"`) and Corollary 2 (`\label{C2}`, Eqs. (17)–(19), `main.tex:306-319`, stated as an immediate corollary of Theorem 3).
 
 ## Formalization Notes
 
@@ -39,6 +32,7 @@ $$\mathcal{K} \subseteq \left\{ (K_1, \ldots, K_N) \in \prod_{j \in \mathcal{N}}
 - `Papers.arxiv_1302_2386.eq8_simultaneous_friend_implies_isAInvariant` and `Papers.arxiv_1302_2386.eq8_nonlinear_friend_implies_isAInvariant`: any simultaneous linear or nonlinear feedback map satisfying Eq. (8) across `none` and all `some i` forces `IsAInvariant A V`.
 - `Papers.arxiv_1302_2386.corollary1_standing_hypotheses_nonvacuous`: verifies on a $2$-state, $2$-channel double integrator ($A = \begin{pmatrix}0&0\\1&0\end{pmatrix}$, $B_0 = B_1 = e_1$, $\mathscr{X} = \mathbb{R}^2$, $\mathscr{U}_i = \mathbb{R}$, $\mathscr{V} = \mathrm{span}\{e_0\}$) that admissible controls are nonempty, $\bot < \mathscr{V} < \mathscr{X}$, and $\mathscr{V}$ is $(A, B_{\neg j})$-invariant for all $j \in \{\mathrm{none}, \mathrm{some}\,0, \mathrm{some}\,1\}$.
 - `Papers.arxiv_1302_2386.corollary1_concrete_eq8_set_empty`, `Papers.arxiv_1302_2386.corollary1_disproof`, and `Papers.arxiv_1302_2386.corollary1_disproof_proper`: prove that Eq. (8)'s set is empty on the concrete witness and negate the literal universal claim (including the strict-inclusion variant $\bot < \mathscr{V} < \mathscr{X} < \mathbb{R}^3$ on a $3$-state embedding).
+- **Strictly dependent downstream claim (not formalized; no conditional wrapper):** Corollary 2 (`\label{C2}`, Eqs. (17)–(19), `main.tex:306-319`, whose invariant target $\tilde{\mathscr{V}}_{\mathcal{K}}^*$ in Eq. (18) explicitly depends on Corollary 1's simultaneous feedback set $\mathcal{K}$).
 
 ### 2. Theorem 2 (`\label{T2}`, Eqs. (9)–(12) and gap compactness, `main.tex:218-239`, `arXiv:1302.2386`)
 
@@ -48,6 +42,7 @@ Theorem 2 combines four structural claims about the supremal channelwise subspac
 2. **Non-uniqueness in $\tilde{\mathscr{V}}$ (Eqs. (9), (11)–(12), `main.tex:219-222, 231-237`):** `Papers.arxiv_1302_2386.theorem2_eq9_uniqueness_disproof` proves that on the $5$-state system $\tilde{\mathscr{V}}$ contains at least two distinct elements ($\bot$ and $\mathrm{span}\{e_2\}$), and `Papers.arxiv_1302_2386.theorem2_eq9_uniqueness_disproof_fullSpace` proves on the $2$-state system with $\mathscr{X} = \mathbb{R}^2$ that $\tilde{\mathscr{V}}$ contains two distinct *nonzero* elements ($\mathrm{span}\{e_0\}$ and $\mathbb{R}^2$). Note also that `main.tex:221, 232` appends an unbound quantifier $\exists\, u_{\neg j} \in \mathscr{U}_{\neg j}$.
 3. **Range inclusion $\mathrm{Im}\, B_j \subset \mathscr{V}_j^*$ and closed-loop formula (`main.tex:223, 238`):** `Papers.arxiv_1302_2386.theorem2_range_and_formula_disproof` proves $\mathrm{Im}\, B_0 \not\subseteq \mathscr{V}_0^*$, and that for every feedback tuple $K$, both the smallest $(A + B_1 K_1)$-invariant subspace containing $\mathrm{Im}\, B_0$ (`main.tex:238`) and the supremal $(A + B_1 K_1, B_0)$-invariant subspace inside $\mathrm{Im}\, B_0$ (`main.tex:223`) differ from $\mathscr{V}_0^*$.
 4. **Compactness in the gap metric (`main.tex:226-230`):** `Papers.arxiv_1302_2386.theorem2_gap_compactness_disproof` proves on $\mathbb{R}^2$ with $A = \begin{pmatrix}0&1\\0&0\end{pmatrix}$, $B = \begin{pmatrix}0\\1\end{pmatrix}$ that the $(A, B)$-invariant lines $\mathrm{span}\{(\tfrac{1}{k+1}, 1)\}$ converge in `euclideanSubspaceGap` (`Submodule.projectionGap`) to $\mathrm{span}\{e_1\}$, which is not $(A, B)$-invariant. Thus the family of $(A, B)$-invariant subspaces is neither closed nor compact in the gap metric. (Note also that `main.tex:228` indexes $\varrho_j(\mathscr{V}_0, \mathscr{V}_j)$ for the standard subspace gap metric.)
+5. **Strictly dependent downstream claims (not formalized; no conditional wrappers):** Theorem 3 (`\label{T3}`, Eq. (16), `main.tex:289-301`, which explicitly assumes Theorem 2: `"Suppose that Theorem~\ref{T2} holds true"`) and Corollary 2 (`\label{C2}`, Eqs. (17)–(19), `main.tex:306-319`, stated as an immediate corollary of Theorem 3).
 
 ### 3. Minor Formulation Adjustments and Sound Remarks
 
@@ -60,7 +55,7 @@ Theorem 2 combines four structural claims about the supremal channelwise subspac
 3. **Theorem 1 proof notation (`main.tex:191-203`):**
    - `main.tex:191` writes $(A, \sum_{i \in \mathcal{N}_{\neg j}} B_i K_i) v^j$ for $(A + \sum_{i \in \mathcal{N}_{\neg j}} B_i K_i) v^j$, and `main.tex:195-202` extends pointwise selections $u_k^{\neg j} \in \mathscr{U}_{\neg j}$ linearly to $K_{\neg j}$ (requiring unconstrained input spaces $\mathbb{R}^{r_i}$). `Papers.arxiv_1302_2386.theorem1_channelInvariant_iff_friend` formalizes the exact linear feedback-friend equivalence over `[Field K]`.
 4. **Concluding monotonicity remark (`main.tex:320-322`):**
-   - The sound control/target monotonicity statement $h_{\mathrm{inv}}(\mathscr{F}, \tilde{\mathscr{V}}^*) \le h_{\mathrm{inv}}(\mathscr{F}, \tilde{\mathscr{V}}_{\mathcal{K}}^*)$ holds for arbitrary control sets and target subspaces independently of the refuted claims and is formalized in `Papers.arxiv_1302_2386.hInv_anti_target_anti_controls`.
+   - The sound control/target monotonicity statement $h_{\mathrm{inv}}(\mathscr{F}, \tilde{\mathscr{V}}^*) \le h_{\mathrm{inv}}(\mathscr{F}, \tilde{\mathscr{V}}_{\mathcal{K}}^*)$ holds for arbitrary control sets and target subspaces independently of the disproved claims and is formalized in `Papers.arxiv_1302_2386.hInv_anti_target_anti_controls`.
 
 ## Module Structure
 

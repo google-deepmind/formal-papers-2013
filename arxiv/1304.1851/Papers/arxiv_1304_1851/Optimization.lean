@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Zhong, Wenyi Zhang, Martin Haenggi,
-   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v1),
+   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v2),
    https://arxiv.org/abs/1304.1851, DOI: https://doi.org/10.1109/TWC.2013.122313.131613.
    Original paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_1304_1851.Defs
+public import Papers.arxiv_1304_1851.DtsRadial
 public import PaperLib.Analysis.SpecialFunctions.LambertW
 public import PaperLib.Probability.Concentration.Cantelli
 
@@ -19,11 +20,12 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_1304_1851.MeanVariance
 
 /-!
 # Optimal MAC Parameters, Optimal SINR Thresholds, and Cantelli Tail Bounds
 
-Formalizes Sections IV, V, and VI-B of Zhong–Zhang–Haenggi (`arXiv:1304.1851v1`), proving
+Formalizes Sections IV, V, and VI-B of Zhong–Zhang–Haenggi (`arXiv:1304.1851v2`), proving
 under standard Lean axioms:
 
 - **Section IV-A (FHMA optimal sub-bands)**: continuous relaxation `fhmaMeanDelayCont`, exact
@@ -44,7 +46,7 @@ under standard Lean axioms:
 noncomputable section
 
 open Filter MeasureTheory ProbabilityTheory Set
-open scoped Topology
+open scoped NNReal Topology
 
 namespace Papers.arxiv_1304_1851
 
@@ -405,9 +407,9 @@ private lemma fhmaDerivFactor_eq_zero_bounds {δ A B x_opt : ℝ} (hδ0 : 0 < δ
     have hinv : 0 < 1 / x_opt := one_div_pos.mpr hx0
     linarith
 
-/-- Theorem 5 (continuous form, `\label{equ:thmbounds}`, Eqs. 32, 35–37): for `0 < δ < 1`, `0 < A`,
-and `0 ≤ B`, if `1 < x_opt` is a stationary point (or global minimizer on `(1, ∞)`) of
-`fhmaMeanDelayCont · δ A B`, then `A + B < x_opt < A + B + 2`. -/
+/-- Theorem 5 (continuous form, Eqs. 32, 35–37, `paper.tex:702–761`):
+for `0 < δ < 1`, `0 < A`, and `0 ≤ B`, if `1 < x_opt` is a stationary point (or global minimizer on
+`(1, ∞)`) of `fhmaMeanDelayCont · δ A B`, then `A + B < x_opt < A + B + 2`. -/
 public theorem thm_fhma_opt_subbands_bounds_cont {δ A B x_opt : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hA : 0 < A) (hB : 0 ≤ B) (hx : 1 < x_opt)
     (hopt : deriv (fun x ↦ fhmaMeanDelayCont x δ A B) x_opt = 0 ∨
@@ -437,7 +439,7 @@ public theorem thm_fhma_opt_subbands_bounds_cont {δ A B x_opt : ℝ} (hδ0 : 0 
     · have hltD := hmono₀ le_rfl hgt.le hgt
       exact absurd (hmin x₀ hx₀) hltD.not_ge
 
-/-- Theorem 5 (integer form, `\label{equ:thmbounds}`, Eq. 32): for `0 < δ < 1`, `0 < A`, `0 ≤ B`,
+/-- Theorem 5 (integer form, Eq. 32, `paper.tex:702–761`): for `0 < δ < 1`, `0 < A`, `0 ≤ B`,
 any integer minimizer `N_opt ≥ 2` of `fhmaMeanDelay N δ A B` over `N ≥ 2` satisfies
 `⌊A + B⌋ ≤ N_opt ≤ ⌈A + B⌉ + 2`. -/
 public theorem thm_fhma_opt_subbands_bounds {δ A B : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -576,7 +578,7 @@ public theorem exists_fhma_opt_subbands {δ A B : ℝ} (hδ0 : 0 < δ) (hδ1 : �
           rw [fhmaMeanDelayCont_natCast, fhmaMeanDelayCont_natCast] at hst
           exact hst.le
 
-/-- Corollary 1 (`\label{equ:condition}`, Eq. 38): for `d ≥ 1`, `d < α`, `0 < lam`, `0 < r₀`,
+/-- Corollary 1 (Eq. 38, `paper.tex:766–776`): for `d ≥ 1`, `d < α`, `0 < lam`, `0 < r₀`,
 `0 < θ`, `0 ≤ W`, `0 ≤ N₀`, `D(2) < D(3)` holds iff
 `lam < (ln(3/2) - (1/6) θ r₀^α W N₀) / (c_d r₀^d θ^δ C(δ) (2^{-δ} - 2^{δ-1} 3^{-δ}))`,
 and in that case `D(2) < D(N)` for every `N ≥ 3` (so `N_opt = 2`). -/
@@ -714,7 +716,7 @@ private lemma hasDerivAt_alohaMeanDelay_of_fhma {p δ A B d : ℝ} (hp0 : 0 < p)
   filter_upwards [isOpen_Ioo.mem_nhds ⟨hp0, hp1⟩] with q hq
   exact alohaMeanDelay_eq_exp_mul_fhmaMeanDelayCont hq.1 hq.2
 
-/-- Theorem 6 (`\label{equ:thmbounds_aloha}`, Eq. 39): for `0 < δ < 1`, `0 < A`, and any `B : ℝ`,
+/-- Theorem 6 (Eq. 39, `paper.tex:796–801`): for `0 < δ < 1`, `0 < A`, and any `B : ℝ`,
 `alohaMeanDelay · δ A B` has a unique stationary point / global minimizer `p_opt ∈ (0, 1)`, which
 satisfies `1 / (A + 2) < p_opt < 1 / A`. -/
 public theorem thm_aloha_opt_prob_bounds {δ A : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hA : 0 < A)
@@ -898,8 +900,8 @@ private lemma noiseLimitedKernel_min {c : ℝ} (hc : 0 < c) :
   · exact hanti ⟨hθ, hlt.le⟩ ⟨hθ_opt_pos, le_rfl⟩ hlt
   · exact hmono le_rfl hgt.le hgt
 
-/-- Theorem 7 (noise-limited regime, Eq. 40): for `1 ≤ N`, `0 < r₀`, `0 < W`, `0 < N₀`,
-`θ_opt = exp(W₀(N / (r₀^α W N₀))) - 1` satisfies `0 < θ_opt` and uniquely minimizes the
+/-- Theorem 7 (noise-limited regime, Eq. 40, `paper.tex:822–828`): for `1 ≤ N`, `0 < r₀`, `0 < W`,
+`0 < N₀`, `θ_opt = exp(W₀(N / (r₀^α W N₀))) - 1` satisfies `0 < θ_opt` and uniquely minimizes the
 normalized FHMA mean delay `D(N) / log₂(1 + θ)` over `θ ∈ (0, ∞)`. -/
 public theorem thm_fhma_opt_threshold_noise_limited {N : ℕ} (hN : 1 ≤ N)
     {δ α r₀ W N₀ : ℝ} (hr₀ : 0 < r₀) (hW : 0 < W) (hN₀ : 0 < N₀) :
@@ -1173,9 +1175,10 @@ private lemma intfLimitedKernel_min {δ b₁ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ <
         _ = 1 / b₀ := by rw [h1]
     exact hl_mono.injOn hy_pos hθ_opt_pos (hl_y.trans hθ_root.symm)⟩
 
-/-- Theorem 7 (interference-limited regime, Eq. 41): for `2 ≤ N`, `0 < δ < 1`, `0 < lam`, `0 < r₀`,
-the normalized FHMA mean delay `D(N) / log₂(1 + θ)` has a unique stationary point / global
-minimizer `θ_opt > 0` on `(0, ∞)` satisfying `b₀ ^ (-1 / (δ + 1)) - 1 < θ_opt < b₀ ^ (-1 / δ)`. -/
+/-- Theorem 7 (interference-limited regime, Eq. 41, `paper.tex:829–834`): for `2 ≤ N`,
+`0 < δ < 1`, `0 < lam`, `0 < r₀`, the normalized FHMA mean delay `D(N) / log₂(1 + θ)` has a unique
+stationary point / global minimizer `θ_opt > 0` on `(0, ∞)` satisfying
+`b₀ ^ (-1 / (δ + 1)) - 1 < θ_opt < b₀ ^ (-1 / δ)`. -/
 public theorem thm_fhma_opt_threshold_interference_limited {d N : ℕ} (hN : 2 ≤ N)
     {δ lam r₀ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hlam : 0 < lam) (hr₀ : 0 < r₀) :
     let C_A := lam * unitBallVolume d * r₀ ^ d * sincFactor δ
@@ -1241,9 +1244,9 @@ public theorem thm_fhma_opt_threshold_interference_limited {d N : ℕ} (hN : 2 �
 
 /-! ### 4. Section V-B: Optimal SINR threshold `θ_opt` for ALOHA and Eq. (47) erratum -/
 
-/-- Theorem 8 (noise-limited regime, repaired Eq. 47): for `0 < p ≤ 1`, `0 < r₀`, `0 < W`,
-`0 < N₀`, `θ_opt = exp(W₀(1 / (r₀^α W N₀))) - 1` satisfies `0 < θ_opt` and uniquely minimizes the
-normalized ALOHA mean delay `D̃(p) / log₂(1 + θ)` over `θ ∈ (0, ∞)`. -/
+/-- Theorem 8 (noise-limited regime, repaired Eq. 47, `paper.tex:878–882`): for `0 < p ≤ 1`,
+`0 < r₀`, `0 < W`, `0 < N₀`, `θ_opt = exp(W₀(1 / (r₀^α W N₀))) - 1` satisfies `0 < θ_opt` and
+uniquely minimizes the normalized ALOHA mean delay `D̃(p) / log₂(1 + θ)` over `θ ∈ (0, ∞)`. -/
 public theorem thm_aloha_opt_threshold_noise_limited {p δ α r₀ W N₀ : ℝ}
     (hp0 : 0 < p) (_hp1 : p ≤ 1) (hr₀ : 0 < r₀) (hW : 0 < W) (hN₀ : 0 < N₀) :
     let θ_opt := Real.exp (Real.lambertW (1 / (r₀ ^ α * W * N₀))) - 1
@@ -1266,10 +1269,10 @@ public theorem thm_aloha_opt_threshold_noise_limited {p δ α r₀ W N₀ : ℝ}
   exact mul_lt_mul_of_pos_left (hker.2 θ hθ hne)
     (mul_pos (one_div_pos.mpr hp0) (Real.log_pos (by norm_num)))
 
-/-- Erratum counterexample for Section V-B Eq. (47): when `r₀ = 1`, `W = 1`, `N₀ = 1`, `α = 4`,
-the paper's transposed formula `W₀(exp(1 / (r₀^α W N₀))) - 1` evaluates to `0` (where
-`spectralEfficiency 0 = 0`), whereas the true unique minimizer `exp(W₀(1)) - 1` is strictly
-positive. -/
+/-- Discrepancy counterexample for Section V-B, Theorem 8, Eq. (47): when `r₀ = 1`, `W = 1`,
+`N₀ = 1`, `α = 4`, the paper's transposed formula `W₀(exp(1 / (r₀^α W N₀))) - 1` evaluates to
+`0` (where `spectralEfficiency 0 = 0`), whereas the true unique minimizer `exp(W₀(1)) - 1` is
+strictly positive. -/
 public theorem counterexample_aloha_opt_threshold_eq31 {p δ : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     let r₀ : ℝ := 1
     let W : ℝ := 1
@@ -1295,9 +1298,9 @@ public theorem counterexample_aloha_opt_threshold_eq31 {p δ : ℝ} (hp0 : 0 < p
   · rw [hpaper]
     exact hthm.1.ne
 
-/-- Theorem 8 (interference-limited regime, Eq. 48): for `0 < p < 1`, `0 < δ < 1`, `0 < lam`,
-`0 < r₀`, the normalized ALOHA mean delay `D̃(p) / log₂(1 + θ)` has a unique stationary point /
-global minimizer `θ_opt > 0` on `(0, ∞)` satisfying
+/-- Theorem 8 (interference-limited regime, Eq. 48, `paper.tex:883–888`): for `0 < p < 1`,
+`0 < δ < 1`, `0 < lam`, `0 < r₀`, the normalized ALOHA mean delay `D̃(p) / log₂(1 + θ)` has a
+unique stationary point / global minimizer `θ_opt > 0` on `(0, ∞)` satisfying
 `b₀ ^ (-1 / (δ + 1)) - 1 < θ_opt < b₀ ^ (-1 / δ)`. -/
 public theorem thm_aloha_opt_threshold_interference_limited {d : ℕ}
     {p δ lam r₀ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -1358,8 +1361,8 @@ public theorem thm_aloha_opt_threshold_interference_limited {d : ℕ}
 
 /-! ### 5. Section VI-B: Cantelli tail bound for the local delay (Eq. 49) -/
 
-/-- One-sided Chebyshev (Cantelli) upper-tail bound for any square-integrable local delay
-random variable `X` with mean `D` and variance `V` (Eq. 49). -/
+/-- One-sided Chebyshev (Cantelli) upper-tail bound (Section VI-B, Eq. 49, `paper.tex:920`) for
+any square-integrable local delay random variable `X` with mean `D` and variance `V`. -/
 public theorem cantelli_local_delay_tail_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P)
     {D V T₀ : ℝ} (hD : P[X] = D) (hV : variance X P = V) (hT₀ : D < T₀) :
@@ -1370,7 +1373,8 @@ public theorem cantelli_local_delay_tail_bound {Ω : Type*} {mΩ : MeasurableSpa
   rw [hset, ← hV]
   exact ProbabilityTheory.measureReal_integral_add_le_variance_div hX (sub_pos.mpr hT₀)
 
-/-- Strict-inequality variant `P.real {ω | T₀ < X ω} ≤ V / (V + (T₀ - D) ^ 2)` of Eq. (49). -/
+/-- Strict-inequality variant `P.real {ω | T₀ < X ω} ≤ V / (V + (T₀ - D) ^ 2)` of Section VI-B,
+Eq. (49) (`paper.tex:920`). -/
 public theorem cantelli_local_delay_tail_bound_gt {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 2 P)
     {D V T₀ : ℝ} (hD : P[X] = D) (hV : variance X P = V) (hT₀ : D < T₀) :
@@ -1399,5 +1403,77 @@ public theorem aloha_local_delay_tail_bound {Ω : Type*} {mΩ : MeasurableSpace 
       alohaDelayVariance p δ A B /
         (alohaDelayVariance p δ A B + (T₀ - alohaMeanDelay p δ A B) ^ 2) :=
   cantelli_local_delay_tail_bound hX hD hV hT₀
+
+/-- Direct Cantelli tail bound (Section VI-B, Eq. 49, `paper.tex:920`)
+on `fhmaLocalDelayMeasure` for `N ≥ 2` and `T₀ > D(N)` (non-strict threshold). -/
+public theorem fhmaLocalDelayMeasure_tail_bound {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (lam : ℝ≥0)
+    {α r₀ θ W N₀ T₀ : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ) (hW : 0 ≤ W)
+    (hN₀ : 0 ≤ N₀) (x₀ : EuclideanSpace ℝ (Fin d))
+    (hT₀ : fhmaMeanDelay N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀) < T₀) :
+    let D := fhmaMeanDelay N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    let V := fhmaDelayVariance N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    (fhmaLocalDelayMeasure d N lam α r₀ θ W N₀ x₀).real {n : ℕ | T₀ ≤ (n : ℝ)} ≤
+      V / (V + (T₀ - D) ^ 2) := by
+  have hm := fhma_mean_local_delay hN lam hdα hr₀ hθ hW hN₀ x₀
+  have hv := fhma_local_delay_variance hN lam hdα hr₀ hθ hW hN₀ x₀
+  have hmem : MemLp (Nat.cast : ℕ → ℝ) 2 (fhmaLocalDelayMeasure d N lam α r₀ θ W N₀ x₀) :=
+    (memLp_two_iff_integrable_sq
+      (Measurable.of_discrete (f := (Nat.cast : ℕ → ℝ))).aestronglyMeasurable).mpr hv.1
+  exact cantelli_local_delay_tail_bound hmem hm.2 hv.2 hT₀
+
+/-- Direct Cantelli tail bound (Section VI-B, Eq. 49, `paper.tex:920`) on `fhmaLocalDelayMeasure`
+for `N ≥ 2` and `T₀ > D(N)` (strict inequality `ℙ{X > T₀}`). -/
+public theorem fhmaLocalDelayMeasure_tail_bound_gt {d N : ℕ} [NeZero d] (hN : 2 ≤ N) (lam : ℝ≥0)
+    {α r₀ θ W N₀ T₀ : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ) (hW : 0 ≤ W)
+    (hN₀ : 0 ≤ N₀) (x₀ : EuclideanSpace ℝ (Fin d))
+    (hT₀ : fhmaMeanDelay N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀) < T₀) :
+    let D := fhmaMeanDelay N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    let V := fhmaDelayVariance N (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    (fhmaLocalDelayMeasure d N lam α r₀ θ W N₀ x₀).real {n : ℕ | T₀ < (n : ℝ)} ≤
+      V / (V + (T₀ - D) ^ 2) :=
+  (measureReal_mono (Set.ofPred_subset_ofPred.mpr fun _ hn ↦ hn.le)).trans
+    (fhmaLocalDelayMeasure_tail_bound hN lam hdα hr₀ hθ hW hN₀ x₀ hT₀)
+
+/-- Direct Cantelli tail bound (Section VI-B, Eq. 49, `paper.tex:920`) on `alohaLocalDelayMeasure`
+for `0 < p < 1` and `T₀ > D̃(p)`. -/
+public theorem alohaLocalDelayMeasure_tail_bound {d : ℕ} [NeZero d] (lam : ℝ≥0)
+    {α r₀ θ W N₀ p T₀ : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ) (hW : 0 ≤ W)
+    (hN₀ : 0 ≤ N₀) (hp0 : 0 < p) (hp1 : p < 1) (x₀ : EuclideanSpace ℝ (Fin d))
+    (hT₀ : alohaMeanDelay p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀) < T₀) :
+    let D := alohaMeanDelay p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    let V := alohaDelayVariance p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    (alohaLocalDelayMeasure d lam α r₀ θ W N₀ p x₀).real {n : ℕ | T₀ ≤ (n : ℝ)} ≤
+      V / (V + (T₀ - D) ^ 2) := by
+  have hm := aloha_mean_local_delay lam hdα hr₀ hθ hW hN₀ hp0 hp1 x₀
+  have hv := aloha_local_delay_variance lam hdα hr₀ hθ hW hN₀ hp0 hp1 x₀
+  have hmem : MemLp (Nat.cast : ℕ → ℝ) 2 (alohaLocalDelayMeasure d lam α r₀ θ W N₀ p x₀) :=
+    (memLp_two_iff_integrable_sq
+      (Measurable.of_discrete (f := (Nat.cast : ℕ → ℝ))).aestronglyMeasurable).mpr hv.1
+  exact cantelli_local_delay_tail_bound hmem hm.2 hv.2 hT₀
+
+/-- Direct strict-inequality Cantelli tail bound (Section VI-B, Eq. 49, `paper.tex:920`) on
+`alohaLocalDelayMeasure` for `0 < p < 1` and `T₀ > D̃(p)`. -/
+public theorem alohaLocalDelayMeasure_tail_bound_gt {d : ℕ} [NeZero d] (lam : ℝ≥0)
+    {α r₀ θ W N₀ p T₀ : ℝ} (hdα : (d : ℝ) < α) (hr₀ : 0 < r₀) (hθ : 0 ≤ θ) (hW : 0 ≤ W)
+    (hN₀ : 0 ≤ N₀) (hp0 : 0 < p) (hp1 : p < 1) (x₀ : EuclideanSpace ℝ (Fin d))
+    (hT₀ : alohaMeanDelay p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀) < T₀) :
+    let D := alohaMeanDelay p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    let V := alohaDelayVariance p (pathLossRatio d α) (interferenceConst d lam α r₀ θ)
+      (noiseConst α r₀ θ W N₀)
+    (alohaLocalDelayMeasure d lam α r₀ θ W N₀ p x₀).real {n : ℕ | T₀ < (n : ℝ)} ≤
+      V / (V + (T₀ - D) ^ 2) :=
+  (measureReal_mono (Set.ofPred_subset_ofPred.mpr fun _ hn ↦ hn.le)).trans
+    (alohaLocalDelayMeasure_tail_bound lam hdα hr₀ hθ hW hN₀ hp0 hp1 x₀ hT₀)
 
 end Papers.arxiv_1304_1851

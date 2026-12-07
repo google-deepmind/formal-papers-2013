@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Jordan Extensions, Second Cohomology, and the Skjelbred--Sund Method
 
-Sections 1--5 of `arXiv:1301.6349v1` on canonical `CommJordan` and `NonAssocAlgebra` carriers:
+Sections 1--5 of `arXiv:1301.6349v4` on canonical `CommJordan` and `NonAssocAlgebra` carriers:
 nilpotency and centers (Sec. 1: `jordanIdentity_iff_isCommJordan`, `rightPower_succ_eq_mul`,
 `isRightNilpotent_iff_isNilpotent_finDim`, `mem_center_iff`, `center_ne_bot_of_isNilpotent`),
 extensions (Sec. 2), 2-cocycles and `H^2` (Sec. 3), Skjelbred--Sund method and Erratum #1 on

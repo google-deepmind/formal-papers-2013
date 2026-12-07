@@ -1,5 +1,7 @@
 # Formalization of *Pseudorandomness for Width-2 Branching Programs*
 
+> This formalization is of the published version of the paper (DOI `10.4086/toc.2013.v009a007`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of **all** definitions, claims, and theorems in *Pseudorandomness for Width-2 Branching Programs* (Andrej Bogdanov, Zeev Dvir, Elad Verbin, and Amir Yehudayoff, *Theory of Computing*, Vol. 9, Article 7, 2013), including an unconditional proof of the `NC²` matrix full-rank test (Mulmuley's reduction and the Samuelson–Berkowitz parallel determinant algorithm over `BinaryField d`) with explicit depth and size bounds.
 
 ## Source & Attribution

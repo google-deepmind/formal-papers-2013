@@ -15,6 +15,7 @@ module
 -/
 
 public import PaperLib.Combinatorics.Digraph.Components
+public import PaperLib.Combinatorics.SignedGraph.Basic
 public import PaperLib.Combinatorics.SkewSpectrum.MatchingSachs
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -65,19 +66,9 @@ Bhat, *Energy of signed digraphs* (`arXiv:1309.6266v1`), under standard Lean axi
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Kronecker Matrix
-
-namespace Graph
-
-/-- Sign of an edge or arc: positive (`.pos`) or negative (`.neg`). -/
-inductive Sign : Type
-  | pos
-  | neg
-  deriving DecidableEq, Inhabited
-
-end Graph
 
 namespace Papers.arxiv_1309_6266
 
@@ -86,34 +77,34 @@ namespace Papers.arxiv_1309_6266
 section CoreTypes
 
 /-- Map an optional edge/arc sign to `ℤ`: `none ↦ 0`, `some .pos ↦ 1`, `some .neg ↦ -1`. -/
-def arcSignInt : Option Graph.Sign → ℤ
+@[expose] def arcSignInt : Option Graph.Sign → ℤ
   | none => 0
   | some .pos => 1
   | some .neg => -1
 
 theorem arcSignInt_def (a : Option Graph.Sign) :
-    arcSignInt a = match a with | none => 0 | some .pos => 1 | some .neg => -1 := rfl
+    arcSignInt a = match a with | none => 0 | some .pos => 1 | some .neg => -1 := by rfl
 
-@[simp, grind =] theorem arcSignInt_none : arcSignInt none = 0 := rfl
-@[simp, grind =] theorem arcSignInt_pos : arcSignInt (some .pos) = 1 := rfl
-@[simp, grind =] theorem arcSignInt_neg : arcSignInt (some .neg) = -1 := rfl
+@[simp, grind =] theorem arcSignInt_none : arcSignInt none = 0 := by rfl
+@[simp, grind =] theorem arcSignInt_pos : arcSignInt (some .pos) = 1 := by rfl
+@[simp, grind =] theorem arcSignInt_neg : arcSignInt (some .neg) = -1 := by rfl
 
 /-- Negate an optional arc sign (`pos ↔ neg`, fixing `none`). -/
-def negArcSign : Option Graph.Sign → Option Graph.Sign
+@[expose] def negArcSign : Option Graph.Sign → Option Graph.Sign
   | none => none
   | some .pos => some .neg
   | some .neg => some .pos
 
-@[simp, grind =] theorem negArcSign_none : negArcSign none = none := rfl
-@[simp, grind =] theorem negArcSign_pos : negArcSign (some .pos) = some .neg := rfl
-@[simp, grind =] theorem negArcSign_neg : negArcSign (some .neg) = some .pos := rfl
+@[simp, grind =] theorem negArcSign_none : negArcSign none = none := by rfl
+@[simp, grind =] theorem negArcSign_pos : negArcSign (some .pos) = some .neg := by rfl
+@[simp, grind =] theorem negArcSign_neg : negArcSign (some .neg) = some .pos := by rfl
 
 @[simp] theorem arcSignInt_negArcSign (a : Option Graph.Sign) :
     arcSignInt (negArcSign a) = -arcSignInt a := by
   rcases a with _ | (_ | _) <;> rfl
 
 /-- Multiply two optional arc signs (`none` absorbs; same signs give `.pos`, opposite `.neg`). -/
-def mulArcSign : Option Graph.Sign → Option Graph.Sign → Option Graph.Sign
+@[expose] def mulArcSign : Option Graph.Sign → Option Graph.Sign → Option Graph.Sign
   | none, _ => none
   | _, none => none
   | some .pos, some s => some s
@@ -121,19 +112,19 @@ def mulArcSign : Option Graph.Sign → Option Graph.Sign → Option Graph.Sign
   | some .neg, some .neg => some .pos
 
 @[simp, grind =] theorem mulArcSign_none_left (b : Option Graph.Sign) :
-    mulArcSign none b = none := rfl
+    mulArcSign none b = none := by rfl
 
 @[simp, grind =] theorem mulArcSign_none_right (a : Option Graph.Sign) :
     mulArcSign a none = none := by rcases a with _ | (_ | _) <;> rfl
 
 @[simp, grind =] theorem mulArcSign_pos_left (s : Graph.Sign) :
-    mulArcSign (some .pos) (some s) = some s := rfl
+    mulArcSign (some .pos) (some s) = some s := by rfl
 
 @[simp, grind =] theorem mulArcSign_pos_right (s : Graph.Sign) :
     mulArcSign (some s) (some .pos) = some s := by cases s <;> rfl
 
 @[simp, grind =] theorem mulArcSign_neg_neg :
-    mulArcSign (some .neg) (some .neg) = some .pos := rfl
+    mulArcSign (some .neg) (some .neg) = some .pos := by rfl
 
 @[simp] theorem arcSignInt_mulArcSign (a b : Option Graph.Sign) :
     arcSignInt (mulArcSign a b) = arcSignInt a * arcSignInt b := by
@@ -172,32 +163,32 @@ section Basics
 variable {V W : Type*}
 
 /-- Underlying unsigned digraph `D(S)` of a signed digraph `S`. -/
-def digraph (S : SignedDigraph V) : Digraph V where
+@[expose] def digraph (S : SignedDigraph V) : Digraph V where
   Adj u v := (S.arcSign u v).isSome
 
-theorem digraph_def (S : SignedDigraph V) : S.digraph = ⟨fun u v ↦ (S.arcSign u v).isSome⟩ := rfl
+theorem digraph_def (S : SignedDigraph V) : S.digraph = ⟨fun u v ↦ (S.arcSign u v).isSome⟩ := by rfl
 
 @[simp, grind =] theorem digraph_adj (S : SignedDigraph V) (u v : V) :
     S.digraph.Adj u v ↔ (S.arcSign u v).isSome := .rfl
 
 /-- Positive-arc subdigraph `A⁺(S)`. -/
-def posDigraph (S : SignedDigraph V) : Digraph V where
+@[expose] def posDigraph (S : SignedDigraph V) : Digraph V where
   Adj u v := S.arcSign u v = some .pos
 
 @[simp, grind =] theorem posDigraph_adj (S : SignedDigraph V) (u v : V) :
     S.posDigraph.Adj u v ↔ S.arcSign u v = some .pos := .rfl
 
 /-- Negative-arc subdigraph `A⁻(S)`. -/
-def negDigraph (S : SignedDigraph V) : Digraph V where
+@[expose] def negDigraph (S : SignedDigraph V) : Digraph V where
   Adj u v := S.arcSign u v = some .neg
 
 @[simp, grind =] theorem negDigraph_adj (S : SignedDigraph V) (u v : V) :
     S.negDigraph.Adj u v ↔ S.arcSign u v = some .neg := .rfl
 
 /-- Integer sign function `σ(u, v) ∈ {-1, 0, 1}` of `S` (`0` off arcs). -/
-def sign (S : SignedDigraph V) (u v : V) : ℤ := arcSignInt (S.arcSign u v)
+@[expose] def sign (S : SignedDigraph V) (u v : V) : ℤ := arcSignInt (S.arcSign u v)
 
-theorem sign_def (S : SignedDigraph V) (u v : V) : S.sign u v = arcSignInt (S.arcSign u v) := rfl
+theorem sign_def (S : SignedDigraph V) (u v : V) : S.sign u v = arcSignInt (S.arcSign u v) := by rfl
 
 theorem sign_eq_zero_iff {S : SignedDigraph V} {u v : V} :
     S.sign u v = 0 ↔ ¬ S.digraph.Adj u v := by
@@ -216,14 +207,14 @@ theorem sign_sq_of_adj {S : SignedDigraph V} {u v : V} (h : S.digraph.Adj u v) :
   arcSignInt_sq_of_isSome h
 
 /-- Underlying unsigned sidigraph `S^u` obtained by replacing every arc sign with `.pos`. -/
-def toUnsigned (S : SignedDigraph V) : SignedDigraph V where
+@[expose] def toUnsigned (S : SignedDigraph V) : SignedDigraph V where
   arcSign u v := (S.arcSign u v).map (fun _ ↦ .pos)
 
 theorem toUnsigned_def (S : SignedDigraph V) :
-    S.toUnsigned = ⟨fun u v ↦ (S.arcSign u v).map (fun _ ↦ .pos)⟩ := rfl
+    S.toUnsigned = ⟨fun u v ↦ (S.arcSign u v).map (fun _ ↦ .pos)⟩ := by rfl
 
 @[simp, grind =] theorem toUnsigned_arcSign (S : SignedDigraph V) (u v : V) :
-    S.toUnsigned.arcSign u v = (S.arcSign u v).map (fun _ ↦ .pos) := rfl
+    S.toUnsigned.arcSign u v = (S.arcSign u v).map (fun _ ↦ .pos) := by rfl
 
 @[simp] theorem toUnsigned_digraph (S : SignedDigraph V) : S.toUnsigned.digraph = S.digraph := by
   ext u v; simp [digraph_adj]
@@ -243,11 +234,11 @@ theorem toUnsigned_sign_of_not_adj {S : SignedDigraph V} {u v : V} (h : ¬ S.dig
   sign_eq_zero_iff.mpr (by simpa using h)
 
 /-- Negation `-S` flipping positive and negative arc signs. -/
-def neg (S : SignedDigraph V) : SignedDigraph V where
+@[expose] def neg (S : SignedDigraph V) : SignedDigraph V where
   arcSign u v := negArcSign (S.arcSign u v)
 
 @[simp, grind =] theorem neg_arcSign (S : SignedDigraph V) (u v : V) :
-    S.neg.arcSign u v = negArcSign (S.arcSign u v) := rfl
+    S.neg.arcSign u v = negArcSign (S.arcSign u v) := by rfl
 
 @[simp] theorem neg_sign (S : SignedDigraph V) (u v : V) : S.neg.sign u v = -S.sign u v :=
   arcSignInt_negArcSign (S.arcSign u v)
@@ -256,32 +247,37 @@ def neg (S : SignedDigraph V) : SignedDigraph V where
   ext u v; rcases h : S.arcSign u v with _ | (_ | _) <;> simp [digraph_adj, h]
 
 /-- Converse `S.reverse` reversing all arc directions while preserving signs. -/
-def reverse (S : SignedDigraph V) : SignedDigraph V where
+@[expose] def reverse (S : SignedDigraph V) : SignedDigraph V where
   arcSign u v := S.arcSign v u
 
 @[simp, grind =] theorem reverse_arcSign (S : SignedDigraph V) (u v : V) :
-    S.reverse.arcSign u v = S.arcSign v u := rfl
+    S.reverse.arcSign u v = S.arcSign v u := by rfl
 
 @[simp] theorem reverse_digraph (S : SignedDigraph V) : S.reverse.digraph = S.digraph.reverse := by
   ext u v; simp [Digraph.reverse_adj]
 
 /-- Induced subdigraph of `S` on a vertex subset `T : Set V`. -/
-def induce (S : SignedDigraph V) (T : Set V) : SignedDigraph T where
+@[expose] def induce (S : SignedDigraph V) (T : Set V) : SignedDigraph T where
   arcSign u v := S.arcSign u.1 v.1
 
 @[simp, grind =] theorem induce_arcSign (S : SignedDigraph V) (T : Set V) (u v : T) :
-    (S.induce T).arcSign u v = S.arcSign u.1 v.1 := rfl
+    (S.induce T).arcSign u v = S.arcSign u.1 v.1 := by rfl
 
 @[simp] theorem induce_sign (S : SignedDigraph V) (T : Set V) (u v : T) :
-    (S.induce T).sign u v = S.sign u.1 v.1 := rfl
+    (S.induce T).sign u v = S.sign u.1 v.1 := by rfl
 
 @[simp] theorem induce_digraph (S : SignedDigraph V) (T : Set V) :
     (S.induce T).digraph = S.digraph.induce T := by
   ext u v; simp [Digraph.induce_adj]
 
 /-- Build a signed digraph from an unsigned `Digraph V` and a sign map `V → V → Graph.Sign`. -/
-noncomputable def ofDigraph (D : Digraph V) (σ : V → V → Graph.Sign) : SignedDigraph V where
+@[expose] noncomputable def ofDigraph (D : Digraph V) (σ : V → V → Graph.Sign) :
+    SignedDigraph V where
   arcSign u v := by classical exact if D.Adj u v then some (σ u v) else none
+
+theorem ofDigraph_arcSign (D : Digraph V) (σ : V → V → Graph.Sign) (u v : V) :
+    (ofDigraph D σ).arcSign u v =
+      by classical exact if D.Adj u v then some (σ u v) else none := by rfl
 
 @[simp] theorem ofDigraph_digraph (D : Digraph V) (σ : V → V → Graph.Sign) :
     (ofDigraph D σ).digraph = D := by
@@ -289,7 +285,7 @@ noncomputable def ofDigraph (D : Digraph V) (σ : V → V → Graph.Sign) : Sign
 
 /-- Build a signed digraph from a `(-1, 0, 1)` integer matrix (sending non-`±1` entries to `none`).
 -/
-def ofMatrix (M : Matrix V V ℤ) : SignedDigraph V where
+@[expose] def ofMatrix (M : Matrix V V ℤ) : SignedDigraph V where
   arcSign u v := if M u v = 1 then some .pos else if M u v = -1 then some .neg else none
 
 @[simp] theorem ofMatrix_sign {M : Matrix V V ℤ}
@@ -298,14 +294,14 @@ def ofMatrix (M : Matrix V V ℤ) : SignedDigraph V where
   rcases hM u v with h | h | h <;> simp [ofMatrix, sign_def, h]
 
 /-- Adjacency matrix `A(S)` over an arbitrary ring `R`. -/
-def adjMatrix (S : SignedDigraph V) (R : Type*) [Ring R] : Matrix V V R :=
+@[expose] def adjMatrix (S : SignedDigraph V) (R : Type*) [Ring R] : Matrix V V R :=
   Matrix.of fun u v ↦ (S.sign u v : R)
 
 theorem adjMatrix_def (S : SignedDigraph V) (R : Type*) [Ring R] :
-    S.adjMatrix R = Matrix.of fun u v ↦ (S.sign u v : R) := rfl
+    S.adjMatrix R = Matrix.of fun u v ↦ (S.sign u v : R) := by rfl
 
 @[simp, grind =] theorem adjMatrix_apply (S : SignedDigraph V) (R : Type*) [Ring R] (u v : V) :
-    S.adjMatrix R u v = (S.sign u v : R) := rfl
+    S.adjMatrix R u v = (S.sign u v : R) := by rfl
 
 theorem adjMatrix_map (S : SignedDigraph V) {R R' : Type*} [Ring R] [Ring R'] (f : R →+* R') :
     (S.adjMatrix R).map f = S.adjMatrix R' := by
@@ -316,7 +312,7 @@ theorem adjMatrix_neg (S : SignedDigraph V) (R : Type*) [Ring R] :
   ext u v; simp [adjMatrix_apply]
 
 /-- Canonical bijection between signed digraphs on `V` and integral `(-1, 0, 1)` matrices. -/
-def equivSignMatrix :
+@[expose] def equivSignMatrix :
     SignedDigraph V ≃ { M : Matrix V V ℤ // ∀ i j, M i j = -1 ∨ M i j = 0 ∨ M i j = 1 } where
   toFun S := ⟨S.adjMatrix ℤ, fun i j ↦ by
     rcases h : S.arcSign i j with _ | (_ | _) <;> simp [adjMatrix_apply, sign_def, h]⟩
@@ -327,10 +323,17 @@ def equivSignMatrix :
       simp [ofMatrix, adjMatrix_apply, sign_def, h]
   right_inv M := Subtype.ext <| by ext u v; exact ofMatrix_sign M.2 u v
 
-/-- A signed digraph `S` is loopless if `S.digraph` has no self-loops. -/
-def IsLoopless (S : SignedDigraph V) : Prop := S.digraph.IsLoopless
+theorem equivSignMatrix_apply (S : SignedDigraph V) :
+    (equivSignMatrix S).1 = S.adjMatrix ℤ := by rfl
 
-theorem isLoopless_def (S : SignedDigraph V) : S.IsLoopless = S.digraph.IsLoopless := rfl
+theorem equivSignMatrix_symm_apply
+    (M : { M : Matrix V V ℤ // ∀ i j, M i j = -1 ∨ M i j = 0 ∨ M i j = 1 }) :
+    equivSignMatrix.symm M = ofMatrix M.1 := by rfl
+
+/-- A signed digraph `S` is loopless if `S.digraph` has no self-loops. -/
+@[expose] def IsLoopless (S : SignedDigraph V) : Prop := S.digraph.IsLoopless
+
+theorem isLoopless_def (S : SignedDigraph V) : S.IsLoopless = S.digraph.IsLoopless := by rfl
 
 @[simp, grind =] theorem isLoopless_iff {S : SignedDigraph V} :
     S.IsLoopless ↔ ∀ v : V, ¬ S.digraph.Adj v v := Digraph.isLoopless_iff
@@ -340,24 +343,24 @@ theorem IsLoopless.adjMatrix_diag {S : SignedDigraph V} (h : S.IsLoopless) (R : 
   simp [adjMatrix_apply, sign_eq_zero_iff.mpr (isLoopless_iff.mp h v)]
 
 /-- All arcs of `S` are positive. -/
-def IsAllPos (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v ≠ some .neg
+@[expose] def IsAllPos (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v ≠ some .neg
 
 /-- All arcs of `S` are negative. -/
-def IsAllNeg (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v ≠ some .pos
+@[expose] def IsAllNeg (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v ≠ some .pos
 
 /-- `S` is homogeneous if all arcs have the same sign. -/
-def IsHomogeneous (S : SignedDigraph V) : Prop := S.IsAllPos ∨ S.IsAllNeg
+@[expose] def IsHomogeneous (S : SignedDigraph V) : Prop := S.IsAllPos ∨ S.IsAllNeg
 
 /-- `S` is heterogeneous if it has both positive and negative arcs. -/
-def IsHeterogeneous (S : SignedDigraph V) : Prop := ¬ S.IsHomogeneous
+@[expose] def IsHeterogeneous (S : SignedDigraph V) : Prop := ¬ S.IsHomogeneous
 
 /-- `S` is acyclic if `S.digraph` has no directed cycles. -/
-def IsAcyclic (S : SignedDigraph V) : Prop := S.digraph.IsAcyclic
+@[expose] def IsAcyclic (S : SignedDigraph V) : Prop := S.digraph.IsAcyclic
 
-theorem isAcyclic_def (S : SignedDigraph V) : S.IsAcyclic = S.digraph.IsAcyclic := rfl
+theorem isAcyclic_def (S : SignedDigraph V) : S.IsAcyclic = S.digraph.IsAcyclic := by rfl
 
 /-- `S` is symmetric if `(u, v)` and `(v, u)` always carry the same optional arc sign. -/
-def IsSymmetric (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v = S.arcSign v u
+@[expose] def IsSymmetric (S : SignedDigraph V) : Prop := ∀ u v : V, S.arcSign u v = S.arcSign v u
 
 theorem isSymmetric_iff_transpose_eq {S : SignedDigraph V} :
     S.IsSymmetric ↔ (S.adjMatrix ℤ)ᵀ = S.adjMatrix ℤ := by
@@ -368,10 +371,10 @@ theorem isSymmetric_iff_transpose_eq {S : SignedDigraph V} :
     simp_all
 
 /-- `S` is skew-symmetric if its adjacency matrix satisfies `Aᵀ = -A`. -/
-def IsSkewSymmetric (S : SignedDigraph V) : Prop := ∀ u v : V, S.sign v u = -S.sign u v
+@[expose] def IsSkewSymmetric (S : SignedDigraph V) : Prop := ∀ u v : V, S.sign v u = -S.sign u v
 
 theorem isSkewSymmetric_def (S : SignedDigraph V) :
-    S.IsSkewSymmetric = ∀ u v : V, S.sign v u = -S.sign u v := rfl
+    S.IsSkewSymmetric = ∀ u v : V, S.sign v u = -S.sign u v := by rfl
 
 theorem isSkewSymmetric_iff_transpose_eq_neg {S : SignedDigraph V} :
     S.IsSkewSymmetric ↔ (S.adjMatrix ℤ)ᵀ = -S.adjMatrix ℤ := by
@@ -402,11 +405,11 @@ theorem IsSkewSymmetric.isLoopless {S : SignedDigraph V} (h : S.IsSkewSymmetric)
 
 /-- Sign product of `S` along a vertex list `C` viewed cyclically (`C[i] → C[(i+1) % C.length]`).
 -/
-def cycleSignList (S : SignedDigraph V) (C : List V) : ℤ :=
+@[expose] def cycleSignList (S : SignedDigraph V) (C : List V) : ℤ :=
   (List.zipWith S.sign C (C.rotate 1)).prod
 
 theorem cycleSignList_def (S : SignedDigraph V) (C : List V) :
-    S.cycleSignList C = (List.zipWith S.sign C (C.rotate 1)).prod := rfl
+    S.cycleSignList C = (List.zipWith S.sign C (C.rotate 1)).prod := by rfl
 
 theorem cycleSignList_eq_prod_fin (S : SignedDigraph V) (C : List V) :
     S.cycleSignList C =
@@ -421,7 +424,7 @@ theorem cycleSignList_eq_prod_fin (S : SignedDigraph V) (C : List V) :
 
 /-- A list `C : List V` is a directed cycle of `S` if it is nonempty, duplicate-free, chained by
 `S.digraph.Adj`, and closes from its last vertex back to its first vertex. -/
-def IsDirectedCycle' (S : SignedDigraph V) (C : List V) : Prop :=
+@[expose] def IsDirectedCycle' (S : SignedDigraph V) (C : List V) : Prop :=
   ∃ h : C ≠ [], C.Nodup ∧ C.IsChain S.digraph.Adj ∧ S.digraph.Adj (C.getLast h) (C.head h)
 
 theorem isDirectedCycle'_iff_forall {S : SignedDigraph V} {C : List V} :
@@ -451,11 +454,11 @@ theorem isDirectedCycle'_iff_forall {S : SignedDigraph V} {C : List V} :
       simpa [Nat.sub_add_cancel hpos, Nat.mod_self] using hadj (C.length - 1) (by omega)
 
 /-- `S` is cycle balanced if every directed cycle of `S` has sign product `+1`. -/
-def IsCycleBalanced (S : SignedDigraph V) : Prop :=
+@[expose] def IsCycleBalanced (S : SignedDigraph V) : Prop :=
   ∀ C : List V, S.IsDirectedCycle' C → S.cycleSignList C = 1
 
 theorem isCycleBalanced_def (S : SignedDigraph V) :
-    S.IsCycleBalanced = ∀ C : List V, S.IsDirectedCycle' C → S.cycleSignList C = 1 := rfl
+    S.IsCycleBalanced = ∀ C : List V, S.IsDirectedCycle' C → S.cycleSignList C = 1 := by rfl
 
 end Basics
 
@@ -468,11 +471,11 @@ end CoreTypes
 section SpectraAndEnergy
 
 /-- Sum of `|Re z|` over all complex roots of a complex polynomial `p : ℂ[X]`. -/
-noncomputable def polyRealPartEnergy (p : ℂ[X]) : ℝ :=
+@[expose] noncomputable def polyRealPartEnergy (p : ℂ[X]) : ℝ :=
   (p.roots.map fun z : ℂ ↦ |z.re|).sum
 
 theorem polyRealPartEnergy_def (p : ℂ[X]) :
-    polyRealPartEnergy p = (p.roots.map fun z : ℂ ↦ |z.re|).sum := rfl
+    polyRealPartEnergy p = (p.roots.map fun z : ℂ ↦ |z.re|).sum := by rfl
 
 theorem polyRealPartEnergy_nonneg (p : ℂ[X]) : 0 ≤ polyRealPartEnergy p := by
   refine Multiset.sum_nonneg fun x hx ↦ ?_
@@ -488,11 +491,12 @@ theorem polyRealPartEnergy_mul {p q : ℂ[X]} (hp : p ≠ 0) (hq : q ≠ 0) :
   simp [polyRealPartEnergy_def, Multiset.map_nsmul, Multiset.sum_nsmul]
 
 /-- Real-part spectral energy `∑_{j=1}^n |Re z_j|` of a real square matrix `M`. -/
+@[expose]
 noncomputable def matrixEnergy {V : Type*} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) : ℝ :=
   polyRealPartEnergy (M.charpoly.map (algebraMap ℝ ℂ))
 
 theorem matrixEnergy_def {V : Type*} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) :
-    matrixEnergy M = polyRealPartEnergy (M.charpoly.map (algebraMap ℝ ℂ)) := rfl
+    matrixEnergy M = polyRealPartEnergy (M.charpoly.map (algebraMap ℝ ℂ)) := by rfl
 
 theorem matrixEnergy_nonneg {V : Type*} [Fintype V] [DecidableEq V] (M : Matrix V V ℝ) :
     0 ≤ matrixEnergy M :=
@@ -519,23 +523,25 @@ section Spectral
 variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
 /-- Integer characteristic polynomial `det (x I - A(S)) ∈ ℤ[X]` of a finite sidigraph `S`. -/
-noncomputable def charpolyInt (S : SignedDigraph V) : ℤ[X] := (S.adjMatrix ℤ).charpoly
+@[expose] noncomputable def charpolyInt (S : SignedDigraph V) : ℤ[X] := (S.adjMatrix ℤ).charpoly
+
+theorem charpolyInt_def (S : SignedDigraph V) : S.charpolyInt = (S.adjMatrix ℤ).charpoly := by rfl
 
 /-- Real characteristic polynomial `φ_S(x) = det (x I - A(S)) ∈ ℝ[X]` of `S`. -/
-noncomputable def charpoly (S : SignedDigraph V) : ℝ[X] := (S.adjMatrix ℝ).charpoly
+@[expose] noncomputable def charpoly (S : SignedDigraph V) : ℝ[X] := (S.adjMatrix ℝ).charpoly
 
-theorem charpoly_def (S : SignedDigraph V) : S.charpoly = (S.adjMatrix ℝ).charpoly := rfl
+theorem charpoly_def (S : SignedDigraph V) : S.charpoly = (S.adjMatrix ℝ).charpoly := by rfl
 
 theorem charpoly_eq_map_charpolyInt (S : SignedDigraph V) :
     S.charpoly = S.charpolyInt.map (Int.castRingHom ℝ) := by
   rw [charpoly_def, charpolyInt, ← Matrix.charpoly_map, S.adjMatrix_map (Int.castRingHom ℝ)]
 
 /-- Multiset of complex eigenvalues of `S`, counted with algebraic multiplicity. -/
-noncomputable def eigenvalues (S : SignedDigraph V) : Multiset ℂ :=
+@[expose] noncomputable def eigenvalues (S : SignedDigraph V) : Multiset ℂ :=
   (S.charpoly.map (algebraMap ℝ ℂ)).roots
 
 theorem eigenvalues_def (S : SignedDigraph V) :
-    S.eigenvalues = (S.charpoly.map (algebraMap ℝ ℂ)).roots := rfl
+    S.eigenvalues = (S.charpoly.map (algebraMap ℝ ℂ)).roots := by rfl
 
 theorem card_eigenvalues (S : SignedDigraph V) : S.eigenvalues.card = Fintype.card V := by
   have hsp : (S.charpoly.map (algebraMap ℝ ℂ)).Splits := IsAlgClosed.splits _
@@ -544,18 +550,18 @@ theorem card_eigenvalues (S : SignedDigraph V) : S.eigenvalues.card = Fintype.ca
     Matrix.charpoly_natDegree_eq_dim]
 
 /-- Energy `E(S) = ∑_{j=1}^n |Re z_j|` of a finite signed digraph. -/
-noncomputable def energy (S : SignedDigraph V) : ℝ := matrixEnergy (S.adjMatrix ℝ)
+@[expose] noncomputable def energy (S : SignedDigraph V) : ℝ := matrixEnergy (S.adjMatrix ℝ)
 
-theorem energy_def (S : SignedDigraph V) : S.energy = matrixEnergy (S.adjMatrix ℝ) := rfl
+theorem energy_def (S : SignedDigraph V) : S.energy = matrixEnergy (S.adjMatrix ℝ) := by rfl
 
 theorem energy_eq_sum_abs_re (S : SignedDigraph V) :
-    S.energy = (S.eigenvalues.map fun z : ℂ ↦ |z.re|).sum := rfl
+    S.energy = (S.eigenvalues.map fun z : ℂ ↦ |z.re|).sum := by rfl
 
 theorem energy_nonneg (S : SignedDigraph V) : 0 ≤ S.energy :=
   matrixEnergy_nonneg _
 
 /-- Two finite sidigraphs are cospectral if they have the same characteristic polynomial. -/
-def IsCospectral (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) : Prop :=
+@[expose] def IsCospectral (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) : Prop :=
   S₁.charpoly = S₂.charpoly
 
 theorem isCospectral_def (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
@@ -581,12 +587,12 @@ theorem IsCospectral.energy_eq {S₁ : SignedDigraph V} {S₂ : SignedDigraph W}
 
 /-- Two finite unsigned digraphs are quasicospectral if they admit cospectral signed
 orientations. -/
-def IsQuasicospectral (D₁ : Digraph V) (D₂ : Digraph W) : Prop :=
+@[expose] def IsQuasicospectral (D₁ : Digraph V) (D₂ : Digraph W) : Prop :=
   ∃ (S₁ : SignedDigraph V) (S₂ : SignedDigraph W),
     S₁.digraph = D₁ ∧ S₂.digraph = D₂ ∧ IsCospectral S₁ S₂
 
 /-- Two finite sidigraphs are equienergetic if they have equal order and equal energy. -/
-def IsEquienergetic (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) : Prop :=
+@[expose] def IsEquienergetic (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) : Prop :=
   Fintype.card V = Fintype.card W ∧ S₁.energy = S₂.energy
 
 end Spectral
@@ -594,6 +600,7 @@ end Spectral
 section MorphismsAndProducts
 
 /-- Isomorphism predicate for a vertex bijection `e : V ≃ W` between signed digraphs. -/
+@[expose]
 def IsIso {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) (e : V ≃ W) : Prop :=
   ∀ u v : V, S₂.arcSign (e u) (e v) = S₁.arcSign u v
 
@@ -621,7 +628,7 @@ theorem Iso.energy_eq {V W : Type*} [Fintype V] [DecidableEq V]
   matrixEnergy_eq_of_charpoly_eq φ.charpoly_eq
 
 /-- Cartesian product `S₁ × S₂` of signed digraphs. -/
-def cartesianProd {V W : Type*} [DecidableEq V] [DecidableEq W]
+@[expose] def cartesianProd {V W : Type*} [DecidableEq V] [DecidableEq W]
     (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) : SignedDigraph (V × W) where
   arcSign p q :=
     if p.1 = q.1 ∧ p.2 = q.2 then
@@ -659,7 +666,7 @@ theorem cartesianProd_adjMatrix_of_isLoopless {V W : Type*} [DecidableEq V] [Dec
   cartesianProd_adjMatrix_of_isLoopless_right S₁ h₂ R
 
 /-- Kronecker product `S₁ ⊗ S₂` of signed digraphs. -/
-def kroneckerProd {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
+@[expose] def kroneckerProd {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
     SignedDigraph (V × W) where
   arcSign p q := mulArcSign (S₁.arcSign p.1 q.1) (S₂.arcSign p.2 q.2)
 
@@ -670,7 +677,7 @@ def kroneckerProd {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W
   simp [kroneckerProd, adjMatrix_apply, sign_def]
 
 /-- Binary direct sum `S₁ ⊕ S₂` of signed digraphs on `V ⊕ W`. -/
-def directSum {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
+@[expose] def directSum {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
     SignedDigraph (V ⊕ W) where
   arcSign
     | .inl u, .inl v => S₁.arcSign u v
@@ -679,54 +686,54 @@ def directSum {V W : Type*} (S₁ : SignedDigraph V) (S₂ : SignedDigraph W) :
 
 @[simp, grind =] theorem directSum_arcSign_inl_inl {V W : Type*} (S₁ : SignedDigraph V)
     (S₂ : SignedDigraph W) (u v : V) :
-    (S₁.directSum S₂).arcSign (.inl u) (.inl v) = S₁.arcSign u v := rfl
+    (S₁.directSum S₂).arcSign (.inl u) (.inl v) = S₁.arcSign u v := by rfl
 
 @[simp, grind =] theorem directSum_arcSign_inr_inr {V W : Type*} (S₁ : SignedDigraph V)
     (S₂ : SignedDigraph W) (u v : W) :
-    (S₁.directSum S₂).arcSign (.inr u) (.inr v) = S₂.arcSign u v := rfl
+    (S₁.directSum S₂).arcSign (.inr u) (.inr v) = S₂.arcSign u v := by rfl
 
 @[simp, grind =] theorem directSum_arcSign_inl_inr {V W : Type*} (S₁ : SignedDigraph V)
     (S₂ : SignedDigraph W) (u : V) (v : W) :
-    (S₁.directSum S₂).arcSign (.inl u) (.inr v) = none := rfl
+    (S₁.directSum S₂).arcSign (.inl u) (.inr v) = none := by rfl
 
 @[simp, grind =] theorem directSum_arcSign_inr_inl {V W : Type*} (S₁ : SignedDigraph V)
     (S₂ : SignedDigraph W) (u : W) (v : V) :
-    (S₁.directSum S₂).arcSign (.inr u) (.inl v) = none := rfl
+    (S₁.directSum S₂).arcSign (.inr u) (.inl v) = none := by rfl
 
 /-- Indexed direct sum `⨁ i, S i` on `Σ i, V i`. -/
-def directSumFamily {ι : Type*} {V : ι → Type*} (S : ∀ i, SignedDigraph (V i))
+@[expose] def directSumFamily {ι : Type*} {V : ι → Type*} (S : ∀ i, SignedDigraph (V i))
     [DecidableEq ι] : SignedDigraph (Σ i, V i) where
   arcSign p q := if h : p.1 = q.1 then (S p.1).arcSign p.2 (h ▸ q.2) else none
 
 @[simp, grind =] theorem directSumFamily_arcSign {ι : Type*} {V : ι → Type*}
     (S : ∀ i, SignedDigraph (V i)) [DecidableEq ι] (p q : Σ i, V i) :
     (directSumFamily S).arcSign p q =
-      if h : p.1 = q.1 then (S p.1).arcSign p.2 (h ▸ q.2) else none := rfl
+      if h : p.1 = q.1 then (S p.1).arcSign p.2 (h ▸ q.2) else none := by rfl
 
 end MorphismsAndProducts
 
 section StandardFamilies
 
 /-- Positive directed cycle `C_n` on `Fin n` with all forward arcs `(i, i + 1) : Fin n` positive. -/
-def posCycle (n : ℕ) : SignedDigraph (Fin n) where
+@[expose] def posCycle (n : ℕ) : SignedDigraph (Fin n) where
   arcSign i j := if (i.1 + 1) % n = j.1 then some .pos else none
 
 @[simp, grind =] theorem posCycle_arcSign (n : ℕ) (i j : Fin n) :
-    (posCycle n).arcSign i j = if (i.1 + 1) % n = j.1 then some .pos else none := rfl
+    (posCycle n).arcSign i j = if (i.1 + 1) % n = j.1 then some .pos else none := by rfl
 
 /-- Negative directed cycle `{\bf C}_n` on `Fin n` with `(n - 1, 0)` negative and all other forward
 arcs positive. -/
-def negCycle (n : ℕ) : SignedDigraph (Fin n) where
+@[expose] def negCycle (n : ℕ) : SignedDigraph (Fin n) where
   arcSign i j :=
     if (i.1 + 1) % n = j.1 then some (if i.1 + 1 = n then .neg else .pos) else none
 
 @[simp, grind =] theorem negCycle_arcSign (n : ℕ) (i j : Fin n) :
     (negCycle n).arcSign i j =
-      if (i.1 + 1) % n = j.1 then some (if i.1 + 1 = n then .neg else .pos) else none := rfl
+      if (i.1 + 1) % n = j.1 then some (if i.1 + 1 = n then .neg else .pos) else none := by rfl
 
 /-- Skew-symmetric star `{\bf S}_n` on `Fin n` (`0 → j` positive, `j → 0` negative for `j ≠ 0`).
 -/
-def skewStar (n : ℕ) : SignedDigraph (Fin n) where
+@[expose] def skewStar (n : ℕ) : SignedDigraph (Fin n) where
   arcSign i j :=
     if i.1 = 0 ∧ j.1 ≠ 0 then some .pos
     else if j.1 = 0 ∧ i.1 ≠ 0 then some .neg
@@ -736,7 +743,7 @@ def skewStar (n : ℕ) : SignedDigraph (Fin n) where
     (skewStar n).arcSign i j =
       if i.1 = 0 ∧ j.1 ≠ 0 then some .pos
       else if j.1 = 0 ∧ i.1 ≠ 0 then some .neg
-      else none := rfl
+      else none := by rfl
 
 theorem isSkewSymmetric_skewStar (n : ℕ) : (skewStar n).IsSkewSymmetric := by
   intro i j
@@ -744,13 +751,13 @@ theorem isSkewSymmetric_skewStar (n : ℕ) : (skewStar n).IsSkewSymmetric := by
 
 /-- Skew-symmetric complete tournament on `Fin n` (`i → j` positive iff `i < j`, negative iff
 `j < i`). -/
-def skewComplete (n : ℕ) : SignedDigraph (Fin n) where
+@[expose] def skewComplete (n : ℕ) : SignedDigraph (Fin n) where
   arcSign i j :=
     if i.1 < j.1 then some .pos else if j.1 < i.1 then some .neg else none
 
 @[simp, grind =] theorem skewComplete_arcSign (n : ℕ) (i j : Fin n) :
     (skewComplete n).arcSign i j =
-      if i.1 < j.1 then some .pos else if j.1 < i.1 then some .neg else none := rfl
+      if i.1 < j.1 then some .pos else if j.1 < i.1 then some .neg else none := by rfl
 
 theorem isSkewSymmetric_skewComplete (n : ℕ) : (skewComplete n).IsSkewSymmetric := by
   intro i j
@@ -761,7 +768,7 @@ theorem isSkewSymmetric_skewComplete (n : ℕ) : (skewComplete n).IsSkewSymmetri
 
 /-- Unicyclic sidigraph `P_n^l` (`1 ≤ l ≤ n`) obtained by attaching a positive directed path from
 `n - 1` down to `l - 1` onto the negative cycle `{\bf C}_l` on `{0, ..., l - 1}`. -/
-def unicyclicTailCycle (n l : ℕ) : SignedDigraph (Fin n) where
+@[expose] def unicyclicTailCycle (n l : ℕ) : SignedDigraph (Fin n) where
   arcSign i j :=
     if i.1 < l ∧ j.1 < l ∧ (i.1 + 1) % l = j.1 then
       some (if i.1 + 1 = l then .neg else .pos)
@@ -773,7 +780,7 @@ def unicyclicTailCycle (n l : ℕ) : SignedDigraph (Fin n) where
       if i.1 < l ∧ j.1 < l ∧ (i.1 + 1) % l = j.1 then
         some (if i.1 + 1 = l then .neg else .pos)
       else if l ≤ i.1 ∧ i.1 = j.1 + 1 then some .pos
-      else none := rfl
+      else none := by rfl
 
 end StandardFamilies
 
@@ -792,24 +799,24 @@ namespace SignedSimpleGraph
 variable {V : Type*}
 
 /-- Integer sign (`±1`) assigned to an edge `e : Sym2 V`. -/
-def signInt (Sg : SignedSimpleGraph V) (e : Sym2 V) : ℤ :=
+@[expose] def signInt (Sg : SignedSimpleGraph V) (e : Sym2 V) : ℤ :=
   match Sg.sign e with | .pos => 1 | .neg => -1
 
 theorem signInt_def (Sg : SignedSimpleGraph V) (e : Sym2 V) :
-    Sg.signInt e = match Sg.sign e with | .pos => 1 | .neg => -1 := rfl
+    Sg.signInt e = match Sg.sign e with | .pos => 1 | .neg => -1 := by rfl
 
 @[simp] theorem signInt_sq (Sg : SignedSimpleGraph V) (e : Sym2 V) :
     Sg.signInt e * Sg.signInt e = 1 := by
   rcases h : Sg.sign e with _ | _ <;> simp [signInt, h]
 
 /-- Underlying unsigned simple graph viewed as an all-positive signed simple graph. -/
-def toUnsigned (Sg : SignedSimpleGraph V) : SignedSimpleGraph V where
+@[expose] def toUnsigned (Sg : SignedSimpleGraph V) : SignedSimpleGraph V where
   graph := Sg.graph
   sign _ := .pos
 
 /-- Symmetric sidigraph `\overleftrightarrow{Sg}` obtained by replacing each signed edge `{u, v}`
 with opposite directed arcs `(u, v)` and `(v, u)` of the same sign. -/
-noncomputable def toSymmSignedDigraph (Sg : SignedSimpleGraph V) : SignedDigraph V where
+@[expose] noncomputable def toSymmSignedDigraph (Sg : SignedSimpleGraph V) : SignedDigraph V where
   arcSign u v := by classical exact if Sg.graph.Adj u v then some (Sg.sign s(u, v)) else none
 
 @[simp, grind =] theorem toSymmSignedDigraph_arcSign (Sg : SignedSimpleGraph V) (u v : V)
@@ -859,20 +866,21 @@ theorem toUnsigned_toSymmSignedDigraph (Sg : SignedSimpleGraph V) :
     simp [toSymmSignedDigraph, toUnsigned, hadj]
 
 /-- Adjacency matrix `A(Sg)` of an undirected signed simple graph over `R`. -/
+@[expose]
 noncomputable def adjMatrix (Sg : SignedSimpleGraph V) (R : Type*) [Ring R] : Matrix V V R :=
   Sg.toSymmSignedDigraph.adjMatrix R
 
 /-- Energy of an undirected signed simple graph, coinciding with `E(\overleftrightarrow{Sg})`. -/
-noncomputable def energy [Fintype V] [DecidableEq V] (Sg : SignedSimpleGraph V) : ℝ :=
+@[expose] noncomputable def energy [Fintype V] [DecidableEq V] (Sg : SignedSimpleGraph V) : ℝ :=
   Sg.toSymmSignedDigraph.energy
 
 /-- An undirected signed simple graph is balanced if every simple graph cycle has sign product `+1`.
 -/
-def IsBalanced (Sg : SignedSimpleGraph V) : Prop :=
+@[expose] def IsBalanced (Sg : SignedSimpleGraph V) : Prop :=
   ∀ ⦃v : V⦄ (w : Sg.graph.Walk v v), w.IsCycle → (w.edges.map Sg.signInt).prod = 1
 
 /-- Positive undirected edge `K_2` on `Fin 2`. -/
-def completeTwo : SignedSimpleGraph (Fin 2) where
+@[expose] def completeTwo : SignedSimpleGraph (Fin 2) where
   graph := ⊤
   sign _ := .pos
 
@@ -901,15 +909,15 @@ instance instDecidableEq : DecidableEq (LinearSubdigraph V) :=
     ⟨fun h ↦ LinearSubdigraph.ext h, fun h ↦ h ▸ rfl⟩
 
 /-- Active vertex set `V(L)` of a linear subdigraph `L`. -/
-def verts (L : LinearSubdigraph V) : Finset V := L.arcs.image Prod.fst
+@[expose] def verts (L : LinearSubdigraph V) : Finset V := L.arcs.image Prod.fst
 
 /-- Underlying digraph of `L` on `V`. -/
-def toDigraph (L : LinearSubdigraph V) : Digraph V where
+@[expose] def toDigraph (L : LinearSubdigraph V) : Digraph V where
   Adj u v := (u, v) ∈ L.arcs
 
 /-- An arc set `A : Finset (V × V)` is linear if `Prod.fst` and `Prod.snd` are injective on `A`
 with equal image sets (`outdegree = indegree = 1` on active vertices). -/
-def IsLinearArcSet (A : Finset (V × V)) : Prop :=
+@[expose] def IsLinearArcSet (A : Finset (V × V)) : Prop :=
   Set.InjOn Prod.fst (A : Set (V × V)) ∧ Set.InjOn Prod.snd (A : Set (V × V)) ∧
     A.image Prod.fst = A.image Prod.snd
 
@@ -996,20 +1004,20 @@ noncomputable def cycleOfArc [Fintype V] (L : LinearSubdigraph V) (e : V × V) :
   classical simp [cycleOfArc]
 
 /-- The finset `c(L)` of directed cycle components of `L`. -/
-noncomputable def cycles [Fintype V] (L : LinearSubdigraph V) : Finset (Finset (V × V)) :=
+@[expose] noncomputable def cycles [Fintype V] (L : LinearSubdigraph V) : Finset (Finset (V × V)) :=
   L.arcs.image L.cycleOfArc
 
 theorem cycles_def [Fintype V] (L : LinearSubdigraph V) :
-    L.cycles = L.arcs.image L.cycleOfArc := rfl
+    L.cycles = L.arcs.image L.cycleOfArc := by rfl
 
 @[simp, grind =] theorem mem_cycles_iff [Fintype V] {L : LinearSubdigraph V}
     {Z : Finset (V × V)} : Z ∈ L.cycles ↔ ∃ e ∈ L.arcs, L.cycleOfArc e = Z := Finset.mem_image
 
 /-- Number of components `p(L)` of a linear subdigraph `L`. -/
-noncomputable def componentCount [Fintype V] (L : LinearSubdigraph V) : ℕ := L.cycles.card
+@[expose] noncomputable def componentCount [Fintype V] (L : LinearSubdigraph V) : ℕ := L.cycles.card
 
 theorem componentCount_def [Fintype V] (L : LinearSubdigraph V) :
-    L.componentCount = L.cycles.card := rfl
+    L.componentCount = L.cycles.card := by rfl
 
 theorem mem_cycleOfArc_self [Fintype V] {L : LinearSubdigraph V} {e : V × V}
     (he : e ∈ L.arcs) : e ∈ L.cycleOfArc e := by
@@ -1048,7 +1056,7 @@ namespace SignedDigraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Predicate for `L` to be a linear subdigraph of `S` of order `k`. -/
-def IsLinearSubdigraph (S : SignedDigraph V) (k : ℕ) (L : LinearSubdigraph V) : Prop :=
+@[expose] def IsLinearSubdigraph (S : SignedDigraph V) (k : ℕ) (L : LinearSubdigraph V) : Prop :=
   (∀ e ∈ L.arcs, S.digraph.Adj e.1 e.2) ∧
     LinearSubdigraph.IsLinearArcSet L.arcs ∧ L.arcs.card = k
 
@@ -1074,19 +1082,19 @@ noncomputable def linearSubdigraphs (S : SignedDigraph V) (k : ℕ) :
   exact ⟨L.arcs, hL.2.2, LinearSubdigraph.ext rfl⟩
 
 /-- Sign product `s(Z)` of the arcs in a cycle component `Z : Finset (V × V)`. -/
-def cycleSign (S : SignedDigraph V) (Z : Finset (V × V)) : ℤ :=
+@[expose] def cycleSign (S : SignedDigraph V) (Z : Finset (V × V)) : ℤ :=
   ∏ e ∈ Z, S.sign e.1 e.2
 
 omit [Fintype V] [DecidableEq V] in
 theorem cycleSign_def (S : SignedDigraph V) (Z : Finset (V × V)) :
-    S.cycleSign Z = ∏ e ∈ Z, S.sign e.1 e.2 := rfl
+    S.cycleSign Z = ∏ e ∈ Z, S.sign e.1 e.2 := by rfl
 
 /-- Total sign product `∏_{Z ∈ c(L)} s(Z)` of a linear subdigraph `L`. -/
-noncomputable def linearSign (S : SignedDigraph V) (L : LinearSubdigraph V) : ℤ :=
+@[expose] noncomputable def linearSign (S : SignedDigraph V) (L : LinearSubdigraph V) : ℤ :=
   ∏ Z ∈ L.cycles, S.cycleSign Z
 
 theorem linearSign_def (S : SignedDigraph V) (L : LinearSubdigraph V) :
-    S.linearSign L = ∏ Z ∈ L.cycles, S.cycleSign Z := rfl
+    S.linearSign L = ∏ Z ∈ L.cycles, S.cycleSign Z := by rfl
 
 theorem linearSign_eq_prod_arcs (S : SignedDigraph V) (L : LinearSubdigraph V) :
     S.linearSign L = ∏ e ∈ L.arcs, S.sign e.1 e.2 := by
@@ -1453,20 +1461,15 @@ theorem skewCharpolyCoeff_eq_sum_linearSubdigraphs (S : SignedDigraph V) (k : �
       ?_ ?_ ?_ ?_
     · intro ⟨s, τ⟩ hp
       rcases Finset.mem_sigma.mp hp with ⟨hs, hτ⟩
-      have hscard : s.card = k := (Finset.mem_powersetCard.mp hs).2
-      have hτ' := (Finset.mem_filter.mp hτ).2
       refine mem_linearSubdigraphs_iff.mpr ⟨fun e he ↦ ?_, ofSubsetPerm_isLinear,
-        (ofSubsetPerm_card_arcs τ).trans hscard⟩
+        (ofSubsetPerm_card_arcs τ).trans (Finset.mem_powersetCard.mp hs).2⟩
       rcases ofSubsetPerm_mem_iff.mp he with ⟨hx, hval⟩
-      rw [← hval]
-      exact hτ' ⟨e.1, hx⟩
+      exact hval ▸ (Finset.mem_filter.mp hτ).2 ⟨e.1, hx⟩
     · intro ⟨s₁, τ₁⟩ _ ⟨s₂, τ₂⟩ _ hEq
       dsimp only at hEq
-      have hs : s₁ = s₂ := by
-        rw [← ofSubsetPerm_image_fst τ₁, ← ofSubsetPerm_image_fst τ₂, hEq]
+      have hs : s₁ = s₂ := by rw [← ofSubsetPerm_image_fst τ₁, ← ofSubsetPerm_image_fst τ₂, hEq]
       subst hs
-      congr 1
-      ext x
+      congr 1; ext x
       have hmem : (x.1, (τ₁ x).1) ∈ (ofSubsetPerm s₁ τ₂).arcs := by
         rw [← hEq]; exact ofSubsetPerm_mem_iff.mpr ⟨x.2, rfl⟩
       exact (ofSubsetPerm_mem_iff.mp hmem).2.symm
@@ -1479,16 +1482,13 @@ theorem skewCharpolyCoeff_eq_sum_linearSubdigraphs (S : SignedDigraph V) (k : �
       exact hL'.1 (x.1, (τ x).1) (hEq ▸ ofSubsetPerm_mem_iff.mpr ⟨x.2, rfl⟩)
     · intro ⟨s, τ⟩ _
       simp [linearSign]
-  · have hgt : Fintype.card V < k := Nat.lt_of_not_le hle
-    rw [Matrix.skewCharpolyCoeff_of_gt (S.adjMatrix ℝ) hgt]
+  · rw [Matrix.skewCharpolyCoeff_of_gt (S.adjMatrix ℝ) (Nat.lt_of_not_le hle)]
     symm
     refine Finset.sum_eq_zero fun L hL ↦ ?_
     have hL' := mem_linearSubdigraphs_iff.mp hL
-    have hle_v : L.arcs.card ≤ Fintype.card V := by
-      rw [← Finset.card_image_of_injOn hL'.2.1.1]
-      exact Finset.card_le_univ _
-    have hk_eq : L.arcs.card = k := hL'.2.2
-    omega
+    have hle_v : L.arcs.card ≤ Fintype.card V :=
+      (Finset.card_image_of_injOn hL'.2.1.1).symm.trans_le (Finset.card_le_univ _)
+    have := hL'.2.2; omega
 
 end SignedDigraph
 

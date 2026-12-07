@@ -1,14 +1,16 @@
-# Formalization of `arXiv:1306.6081v1`: *An Improvement of the Beck–Fiala Theorem*
+# Formalization of `arXiv:1306.6081v3`: *An Improvement of the Beck–Fiala Theorem*
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies encountered when formalizing Boris Bukh, *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v1`, 2013-06-25, `bf2.tex`). Both items are accompanied by compiling counterexamples under standard Lean axioms satisfying the paper's standing assumptions and sharp amended statements proved in [`Errata.lean`](Papers/arxiv_1306_6081/Errata.lean) and used across the main formalization.
+The notes below record two statement discrepancies encountered when formalizing Boris Bukh, *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v3`, 2013-06-25, `bf2.tex`). Both items are accompanied by compiling counterexamples under standard Lean axioms satisfying the paper's standing assumptions and sharp amended statements proved in [`Errata.lean`](Papers/arxiv_1306_6081/Errata.lean) and used across the main formalization.
 
 ---
 
 ### 1. Section 3, Inequality `(4e)` (`bf2.tex`, lines 364 and 375): Threshold $\Delta \ge 12$ vs. $\Delta > 10$
 
-#### Compiled source statement (`arXiv:1306.6081v1`)
+#### Compiled source statement (`arXiv:1306.6081v3`)
 
 Section 3 (`bf2.tex`, line 364) assumes:
 
@@ -43,7 +45,7 @@ By contrast, for all $d$ with $12 \le \Delta = \log^* d$ (equivalently $T(11) < 
 
 ### 2. Section 4, Lemma `lem:other_chi_bound` and Invariants `12`–`13` Under Step 6 (`bf2.tex`, lines 448–472, 598–623, and 885–887)
 
-#### Compiled source statement (`arXiv:1306.6081v1`)
+#### Compiled source statement (`arXiv:1306.6081v3`)
 
 Lemma `lem:other_chi_bound` (`bf2.tex`, lines 598–603) states:
 
@@ -75,14 +77,14 @@ As a result, both the unscaled conclusion of `lem:other_chi_bound` and the unsca
 - **Title**: *An improvement of the Beck-Fiala theorem*
 - **Author(s)**: Boris Bukh
 - **Copyright**: Copyright © 2013 Boris Bukh (retained under CC BY 3.0)
-- **Source**: https://arxiv.org/abs/1306.6081 (`arXiv:1306.6081v1`, 2013-06-25; arXiv math.CO;bf2.tex`)
+- **Source**: https://arxiv.org/abs/1306.6081 (`arXiv:1306.6081v3`, 2013-06-25; arXiv math.CO;bf2.tex`)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (`CC BY 3.0`), https://creativecommons.org/licenses/by/3.0/ (full legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Sections 5–6 of CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-1306.6081.lean` and `Papers/arxiv-1306.6081/*.lean`) together with `README.md` are an AI-generated formalization adapted from the source preprint by translating and formalizing its mathematical definitions, algorithm states and invariants, charging argument, termination proof, and discrepancy bounds in Lean 4. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope & Foundations
 
-This directory formalizes the mathematical content of Boris Bukh, *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v1`, 2013-06-25, `bf2.tex`) in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero `megatheorem` axioms, and zero open-conjecture hypotheses:
+This directory formalizes the mathematical content of Boris Bukh, *An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v3`, 2013-06-25, `bf2.tex`) in Lean 4 (`v4.36.0`, `module` system) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero `megatheorem` axioms, and zero open-conjecture hypotheses:
 
 - **Main Theorem (Sections 1, 3–5)**:
   - For every finite ground type `X` (`[Finite X]`), finite set family `F : Finset (Finset X)` of maximum degree at most `d` (`HasMaxDegreeLe F d`), and `12 ≤ logStar d` (equivalently `towerExp 11 < d`), `F` admits a `±1` two-coloring with discrepancy at most `2d - log* d` (`hasSetDiscrepancyAtMost_of_hasMaxDegreeLe`, `setDiscrepancy_le_of_hasMaxDegreeLe`), and consequently `maxDiscAtDegree d ≤ 2d - log* d` (`maxDiscAtDegree_le_two_mul_sub_logStar`, `maxDiscAtDegree_le_of_towerExp_lt`, `eventually_maxDiscAtDegree_le`).

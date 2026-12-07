@@ -10,7 +10,7 @@ import Mathlib.Topology.UniformSpace.Dini
 # Jordan Homomorphisms, Triple Cube Roots, and Local / 2-Local Homomorphisms on C*-Algebras
 
 This file formalizes the core predicates and elementary results of Sections 1–3 of
-Antonio M. Peralta, *"A note on 2-local representations of C*-algebras"* (`arXiv:1312.6850v2`):
+Antonio M. Peralta, *"A note on 2-local representations of C*-algebras"* (`arXiv:1312.6850v3`):
 
 1. **Jordan structure and Jordan (star) homomorphisms**: `jordanMul`, `quadraticOp`,
    `IsJordanHom`, `IsJordanStarHom`, `IsJordanHom.map_quadraticOp`,

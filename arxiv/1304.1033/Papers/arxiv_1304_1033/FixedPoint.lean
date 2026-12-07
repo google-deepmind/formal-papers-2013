@@ -78,7 +78,7 @@ single-space corollaries, and verify them on the discontinuous correspondence `e
   `mem_graphAdherence_exampleTwoOneMap_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_1033
 
@@ -366,6 +366,7 @@ section SingleSpaceCorollariesAndCounterexample
 
 /-- Ambient compact convex interval $X = [0, 2] \subseteq \mathbb{R}$ for the single-space
 fixed-point counterexample when nonemptiness of $\overline{S^V}(x)$ is omitted. -/
+@[expose]
 def corollaryCounterexampleX : Set ℝ := Icc 0 2
 
 lemma corollaryCounterexampleX_def : corollaryCounterexampleX = Icc 0 2 := rfl
@@ -375,6 +376,7 @@ lemma mem_corollaryCounterexampleX_iff {r : ℝ} :
     r ∈ corollaryCounterexampleX ↔ r ∈ Icc 0 2 := Iff.rfl
 
 /-- Compact convex subset $D = [0, 1] \subseteq [0, 2]$ inside `corollaryCounterexampleX`. -/
+@[expose]
 def corollaryCounterexampleD : Set corollaryCounterexampleX :=
   Subtype.val ⁻¹' Icc (0 : ℝ) 1
 
@@ -387,7 +389,9 @@ lemma mem_corollaryCounterexampleD_iff {x : corollaryCounterexampleX} :
 
 /-- Constant nonempty correspondence $S(x) = \{2\}$ on `corollaryCounterexampleX` taking values at
 positive distance from `corollaryCounterexampleD`. -/
-def corollaryCounterexampleMap : corollaryCounterexampleX → Set corollaryCounterexampleX :=
+@[expose]
+def corollaryCounterexampleMap :
+    corollaryCounterexampleX → Set corollaryCounterexampleX :=
   fun _ ↦ {⟨2, by norm_num⟩}
 
 lemma corollaryCounterexampleMap_def (x : corollaryCounterexampleX) :

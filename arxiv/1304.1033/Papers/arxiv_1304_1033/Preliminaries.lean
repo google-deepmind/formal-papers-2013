@@ -94,7 +94,7 @@ almost w-upper, and dual almost w-upper semicontinuity, and verify two real-inte
   `isDualAlmostWUpperSemicontinuous_exampleTwoTwo`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_1033
 
@@ -107,6 +107,7 @@ section GraphDefs
 
 /-- The graph $\{(x, y) \in X \times Y \mid y \in T(x)\}$ of a set-valued map
 $T : X \to \mathcal{P}(Y)$. -/
+@[expose]
 def setValuedGraph {X Y : Type*} (T : X → Set Y) : Set (X × Y) :=
   {p : X × Y | p.2 ∈ T p.1}
 
@@ -125,6 +126,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- The graph-adherence correspondence $\overline{T} : X \to \mathcal{P}(Y)$ of a set-valued map
 $T : X \to \mathcal{P}(Y)$ between topological spaces, sending each $x \in X$ to
 $\{y \in Y \mid (x, y) \in \overline{\mathrm{Gr}(T)}\}$. -/
+@[expose]
 def graphAdherence (T : X → Set Y) (x : X) : Set Y :=
   {y : Y | (x, y) ∈ closure (setValuedGraph T)}
 
@@ -439,6 +441,7 @@ variable {X E : Type*} {Y : Set E} [Add E]
 /-- Given a subset $Y \subseteq E$ of a space with addition, a subset $D \subseteq Y$, a set-valued
 map $T : X \to \mathcal{P}(Y)$, and $V \subseteq E$, the thickened correspondence
 $T^V : X \to \mathcal{P}(Y)$ sends $x \in X$ to $\{y \in D \mid y \in T(x) + V\}$. -/
+@[expose]
 def thickenedMap (D : Set Y) (T : X → Set Y) (V : Set E) (x : X) : Set Y :=
   {y ∈ D | (y : E) ∈ (((↑) : Y → E) '' T x) + V}
 
@@ -469,6 +472,7 @@ lemma thickenedMap_mono_map {D : Set Y} {S T : X → Set Y} {V : Set E} {x : X} 
 set-valued maps $T_1, T_2 : X \to \mathcal{P}(Y)$, and $V \subseteq E$, the dual thickened
 correspondence $T_{(1, 2)}^V : X \to \mathcal{P}(D)$ sends $x \in X$ to
 $\{d \in D \mid d \in (T_1(x) + V) \cap T_2(x)\}$. -/
+@[expose]
 def dualThickenedMap (D : Set Y) (T₁ T₂ : X → Set Y) (V : Set E) (x : X) : Set D :=
   {d : D | ((d : Y) : E) ∈ (((↑) : Y → E) '' T₁ x) + V ∧ (d : Y) ∈ T₂ x}
 
@@ -483,6 +487,7 @@ lemma mem_dualThickenedMap_iff {D : Set Y} {T₁ T₂ : X → Set Y} {V : Set E}
 
 /-- Ambient-subspace version of `dualThickenedMap` valued in $\mathcal{P}(Y)$, sending $x \in X$
 to $\{y \in D \mid y \in (T_1(x) + V) \cap T_2(x)\}$. -/
+@[expose]
 def dualThickenedSubMap (D : Set Y) (T₁ T₂ : X → Set Y) (V : Set E) (x : X) : Set Y :=
   {y ∈ D | (y : E) ∈ (((↑) : Y → E) '' T₁ x) + V ∧ y ∈ T₂ x}
 
@@ -720,6 +725,7 @@ private lemma exists_Ioo_gt_one_dist_lt {δ : ℝ} (hδ : 0 < δ) :
 
 /-- Set-valued map $T_1 : (0, 2) \to \mathcal{P}((0, 2))$ sending $x \in (0, 1]$ to $(0, 1)$ and
 $x \in (1, 2)$ to $[1, 2)$. -/
+@[expose]
 noncomputable def exampleTwoOneMap (x : Ioo (0 : ℝ) 2) : Set (Ioo (0 : ℝ) 2) :=
   if (x : ℝ) ≤ 1 then Subtype.val ⁻¹' Ioo (0 : ℝ) 1 else Subtype.val ⁻¹' Ico (1 : ℝ) 2
 
@@ -811,6 +817,7 @@ theorem isAlmostWUpperSemicontinuous_exampleTwoOneMap :
 
 /-- Set-valued map $T_1 : (0, 2) \to \mathcal{P}([1, 4])$ sending $x \in (0, 1)$ to $[2 - x, 2]$,
 $1$ to $\{4\}$, and $x \in (1, 2)$ to $[1, 2]$. -/
+@[expose]
 noncomputable def exampleTwoTwoMapOne (x : Ioo (0 : ℝ) 2) : Set (Icc (1 : ℝ) 4) :=
   if (x : ℝ) < 1 then Subtype.val ⁻¹' Icc (2 - (x : ℝ)) 2
   else if (x : ℝ) = 1 then Subtype.val ⁻¹' {(4 : ℝ)} else Subtype.val ⁻¹' Icc (1 : ℝ) 2
@@ -831,6 +838,7 @@ lemma exampleTwoTwoMapOne_def (x : Ioo (0 : ℝ) 2) :
 
 /-- Set-valued map $T_2 : (0, 2) \to \mathcal{P}([1, 4])$ sending $x \in (0, 1]$ to $[2, 3]$ and
 $x \in (1, 2)$ to $\{2\}$. -/
+@[expose]
 noncomputable def exampleTwoTwoMapTwo (x : Ioo (0 : ℝ) 2) : Set (Icc (1 : ℝ) 4) :=
   if (x : ℝ) ≤ 1 then Subtype.val ⁻¹' Icc (2 : ℝ) 3 else Subtype.val ⁻¹' {(2 : ℝ)}
 

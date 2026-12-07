@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1309.5189"
-  description: "Lean 4 formalization of \"On the similarity of Tensors\" (arXiv:1309.5189v1)."
+  description: "Lean 4 formalization of \"On the similarity of Tensors\" (arXiv:1309.5189v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,9 +24,9 @@ sources:
     url: "https://arxiv.org/abs/1309.5189"
     source_category: "arxiv"
     arxiv: "1309.5189"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2013-09-20"
-    updated_date: "2013-09-20"
+    updated_date: "2013-10-31"
 
 classification:
   arxiv:

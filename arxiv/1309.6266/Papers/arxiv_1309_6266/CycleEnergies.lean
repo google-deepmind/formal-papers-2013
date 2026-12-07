@@ -57,7 +57,7 @@ This module formalizes the first part of Section 3 of S. Pirzada and Mushtaq A. 
   have `csc(π / (2n)) = (sin(π / (2n)))⁻¹` (e.g., `E(C_3) = 2 ≠ 4`; see `posCycle_three_energy`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Real
 

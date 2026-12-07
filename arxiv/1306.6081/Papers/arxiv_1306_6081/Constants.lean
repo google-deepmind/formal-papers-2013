@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -16,12 +16,12 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Constants, Iterated Logarithm, and Set-System Degree Foundations (`arXiv:1306.6081v1`)
+# Constants, Iterated Logarithm, and Set-System Degree Foundations (`arXiv:1306.6081v3`)
 
 This module formalizes the Section 1 set-system discrepancy and degree predicates, the base-2
 iterated logarithm $\log^*$, the tower parameters $\Delta$, $\alpha$, $\mathrm{Tw}_r$, $\beta_r$,
 $W$, and $R_D$ from Section 3 of Boris Bukh's paper *An improvement of the Beck-Fiala theorem*
-(`arXiv:1306.6081v1`), and the constant inequalities `(4a)`–`(4j)` required by the algorithm.
+(`arXiv:1306.6081v3`), and the constant inequalities `(4a)`–`(4j)` required by the algorithm.
 
 ## Main declarations
 

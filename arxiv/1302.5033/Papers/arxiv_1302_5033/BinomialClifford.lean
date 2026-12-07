@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 George T. Diderrich, "A Weyl Creation Algebra Approach to the Riemann Hypothesis",
-arXiv:1302.5033 (v1), https://arxiv.org/abs/1302.5033.
+arXiv:1302.5033 (v2), https://arxiv.org/abs/1302.5033.
 Copyright © 2013 George T. Diderrich.
 Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/;
 legal code: https://creativecommons.org/licenses/by/3.0/legalcode), provided without warranties
@@ -26,7 +26,7 @@ This module formalizes Section 8 (Definition 9, Theorem 5, and the algebraic ide
 complex binomial coefficients and operator powers) and the explicit algebraic computation in
 Section 10.1 (the truncated quadratic equilibrium calculation modulo $\Psi b + a \Psi$) of
 George T. Diderrich's preprint
-*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v1`).
+*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v2`).
 
 In Section 8, Diderrich injects $a$ into formal power series in $a' = a - 1$ via
 $a^s = (1 + a')^s = \sum_{k=0}^\infty \binom{s}{k} (a')^k$, defines the "quantum coherence"

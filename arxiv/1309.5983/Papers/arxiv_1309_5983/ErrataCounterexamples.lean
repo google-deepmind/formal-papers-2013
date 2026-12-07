@@ -17,11 +17,11 @@ public import Papers.arxiv_1309_5983.Examples
 import Mathlib.Tactic.Linarith
 
 /-!
-# Counterexamples to Unrepaired Statements in `arXiv:1309.5983v1`
+# Counterexamples to Unrepaired Statements in `arXiv:1309.5983v2`
 
 Compiling counterexamples on genuine finite-group carriers satisfying every standing and local
 assumption of Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor degree of
-finite groups"* (`arXiv:1309.5983v1`, `main.tex`):
+finite groups"* (`arXiv:1309.5983v2`, `main.tex`):
 
 1. **Subgroup-denominator mismatch in Theorem 1.1 (`main.tex` lines 77–78, 132–140)**:
    on $C_2 \times C_4$ with normal subgroups $H = C_2 \times \{1\}$ and $K = \{1\} \times C_4$
@@ -57,7 +57,7 @@ finite groups"* (`arXiv:1309.5983v1`, `main.tex`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1309.5983v1`):
+* `main.tex` (`arXiv:1309.5983v2`):
   - Lines 77–78, 132–140 (Theorem 1.1):
     `Papers.«arxiv-1309.5983».erratum_theorem_one_one_a`,
     `Papers.«arxiv-1309.5983».erratum_theorem_one_one_b`.

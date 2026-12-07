@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 # Main Results: Stable Intersection of Middle-$\alpha$ Cantor Sets
 
 Formalizes the main theorems of M. Pourbarat, *Stable intersection of middle-$\alpha$ Cantor sets*
-(`arXiv:1306.5879v1`), in Lean with standard axioms:
+(`arXiv:1306.5879v2`), in Lean with standard axioms:
 
 * **Theorem 2** (`H.tex`, lines 400–432): `theorem2_middleAlpha_stableIntersection_small_thickness`
   — the pair of middle-$\alpha$ Cantor sets `(C_α, C_β)` with $p = \gamma^{40}$, $q = \gamma^{31}$

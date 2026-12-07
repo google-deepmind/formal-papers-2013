@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ basis, `finrank`, and associativity theorems.
 ## Main declarations
 
 - `Papers.arxiv_1301_6349.J41` through `Papers.arxiv_1301_6349.J413`: the 13 four-dimensional
-  nilpotent Jordan algebra families from Section 7.4 of `arXiv:1301.6349v1`.
+  nilpotent Jordan algebra families from Section 7.4 of `arXiv:1301.6349v4`.
 - `Papers.arxiv_1301_6349.j41Basis` through `Papers.arxiv_1301_6349.j413Basis`,
   `finrank_J41` through `finrank_J413`, associativity (`mul_assoc_J41`..`mul_assoc_J45`,
   `mul_assoc_J47`, `mul_assoc_J411`..`mul_assoc_J413`), and non-associativity witnesses
@@ -33,7 +33,7 @@ basis, `finrank`, and associativity theorems.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 7.4): classification tables
+- `main.tex` (`arXiv:1301.6349v4`, Section 7.4): classification tables
   for 4-dimensional nilpotent Jordan algebras (`J_{4,1}` through `J_{4,13}`) and associative
   subclass identification (`J_{4,1}, J_{4,2}, J_{4,3}, J_{4,4}, J_{4,5}, J_{4,7}, J_{4,11},
   J_{4,12}, J_{4,13}`).

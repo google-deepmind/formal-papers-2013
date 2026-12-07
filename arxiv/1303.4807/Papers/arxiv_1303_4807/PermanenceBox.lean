@@ -45,7 +45,7 @@ proves the existence of a positively invariant, globally attracting compact posi
 
 ## Source correspondence
 
-* Source file in `arXiv:1303.4807`:
+* Source file in `arXiv:1303.4807v1`:
   - Lemma 2.2 (Section 2, lines 152–159): `CompetitivePatchParams.IsPermanenceParams`,
     `CompetitivePatchParams.permanenceBox`,
     `CompetitivePatchParams.permanenceBox_isPositivelyInvariantOn`,

@@ -17,11 +17,11 @@ import PaperLib.RingTheory.StanleyDepth.IntervalPartition
 import TauCeti.RingTheory.MvPolynomial.Ideal
 
 /-!
-# Counterexamples and Formalization Notes for Popescu--Zarojanu (`arXiv:1301.5171v1`)
+# Counterexamples and Formalization Notes for Popescu--Zarojanu (`arXiv:1301.5171v4`)
 
 This module proves four counterexample theorems under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) verifying local discrepancies in Popescu--Zarojanu (*Depth of
-some special monomial ideals*, `arXiv:1301.5171v1`):
+some special monomial ideals*, `arXiv:1301.5171v4`):
 
 - `Papers.arxiv_1301_5171.erratum1_example2_C_disproof`: in Example 1.3 of the paper
   (`n = 5`, `main.tex:302–303`), the degree-3 layer `C` of `I \ J` has cardinality `10` (strictly

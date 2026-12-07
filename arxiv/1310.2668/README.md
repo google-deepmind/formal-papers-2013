@@ -1,5 +1,7 @@
 # The Lumer–Phillips Theorem for Two-Parameter $C_0$-Semigroups (`arXiv:1310.2668v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rasoul Abazari, Assadollah Niknam, and Mahmoud Hassani, *The Lumer-Phillips Theorem For Two--parameter $C_0$--semigroups* (`arXiv:1310.2668v1`), built on canonical operator-semigroup and unbounded-operator carriers from `TauCeti` and `Mathlib` over both real and complex Banach spaces.
 
 ## Source & Attribution

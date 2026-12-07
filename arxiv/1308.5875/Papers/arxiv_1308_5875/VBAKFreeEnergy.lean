@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,16 +15,17 @@ public import Papers.arxiv_1308_5875.Defs
 public import PaperLib.Analysis.Matrix.LogDetDivergence.Basic
 
 /-!
-# Free-Energy Descent and A Priori Bounds for the VB-AKF Inner Loop (`arXiv:1308.5875`, Theorem 7)
+# Free-Energy Descent and A Priori Bounds for the VB-AKF Inner Loop (`arXiv:1308.5875v3`, Theorem 7)
 
 Formalizes the first part of the analysis of the inner fixed-point recursion of the Variational
-Bayesian Adaptive Kalman Filter (VB-AKF, Algorithm 1 / Eq. (22), Theorem 7 `thm:vbak`) from
-Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875`):
+Bayesian Adaptive Kalman Filter (VB-AKF, Algorithm 1 / Eq. (22), Theorem 7) from
+Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`):
 1. Boundary degeneracy counterexamples (`thm_vbak_literal_degeneracy_counterexample` and the
    strictly positive-definite UCO/UCC counterexample
    `thm_vbak_literal_degeneracy_counterexample_posDef`) showing that the literal condition
    `nu_k - d - 1 > 0` in Theorem 7 (`Revised_VBAM_corrected.tex:892-896`) permits
-   `nu_{k-1} = d + 1` (with `rho = 1`), where `Sigma^{(j)} → 0` even when `P_pred.PosDef`.
+   `nu_{k-1} = d + 1` (with `rho = 1`), where `Sigma^{(j)} → 0` even on a strictly
+   positive-definite UCO/UCC model (`P_pred.PosDef`, `SigmaPred.PosDef`).
 2. Uniform a priori Loewner and norm bounds (`vbakfInnerIterate_posDef_and_bounds`) for the
    repaired inner iteration under `P_pred.PosDef`, `SigmaPred.PosDef`, and `d + 1 < nuPred`.
 3. Exact Bregman log-determinant descent identities (`vbakfFreeEnergy_sub_step_mean_cov`,
@@ -44,7 +45,7 @@ namespace Papers.arxiv_1308_5875
 
 /-! ### 1. Boundary Degeneracy Counterexamples for Literal Theorem 7 -/
 
-/-- **Counterexample to literal Theorem 7 (`thm:vbak`, `Revised_VBAM_corrected.tex:892-896`)**:
+/-- **Counterexample to literal Theorem 7 (`Revised_VBAM_corrected.tex:892-896`)**:
 for `rho = 1`, `d = 1`, and `nuPrev = d + 1 = 2`, the literal hypothesis `nuK - d - 1 = 1 > 0`
 holds, yet for a noiseless stationary observation (`P_pred = 0`, `m_pred = 0`, `H = 1`, `y = 0`,
 `SigmaPred = 1 > 0`), every inner iterate `j ≥ 1` satisfies `Sigma^{(j)} = 0`. Hence
@@ -91,8 +92,8 @@ theorem thm_vbak_literal_degeneracy_counterexample :
   · have hdet := h0.det_pos
     simp at hdet
 
-/-- **Strengthened positive-definite counterexample to literal Theorem 7 (`thm:vbak`,
-`Revised_VBAM_corrected.tex:892-896`)**: for `n = 1`, `d = 1`, `P_pred = (2 : ℝ) • 1`
+/-- **Strengthened positive-definite counterexample to literal Theorem 7
+(`Revised_VBAM_corrected.tex:892-896`)**: for `n = 1`, `d = 1`, `P_pred = (2 : ℝ) • 1`
 (arising from `P₀ = 1 > 0`, `A = 1`, `Q = 1`, `H = 1`, a UCO and UCC model), `m_pred = 0`,
 `H = 1`, `y = 0`, `rho = 1`, `nuPrev = 2`, `nuPred = 2`, `nuK = 3`, and `SigmaPred = 1 > 0`, the
 literal hypothesis `0 < nuK - 1 - 1` holds alongside `P_pred.PosDef` and `SigmaPred.PosDef`, yet
@@ -404,7 +405,7 @@ private lemma vbakfInnerStepRepaired_quadObj_sub {n d : ℕ} {P_pred : Matrix (F
   linarith [hcross_dot]
 
 /-- **Uniform a priori positive-definiteness and Loewner/norm bounds** for the repaired VB-AKF
-inner loop (`alg:vbakf`) under `P_pred.PosDef`, `SigmaPred.PosDef`, `d + 1 < nuPred`, and
+inner loop (Algorithm 1) under `P_pred.PosDef`, `SigmaPred.PosDef`, `d + 1 < nuPred`, and
 `nuK = nuPred + 1`. -/
 theorem vbakfInnerIterate_posDef_and_bounds {n d : ℕ} {P_pred : Matrix (Fin n) (Fin n) ℝ}
     (hP : P_pred.PosDef) (m_pred : Fin n → ℝ) (H : Matrix (Fin d) (Fin n) ℝ)
@@ -702,13 +703,23 @@ theorem vbakfInnerIterate_posDef_and_bounds {n d : ℕ} {P_pred : Matrix (Fin n)
 
 /-- Variational free-energy objective `L(W, m, P)` for precision `W = Sigma⁻¹`, posterior mean `m`,
 and posterior covariance `P` whose coordinate minimization yields `vbakfInnerStepRepaired`. -/
-def vbakfFreeEnergy {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ) (m_pred : Fin n → ℝ)
-    (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ) (nuPred nuK : ℝ)
+@[expose] def vbakfFreeEnergy {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ)
+    (m_pred : Fin n → ℝ) (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ) (nuPred nuK : ℝ)
     (SigmaPred : Matrix (Fin d) (Fin d) ℝ)
     (W : Matrix (Fin d) (Fin d) ℝ) (m : Fin n → ℝ) (P : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (nuPred - d - 1) * (SigmaPred * W).trace - (nuK - d - 1) * Real.log W.det +
     (P_pred⁻¹ * P).trace + (m - m_pred) ⬝ᵥ (P_pred⁻¹ *ᵥ (m - m_pred)) - Real.log P.det +
     (W * (H * P * Hᵀ + Matrix.vecMulVec (y - H *ᵥ m) (y - H *ᵥ m))).trace
+
+/-- Definitional unfolding of `vbakfFreeEnergy`. -/
+lemma vbakfFreeEnergy_def {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ) (m_pred : Fin n → ℝ)
+    (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ) (nuPred nuK : ℝ)
+    (SigmaPred : Matrix (Fin d) (Fin d) ℝ)
+    (W : Matrix (Fin d) (Fin d) ℝ) (m : Fin n → ℝ) (P : Matrix (Fin n) (Fin n) ℝ) :
+    vbakfFreeEnergy P_pred m_pred H y nuPred nuK SigmaPred W m P =
+      (nuPred - d - 1) * (SigmaPred * W).trace - (nuK - d - 1) * Real.log W.det +
+        (P_pred⁻¹ * P).trace + (m - m_pred) ⬝ᵥ (P_pred⁻¹ *ᵥ (m - m_pred)) - Real.log P.det +
+        (W * (H * P * Hᵀ + Matrix.vecMulVec (y - H *ᵥ m) (y - H *ᵥ m))).trace := rfl
 
 /-- Exact free-energy decrease in the `(m, P)` block minimization step. -/
 theorem vbakfFreeEnergy_sub_step_mean_cov {n d : ℕ} {P_pred : Matrix (Fin n) (Fin n) ℝ}

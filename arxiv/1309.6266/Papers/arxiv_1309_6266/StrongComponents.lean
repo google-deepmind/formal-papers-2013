@@ -28,7 +28,8 @@ This module completes the formalization of Section 2 of S. Pirzada and Mushtaq A
 
 - **General Example 2.6**: `SignedDigraph.charpoly_of_uniqueDirectedCycle`, showing that any
   finite sidigraph with a unique directed cycle `C` of length `l` has characteristic polynomial
-  `x^{n - l}(x^l - c(C))` and energy equal to the cycle energy.
+  `x^{n - l}(x^l - c(C))` (the corresponding energy formula for `unicyclicTailCycle` is proved
+  in `ZeroEnergyExamples.lean`).
 - **Theorem 2.7 (Strong component additivity)**: `SignedDigraph.cyclicCore`,
   `SignedDigraph.cyclicCore_arcSign_eq_iff`,
   `SignedDigraph.cyclicCore_isIso_directSumFamily`,
@@ -62,7 +63,7 @@ This module completes the formalization of Section 2 of S. Pirzada and Mushtaq A
   Theorem 2.10(I)–(III) are sufficient but not necessary for `E(S) = 0`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Matrix
 
@@ -124,7 +125,7 @@ theorem cyclicCore_isIso_directSumFamily {V : Type*} (S : SignedDigraph V)
   by_cases hC : C₁ = C₂
   · subst hC
     have hscc : S.digraph.toSCC u = S.digraph.toSCC v := hu'.trans hv'.symm
-    simp only [hscc, ↓reduceIte, ↓reduceDIte]
+    simp only [hscc, ↓reduceIte, ↓reduceDIte, SignedDigraph.induce_arcSign]
   · have hne : S.digraph.toSCC u ≠ S.digraph.toSCC v := fun h ↦ hC (hu'.symm.trans (h.trans hv'))
     simp only [hC, hne, ↓reduceIte, ↓reduceDIte]
 
@@ -650,12 +651,19 @@ namespace SignedDigraph
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Classification of a linear subdigraph `L` of `S` into types `(a), (b), (c), (d)`. -/
-noncomputable def linearSubdigraphType (S : SignedDigraph V) (L : LinearSubdigraph V) :
-    LinearSubdigraphType :=
+@[expose] noncomputable def linearSubdigraphType (S : SignedDigraph V)
+    (L : LinearSubdigraph V) : LinearSubdigraphType :=
   if Even L.componentCount then
     if 0 < S.linearSign L then .typeB else .typeD
   else
     if 0 < S.linearSign L then .typeC else .typeA
+
+theorem linearSubdigraphType_def (S : SignedDigraph V) (L : LinearSubdigraph V) :
+    S.linearSubdigraphType L =
+      if Even L.componentCount then
+        if 0 < S.linearSign L then .typeB else .typeD
+      else
+        if 0 < S.linearSign L then .typeC else .typeA := by rfl
 
 theorem linearSubdigraphType_term_eq (S : SignedDigraph V) {k : ℕ} {L : LinearSubdigraph V}
     (hL : S.IsLinearSubdigraph k L) :
@@ -792,29 +800,113 @@ section Counterexamples
 
 /-- `4`-vertex sidigraph with `#(a ∪ d) = #(b ∪ c)` for all `k ∈ {1, …, 4}` whose adjacency
 matrix is **not** nilpotent (`c_4 = -2 ≠ 0`, `M^4 ≠ 0`). -/
-def cexTypeADNotNilpotent : SignedDigraph (Fin 4) :=
+@[expose] def cexTypeADNotNilpotent : SignedDigraph (Fin 4) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0,  1,  0,  0],
       ![-1,  0,  1,  0],
       ![ 0,  0,  0,  1],
       ![ 1,  0,  1,  0]]
 
+theorem cexTypeADNotNilpotent_def :
+    cexTypeADNotNilpotent = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0,  1,  0,  0],
+        ![-1,  0,  1,  0],
+        ![ 0,  0,  0,  1],
+        ![ 1,  0,  1,  0]]) := by rfl
+
+theorem cexTypeADNotNilpotent_arcSign (i j : Fin 4) :
+    cexTypeADNotNilpotent.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0,  1,  0,  0],
+          ![-1,  0,  1,  0],
+          ![ 0,  0,  0,  1],
+          ![ 1,  0,  1,  0]])).arcSign i j := by rfl
+
+@[simp] theorem cexTypeADNotNilpotent_sign (i j : Fin 4) :
+    cexTypeADNotNilpotent.sign i j =
+      Matrix.of
+        ![![ 0,  1,  0,  0],
+          ![-1,  0,  1,  0],
+          ![ 0,  0,  0,  1],
+          ![ 1,  0,  1,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem cexTypeADNotNilpotent_isLoopless : cexTypeADNotNilpotent.IsLoopless := by
+  rw [SignedDigraph.isLoopless_iff]; intro v
+  rw [← SignedDigraph.sign_eq_zero_iff, cexTypeADNotNilpotent_sign]
+  fin_cases v <;> decide
+
 /-- `4`-vertex sidigraph whose adjacency matrix **is** nilpotent (`M^4 = 0`) yet
 `#(a ∪ d) ≠ #(b ∪ c)` at `k = 4`. -/
-def cexNilpotentNotTypeAD : SignedDigraph (Fin 4) :=
+@[expose] def cexNilpotentNotTypeAD : SignedDigraph (Fin 4) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0,  1,  0,  0],
       ![-1,  0, -1,  0],
       ![ 0,  0,  0,  1],
       ![ 1,  0,  1,  0]]
 
+theorem cexNilpotentNotTypeAD_def :
+    cexNilpotentNotTypeAD = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0,  1,  0,  0],
+        ![-1,  0, -1,  0],
+        ![ 0,  0,  0,  1],
+        ![ 1,  0,  1,  0]]) := by rfl
+
+theorem cexNilpotentNotTypeAD_arcSign (i j : Fin 4) :
+    cexNilpotentNotTypeAD.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0,  1,  0,  0],
+          ![-1,  0, -1,  0],
+          ![ 0,  0,  0,  1],
+          ![ 1,  0,  1,  0]])).arcSign i j := by rfl
+
+@[simp] theorem cexNilpotentNotTypeAD_sign (i j : Fin 4) :
+    cexNilpotentNotTypeAD.sign i j =
+      Matrix.of
+        ![![ 0,  1,  0,  0],
+          ![-1,  0, -1,  0],
+          ![ 0,  0,  0,  1],
+          ![ 1,  0,  1,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem cexNilpotentNotTypeAD_isLoopless : cexNilpotentNotTypeAD.IsLoopless := by
+  rw [SignedDigraph.isLoopless_iff]; intro v
+  rw [← SignedDigraph.sign_eq_zero_iff, cexNilpotentNotTypeAD_sign]
+  fin_cases v <;> decide
+
 /-- `3`-vertex sidigraph with `E(S) = 0` (`φ(x) = x(x^2 + 1)`) that is neither acyclic,
 skew-symmetric, nor satisfies the type-equality / nilpotency condition. -/
-def cexZeroEnergyCounter : SignedDigraph (Fin 3) :=
+@[expose] def cexZeroEnergyCounter : SignedDigraph (Fin 3) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0,  1,  1],
       ![-1,  0,  0],
       ![ 0,  0,  0]]
+
+theorem cexZeroEnergyCounter_def :
+    cexZeroEnergyCounter = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0,  1,  1],
+        ![-1,  0,  0],
+        ![ 0,  0,  0]]) := by rfl
+
+theorem cexZeroEnergyCounter_arcSign (i j : Fin 3) :
+    cexZeroEnergyCounter.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0,  1,  1],
+          ![-1,  0,  0],
+          ![ 0,  0,  0]])).arcSign i j := by rfl
+
+@[simp] theorem cexZeroEnergyCounter_sign (i j : Fin 3) :
+    cexZeroEnergyCounter.sign i j =
+      Matrix.of
+        ![![ 0,  1,  1],
+          ![-1,  0,  0],
+          ![ 0,  0,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem cexZeroEnergyCounter_isLoopless : cexZeroEnergyCounter.IsLoopless := by
+  rw [SignedDigraph.isLoopless_iff]; intro v
+  rw [← SignedDigraph.sign_eq_zero_iff, cexZeroEnergyCounter_sign]
+  fin_cases v <;> decide
 
 theorem cexTypeADNotNilpotent_charpoly :
     cexTypeADNotNilpotent.charpoly = Polynomial.X ^ 4 - 2 := by
@@ -1359,11 +1451,6 @@ theorem zeroEnergy_not_acyclic_skew_or_typeEq :
     have hs := congrFun
       (congrFun (SignedDigraph.isSkewSymmetric_iff_transpose_eq_neg_real.mp h) 2) 0
     simp [SignedDigraph.adjMatrix_apply] at hs
-    have hvZ : cexZeroEnergyCounter.sign 0 2 = 1 := by decide
-    have hwZ : cexZeroEnergyCounter.sign 2 0 = 0 := by decide
-    have hv : (cexZeroEnergyCounter.sign 0 2 : ℝ) = 1 := by exact_mod_cast hvZ
-    have hw : (cexZeroEnergyCounter.sign 2 0 : ℝ) = 0 := by exact_mod_cast hwZ
-    linarith
   have hntype : ¬ (∀ k : ℕ, 1 ≤ k → k ≤ 3 →
       ((cexZeroEnergyCounter.linearSubdigraphs k).filter (fun L ↦
         cexZeroEnergyCounter.linearSubdigraphType L = .typeA ∨

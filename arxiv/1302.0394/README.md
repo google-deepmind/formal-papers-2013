@@ -1,5 +1,7 @@
 # The Weight Distributions of Some Cyclic Codes with Three or Four Nonzeros over $\mathbb{F}_3$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor statement discrepancies in `arXivcyclic.tex` (`arXiv:1302.0394v1`, Xiaogang Liu and Yuan Luo, *"The weight distributions of some cyclic codes with three or four nonzeros over $\mathbb{F}_3$"*), together with the compiling counterexamples on genuine finite-field carriers and the amended statements formalized in `Papers/arxiv_1302_0394/`.

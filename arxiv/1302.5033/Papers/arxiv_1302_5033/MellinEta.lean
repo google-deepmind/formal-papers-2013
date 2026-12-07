@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 George T. Diderrich, "A Weyl Creation Algebra Approach to the Riemann Hypothesis",
-arXiv:1302.5033 (v1), https://arxiv.org/abs/1302.5033.
+arXiv:1302.5033 (v2), https://arxiv.org/abs/1302.5033.
 Copyright © 2013 George T. Diderrich.
 Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/;
 legal code: https://creativecommons.org/licenses/by/3.0/legalcode), provided without warranties
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 This module completes the formalization of Theorems 1 and 2 and Section 1.3 of George T.
 Diderrich's preprint *A Weyl Creation Algebra Approach to the Riemann Hypothesis*
-(`arXiv:1302.5033v1`), building on the polynomials, approximate Dirichlet–Hasse eta functions,
+(`arXiv:1302.5033v2`), building on the polynomials, approximate Dirichlet–Hasse eta functions,
 trivial zeros, and partial-fraction decompositions from `HarmonicCyclicEta`.
 
 We prove:

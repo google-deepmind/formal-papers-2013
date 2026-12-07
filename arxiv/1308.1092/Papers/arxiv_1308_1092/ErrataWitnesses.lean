@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -32,7 +32,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Constructs explicit smooth witnesses on the shared Grassmannian, tetrad, and slice-pullback
 carriers from `Papers.arxiv_1308_1092.Defs`, `PlaneWaveExample`, and `ChargedSphereExample`,
-documenting the five sign and index discrepancies in `arXiv:1308.1092v1` together with verification
+documenting the five sign and index discrepancies in `arXiv:1308.1092v3` together with verification
 of the corresponding repaired identities under standard Lean axioms.
 
 ## Main declarations
@@ -61,7 +61,7 @@ of the corresponding repaired identities under standard Lean axioms.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`):
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`):
   1. Section 2.3, line 262 (Eq. (8)) vs. lines 255–257 (Eq. (7)).
   2. Section 2.2, lines 229–230 and Section 2.4, line 298 (Eq. (10)) under Eq. (4).
   3. Section 5, Eqs. (25)–(26), lines 472 and 476.

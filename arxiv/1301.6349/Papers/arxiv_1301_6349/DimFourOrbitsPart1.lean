@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -37,7 +37,7 @@ together with the dimension-4 center bounds and exclusion of `J22`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 7.4): Orbit 1 (`J31`),
+- `main.tex` (`arXiv:1301.6349v4`, Section 7.4): Orbit 1 (`J31`),
   Orbit 2 (`J32`), Orbit 4 (`J34`), and Orbit 5 (`J21` rank 2).
 
 ## Formalization Notes

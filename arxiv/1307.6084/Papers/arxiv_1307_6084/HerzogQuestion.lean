@@ -11,7 +11,7 @@ import PaperLib.RingTheory.KrullDimension.ModuleSupport
 
 Formalization of Adrian Popescu's computational experiments and theoretical results around Herzog's
 question on $\mathrm{sdepth}_n(R \oplus \mathfrak{m}) = \mathrm{sdepth}_n(\mathfrak{m})$ in
-`arXiv:1307.6084v2`, for $R = K[x_1, \ldots, x_n]$ and $\mathfrak{m} = (x_1, \ldots, x_n)$:
+`arXiv:1307.6084v3`, for $R = K[x_1, \ldots, x_n]$ and $\mathfrak{m} = (x_1, \ldots, x_n)$:
 
 - Direct-sum carrier `freeSumMaximalIdeal K n s` modeling $R^s \oplus \mathfrak{m}$ with standard
   $\mathbb{Z}$-grading `freeSumMaximalIdealZPiece K n s`, degree-preserving $s = 0, 1$
@@ -58,7 +58,7 @@ All declarations reside in `Papers.«arxiv-1307.6084»`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1307.6084v2`):
+- `main.tex` (`arXiv:1307.6084v3`):
   - Abstract / Introduction: `exists_zHilbertDepth_prod_gt_max`.
   - Section 2, Example 2.3 and Figure 1: `freeSumMaximalIdeal`,
     `freeSumMaximalIdealZPiece`, `freeSumMaximalIdealHDepth`, `figure1Expected`,

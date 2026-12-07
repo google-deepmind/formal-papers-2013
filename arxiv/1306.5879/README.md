@@ -1,6 +1,8 @@
-# Stable Intersection of Middle-$\alpha$ Cantor Sets (`arXiv:1306.5879v1`)
+# Stable Intersection of Middle-$\alpha$ Cantor Sets (`arXiv:1306.5879v2`)
 
-Lean 4 formalization of M. Pourbarat, *"Stable intersection of middle-$\alpha$ Cantor sets"*, `arXiv:1306.5879v1` (`H.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of M. Pourbarat, *"Stable intersection of middle-$\alpha$ Cantor sets"*, `arXiv:1306.5879v2` (`H.tex`).
 
 ## Overview
 
@@ -38,17 +40,17 @@ This package formalizes the full proof of Pourbarat's construction of two middle
 
 ## Formalization Notes
 
-Two minor statement slips appear in Section 2 of `H.tex` (`arXiv:1306.5879v1`) and are documented with explicit counterexamples in `SourceErrata.lean` alongside their exact repairs used in all downstream proofs:
+Two minor statement slips appear in Section 2 of `H.tex` (`arXiv:1306.5879v2`) and are documented with explicit counterexamples in `SourceErrata.lean` alongside their exact repairs used in all downstream proofs:
 
-1. **Nonlinear transition map target (`H.tex:239-240`, `arXiv:1306.5879v1`):** The text defines the affine rescaling $F^{\underline{\theta}}$ directly onto $I(\theta_{-1}, \theta_0)$ rather than onto the limit-geometry image $k^{\underline{\theta}}(I(\theta_{-1}, \theta_0))$. For general non-affine type-$\Sigma$ expanding maps, `Papers.arxiv_1306_5879.errExpandingMap_rawTransition_ne` proves on the explicit nonlinear expanding map `Papers.arxiv_1306_5879.errExpandingMap` that the raw interval $I(\theta_{-1}, \theta_0)$ disagrees with the limit-geometry image needed for renormalization invariance. The formalization uses the sharp limit-geometry transition `TypeSigmaExpandingMap.transitionAffineEquiv` in `AffineRenormalization.lean` (which agrees with the raw interval affine map in the affine case).
-2. **Quantifier order in recurrent compact sets (`H.tex:252-259`, `arXiv:1306.5879v1`):** The text writes that for every $u \in \mathcal{L}$ and *every* $(\ell, \ell')$ with $\ell + \ell' > 0$ there exist admissible words of lengths $(\ell, \ell')$ mapping $u$ into $\operatorname{int}(\mathcal{L})$, whereas the Moreira–Yoccoz criterion ([MY] §2.3) and the paper's own construction (matching `H.tex:513`) require *some* $(\ell, \ell')$ with $\ell + \ell' > 0$. `Papers.arxiv_1306_5879.not_universalRecurrentCompact_middleAlpha` proves that no nonempty compact set in the relative configuration space of any pair of middle-$\alpha$ presentations satisfies the universal $(\forall \ell, \ell')$ condition (for instance taking $(\ell, \ell') = (1, 0)$ repeatedly scales $s$ by $p$ out of any compact set). Using the standard existential `IsRecurrentCompact` definition in `ConfigurationSpace.lean`, all results of Section 2–4 hold without further modification.
+1. **Nonlinear transition map target (`H.tex:239-240`, `arXiv:1306.5879v2`):** The text defines the affine rescaling $F^{\underline{\theta}}$ directly onto $I(\theta_{-1}, \theta_0)$ rather than onto the limit-geometry image $k^{\underline{\theta}}(I(\theta_{-1}, \theta_0))$. For general non-affine type-$\Sigma$ expanding maps, `Papers.arxiv_1306_5879.errExpandingMap_rawTransition_ne` proves on the explicit nonlinear expanding map `Papers.arxiv_1306_5879.errExpandingMap` that the raw interval $I(\theta_{-1}, \theta_0)$ disagrees with the limit-geometry image needed for renormalization invariance. The formalization uses the sharp limit-geometry transition `TypeSigmaExpandingMap.transitionAffineEquiv` in `AffineRenormalization.lean` (which agrees with the raw interval affine map in the affine case).
+2. **Quantifier order in recurrent compact sets (`H.tex:252-259`, `arXiv:1306.5879v2`):** The text writes that for every $u \in \mathcal{L}$ and *every* $(\ell, \ell')$ with $\ell + \ell' > 0$ there exist admissible words of lengths $(\ell, \ell')$ mapping $u$ into $\operatorname{int}(\mathcal{L})$, whereas the Moreira–Yoccoz criterion ([MY] §2.3) and the paper's own construction (matching `H.tex:513`) require *some* $(\ell, \ell')$ with $\ell + \ell' > 0$. `Papers.arxiv_1306_5879.not_universalRecurrentCompact_middleAlpha` proves that no nonempty compact set in the relative configuration space of any pair of middle-$\alpha$ presentations satisfies the universal $(\forall \ell, \ell')$ condition (for instance taking $(\ell, \ell') = (1, 0)$ repeatedly scales $s$ by $p$ out of any compact set). Using the standard existential `IsRecurrentCompact` definition in `ConfigurationSpace.lean`, all results of Section 2–4 hold without further modification.
 
 ## Source & Attribution
 
 - **Title:** Stable intersection of middle-$\alpha$ Cantor sets
 - **Authors:** M. Pourbarat
 - **Copyright:** Original paper copyright © 2013 M. Pourbarat
-- **Source:** https://arxiv.org/abs/1306.5879 (`arXiv:1306.5879v1`)
+- **Source:** https://arxiv.org/abs/1306.5879 (`arXiv:1306.5879v2`)
 - **License:** Creative Commons Attribution 3.0 Unported (CC BY 3.0) — https://creativecommons.org/licenses/by/3.0/ (legalcode: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties (CC BY 3.0 §5):** The original work and this adaptation are provided on an "AS-IS" basis without representations or warranties of any kind.
 - **Adaptation & Non-Endorsement:** This repository provides an AI-generated Lean 4 formalization adapting the mathematical definitions, statements, and proofs of the source paper into Lean 4. No endorsement by the original author is implied.

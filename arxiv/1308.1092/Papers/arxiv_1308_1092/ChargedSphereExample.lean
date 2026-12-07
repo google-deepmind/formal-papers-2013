@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -32,7 +32,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # The Spherically Charged Shell and Funnel Embedding Across All Three Schools
 
 Formalizes Section 5.3 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge
-Theory* (`arXiv:1308.1092v1`), under standard Lean axioms. For any static bounded potential `A_τ(σ)`
+Theory* (`arXiv:1308.1092v3`), under standard Lean axioms. For any static bounded potential `A_τ(σ)`
 with `0 < A_τ(σ) < ω` and `A_τ'(σ) ≠ 0`, we construct the funnel immersion (Eq. (39)), compute the
 exact profile derivative `h'(s) = √(1 - s²) / s`, establish the `ω`-independent induced metric
 `diag((A_τ' / A_τ)², A_τ²)`, recover `A = (0, A_τ)` across the hidden-spatial-geometry,
@@ -65,7 +65,7 @@ spherical Coulomb shell `A_τ(σ) = q / (4π σ)` (Eq. (40)) together with a con
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.3 (Eqs. (39)–(40), lines 703–767).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 5.3 (Eqs. (39)–(40), lines 703–767).
 
 ## Formalization notes
 

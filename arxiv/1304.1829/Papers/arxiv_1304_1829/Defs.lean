@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the core definitions, finite-to-infinite bridges, Ramsey numbers, and
 compactness lemmas from Tom Brown, Veselin Jungić, and Andrew Poelstra,
-*On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v1` (`arXiv:1304.1829`), proved under
+*On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v3` (`arXiv:1304.1829`), proved under
 standard Lean axioms:
 
 1. **Double arithmetic progressions on lists, finite sets, and arbitrary sets (`ℕ`)**:

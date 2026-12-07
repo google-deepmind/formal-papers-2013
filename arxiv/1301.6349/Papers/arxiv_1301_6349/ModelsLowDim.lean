@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Low-Dimensional Nilpotent Jordan Algebra Models (`dim ≤ 3`)
 
 Explicit `LinearMap.BilinAlg` models `J11, J21, J22, J31, J32, J33 K α, J33Alt, J34` over an
-arbitrary commutative ring or field `K` (Sections 7.1–7.3 of `arXiv:1301.6349v1`), with bases,
+arbitrary commutative ring or field `K` (Sections 7.1–7.3 of `arXiv:1301.6349v4`), with bases,
 nilpotency, annihilators, squares, central-component criteria, associativity, and direct-product
 isomorphisms. Source discrepancies: `α ≠ 0` is required for `annihilator_J33` and
 `not_hasCentralComponent_J33` (`hasCentralComponent_J33_zero` holds at `α = 0`).

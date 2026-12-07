@@ -1,5 +1,7 @@
 # A Generalization of the Shafer–Fink Inequality (`arXiv:1304.0753`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jacopo D'Aurizio, *A generalization of the Shafer-Fink inequality* (`arXiv:1304.0753v1`, April 2013; compiled source `main.tex`, manuscript date `02-03-2013`).
 
 ## Formalization Notes

@@ -7,8 +7,8 @@ public import TauCeti.Probability.Distributions.StudentT.Basic
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875v2 (Revised_VBAM_corrected.tex),
-   https://arxiv.org/abs/1308.5875v2. Original paper copyright (c) 2013 the author(s), licensed
+   Kalman Filter", arXiv:1308.5875v3 (Revised_VBAM_corrected.tex),
+   https://arxiv.org/abs/1308.5875v3. Original paper copyright (c) 2013 the author(s), licensed
    under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,12 +16,12 @@ public import TauCeti.Probability.Distributions.StudentT.Basic
 -/
 
 /-!
-# Definitions and Algorithms for VB-AKF and VBAM (`arXiv:1308.5875v2`)
+# Definitions and Algorithms for VB-AKF and VBAM (`arXiv:1308.5875v3`)
 
 Formalizes the core state-space model, Variational Bayesian Adaptive Kalman Filter (VB-AKF)
 fixed-point recursion, Variational Bayesian Adaptive Metropolis (VBAM) algorithm, observability and
 controllability Gramian definitions (Definitions 2–5), and Section 5 random-walk model (Eq. (27))
-from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v2`, `Revised_VBAM_corrected.tex`).
+from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`, `Revised_VBAM_corrected.tex`).
 -/
 
 public section
@@ -35,7 +35,7 @@ namespace Papers.arxiv_1308_5875
 
 /-! ### 1. Variational Bayesian Adaptive Kalman Filter (Algorithm 1 / Eq. (22)) -/
 
-/-- State bundle for one inner fixed-point iteration of VB-AKF (`alg:vbakf`). -/
+/-- State bundle for one inner fixed-point iteration of VB-AKF (Algorithm 1). -/
 @[ext]
 structure VBAKFInnerState (n d : ℕ) where
   /-- Current measurement noise covariance estimate `Σ_k^{(j)}`. -/
@@ -45,8 +45,8 @@ structure VBAKFInnerState (n d : ℕ) where
   /-- Current state covariance estimate `P_k^{(j)}`. -/
   cov : Matrix (Fin n) (Fin n) ℝ
 
-/-- One inner VB-AKF update step (Algorithm 1 / Eq. (22), `eq:vk`) using the literal
-degrees-of-freedom numerator `nuPrev - d - 1` from `Revised_VBAM_corrected.tex:647`. -/
+/-- One inner VB-AKF update step (**Algorithm 1** / Eq. (22), `Revised_VBAM_corrected.tex:647`)
+using the literal degrees-of-freedom numerator `nuPrev - d - 1`. -/
 @[expose] def vbakfInnerStepLiteral {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ)
     (m_pred : Fin n → ℝ) (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ) (nuPrev nuK : ℝ)
     (SigmaPred : Matrix (Fin d) (Fin d) ℝ) (st : VBAKFInnerState n d) : VBAKFInnerState n d :=
@@ -76,8 +76,9 @@ lemma vbakfInnerStepLiteral_def {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ
           (1 / (nuK - d - 1)) • Matrix.vecMulVec innov innov
       ⟨SigmaNext, mNext, PNext⟩ := rfl
 
-/-- One inner VB-AKF update step (Algorithm 1 / Eq. (22), `eq:vk`) with the repaired
-degrees-of-freedom numerator `nuPred - d - 1` (matching `V_k^- = (nu_k^- - d - 1) Sigma_k^-`). -/
+/-- One inner VB-AKF update step (**Algorithm 1** / Eq. (22),
+`Revised_VBAM_corrected.tex:647-654`) with the repaired degrees-of-freedom numerator
+`nuPred - d - 1` (matching `V_k^- = (nu_k^- - d - 1) Sigma_k^-`). -/
 @[expose] def vbakfInnerStepRepaired {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ)
     (m_pred : Fin n → ℝ) (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ) (nuPred nuK : ℝ)
     (SigmaPred : Matrix (Fin d) (Fin d) ℝ) (st : VBAKFInnerState n d) : VBAKFInnerState n d :=
@@ -116,10 +117,11 @@ lemma vbakfInnerStepLiteral_eq_repaired_when_rho_one {n d : ℕ}
     vbakfInnerStepRepaired P_pred m_pred H y ((1 : ℝ) * (nuPrev - d - 1) + d + 1)
       ((1 : ℝ) * (nuPrev - d - 1) + d + 1 + 1) SigmaPred st := by
   have hnu : (1 : ℝ) * (nuPrev - d - 1) + d + 1 = nuPrev := by ring
+  cases st
   rw [hnu]
   rfl
 
-/-- `N`-step inner fixed-point loop for VB-AKF (`alg:vbakf`), initialized at
+/-- `N`-step inner fixed-point loop for VB-AKF (Algorithm 1), initialized at
 `Sigma^{(1)} = SigmaPred`. Note that `N` iterations of `(j = 1, ..., N)` yield iterate `N + 1`
 (`Sigma^{(N+1)}`), whereas line 658 writes `Sigma_k = Sigma_k^{(N)}`. -/
 @[expose] def vbakfInnerIterate {n d : ℕ} (step : VBAKFInnerState n d → VBAKFInnerState n d)
@@ -146,7 +148,7 @@ lemma vbakfInnerIterate_succ {n d : ℕ} (step : VBAKFInnerState n d → VBAKFIn
     vbakfInnerIterate step m_pred P_pred SigmaPred (N + 1) =
       step (vbakfInnerIterate step m_pred P_pred SigmaPred N) := rfl
 
-/-- Outer state bundle for VB-AKF (`alg:vbakf`). -/
+/-- Outer state bundle for VB-AKF (Algorithm 1). -/
 @[ext]
 structure VBAKFState (n d : ℕ) where
   /-- Inverse-Wishart degrees-of-freedom parameter `ν_k`. -/
@@ -158,8 +160,9 @@ structure VBAKFState (n d : ℕ) where
   /-- Estimated measurement noise covariance `Σ_k`. -/
   Sigma : Matrix (Fin d) (Fin d) ℝ
 
-/-- One outer prediction-and-update cycle of VB-AKF (`alg:vbakf`), parameterized by the inner
-update rule (`vbakfInnerStepLiteral` or `vbakfInnerStepRepaired`) and inner iteration count `N`. -/
+/-- One outer prediction-and-update cycle of VB-AKF (**Algorithm 1**,
+`Revised_VBAM_corrected.tex:610-662`), parameterized by the inner update rule
+(`vbakfInnerStepLiteral` or `vbakfInnerStepRepaired`) and inner iteration count `N`. -/
 @[expose] def vbakfOuterStep {n d : ℕ} (useRepaired : Bool) (N : ℕ) (rho : ℝ)
     (B : Matrix (Fin d) (Fin d) ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (H : Matrix (Fin d) (Fin n) ℝ)
@@ -191,7 +194,8 @@ lemma vbakfOuterStep_def {n d : ℕ} (useRepaired : Bool) (N : ℕ) (rho : ℝ)
       let inner := vbakfInnerIterate step mPred PPred SigmaPred N
       ⟨nuK, inner.mean, inner.cov, inner.Sigma⟩ := rfl
 
-/-- Full VB-AKF state sequence indexed by step `k : ℕ` (`alg:vbakf`). -/
+/-- Full VB-AKF state sequence indexed by step `k : ℕ` (**Algorithm 1**,
+`Revised_VBAM_corrected.tex:610-662`). -/
 @[expose] def vbakfRun {n d : ℕ} (useRepaired : Bool) (N : ℕ) (rho : ℝ)
     (B : Matrix (Fin d) (Fin d) ℝ) (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (Q : ℕ → Matrix (Fin n) (Fin n) ℝ) (H : ℕ → Matrix (Fin d) (Fin n) ℝ)
@@ -218,7 +222,7 @@ lemma vbakfRun_succ {n d : ℕ} (useRepaired : Bool) (N : ℕ) (rho : ℝ)
 
 /-! ### 2. VBAM Algorithm, Robbins–Monro Scaling, and Proposal Kernels (Algorithm 2) -/
 
-/-- Projection of a real scalar onto the compact interval `[lo, hi]` (`alg:ama`, step 6). -/
+/-- Projection of a real scalar onto the compact interval `[lo, hi]` (Algorithm 2, step 6). -/
 @[expose] def clampInterval (lo hi x : ℝ) : ℝ := max lo (min hi x)
 
 @[simp]
@@ -243,8 +247,8 @@ lemma abs_clampInterval_sub_le {lo hi : ℝ} {x y : ℝ} (hx : x ∈ Set.Icc lo 
     linarith [le_max_right lo (min hi y)]
   exact abs_le.mpr ⟨h2, h1⟩
 
-/-- Robbins–Monro log-scale update (Eq. (7), `eq:rma`) with truncation to
-`[deltaLambda, deltaLambda⁻¹]` (Algorithm 2, item 5 and step 6). -/
+/-- Robbins–Monro log-scale update (Eq. (7), `Revised_VBAM_corrected.tex:333`)
+with truncation to `[deltaLambda, deltaLambda⁻¹]` (Algorithm 2, item 5 and step 6). -/
 @[expose] def vbamScaleUpdate (deltaLambda alphaBar gammaK alphaK lambdaPrev : ℝ) : ℝ :=
   clampInterval deltaLambda deltaLambda⁻¹ (lambdaPrev * Real.exp (gammaK * (alphaK - alphaBar)))
 
@@ -254,7 +258,7 @@ lemma vbamScaleUpdate_def (deltaLambda alphaBar gammaK alphaK lambdaPrev : ℝ) 
       clampInterval deltaLambda deltaLambda⁻¹
         (lambdaPrev * Real.exp (gammaK * (alphaK - alphaBar))) := rfl
 
-/-- Loewner feasibility predicate `mu₁ • 1 ≤ Sigma ∧ Sigma ≤ mu₂ • 1` (`sec:amcmcvb`, item 4). -/
+/-- Loewner feasibility predicate `mu₁ • 1 ≤ Sigma ∧ Sigma ≤ mu₂ • 1` (Section 3.3, item 4). -/
 @[expose] def IsFeasibleCov {d : ℕ} (mu₁ mu₂ : ℝ) (Sigma : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   (Sigma - mu₁ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef ∧
     (mu₂ • (1 : Matrix (Fin d) (Fin d) ℝ) - Sigma).PosSemidef
@@ -265,9 +269,10 @@ lemma isFeasibleCov_iff {d : ℕ} (mu₁ mu₂ : ℝ) (Sigma : Matrix (Fin d) (F
       (Sigma - mu₁ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef ∧
         (mu₂ • (1 : Matrix (Fin d) (Fin d) ℝ) - Sigma).PosSemidef := Iff.rfl
 
-/-- VBAM covariance and filter update with boundary check (`alg:ama`, step 5): if the candidate
-`SigmaCand` satisfies the feasibility bounds, keep `(mCand, PCand, SigmaCand)`; otherwise revert to
-`SigmaPrev` and perform one standard Kalman measurement update using `SigmaPrev`. -/
+/-- VBAM covariance and filter update with boundary check (**Algorithm 2**,
+`Revised_VBAM_corrected.tex:718-759`, step 5): if the candidate `SigmaCand` satisfies the
+feasibility bounds, keep `(mCand, PCand, SigmaCand)`; otherwise revert to `SigmaPrev` and perform
+one standard Kalman measurement update using `SigmaPrev`. -/
 @[expose] def vbamFilterCovStep {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ)
     (m_pred : Fin n → ℝ) (H : Matrix (Fin d) (Fin n) ℝ) (y : Fin d → ℝ)
     (SigmaCand : Matrix (Fin d) (Fin d) ℝ) (mCand : Fin n → ℝ)
@@ -293,7 +298,7 @@ lemma vbamFilterCovStep_def {n d : ℕ} (P_pred : Matrix (Fin n) (Fin n) ℝ)
         let PFallback : Matrix (Fin n) (Fin n) ℝ := kalmanMeasUpdateCov H SigmaPrev P_pred
         ⟨SigmaPrev, mFallback, PFallback⟩ := rfl
 
-/-- VBAM Gaussian random-walk Metropolis–Hastings kernel `Pi_{lambda, Sigma}` (`sec:lln`). -/
+/-- VBAM Gaussian random-walk Metropolis–Hastings kernel `Pi_{lambda, Sigma}` (Section 4). -/
 abbrev vbamKernel {d : ℕ} (piHat : EuclideanSpace ℝ (Fin d) → ℝ) (lambda : ℝ)
     (Sigma : Matrix (Fin d) (Fin d) ℝ) :=
   ProbabilityTheory.covGaussianRWMHKernel piHat (lambda • Sigma)
@@ -304,11 +309,10 @@ lemma vbamKernel_def {d : ℕ} (piHat : EuclideanSpace ℝ (Fin d) → ℝ) (lam
       ProbabilityTheory.covGaussianRWMHKernel piHat (lambda • Sigma) := rfl
 
 /-- Radial Student-`t` step weight with `nu` degrees of freedom evaluating the 1D Student-`t`
-density `TauCeti.Probability.studentTPDFReal nu` on `‖y - x‖` (Remark 10 at
-`Revised_VBAM_corrected.tex:1068-1076`). Because it uses the 1D normalizing constant, it
-normalizes to a probability density (and yields a Markov kernel via `studentTRWMHKernel`, proved in
-`invariant_studentTRWMHKernel_finOne`) only in dimension `d = 1`; Remark 10's multivariate
-Student-`t` SLLN and unbounded-scaling extensions are outside the formalized theorem scope. -/
+density `TauCeti.Probability.studentTPDFReal nu` on `‖y - x‖` (1D helper; see
+`multivariateStudentTPDFReal` and `vbamStudentTKernel` for the general `d`-dimensional multivariate
+Student-`t` proposal of **Algorithm 2** and **Remark 10**,
+`Revised_VBAM_corrected.tex:731-733,1068-1076`). -/
 @[expose] def studentTRWStepPDF {d : ℕ} (nu : ℝ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   TauCeti.Probability.studentTPDFReal nu ‖y - x‖
 
@@ -319,6 +323,50 @@ lemma studentTRWStepPDF_def {d : ℕ} (nu : ℝ) (x y : EuclideanSpace ℝ (Fin 
 lemma studentTRWStepPDF_symm {d : ℕ} (nu : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     studentTRWStepPDF nu x y = studentTRWStepPDF nu y x := by
   simp [studentTRWStepPDF, norm_sub_rev]
+
+/-- Multivariate Student-`t` proposal density with `nu > 0` degrees of freedom, location `x`,
+and positive-definite scale matrix `S` on `EuclideanSpace ℝ (Fin d)` (**Algorithm 2** /
+**Remark 10**, `Revised_VBAM_corrected.tex:731-733,1068-1076`). -/
+@[expose] def multivariateStudentTPDFReal {d : ℕ} (nu : ℝ) (x : EuclideanSpace ℝ (Fin d))
+    (S : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  if 0 < nu then
+    Real.Gamma ((nu + d) / 2) /
+        (Real.Gamma (nu / 2) * (nu * Real.pi) ^ ((d : ℝ) / 2) * S.det ^ ((1 : ℝ) / 2)) *
+      (1 + ((y - x).ofLp ⬝ᵥ S⁻¹ *ᵥ (y - x).ofLp) / nu) ^ (-((nu + d) / 2))
+  else 0
+
+lemma multivariateStudentTPDFReal_def {d : ℕ} (nu : ℝ) (x : EuclideanSpace ℝ (Fin d))
+    (S : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin d)) :
+    multivariateStudentTPDFReal nu x S y =
+      if 0 < nu then
+        Real.Gamma ((nu + d) / 2) /
+            (Real.Gamma (nu / 2) * (nu * Real.pi) ^ ((d : ℝ) / 2) * S.det ^ ((1 : ℝ) / 2)) *
+          (1 + ((y - x).ofLp ⬝ᵥ S⁻¹ *ᵥ (y - x).ofLp) / nu) ^ (-((nu + d) / 2))
+      else 0 := rfl
+
+lemma multivariateStudentTPDFReal_symm {d : ℕ} (nu : ℝ) (x : EuclideanSpace ℝ (Fin d))
+    (S : Matrix (Fin d) (Fin d) ℝ) (y : EuclideanSpace ℝ (Fin d)) :
+    multivariateStudentTPDFReal nu x S y = multivariateStudentTPDFReal nu y S x := by
+  simp only [multivariateStudentTPDFReal_def]
+  have hq : (y - x).ofLp ⬝ᵥ S⁻¹ *ᵥ (y - x).ofLp = (x - y).ofLp ⬝ᵥ S⁻¹ *ᵥ (x - y).ofLp := by
+    have hxy : (x - y).ofLp = -(y - x).ofLp := by ext i; simp
+    rw [hxy, Matrix.mulVec_neg, dotProduct_neg, neg_dotProduct, neg_neg]
+  rw [hq]
+
+/-- VBAM multivariate Student-`t` random-walk Metropolis–Hastings kernel with `nu` degrees of
+freedom, proposal scale `lambda • Sigma`, and unnormalized target density `piHat`
+(**Algorithm 2** and **Remark 10**, `Revised_VBAM_corrected.tex:731-733,1068-1076`). -/
+@[expose] def vbamStudentTKernel {d : ℕ} (piHat : EuclideanSpace ℝ (Fin d) → ℝ) (nu lambda : ℝ)
+    (Sigma : Matrix (Fin d) (Fin d) ℝ) :
+    Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) :=
+  mhKernel MeasureTheory.volume (fun x ↦ ENNReal.ofReal (piHat x))
+    (fun x y ↦ ENNReal.ofReal (multivariateStudentTPDFReal nu x (lambda • Sigma) y))
+
+lemma vbamStudentTKernel_def {d : ℕ} (piHat : EuclideanSpace ℝ (Fin d) → ℝ) (nu lambda : ℝ)
+    (Sigma : Matrix (Fin d) (Fin d) ℝ) :
+    vbamStudentTKernel piHat nu lambda Sigma =
+      mhKernel MeasureTheory.volume (fun x ↦ ENNReal.ofReal (piHat x))
+        (fun x y ↦ ENNReal.ofReal (multivariateStudentTPDFReal nu x (lambda • Sigma) y)) := rfl
 
 /-! ### 3. State-Transition Products, Information/Controllability Gramians, and Random Walk Model -/
 
@@ -335,33 +383,34 @@ lemma studentTRWStepPDF_symm {d : ℕ} (nu : ℝ) (x y : EuclideanSpace ℝ (Fin
     (M k : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   (List.range' k (M + 1 - k)).foldl (fun acc j ↦ A (j - 1) * acc) 1
 
-/-- Canonical Jazwinski information matrix (Definition 2, `KalmanBoundedness.kalmanInfoMatrix`). -/
+/-- Canonical Jazwinski information matrix (**Definition 2**, `Revised_VBAM_corrected.tex:802-812`,
+`ProbabilityTheory.kalmanInfoMatrix`). -/
 abbrev vbamInfoMatrix {n d : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (H : ℕ → Matrix (Fin d) (Fin n) ℝ) (Sigma : ℕ → Matrix (Fin d) (Fin d) ℝ)
     (M₀ M : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   ProbabilityTheory.kalmanInfoMatrix A H Sigma M₀ M
 
-/-- Canonical Jazwinski controllability matrix (Definition 3,
-`KalmanBoundedness.kalmanControlMatrix`) with identity input matrix `G = 1` and process noise
-covariance `Q`. -/
+/-- Canonical Jazwinski controllability matrix (**Definition 3**,
+`Revised_VBAM_corrected.tex:815-823`, `ProbabilityTheory.kalmanControlMatrix`) with identity
+input matrix `G = 1` and process noise covariance `Q`. -/
 abbrev vbamControlMatrix {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (Q : ℕ → Matrix (Fin n) (Fin n) ℝ) (M₀ M : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   ProbabilityTheory.kalmanControlMatrix A (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q M₀ M
 
-/-- Uniform complete observability (Definition 4, `def:uco`). -/
+/-- **Definition 4** (Uniform complete observability, `Revised_VBAM_corrected.tex:833-841`). -/
 abbrev IsVBAMUniformlyCompletelyObservable {n d : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (H : ℕ → Matrix (Fin d) (Fin n) ℝ) (Sigma : ℕ → Matrix (Fin d) (Fin d) ℝ)
     (L : ℕ) (beta₁ beta₂ : ℝ) : Prop :=
   ProbabilityTheory.IsUniformlyCompletelyObservable A H Sigma L beta₁ beta₂
 
-/-- Uniform complete controllability (Definition 5, `def:ucc`). -/
+/-- **Definition 5** (Uniform complete controllability, `Revised_VBAM_corrected.tex:844-852`). -/
 abbrev IsVBAMUniformlyCompletelyControllable {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
     (Q : ℕ → Matrix (Fin n) (Fin n) ℝ) (L : ℕ) (gamma₁ gamma₂ : ℝ) : Prop :=
   ProbabilityTheory.IsUniformlyCompletelyControllable A
     (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q L gamma₁ gamma₂
 
-/-- Section 5 random-walk state-space model (Eq. (27), `eq:RWM`): `A_k = I`, `Q_k = sigmaQ^2 I`,
-`H_k = I`. -/
+/-- Section 5 random-walk state-space model (Eq. (27),
+`Revised_VBAM_corrected.tex:1123-1132`): `A_k = I`, `Q_k = sigmaQ^2 I`, `H_k = I`. -/
 @[expose] def rwmProcessCov (d : ℕ) (sigmaQ : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (sigmaQ ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)
 

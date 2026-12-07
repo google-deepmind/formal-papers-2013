@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.Instances.Matrix
 import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 
 /-!
-# Variational Free-Energy Descent and Fréchet Derivative (`arXiv:1308.5875`, Theorem 7)
+# Variational Free-Energy Descent and Fréchet Derivative (`arXiv:1308.5875v3`, Theorem 7)
 
 Formalizes the Bregman quadratic lower bound (`logDetDiv_ge_frobenius_sq`), real-analyticity
 (`analyticAt_vbakfFreeEnergy`), exact Fréchet derivative (`hasFDerivAt_vbakfFreeEnergy_step`), and

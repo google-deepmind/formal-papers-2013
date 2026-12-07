@@ -64,13 +64,13 @@ radial-weight scaling of `ℐ^{(1 - d)} ℛ^{(p)} f`.
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
 * `cone.tex:200-216`: `fourierFirst`, `hankelSecond`, and `hankelSecond_two_eq_cos`.
-* Eq. (1.2) (`cone.tex:222-230`): `rieszFirst`, `integrable_fourierFirst_conicalRadon`, and
-  `rieszFirst_conicalRadon_eq_integral`.
-* Theorem 1.3 / Eq. (1.5) (`cone.tex:384-404`): `fourierslice` (stated
-  with `k : EuclideanSpace ℝ (Fin (d - 1))` and `hk : k ≠ 0` matching the domain `(0, ∞)` of
-  `ℋ_{(d-3)/2}`).
-* Eq. (2.2) (`cone.tex:531-539`): `integral_toSphere_cexp_neg_mul_inner`.
-* Eq. (2.3) (`cone.tex:584-592`): `fourierslice_zero`.
+* Eq. (1.2) (`eq:riesz`, `cone.tex:222-230`): `rieszFirst`, `integrable_fourierFirst_conicalRadon`,
+  and `rieszFirst_conicalRadon_eq_integral`.
+* Theorem 1.3 / Eq. (1.5) (`thm:fourierslice`, `eq:fourierslice`, `cone.tex:384-404`):
+  `fourierslice` (stated with `k : EuclideanSpace ℝ (Fin (d - 1))` and `hk : k ≠ 0` matching the
+  domain `(0, ∞)` of `ℋ_{(d-3)/2}`).
+* Eq. (2.2) (`eq:ps`, `cone.tex:531-539`): `integral_toSphere_cexp_neg_mul_inner`.
+* Eq. (2.3) (`eq:fs-0`, `cone.tex:584-592`): `fourierslice_zero`.
 -/
 
 public section
@@ -92,8 +92,8 @@ private lemma tan_pos_Ioo {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) : 0 <
 
 section ComponentTransforms
 
-/-- Fourier transform of `f : ℝ^{d - 1} × ℝ → ℂ` in the first component, using the physics
-normalization `(ℱ f)(k, t) = ∫ x, exp(-i ⟪x, k⟫) f(x, t) dx`. -/
+/-- Fourier transform of `f : ℝ^{d - 1} × ℝ → ℂ` in the first component (`cone.tex:200-206`),
+using the physics normalization `(ℱ f)(k, t) = ∫ x, exp(-i ⟪x, k⟫) f(x, t) dx`. -/
 noncomputable def fourierFirst {d : ℕ} (f : EuclideanSpace ℝ (Fin (d - 1)) × ℝ → ℂ)
     (k : EuclideanSpace ℝ (Fin (d - 1))) (t : ℝ) : ℂ :=
   MeasureTheory.fourierPhys (fun x ↦ f (x, t)) k
@@ -127,7 +127,7 @@ theorem fourierFirst_const_mul {d : ℕ} (c : ℂ) (f : EuclideanSpace ℝ (Fin 
   rw [fourierFirst_def, fourierFirst_def]
   exact MeasureTheory.fourierPhys_const_mul c (fun x ↦ f (x, t)) k
 
-/-- Hankel transform of order `(d - 3) / 2` in the second component:
+/-- Hankel transform of order `(d - 3) / 2` in the second component (`cone.tex:207-216`):
 `(ℋ_{(d-3)/2} h)(k, lam) = ∫_{y > 0} J_{(d-3)/2}(y * lam) h(k, y) y dy`. -/
 noncomputable def hankelSecond (d : ℕ) (h : EuclideanSpace ℝ (Fin (d - 1)) × ℝ → ℂ)
     (k : EuclideanSpace ℝ (Fin (d - 1))) (lam : ℝ) : ℂ :=
@@ -149,7 +149,7 @@ theorem hankelSecond_zero (d : ℕ) (k : EuclideanSpace ℝ (Fin (d - 1))) (lam 
   exact MeasureTheory.unweightedHankel_zero (((d : ℝ) - 3) / 2) lam
 
 /-- For `d = 2` and `lam > 0`, `hankelSecond 2` reduces via `J_{-1/2}(z) = √(2 / (π z)) cos z`
-to a weighted cosine integral. -/
+to a weighted cosine integral (`cone.tex:215-216`). -/
 theorem hankelSecond_two_eq_cos (h : EuclideanSpace ℝ (Fin (2 - 1)) × ℝ → ℂ)
     (k : EuclideanSpace ℝ (Fin (2 - 1))) {lam : ℝ} (hlam : 0 < lam) :
     hankelSecond 2 h k lam =
@@ -158,8 +158,8 @@ theorem hankelSecond_two_eq_cos (h : EuclideanSpace ℝ (Fin (2 - 1)) × ℝ →
   rw [hankelSecond_def, show (((2 : ℕ) : ℝ) - 3) / 2 = -1 / 2 by norm_num]
   exact MeasureTheory.unweightedHankel_fin_one_eq_cos (fun y ↦ h (k, y)) hlam
 
-/-- Riesz potential operator `ℐ^{(1 - d)}` in the first component, defined via the Fourier
-multiplier `‖k‖ ^ (d - 1)`. -/
+/-- Eq. (1.2) (`eq:riesz`, `cone.tex:222-227`): Riesz potential operator `ℐ^{(1 - d)}` in the first
+component, defined via the Fourier multiplier `‖k‖ ^ (d - 1)`. -/
 noncomputable def rieszFirst (d : ℕ) (g : EuclideanSpace ℝ (Fin (d - 1)) × ℝ → ℂ)
     (u : EuclideanSpace ℝ (Fin (d - 1))) (θ : ℝ) : ℂ :=
   MeasureTheory.rieszNegOrder ((d : ℝ) - 1) (fun v ↦ g (v, θ)) u
@@ -275,8 +275,8 @@ end ComponentTransforms
 
 section SphericalBesselIdentity
 
-/-- Spherical Bessel identity (`-i` sign) on `S^{d - 2}` for all `d ≥ 2`: for nonzero
-`k : EuclideanSpace ℝ (Fin (d - 1))` and `r > 0`,
+/-- Eq. (2.2) (`eq:ps`, `cone.tex:531-539`): spherical Bessel identity (`-i` sign) on `S^{d - 2}`
+for all `d ≥ 2`: for nonzero `k : EuclideanSpace ℝ (Fin (d - 1))` and `r > 0`,
 `∫_{S^{d-2}} exp (-i r ⟪k, n⟫) dn = (2π)^((d-1)/2) ‖k‖^((3-d)/2) r^((3-d)/2) J_{(d-3)/2}(‖k‖ r)`.
 -/
 theorem integral_toSphere_cexp_neg_mul_inner {d : ℕ} (hd : 2 ≤ d)
@@ -443,8 +443,8 @@ private lemma fourierslice_zero_outside_u {d : ℕ} {f : 𝓓(upperHalfSpace d, 
             Real.norm_of_nonneg (mul_nonneg hs_pos.le hsin_pos.le)]
     _ ≤ R + ymax * Real.tan θ := add_le_add hbox hs_le
 
-/-- Fourier slice identity at order `p = 0`: for `d ≥ 2`, `f : 𝓓(upperHalfSpace d, ℝ)`, nonzero
-`k : EuclideanSpace ℝ (Fin (d - 1))`, and `θ ∈ (0, π / 2)`,
+/-- Eq. (2.3) (`eq:fs-0`, `cone.tex:584-592`): Fourier slice identity at order `p = 0` for `d ≥ 2`,
+`f : 𝓓(upperHalfSpace d, ℝ)`, nonzero `k : EuclideanSpace ℝ (Fin (d - 1))`, and `θ ∈ (0, π / 2)`:
 `(ℱ ℛ^{(0)} f)(k, θ) = (2π)^((d-1)/2) (tan(θ)^((d-1)/2) / cos θ) ‖k‖^((3-d)/2)
   (ℋ_{(d-3)/2} ℱ (y^((d-3)/2) f))(k, ‖k‖ tan θ)`. -/
 theorem fourierslice_zero {d : ℕ} (hd : 2 ≤ d) (f : 𝓓(upperHalfSpace d, ℝ))
@@ -651,8 +651,10 @@ theorem fourierslice_zero {d : ℕ} (hd : 2 ≤ d) (f : 𝓓(upperHalfSpace d, �
   push_cast
   ring
 
-/-- Fourier slice identity for the conical Radon transform: for `d ≥ 2`, `p : ℝ`,
-`f : 𝓓(upperHalfSpace d, ℝ)`, nonzero `k : EuclideanSpace ℝ (Fin (d - 1))`, and `θ ∈ (0, π / 2)`,
+/-- Theorem 1.3, Eq. (1.5) (`thm:fourierslice`, `eq:fourierslice`, `cone.tex:384-404`): Fourier
+slice identity for the conical Radon transform. For `d ≥ 2`, `p : ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`,
+nonzero `k : EuclideanSpace ℝ (Fin (d - 1))` (repairing the printed `ℝ` typo at `cone.tex:386` and
+excluding the `k = 0` singularity), and `θ ∈ (0, π / 2)`,
 `(ℋ_{(d-3)/2} ℱ (y^((d-3)/2 - p) f))(k, ‖k‖ tan θ) =
   (2π)^((1-d)/2) (cos(θ)^(1-p) / tan(θ)^((d-1)/2)) ‖k‖^((d-3)/2) (ℱ ℛ^{(p)} f)(k, θ)`. -/
 theorem fourierslice {d : ℕ} (hd : 2 ≤ d) (p : ℝ) (f : 𝓓(upperHalfSpace d, ℝ))

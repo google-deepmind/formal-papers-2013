@@ -1,13 +1,15 @@
-# Formalization of arXiv:1309.5189v1 — *On the Similarity of Tensors*
+# Formalization of arXiv:1309.5189v2 — *On the Similarity of Tensors*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All source citations below refer to Pingzhi Yuan and Lihua You, *"On the similarity of Tensors"*,
-`arXiv:1309.5189v1` (`main.tex`).
+`arXiv:1309.5189v2` (`main.tex`).
 
 ---
 
-### 1. Remark 3.4 (`main.tex` lines 294–318, `arXiv:1309.5189v1`) — Transposed Second Rows in Displayed `2 × 2` Similarity Matrices
+### 1. Remark 3.4 (`main.tex` lines 294–318, `arXiv:1309.5189v2`) — Transposed Second Rows in Displayed `2 × 2` Similarity Matrices
 
 - **Compiled source statement**: To illustrate that Corollary 3.3 ($N(\mathbb{A}) = N(\mathbb{B})$ for similar tensors of order $m \ge 3$) does not extend to matrices ($m = 2$), Remark 3.4 sets
   $$P = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}, \quad Q = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}, \quad A = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}, \quad B = P A Q = \begin{pmatrix} 1 & -1 \\ 1 & -1 \end{pmatrix},$$
@@ -24,7 +26,7 @@ All source citations below refer to Pingzhi Yuan and Lihua You, *"On the similar
 
 ---
 
-### 2. Post-Definition 3.5 Remark (`main.tex` line 332, `arXiv:1309.5189v1`) — `"Triangular"` Written in Place of `"Diagonal"`
+### 2. Post-Definition 3.5 Remark (`main.tex` line 332, `arXiv:1309.5189v2`) — `"Triangular"` Written in Place of `"Diagonal"`
 
 - **Compiled source statement**: Definition 3.5 (lines 323–330) defines an order-$m \ge 3$, dimension-$n$ tensor $\mathbb{A}$ to be *upper triangular* if $a_{i_1 \dots i_m} = 0$ whenever $\min\{i_2, \dots, i_m\} < i_1$, *low triangular* if $a_{i_1 \dots i_m} = 0$ whenever $\max\{i_2, \dots, i_m\} > i_1$, *triangular* if $\mathbb{A}$ is **either** upper **or** low triangular (line 327), and *diagonal* if $a_{i_1 \dots i_m} = 0$ whenever $(i_1, i_2, \dots, i_m) \ne (i_1, \dots, i_1)$ (line 328). Immediately afterward, line 332 writes: *"Clearly, a triangular tensor is both an upper and a low triangular tensor."*
 - **Note**: Because Definition 3.5 defines a triangular tensor via the disjunction (`IsUpperTriangular A ∨ IsLowerTriangular A`), a triangular tensor with a nonzero strict superdiagonal entry is upper triangular without being lower triangular; the conjunction of upper and lower triangularity characterizes **diagonal** tensors rather than general triangular tensors.
@@ -37,23 +39,23 @@ All source citations below refer to Pingzhi Yuan and Lihua You, *"On the similar
 
 ### Clerical Typographic Note
 
-- **Definition 1.3 (`main.tex` line 113, `arXiv:1309.5189v1`)**: The displayed equation writes $\mathbb{B} = D^{-(m-1)} \mathbb{A} Q$ with an unbound $Q$ on the right in place of $D$. Both subsequent applications in the paper (line 222 in the proof of Theorem 2.7 and line 234 in the proof of Lemma 3.1), following Shao (2013, Definition 2.4), use the intended formula $\mathbb{B} = D^{1-m} \mathbb{A} D$, which is formalized in `Papers.arxiv_1309_5189.IsDiagSimilar`.
+- **Definition 1.3 (`main.tex` line 113, `arXiv:1309.5189v2`)**: The displayed equation writes $\mathbb{B} = D^{-(m-1)} \mathbb{A} Q$ with an unbound $Q$ on the right in place of $D$. Both subsequent applications in the paper (line 222 in the proof of Theorem 2.7 and line 234 in the proof of Lemma 3.1), following Shao (2013, Definition 2.4), use the intended formula $\mathbb{B} = D^{1-m} \mathbb{A} D$, which is formalized in `Papers.arxiv_1309_5189.IsDiagSimilar`.
 
 ## Source & Attribution
 
 - **Title**: *On the similarity of Tensors*
 - **Authors**: Pingzhi Yuan and Lihua You
 - **Copyright**: Copyright © 2013 Pingzhi Yuan and Lihua You (retained under the Creative Commons Attribution 3.0 Unported license)
-- **Source**: [arXiv:1309.5189v1](https://arxiv.org/abs/1309.5189) (`arXiv:1309.5189v1`, submitted 2013-09-20; staged TeX `main.tex`)
+- **Source**: [arXiv:1309.5189v2](https://arxiv.org/abs/1309.5189) (`arXiv:1309.5189v2`, submitted 2013-09-20; staged TeX `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (`CC BY 3.0`) — [https://creativecommons.org/licenses/by/3.0/](https://creativecommons.org/licenses/by/3.0/) (legal code: [https://creativecommons.org/licenses/by/3.0/legalcode](https://creativecommons.org/licenses/by/3.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Sections 5 and 6 of CC BY 3.0 ([legal code](https://creativecommons.org/licenses/by/3.0/legalcode)), the source work and this adapted formalization are provided "as-is" without warranties or representations of any kind.
-- **Adaptation & Modification Notice**: This Lean 4 formalization ([`Papers/arxiv_1309_5189.lean`](Papers/arxiv_1309_5189/), [`Similarity.lean`](Papers/arxiv_1309_5189/Similarity.lean), [`Applications.lean`](Papers/arxiv_1309_5189/Applications.lean), [`README.md`](README.md)) is an AI-generated adaptation translating the mathematical definitions, statements, and proofs of `arXiv:1309.5189v1` into Lean 4 (`v4.36.0`, `module` system). Two minor statement discrepancies in Section 3 (along with a clerical notation slip in Definition 1.3) are documented and repaired in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Adaptation & Modification Notice**: This Lean 4 formalization ([`Papers/arxiv_1309_5189.lean`](Papers/arxiv_1309_5189/), [`Similarity.lean`](Papers/arxiv_1309_5189/Similarity.lean), [`Applications.lean`](Papers/arxiv_1309_5189/Applications.lean), [`README.md`](README.md)) is an AI-generated adaptation translating the mathematical definitions, statements, and proofs of `arXiv:1309.5189v2` into Lean 4 (`v4.36.0`, `module` system). Two minor statement discrepancies in Section 3 (along with a clerical notation slip in Definition 1.3) are documented and repaired in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
 
 ## Scope
 
-- **Coverage**: Every definition, proposition, lemma, theorem, corollary, concrete example, and mathematical remark in `arXiv:1309.5189v1` (`main.tex`, Sections 1–3) is formalized inside `namespace Papers.arxiv_1309_5189`, including the cited associativity of Shao's general tensor product, invertibility of similarity matrices for $m \ge 2$, H-eigenvalue invariance, the monomial-matrix characterization of $P \mathbb{I} Q = \mathbb{I}$ for $m \ge 3$, decomposition of tensor similarity into diagonal and permutational similarity, zero-nonzero pattern and nonzero-count invariants, real symmetric and distinct-eigenvalue matrix diagonalization contrasts, the full complex and real Jordan Canonical Form Theorem, and the non-extendability of Jordan canonical form to tensors of order $m \ge 3$ and dimension $n \ge 2$. Regarding the passing remark in Section 1 (line 102) on characteristic polynomials and spectra of similar tensors, since `arXiv:1309.5189v1` does not define a tensor characteristic polynomial, the formalization proves H-eigenvalue spectrum invariance (`Papers.arxiv_1309_5189.IsSimilar.isEigenvalue_iff`) for all $m \ge 2$ alongside matrix characteristic-polynomial/spectral compatibility at $m = 2$.
+- **Coverage**: Every definition, proposition, lemma, theorem, corollary, concrete example, and mathematical remark in `arXiv:1309.5189v2` (`main.tex`, Sections 1–3) is formalized inside `namespace Papers.arxiv_1309_5189`, including the cited associativity of Shao's general tensor product, invertibility of similarity matrices for $m \ge 2$, H-eigenvalue invariance, the monomial-matrix characterization of $P \mathbb{I} Q = \mathbb{I}$ for $m \ge 3$, decomposition of tensor similarity into diagonal and permutational similarity, zero-nonzero pattern and nonzero-count invariants, real symmetric and distinct-eigenvalue matrix diagonalization contrasts, the full complex and real Jordan Canonical Form Theorem, and the non-extendability of Jordan canonical form to tensors of order $m \ge 3$ and dimension $n \ge 2$. Regarding the passing remark in Section 1 (line 102) on characteristic polynomials and spectra of similar tensors, since `arXiv:1309.5189v2` does not define a tensor characteristic polynomial, the formalization proves H-eigenvalue spectrum invariance (`Papers.arxiv_1309_5189.IsSimilar.isEigenvalue_iff`) for all $m \ge 2$ alongside matrix characteristic-polynomial/spectral compatibility at $m = 2$.
 - **Shared library foundations**:
   - Order-$r$ hypermatrices `Hypermatrix r V R`, canonical tensors (`unitTensor`, `diagonalTensor`, `allOnesTensor`), contractions, Qi–Lim H-eigenpairs, and Shao's general product (`generalMul`, `generalMulTensor`) from [`PaperLib/LinearAlgebra/NonnegativeTensor/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/LinearAlgebra/NonnegativeTensor/Basic.lean).
   - Order-$2$ matrix-to-hypermatrix embedding `Hypermatrix.ofMatrix` from [`PaperLib/Combinatorics/Hypergraph/EvenSpectralIndep.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Combinatorics/Hypergraph/EvenSpectralIndep.lean).
@@ -71,7 +73,7 @@ All source citations below refer to Pingzhi Yuan and Lihua You, *"On the similar
 
 ## Source-to-Lean Correspondence
 
-All line numbers refer to `main.tex` (`arXiv:1309.5189v1`).
+All line numbers refer to `main.tex` (`arXiv:1309.5189v2`).
 
 | Source Item (`main.tex`) | Lean Declaration(s) | Module | Notes |
 |:--- |:--- |:--- |:--- |

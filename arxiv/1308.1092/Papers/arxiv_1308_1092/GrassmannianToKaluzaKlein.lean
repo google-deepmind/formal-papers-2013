@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -27,7 +27,7 @@ import TauCeti.Analysis.InnerProductSpace.Orthonormal.Family
 # Mapping the Grassmannian School onto the Kaluza–Klein School
 
 Formalizes Section 3 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge
-Theory* (`arXiv:1308.1092v1`), under standard Lean axioms. Starting from a smooth real `2`-frame
+Theory* (`arXiv:1308.1092v3`), under standard Lean axioms. Starting from a smooth real `2`-frame
 field `f : (Fin d → ℝ) → finiteOrthonormalFrame ℝ 2 N` in the Grassmannian school, we construct the
 explicit compactified-ring Lorentzian immersion `(x, x^5) ↦ (x, R e_1(x) cos(x^5/R) + R e_2(x)
 sin(x^5/R))` into `(d + N)`-dimensional Minkowski space, prove immersion regularity, compute the
@@ -59,7 +59,7 @@ of the immersed Kaluza–Klein surface under local `SO(2)` frame rotations.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 3 (Eqs. (11)–(12), lines 309–375) and
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 3 (Eqs. (11)–(12), lines 309–375) and
   Section 6 (line 782).
 -/
 

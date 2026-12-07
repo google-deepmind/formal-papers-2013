@@ -72,11 +72,11 @@ back-projection formulas (`cone.tex:370-372`) of Haltmeier (`arXiv:1310.0239v1`)
 
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
-* Corollary 1.2(a) (`cone.tex:296-322`, `cone.tex:358-362`):
+* Corollary 1.2(a) (`thm:fbp-23d`, `it:fbp-2d`, `cone.tex:296-322`, `cone.tex:358-362`):
   `integrableOn_conicalRadon_inversion_fbp_dim2`, `conicalRadon_inversion_fbp_dim2`,
   `conicalRadon_inversion_fbp_dim2_unit`, `integrable_conicalRadon_inversion_fbp2_dim2`,
   `conicalRadon_inversion_fbp2_dim2`.
-* Corollary 1.2(b) (`cone.tex:324-354`, `cone.tex:363`):
+* Corollary 1.2(b) (`thm:fbp-23d`, `it:fbp-3d`, `cone.tex:324-354`, `cone.tex:363`):
   `integrableOn_conicalRadon_inversion_fbp_dim3`, `conicalRadon_inversion_fbp_dim3`,
   `integrable_conicalRadon_inversion_fbp2_dim3`, `conicalRadon_inversion_fbp2_dim3`.
 * Odd-dimension locality (`cone.tex:370-372`):
@@ -132,8 +132,8 @@ private lemma eq_one_or_neg_one_coord (n₀ : sphere (0 : EuclideanSpace ℝ (Fi
 
 section DimTwoReconstruction
 
-/-- Lebesgue integrability on `(0, π / 2)` of the planar (`d = 2`) spherical back-projection
-integrand involving the Hilbert-derivative filtration `∂_u H_u ℛ^{(p)} f` along the two cone rays
+/-- Auxiliary Lebesgue integrability lemma on `(0, π / 2)` for the planar (`d = 2`) spherical
+back-projection integrand in Corollary 1.2(a) (`cone.tex:296-312`) along the two cone rays
 `x ± y tan θ`. -/
 theorem integrableOn_conicalRadon_inversion_fbp_dim2 (p : ℝ) (f : 𝓓(upperHalfSpace 2, ℝ))
     (x y : ℝ) :
@@ -170,7 +170,8 @@ theorem integrableOn_conicalRadon_inversion_fbp_dim2 (p : ℝ) (f : 𝓓(upperHa
     ← deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst_re p f (x - y * Real.tan θ) hθ,
     div_eq_inv_mul]
 
-/-- Planar (`d = 2`) spherical filtered back-projection reconstruction formula: for every `p ∈ ℝ`,
+/-- Corollary 1.2(a), first display (`thm:fbp-23d`, `it:fbp-2d`, `cone.tex:296-312`): planar
+(`d = 2`) spherical filtered back-projection reconstruction formula. For every `p ∈ ℝ`,
 `f : 𝓓(upperHalfSpace 2, ℝ)`, `x ∈ ℝ`, and `y > 0`, `f(x, y)` is recovered by integrating
 `((∂_u H_u ℛ^{(p)} f)(x + y tan θ, θ) + (∂_u H_u ℛ^{(p)} f)(x - y tan θ, θ)) / cos(θ)^(1 + p)`
 over `(0, π / 2)`. -/
@@ -200,9 +201,9 @@ theorem conicalRadon_inversion_fbp_dim2 (p : ℝ) (f : 𝓓(upperHalfSpace 2, �
     ← deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst_re p f (x - y * Real.tan θ) hθ,
     div_eq_inv_mul]
 
-/-- Planar (`d = 2`) spherical filtered back-projection reconstruction formula parameterized by an
-arbitrary unit vector `n₀ ∈ S^0 = {-1, 1}`: the symmetric sum at `x ± n₀ y tan θ` reconstructs
-`f(x, y)` identically for either choice of `n₀ ∈ S^0`. -/
+/-- Corollary 1.2(a), first display (`thm:fbp-23d`, `it:fbp-2d`, `cone.tex:296-312`), unit-vector
+form: planar (`d = 2`) spherical filtered back-projection reconstruction formula parameterized by an
+arbitrary unit vector `n₀ ∈ S^0 = {-1, 1}` at `x ± n₀ y tan θ`. -/
 theorem conicalRadon_inversion_fbp_dim2_unit (p : ℝ) (f : 𝓓(upperHalfSpace 2, ℝ)) (x : ℝ)
     {y : ℝ} (hy : 0 < y) (n₀ : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) :
     f (euclideanFinOneEquiv x, y) =
@@ -223,8 +224,9 @@ theorem conicalRadon_inversion_fbp_dim2_unit (p : ℝ) (f : 𝓓(upperHalfSpace 
   · rw [hm1, show x + (-1) * y * Real.tan θ = x - y * Real.tan θ by ring,
       show x - (-1) * y * Real.tan θ = x + y * Real.tan θ by ring, add_comm]
 
-/-- Lebesgue integrability on `ℝ` of the planar (`d = 2`) Cartesian conical back-projection
-integrand `u ↦ (|u - x|^2 + y^2)^((p - 1)/2) * (∂_u H_u ℛ^{(p)} f)(u, arctan(|u - x| / y))`. -/
+/-- Auxiliary Lebesgue integrability lemma on `ℝ` for the planar (`d = 2`) Cartesian conical
+back-projection integrand in Corollary 1.2(a) (`cone.tex:313-322`),
+`u ↦ (|u - x|^2 + y^2)^((p - 1)/2) * (∂_u H_u ℛ^{(p)} f)(u, arctan(|u - x| / y))`. -/
 theorem integrable_conicalRadon_inversion_fbp2_dim2 (p : ℝ) (f : 𝓓(upperHalfSpace 2, ℝ))
     (x : ℝ) {y : ℝ} (hy : 0 < y) :
     Integrable
@@ -260,10 +262,11 @@ theorem integrable_conicalRadon_inversion_fbp2_dim2 (p : ℝ) (f : 𝓓(upperHal
   rw [norm_euclideanFinOneEquiv_sub, Nat.sub_self, pow_zero, div_one,
     deriv_hilbertFirstReal_conicalRadon_eq_rieszFirst_re p f u hθ]
 
-/-- Planar (`d = 2`) Cartesian filtered back-projection reconstruction formula (repaired): for
-every `p ∈ ℝ`, `f : 𝓓(upperHalfSpace 2, ℝ)`, `x ∈ ℝ`, and `y > 0`,
+/-- Corollary 1.2(a), second display (repaired, `thm:fbp-23d`, `it:fbp-2d`, `cone.tex:313-322`):
+planar (`d = 2`) Cartesian filtered back-projection reconstruction formula. For every `p ∈ ℝ`,
+`f : 𝓓(upperHalfSpace 2, ℝ)`, `x ∈ ℝ`, and `y > 0`,
 `f(x, y) = (2π)⁻¹ ∫_ℝ (|u - x|^2 + y^2)^((p - 1)/2) *
-  (∂_u H_u ℛ^{(p)} f)(u, arctan(|u - x| / y)) du`. -/
+  (∂_u H_u ℛ^{(p)} f)(u, arctan(|u - x| / y)) du` (evaluating the first slot at `u`). -/
 theorem conicalRadon_inversion_fbp2_dim2 (p : ℝ) (f : 𝓓(upperHalfSpace 2, ℝ))
     (x : ℝ) {y : ℝ} (hy : 0 < y) :
     f (euclideanFinOneEquiv x, y) =
@@ -608,8 +611,9 @@ end DimTwoPrintedCounterexample
 
 section OddDimReconstruction
 
-/-- Outer `L¹(0, π / 2)` integrability of the local iterated-Laplacian spherical back-projection
-integral for odd dimensions `d = 2 * m + 1` (`1 ≤ m`). -/
+/-- Auxiliary outer `L¹(0, π / 2)` integrability lemma for the local iterated-Laplacian
+spherical back-projection integral in odd dimensions `d = 2 * m + 1` (`1 ≤ m`,
+`cone.tex:370-372`). -/
 theorem integrableOn_conicalRadon_inversion_fbp_odd {m : ℕ} (hm : 1 ≤ m) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ))
     (x : EuclideanSpace ℝ (Fin (2 * m + 1 - 1))) (y : ℝ) :
@@ -688,8 +692,9 @@ theorem integrableOn_conicalRadon_inversion_fbp_odd {m : ℕ} (hm : 1 ≤ m) (p 
               ∂(volume : Measure E).toSphere) := by ring
     _ = _ := by rw [hsign, one_mul]
 
-/-- Local spherical filtered back-projection reconstruction formula for odd dimensions
-`d = 2 * m + 1` (`1 ≤ m`) in terms of the `m`-fold spatial Laplacian `Δ_u ^ m`. -/
+/-- Odd-dimensional local spherical filtered back-projection reconstruction formula
+(`cone.tex:370-372`): for `d = 2 * m + 1` (`1 ≤ m`) in terms of the `m`-fold spatial Laplacian
+`Δ_u ^ m`. -/
 theorem conicalRadon_inversion_fbp_odd {m : ℕ} (hm : 1 ≤ m) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ))
     (x : EuclideanSpace ℝ (Fin (2 * m + 1 - 1))) {y : ℝ} (hy : 0 < y) :
@@ -741,8 +746,9 @@ theorem conicalRadon_inversion_fbp_odd {m : ℕ} (hm : 1 ≤ m) (p : ℝ)
   refine h.trans ?_
   ring
 
-/-- Lebesgue integrability on `ℝ^{2m}` of the local iterated-Laplacian Cartesian conical
-back-projection integrand for odd dimensions `d = 2 * m + 1` (`1 ≤ m`). -/
+/-- Auxiliary Lebesgue integrability lemma on `ℝ^{2m}` for the local iterated-Laplacian Cartesian
+conical back-projection integrand in odd dimensions `d = 2 * m + 1` (`1 ≤ m`,
+`cone.tex:370-372`). -/
 theorem integrable_conicalRadon_inversion_fbp2_odd {m : ℕ} (hm : 1 ≤ m) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ))
     (x : EuclideanSpace ℝ (Fin (2 * m + 1 - 1))) {y : ℝ} (hy : 0 < y) :
@@ -790,8 +796,9 @@ theorem integrable_conicalRadon_inversion_fbp2_odd {m : ℕ} (hm : 1 ≤ m) (p :
           ring
     _ = _ := by rw [hsign, one_mul]
 
-/-- Local Cartesian filtered back-projection reconstruction formula for odd dimensions
-`d = 2 * m + 1` (`1 ≤ m`) in terms of the `m`-fold spatial Laplacian `Δ_u ^ m`. -/
+/-- Odd-dimensional local Cartesian filtered back-projection reconstruction formula
+(`cone.tex:370-372`): for `d = 2 * m + 1` (`1 ≤ m`) in terms of the `m`-fold spatial Laplacian
+`Δ_u ^ m`. -/
 theorem conicalRadon_inversion_fbp2_odd {m : ℕ} (hm : 1 ≤ m) (p : ℝ)
     (f : 𝓓(upperHalfSpace (2 * m + 1), ℝ))
     (x : EuclideanSpace ℝ (Fin (2 * m + 1 - 1))) {y : ℝ} (hy : 0 < y) :
@@ -839,8 +846,8 @@ end OddDimReconstruction
 
 section DimThreeReconstruction
 
-/-- Outer `L¹(0, π / 2)` integrability of the three-dimensional (`d = 3`) local Laplacian spherical
-back-projection integral. -/
+/-- Auxiliary outer `L¹(0, π / 2)` integrability lemma for the three-dimensional (`d = 3`) local
+Laplacian spherical back-projection integral in Corollary 1.2(b) (`cone.tex:324-339`). -/
 theorem integrableOn_conicalRadon_inversion_fbp_dim3 (p : ℝ) (f : 𝓓(upperHalfSpace 3, ℝ))
     (x : EuclideanSpace ℝ (Fin (3 - 1))) (y : ℝ) :
     IntegrableOn
@@ -853,7 +860,8 @@ theorem integrableOn_conicalRadon_inversion_fbp_dim3 (p : ℝ) (f : 𝓓(upperHa
       (Ioo (0 : ℝ) (π / 2)) := by
   simpa using integrableOn_conicalRadon_inversion_fbp_odd (le_rfl : 1 ≤ 1) p f x y
 
-/-- Three-dimensional (`d = 3`) local spherical filtered back-projection reconstruction formula:
+/-- Corollary 1.2(b), first display (`thm:fbp-23d`, `it:fbp-3d`, `cone.tex:324-339`):
+three-dimensional (`d = 3`) local spherical filtered back-projection reconstruction formula
 `f(x, y) = -(y ^ p / (4 π^2)) ∫_0^{π/2} (cos θ ^ (1 + p))⁻¹ ∫_{S^1}
   (Δ_u ℛ^{(p)} f)(x + y tan θ n, θ) dn dθ`. -/
 theorem conicalRadon_inversion_fbp_dim3 (p : ℝ) (f : 𝓓(upperHalfSpace 3, ℝ))
@@ -871,9 +879,8 @@ theorem conicalRadon_inversion_fbp_dim3 (p : ℝ) (f : 𝓓(upperHalfSpace 3, �
   simp only [pow_one, Function.iterate_one]
   ring
 
-/-- Lebesgue integrability on `ℝ²` of the three-dimensional (`d = 3`) local Laplacian Cartesian
-back-projection integrand
-`u ↦ ((‖u - x‖^2 + y^2)^((p - 1)/2) / ‖u - x‖) * (Δ_u ℛ^{(p)} f)(u, arctan(‖u - x‖ / y))`. -/
+/-- Auxiliary Lebesgue integrability lemma on `ℝ²` for the three-dimensional (`d = 3`) local
+Laplacian Cartesian back-projection integrand in Corollary 1.2(b) (`cone.tex:340-354`). -/
 theorem integrable_conicalRadon_inversion_fbp2_dim3 (p : ℝ) (f : 𝓓(upperHalfSpace 3, ℝ))
     (x : EuclideanSpace ℝ (Fin (3 - 1))) {y : ℝ} (hy : 0 < y) :
     Integrable
@@ -883,7 +890,8 @@ theorem integrable_conicalRadon_inversion_fbp2_dim3 (p : ℝ) (f : 𝓓(upperHal
       volume := by
   simpa using integrable_conicalRadon_inversion_fbp2_odd (le_rfl : 1 ≤ 1) p f x hy
 
-/-- Three-dimensional (`d = 3`) local Cartesian filtered back-projection reconstruction formula:
+/-- Corollary 1.2(b), second display (`thm:fbp-23d`, `it:fbp-3d`, `cone.tex:340-354`):
+three-dimensional (`d = 3`) local Cartesian filtered back-projection reconstruction formula
 `f(x, y) = -(4 π^2)⁻¹ ∫_{ℝ^2} ((‖u - x‖^2 + y^2)^((p - 1)/2) / ‖u - x‖)
   (Δ_u ℛ^{(p)} f)(u, arctan(‖u - x‖ / y)) du`. -/
 theorem conicalRadon_inversion_fbp2_dim3 (p : ℝ) (f : 𝓓(upperHalfSpace 3, ℝ))

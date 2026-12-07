@@ -1,14 +1,16 @@
 # A Note on 2-Local Representations of $C^*$-Algebras
 
-Lean 4 formalization of Antonio M. Peralta, *"A note on 2-local representations of $C^*$-algebras"*, `arXiv:1312.6850v2`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Antonio M. Peralta, *"A note on 2-local representations of $C^*$-algebras"*, `arXiv:1312.6850v3`.
 
 ## Formalization Notes
 
-The notes below record one statement discrepancy encountered while formalizing Antonio M. Peralta, *"A note on 2-local representations of $C^*$-algebras"* (`arXiv:1312.6850v2`). All theorems in Sections 1–3 hold unconditionally as stated.
+The notes below record one statement discrepancy encountered while formalizing Antonio M. Peralta, *"A note on 2-local representations of $C^*$-algebras"* (`arXiv:1312.6850v3`). All theorems in Sections 1–3 hold unconditionally as stated.
 
 ---
 
-### 1. Example 3.13 (`main.tex` lines 350–540 of `arXiv:1312.6850v2`)
+### 1. Example 3.13 (`main.tex` lines 350–540 of `arXiv:1312.6850v3`)
 
 #### Source statement
 
@@ -59,22 +61,22 @@ satisfies $U_0^* X_0 U_0 = X_0^t$, and the basis-matrix formulas derived in `mai
 
 #### Lean counterexamples and verified statements
 
-- **Disproof of the non-local-$\ast$-homomorphism claim (pointwise on all of $M_2(\mathbb{C})$)**: `Papers.arxiv_1312_6850.popMap_isLocalStarHom` (`Papers/arxiv-1312.6850/Examples.lean`) and `Papers.arxiv_1312_6850.popMap_isLocalStarHom_pred` (`Papers/arxiv-1312.6850/MainResults.lean`) prove that for every $X \in M_2(\mathbb{C})$ there exists a unital $\ast$-homomorphism $\Phi : M_2(\mathbb{C}) \to M_4(\mathbb{C})$ with `popMap X = Φ X`.
-- **Explicit witness at $X_0 = \begin{pmatrix} 1 & 1 \\ 2 & 0 \end{pmatrix}$**: `Papers.arxiv_1312_6850.popMap_witness_starAlgHom` (`Papers/arxiv-1312.6850/Examples.lean`) constructs $\Phi_0 = \text{popUnitaryStarAlgHom } U_0$ and verifies both `Φ₀ X₀ = popMap X₀` and `Φ₀ (A₁ * A₂) = Φ₀ A₁ * Φ₀ A₂`.
+- **Disproof of the non-local-$\ast$-homomorphism claim (pointwise on all of $M_2(\mathbb{C})$)**: `Papers.arxiv_1312_6850.popMap_isLocalStarHom` (`Papers/arxiv_1312_6850/Examples.lean`) and `Papers.arxiv_1312_6850.popMap_isLocalStarHom_pred` (`Papers/arxiv_1312_6850/MainResults.lean`) prove that for every $X \in M_2(\mathbb{C})$ there exists a unital $\ast$-homomorphism $\Phi : M_2(\mathbb{C}) \to M_4(\mathbb{C})$ with `popMap X = Φ X`.
+- **Explicit witness at $X_0 = \begin{pmatrix} 1 & 1 \\ 2 & 0 \end{pmatrix}$**: `Papers.arxiv_1312_6850.popMap_witness_starAlgHom` (`Papers/arxiv_1312_6850/Examples.lean`) constructs $\Phi_0 = \text{popUnitaryStarAlgHom } U_0$ and verifies both `Φ₀ X₀ = popMap X₀` and `Φ₀ (A₁ * A₂) = Φ₀ A₁ * Φ₀ A₂`.
 - **Verified valid properties of Pop's map in Example 3.13**: `Papers.arxiv_1312_6850.popMap_one`, `Papers.arxiv_1312_6850.popMap_isJordanStarHom`, `Papers.arxiv_1312_6850.popMap_not_mul`, `Papers.arxiv_1312_6850.popMap_not_preservesZeroProducts`, `Papers.arxiv_1312_6850.popMap_not_preservesZeroProducts_pred`, and `Papers.arxiv_1312_6850.popMap_not_isTwoLocalHom` verify all remaining assertions of Example 3.13 (that $T$ is a unital Jordan $\ast$-homomorphism which is neither multiplicative, zero-product preserving, nor 2-local).
 
 ## Source & Attribution
 
 - **Title**: A note on 2-local representations of $C^*$-algebras
 - **Author**: Antonio M. Peralta
-- **Source**: https://arxiv.org/abs/1312.6850 (`arXiv:1312.6850v2`, submitted 24 December 2013; revised 30 July 2014)
+- **Source**: https://arxiv.org/abs/1312.6850 (`arXiv:1312.6850v3`, submitted 24 December 2013; revised 30 July 2014)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Public-Domain Dedication & Disclaimer of Warranties**: The source preprint was dedicated to the public domain by the author via the Creative Commons Public Domain Dedication (https://creativecommons.org/licenses/publicdomain/) and is provided without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-1312.6850*` (together with `README.md`) are an AI-generated formalization adapted from `arXiv:1312.6850v2`. No endorsement by or affiliation with the original author is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-1312.6850*` (together with `README.md`) are an AI-generated formalization adapted from `arXiv:1312.6850v3`. No endorsement by or affiliation with the original author is implied.
 
 ## Scope & Foundations
 
-Every formalizable definition, lemma, proposition, theorem, corollary, remark, problem equivalence, and concrete example in `arXiv:1312.6850v2` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms, external axiomatized theorems, or unproven conjecture hypotheses are used.
+Every formalizable definition, lemma, proposition, theorem, corollary, remark, problem equivalence, and concrete example in `arXiv:1312.6850v3` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms, external axiomatized theorems, or unproven conjecture hypotheses are used.
 
 The formalization works throughout on general (not necessarily unital, not necessarily finite-dimensional) complex `NonUnitalCStarAlgebra` and unital `CStarAlgebra` carriers, concrete von Neumann algebras `VonNeumannAlgebra H`, double-centralizer multiplier algebras `𝓜(ℂ, A)`, enveloping von Neumann algebras `CStarAlgebra.envelopingVonNeumann A` (isometrically identified with the Banach bidual `StrongDual ℂ (StrongDual ℂ A)` via the Sherman–Takeda theorem), continuous-function spaces `C₀(L, ℂ)`, and matrix algebras `Matrix (Fin n) (Fin n) ℂ`.
 
@@ -91,7 +93,7 @@ In Example 3.13, a single statement discrepancy in a $4 \times 4$ matrix product
 
 ### Paper Modules (`Papers/arxiv-1312.6850/`, namespace `Papers.arxiv_1312_6850`)
 
-| Source section / item (`arXiv:1312.6850v2`) | Module | Key Lean declarations (in `Papers.arxiv_1312_6850`) |
+| Source section / item (`arXiv:1312.6850v3`) | Module | Key Lean declarations (in `Papers.arxiv_1312_6850`) |
 |:--- |:--- |:--- |
 | Section 2: Jordan product, quadratic operator $U_a$, Jordan ($\ast$-)homomorphisms & automatic continuity | `Defs.lean`, `MainResults.lean` | `jordanMul`, `quadraticOp`, `IsJordanHom`, `IsJordanStarHom`, `IsJordanStarHom.continuous`, `IsJordanHom.envelopingBitranspose`, `IsJordanStarHom.envelopingBitranspose` |
 | Section 2: JB$^*$-triple product, Jordan triple identity, $\| \{x,x,x\} \| = \|x\|^3$, odd triple powers, triple cube root $a^{[1/3]}$ | `Defs.lean` | `tripleProd`, `tripleProd_jordan_identity`, `norm_tripleProd_self`, `oddTriplePow`, `tripleProd_oddTriplePow`, `tripleCubeRoot`, `tripleCubeRoot_mul_star_mul`, `tripleCubeRoot_mul_tripleCubeRoot_eq_zero` |

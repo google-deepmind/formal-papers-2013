@@ -51,7 +51,8 @@ namespace Papers.arxiv_1310_1536
 section GeneralIC
 
 /-- A general two-user interference channel $\mathbf{W} = \{W^n\}_{n=1}^{\infty}$ specified by
-block transition kernels on length-$n$ input and output sequences. -/
+block transition kernels on length-$n$ input and output sequences
+(Section II.A, `An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:218-223`). -/
 abbrev GeneralInterferenceChannel (X₁ X₂ Y₁ Y₂ : Type*) :=
   ∀ n : ℕ, DiscreteChannel (Fin n → X₁ × X₂) (Fin n → Y₁ × Y₂)
 
@@ -63,7 +64,8 @@ private def tupleProdEquiv (n : ℕ) (A B : Type*) :
   right_inv _ := rfl
 
 /-- Marginal transition distribution $W_1^n({\bf y}_1 \mid {\bf x}_1, {\bf x}_2)$ of Receiver 1
-(eq. (1)). -/
+(Section II.A, eq. (1),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:224-228`). -/
 def marginalChannel₁ {X₁ X₂ Y₁ Y₂ : Type*}
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) (n : ℕ)
     (x₁ : Fin n → X₁) (x₂ : Fin n → X₂) : PMF (Fin n → Y₁) :=
@@ -95,7 +97,8 @@ ${\bf y}_2 \in \mathcal{Y}_2^n$ (eq. (1)). -/
   · intro hy₁; exact False.elim (hy₁ (Finset.mem_univ y₁))
 
 /-- Marginal transition distribution $W_2^n({\bf y}_2 \mid {\bf x}_1, {\bf x}_2)$ of Receiver 2
-(eq. (2)). -/
+(Section II.A, eq. (2),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:224-228`). -/
 def marginalChannel₂ {X₁ X₂ Y₁ Y₂ : Type*}
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) (n : ℕ)
     (x₁ : Fin n → X₁) (x₂ : Fin n → X₂) : PMF (Fin n → Y₂) :=
@@ -127,8 +130,10 @@ ${\bf y}_1 \in \mathcal{Y}_1^n$ (eq. (2)). -/
   · intro hy₂; exact False.elim (hy₂ (Finset.mem_univ y₂))
 
 /-- An $(n, M_n^{(1)}, M_n^{(2)}, \varepsilon_n^{(1)}, \varepsilon_n^{(2)})$ code for a
-two-user interference channel (Definition 1), consisting of codebooks `enc₁, enc₂` and disjoint
-partitions `decSet₁, decSet₂` of $\mathcal{Y}_1^n$ and $\mathcal{Y}_2^n$. -/
+two-user interference channel (Section II.A, Definition 1,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:229-269`), consisting of
+codebooks `enc₁, enc₂` and disjoint partitions `decSet₁, decSet₂` of $\mathcal{Y}_1^n$ and
+$\mathcal{Y}_2^n$. -/
 structure InterferenceChannelCode (X₁ X₂ Y₁ Y₂ : Type*) (n M₁ M₂ : ℕ) where
   /-- Codeword map of Encoder 1. -/
   enc₁ : Fin M₁ → (Fin n → X₁)
@@ -148,7 +153,8 @@ structure InterferenceChannelCode (X₁ X₂ Y₁ Y₂ : Type*) (n M₁ M₂ : �
   iUnion_decSet₂ : (⋃ j : Fin M₂, decSet₂ j) = Set.univ
 
 /-- Average decoding error probability $\varepsilon_n^{(1)}$ for User 1 under uniform independent
-messages (Definition 1(d)). -/
+messages (Section II.A, Definition 1(d),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:259-267`). -/
 def err₁ {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₁]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) {n M₁ M₂ : ℕ}
     (C : InterferenceChannelCode X₁ X₂ Y₁ Y₂ n M₁ M₂) : ℝ :=
@@ -167,7 +173,8 @@ lemma err₁_def {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₁]
           (fun y₁ ↦ (marginalChannel₁ W n (C.enc₁ i) (C.enc₂ j) y₁).toReal) y₁ := by rfl
 
 /-- Average decoding error probability $\varepsilon_n^{(2)}$ for User 2 under uniform independent
-messages (Definition 1(d)). -/
+messages (Section II.A, Definition 1(d),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:259-267`). -/
 def err₂ {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) {n M₁ M₂ : ℕ}
     (C : InterferenceChannelCode X₁ X₂ Y₁ Y₂ n M₁ M₂) : ℝ :=
@@ -341,7 +348,8 @@ private lemma err₂_eq_one_sub_avgMarginalLikelihood₂ {X₁ X₂ Y₁ Y₂ : 
   exact err_partition_complement_identity hM₂ hM₁
     (fun j i ↦ marginalChannel₂ W n (C.enc₁ i) (C.enc₂ j)) C.decSet₂
 
-/-- **Section II.A Remark (Maximum-Likelihood Decoding Optimality for Receiver 1)**: for fixed
+/-- **Section II.A Remark (Maximum-Likelihood Decoding Optimality for Receiver 1)**
+(`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:272-276`): for fixed
 codebooks `enc₁, enc₂` with $M_n^{(1)}, M_n^{(2)} > 0$, every decoding partition achieves error
 probability at least
 $1 - \frac{1}{M_n^{(1)}} \sum_{{\bf y}_1} \max_i \Pr\{{\bf y}_1 \mid {\bf x}_1(i)\}$. -/
@@ -533,9 +541,11 @@ theorem exists_mlDecoding_attains₂ {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₂
   · intro h; exact False.elim (h (Finset.mem_univ (g y₂)))
 
 /-- Achievability of a rate pair $(R_1, R_2)$ over the general interference channel $\mathbf{W}$
-(Definition 2), requiring $R_1, R_2 \ge 0$ and a sequence of codes whose error probabilities
-vanish and whose normalized log-message sizes asymptotically dominate $(R_1, R_2)$, expressed via
-eventual lower bounds (equivalent in $\overline{\mathbb{R}}$ to
+(Section II.A, Definition 2,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:279-285`), requiring
+$R_1, R_2 \ge 0$ and a sequence of codes whose error probabilities vanish and whose normalized
+log-message sizes asymptotically dominate $(R_1, R_2)$, expressed via eventual lower bounds
+(equivalent in $\overline{\mathbb{R}}$ to
 $\liminf_{n\to\infty} \frac{1}{n}\log M_n^{(k)} \ge R_k$). -/
 def IsAchievableRatePair {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₁] [Fintype Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) (R : ℝ × ℝ) : Prop :=
@@ -582,7 +592,8 @@ theorem eventually_rate_ge_iff_le_ereal_liminf (f : ℕ → ℝ) (R : ℝ) :
     exact (EReal.coe_lt_coe_iff.mp hn).le
 
 /-- The capacity region $\mathcal{C}(\mathbf{W})$ of the general interference channel
-$\mathbf{W}$ (Definition 3). -/
+$\mathbf{W}$ (Section II.A, Definition 3,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:287-289`). -/
 def capacityRegion {X₁ X₂ Y₁ Y₂ : Type*} [Fintype Y₁] [Fintype Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) : Set (ℝ × ℝ) :=
   {R | IsAchievableRatePair W R}
@@ -597,7 +608,8 @@ end GeneralIC
 section InputProcessesAndMutualInfo
 
 /-- The limit inferior in probability $p\text{-}\liminf_{n \to \infty} Z^n$ taking values in
-$\overline{\mathbb{R}} = \mathrm{EReal}$ (Section II.B, Definition 4), defined as
+$\overline{\mathbb{R}} = \mathrm{EReal}$ (Section II.B, Definition 4,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:293-296`), defined as
 $\sup\{\beta \in \mathbb{R} \mid \lim_{n \to \infty} \Pr\{Z^n < \beta\} = 0\}$. -/
 def pLiminf {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (μ : ∀ n : ℕ, ProbabilityMeasure (Ω n))
@@ -747,8 +759,9 @@ theorem pLiminf_nat_eq_top :
 sequence of finite-dimensional input PMFs $P_{X^n} \in \mathcal{P}(\mathcal{X}^n)$. -/
 abbrev InputProcess (X : Type*) := ∀ n : ℕ, PMF (Fin n → X)
 
-/-- Independence $\mathbf{X}_1 \perp \mathbf{X}_2$ of two input processes (Definition 5,
-eq. (3)). -/
+/-- Independence $\mathbf{X}_1 \perp \mathbf{X}_2$ of two input processes
+(Section II.B, Definition 5, eq. (3),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:298-305`). -/
 def AreIndependentProcesses {X₁ X₂ : Type*}
     (P₁₂ : InputProcess (X₁ × X₂))
     (X₁_proc : InputProcess X₁) (X₂_proc : InputProcess X₂) : Prop :=
@@ -816,7 +829,8 @@ lemma jointProcessMarginal₂_def {X₁ X₂ : Type*} (P₁₂ : InputProcess (X
   · intro hx₂; exact False.elim (hx₂ (Finset.mem_univ x₂))
 
 /-- The set $S_I \stackrel{\triangle}{=} \{(\mathbf{X}_1, \mathbf{X}_2) \mid \mathbf{X}_1 \perp
-\mathbf{X}_2\}$ of independent joint input processes (Definition 6). -/
+\mathbf{X}_2\}$ of independent joint input processes (Section II.B, Definition 6,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:308-319`). -/
 def indepProcessPairSet (X₁ X₂ : Type*) : Set (InputProcess (X₁ × X₂)) :=
   {P₁₂ | AreIndependentProcesses P₁₂
     (jointProcessMarginal₁ P₁₂) (jointProcessMarginal₂ P₁₂)}
@@ -829,7 +843,8 @@ def indepProcessPairSet (X₁ X₂ : Type*) : Set (InputProcess (X₁ × X₂)) 
         (jointProcessMarginal₁ P₁₂) (jointProcessMarginal₂ P₁₂) := by rfl
 
 /-- Effective single-user transition channel $P_{Y_1^n \mid X_1^n}({\bf y}_1 \mid {\bf x}_1)$
-induced by $\mathbf{W}$ and $\mathbf{X}_2$ (eq. (6)). -/
+induced by $\mathbf{W}$ and $\mathbf{X}_2$ (Section II.B, Definition 6, eq. (6),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:315-318`). -/
 def effectiveChannel₁ {X₁ X₂ Y₁ Y₂ : Type*}
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂)
     (X₂_proc : InputProcess X₂) (n : ℕ) :
@@ -857,7 +872,8 @@ lemma effectiveChannel₁_def {X₁ X₂ Y₁ Y₂ : Type*}
   rw [marginalChannel₁_apply, Finset.mul_sum]
 
 /-- Effective single-user transition channel $P_{Y_2^n \mid X_2^n}({\bf y}_2 \mid {\bf x}_2)$
-induced by $\mathbf{W}$ and $\mathbf{X}_1$ (eq. (7)). -/
+induced by $\mathbf{W}$ and $\mathbf{X}_1$ (Section II.B, Definition 6, eq. (7),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:315-318`). -/
 def effectiveChannel₂ {X₁ X₂ Y₁ Y₂ : Type*}
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂)
     (X₁_proc : InputProcess X₁) (n : ℕ) :
@@ -998,7 +1014,8 @@ private lemma spectralInfMutualInfo_coe_eq_pLiminf {X Y : Type*} [Finite X] [Fin
   exact (@pLiminf_eq_probLiminf _ m μ (generalInfoDensity W p) hNe hBdd).symm
 
 /-- Spectral inf-mutual information rate $\underline{I}(\mathbf{X}_1; \mathbf{Y}_1)$ for
-Receiver 1 (Definition 6, eq. (4)). -/
+Receiver 1 (Section II.B, Definition 6, eq. (4),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:308-319`). -/
 def spectralInfMutualInfo₁ {X₁ X₂ Y₁ Y₂ : Type*} [Finite X₁] [Finite Y₁]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂)
     (X₁_proc : InputProcess X₁) (X₂_proc : InputProcess X₂) : ℝ :=
@@ -1036,7 +1053,8 @@ theorem spectralInfMutualInfo₁_coe_eq_pLiminf {X₁ X₂ Y₁ Y₂ : Type*} [F
   exact spectralInfMutualInfo_coe_eq_pLiminf (effectiveChannel₁ W X₂_proc) X₁_proc
 
 /-- Spectral inf-mutual information rate $\underline{I}(\mathbf{X}_2; \mathbf{Y}_2)$ for
-Receiver 2 (Definition 6, eq. (5)). -/
+Receiver 2 (Section II.B, Definition 6, eq. (5),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:308-319`). -/
 def spectralInfMutualInfo₂ {X₁ X₂ Y₁ Y₂ : Type*} [Finite X₂] [Finite Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂)
     (X₁_proc : InputProcess X₁) (X₂_proc : InputProcess X₂) : ℝ :=
@@ -1074,7 +1092,8 @@ theorem spectralInfMutualInfo₂_coe_eq_pLiminf {X₁ X₂ Y₁ Y₂ : Type*} [F
   exact spectralInfMutualInfo_coe_eq_pLiminf (effectiveChannel₂ W X₁_proc) X₂_proc
 
 /-- Achievable rate rectangle $\mathcal{R}_{\mathbf{W}}(\mathbf{X}_1, \mathbf{X}_2)$ determined
-by an independent input process pair (Theorem 1, eqs. (9)–(10)). -/
+by an independent input process pair (Section III.A, Theorem 1, eqs. (9)–(10),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:328-338`). -/
 def achievableRect {X₁ X₂ Y₁ Y₂ : Type*} [Finite X₁] [Finite X₂] [Finite Y₁] [Finite Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂)
     (X₁_proc : InputProcess X₁) (X₂_proc : InputProcess X₂) : Set (ℝ × ℝ) :=

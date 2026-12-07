@@ -48,12 +48,15 @@ reconstruction formulas for the conical Radon transform (`d ≥ 2`, `p ∈ ℝ`)
 
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
-* Eq. (2.4) (`cone.tex:648-674`): `integrableOn_fourier_hankel_bessel_prod`.
-* Eq. (1.3) (`cone.tex:252-260`, `cone.tex:728-757`):
+* Auxiliary integrability lemma supporting Section 2.2 (`cone.tex:648-674`):
+  `integrableOn_fourier_hankel_bessel_prod`.
+* Auxiliary Fubini integrability and continuity lemmas supporting the proof of Theorem 1.1
+  (first display `cone.tex:251-260`, `cone.tex:728-757`):
   `inv_cos_rpow_mul_rieszFirst_conicalRadon`, `continuousOn_rieszFirst_conicalRadon`,
   `integrable_Ioo_prod_toSphere_rieszFirst_conicalRadon`,
   `integrableOn_Ioo_rieszFirst_conicalRadon_fixed`.
-* Eq. (1.4) (`cone.tex:263-274`, `cone.tex:763-803`):
+* Auxiliary integrability lemma supporting the proof of Theorem 1.1 (second display
+  `cone.tex:262-275`, `cone.tex:763-803`):
   `integrable_conicalRadon_inversion_fbp2_integrand`.
 -/
 
@@ -1336,9 +1339,10 @@ private lemma tan_substitution_weight_eq {y : ℝ} (hy : 0 < y) (p : ℝ)
     _ = y ^ p * (Real.cos θ ^ 2 / Real.cos θ ^ 2) := by rw [hy_comb, hcos_comb]
     _ = y ^ p := by rw [div_self (pow_ne_zero 2 hcos.ne'), mul_one]
 
-/-- Integrability on `ℝ^{d - 1}` of the Cartesian conical back-projection integrand
-`u ↦ ((‖u - x‖^2 + y^2)^((p - 1) / 2) / ‖u - x‖^(d - 2)) *
-  ℐ^{(1 - d)} ℛ^{(p)} f (u, arctan(‖u - x‖ / y))`. -/
+/-- Auxiliary Lebesgue integrability lemma on `ℝ^{d - 1}` for the Cartesian conical
+back-projection integrand `u ↦ ((‖u - x‖^2 + y^2)^((p - 1) / 2) / ‖u - x‖^(d - 2)) *
+  ℐ^{(1 - d)} ℛ^{(p)} f (u, arctan(‖u - x‖ / y))` (supporting `conicalRadon_inversion_fbp2` in
+`Reconstruction.lean`). -/
 theorem integrable_conicalRadon_inversion_fbp2_integrand {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) {y : ℝ} (hy : 0 < y) :
     Integrable

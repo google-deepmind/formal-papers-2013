@@ -9,10 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.FunctionalEquation.Associativity
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import PaperLib.Analysis.FunctionalEquation.ConeHom
-public import PaperLib.Analysis.FunctionalEquation.InfoEquation
-public import PaperLib.Analysis.FunctionalEquation.InfoRegularity
+
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Definitions for the Modified Entropy Equation (`arXiv:1307.0655v1`)
@@ -38,15 +40,15 @@ for Eszter Gselmann, *"On the modified entropy equation"* (`arXiv:1307.0655v1`).
 ## Source correspondence
 
 - `main.tex`:
-  - `\eqref{gen.ent.eq}` (lines 80–83): `IsModifiedEntropyEqOn`.
-  - `\eqref{ent.eq}` (lines 89–92): `IsModifiedEntropyEqOn` with `k = 1` and `μ = id`.
-  - `\eqref{entropy.eq}` (lines 97–100) and Theorem `\label{aczel}` (lines 825–849):
+  - Equation (1.1) (lines 80–83): `IsModifiedEntropyEqOn`.
+  - Equation (1.2) (lines 89–92): `IsModifiedEntropyEqOn` with `k = 1` and `μ = id`.
+  - Equation (1.3) (lines 97–100) and Theorem 3.4 (lines 825–849):
     `aczelDomain`, `kaminskiMikusinskiDomain`, `IsClassicalEntropyEqOn`, `IsPosHomog3On`,
     `shannonEntropy3`.
-  - Corollary (lines 925–941): `kaminskiMikusinskiInterior`.
+  - Corollary 3.5 (lines 925–941): `kaminskiMikusinskiInterior`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1307_0655
 
@@ -55,7 +57,7 @@ section ThreeVarEquations
 /-- A three-variable real-valued function `f` is symmetric on `I` when it is invariant under
 swapping its first two arguments and swapping its last two arguments (generating all `S₃`
 permutations on `I ×ˢ I ×ˢ I`). -/
-def IsSymmetric3 {α : Type*} (I : Set α) (f : α → α → α → ℝ) : Prop :=
+@[expose] def IsSymmetric3 {α : Type*} (I : Set α) (f : α → α → α → ℝ) : Prop :=
   ∀ ⦃x y z : α⦄, x ∈ I → y ∈ I → z ∈ I → f x y z = f y x z ∧ f x y z = f x z y
 
 /-- Definitional equality for `IsSymmetric3`. -/
@@ -102,9 +104,10 @@ theorem IsSymmetric3.mono {α : Type*} {I J : Set α} {f : α → α → α → 
     (hf : IsSymmetric3 J f) (hIJ : I ⊆ J) : IsSymmetric3 I f :=
   fun _ _ _ hx hy hz ↦ hf (hIJ hx) (hIJ hy) (hIJ hz)
 
-/-- The **modified entropy equation** `\eqref{gen.ent.eq}` on a subset `I ⊆ (ι → ℝ)`:
+/-- The **modified entropy equation** (Equation (1.1), `main.tex:80-83`) on a subset
+`I ⊆ (ι → ℝ)`:
 `f x y z = f x (y + z) 0 + μ (y + z) * f 0 (y / (y + z)) (z / (y + z))` for all `x, y, z ∈ I`. -/
-def IsModifiedEntropyEqOn {ι : Type*} (I : Set (ι → ℝ)) (μ : (ι → ℝ) → ℝ)
+@[expose] def IsModifiedEntropyEqOn {ι : Type*} (I : Set (ι → ℝ)) (μ : (ι → ℝ) → ℝ)
     (f : (ι → ℝ) → (ι → ℝ) → (ι → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y z : ι → ℝ⦄, x ∈ I → y ∈ I → z ∈ I →
     f x y z = f x (y + z) 0 + μ (y + z) * f 0 (y / (y + z)) (z / (y + z))
@@ -140,7 +143,7 @@ end ThreeVarEquations
 section AczelEntropy
 
 /-- Aczél's domain `\mathcal{D} = {(x, y, z) ∈ ℝ³ | x ≥ 0, y ≥ 0, z ≥ 0, x + y + z > 0}`. -/
-def aczelDomain : Set (ℝ × ℝ × ℝ) :=
+@[expose] def aczelDomain : Set (ℝ × ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ 0 < p.1 + p.2.1 + p.2.2}
 
 /-- Definitional equality for `aczelDomain`. -/
@@ -156,7 +159,7 @@ theorem mem_aczelDomain_iff {x y z : ℝ} :
 
 /-- Kamiński–Mikusiński domain `S = {(x, y, z) ∈ ℝ³ | x ≥ 0, y ≥ 0, z ≥ 0, x y + y z + z x > 0}`
 excluding triples where two or more coordinates vanish. -/
-def kaminskiMikusinskiDomain : Set (ℝ × ℝ × ℝ) :=
+@[expose] def kaminskiMikusinskiDomain : Set (ℝ × ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2.1 ∧ 0 ≤ p.2.2 ∧ 0 < p.1 * p.2.1 + p.2.1 * p.2.2 + p.2.2 * p.1}
 
 /-- Definitional equality for `kaminskiMikusinskiDomain`. -/
@@ -175,7 +178,7 @@ theorem mem_kaminskiMikusinskiDomain_iff {x y z : ℝ} :
 
 /-- Open interior `S^\circ = {(x, y, z) ∈ ℝ³ | x > 0, y > 0, z > 0}` of
 `kaminskiMikusinskiDomain`. -/
-def kaminskiMikusinskiInterior : Set (ℝ × ℝ × ℝ) :=
+@[expose] def kaminskiMikusinskiInterior : Set (ℝ × ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2}
 
 /-- Definitional equality for `kaminskiMikusinskiInterior`. -/
@@ -207,7 +210,7 @@ theorem kaminskiMikusinskiDomain_subset_aczelDomain :
 
 /-- The classical three-variable **entropy equation** `f(x, y, z) = f(x + y, z, 0) + f(x, y, 0)`
 on a subset `D ⊆ ℝ × ℝ × ℝ`. -/
-def IsClassicalEntropyEqOn (D : Set (ℝ × ℝ × ℝ)) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsClassicalEntropyEqOn (D : Set (ℝ × ℝ × ℝ)) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ ⦃x y z : ℝ⦄, (x, y, z) ∈ D → f x y z = f (x + y) z 0 + f x y 0
 
 /-- Definitional equality for `IsClassicalEntropyEqOn`. -/
@@ -225,7 +228,7 @@ theorem isClassicalEntropyEqOn_iff {D : Set (ℝ × ℝ × ℝ)} {f : ℝ → �
 
 /-- Positive homogeneity of degree `1` on a subset `D ⊆ ℝ × ℝ × ℝ`:
 `f(λ x, λ y, λ z) = λ f(x, y, z)` for all `λ > 0` and `(x, y, z) ∈ D`. -/
-def IsPosHomog3On (D : Set (ℝ × ℝ × ℝ)) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsPosHomog3On (D : Set (ℝ × ℝ × ℝ)) (f : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ ⦃lam x y z : ℝ⦄, 0 < lam → (x, y, z) ∈ D → f (lam * x) (lam * y) (lam * z) = lam * f x y z
 
 /-- Definitional equality for `IsPosHomog3On`. -/
@@ -245,7 +248,7 @@ theorem isPosHomog3On_iff {D : Set (ℝ × ℝ × ℝ)} {f : ℝ → ℝ → ℝ
 
 /-- Standard three-variable Shannon entropy form
 `x * log x + y * log y + z * log z - (x + y + z) * log (x + y + z)` (with `0 * log 0 = 0`). -/
-noncomputable def shannonEntropy3 (x y z : ℝ) : ℝ :=
+@[expose] noncomputable def shannonEntropy3 (x y z : ℝ) : ℝ :=
   x * Real.log x + y * Real.log y + z * Real.log z - (x + y + z) * Real.log (x + y + z)
 
 /-- Definitional equality for `shannonEntropy3`. -/

@@ -1,14 +1,16 @@
-# The Endomorphism Ring of a Square-Free Injective Module (`arXiv:1309.0409v1`)
+# The Endomorphism Ring of a Square-Free Injective Module (`arXiv:1309.0409v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a `sorry`-free Lean 4 formalization of Mai Hoang Bien's paper
-*The endomorphism ring of a square-free injective module* (`arXiv:1309.0409v1`, 2 September 2013),
+*The endomorphism ring of a square-free injective module* (`arXiv:1309.0409v4`, 2 September 2013),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero
 external pillar axioms.
 
 ## Formalization Notes
 
 The notes below record three minor statement and proof-step discrepancies observed in Mai Hoang
-Bien, *The endomorphism ring of a square-free injective module*, `arXiv:1309.0409v1` (2 September
+Bien, *The endomorphism ring of a square-free injective module*, `arXiv:1309.0409v4` (2 September
 2013, `main.tex`). None of these discrepancies affects the paper's
 main theorems (Theorem 2.1, Theorem 2.6, Theorem 2.8, or the main equivalence between quasi-duo
 endomorphism rings and square-free injective modules), all of which hold in full generality as
@@ -18,7 +20,7 @@ stated.
 
 ### 1. Typographical Ring Name in the Statement of Lemma 2.7 (`J(R)` vs `J(S)`)
 
-- **Location in `arXiv:1309.0409v1`**: Section 2, Lemma 2.7 (`main.tex` line 162).
+- **Location in `arXiv:1309.0409v4`**: Section 2, Lemma 2.7 (`main.tex` line 162).
 - **Compiled statement**:
   > *"Let $M_R$ be an injective $R$-module, $S = \mathrm{End}(M_R)$ be the endomorphism ring of
   > $M_R$. Then for any two elements $f, g$ of $S$, $g = hf + j$ for some $h \in S, j \in J(R)$ if
@@ -44,7 +46,7 @@ stated.
 
 ### 2. Intermediate Equality in the Proof of Lemma 2.3 (`N ∩ M₂ = B ∩ M₂`)
 
-- **Location in `arXiv:1309.0409v1`**: Section 2, Proof of Lemma 2.3 (`main.tex` line 143).
+- **Location in `arXiv:1309.0409v4`**: Section 2, Proof of Lemma 2.3 (`main.tex` line 143).
 - **Compiled proof step**: Given a square-free injective right $R$-module $M = M_1 \oplus M_2$, a
   direct summand $N$ of $M$, an injective envelope $A$ of $N \cap M_1$ in $N$, and a complement $B$
   with $N = A \oplus B$, line 143 writes:
@@ -73,7 +75,7 @@ stated.
 
 ### 3. Typographical Submodule Definition in the Proof of Theorem 2.8 (`A := ker ϕ` vs `A := ker ψ`)
 
-- **Location in `arXiv:1309.0409v1`**: Section 2, Proof of Theorem 2.8 (`main.tex` lines 177–180).
+- **Location in `arXiv:1309.0409v4`**: Section 2, Proof of Theorem 2.8 (`main.tex` lines 177–180).
 - **Compiled proof step**: With $N_1 = \ker e$, $M_R = N_1 \oplus N_2$, and
   $\psi := \pi_{N_2} \phi \iota_{N_1} : N_1 \to N_2$, line 177 writes:
   > *"If set $N_1'$ is an injective envelope of $A := \ker \phi$ in $N_1$ then exists a direct
@@ -102,7 +104,7 @@ stated.
 - **Title**: *The endomorphism ring of a square-free injective module* (metadata title on arXiv:
   *The endomorphism ring of an injective square-free module*)
 - **Author**: Mai Hoang Bien
-- **Source**: `arXiv:1309.0409v1` (2 September 2013), https://arxiv.org/abs/1309.0409
+- **Source**: `arXiv:1309.0409v4` (2 September 2013), https://arxiv.org/abs/1309.0409
 - **Source Paper License**: Creative Commons Public Domain Dedication
   (https://creativecommons.org/licenses/publicdomain/) — public-domain dedication with no copyright
   retained by the author under the license.

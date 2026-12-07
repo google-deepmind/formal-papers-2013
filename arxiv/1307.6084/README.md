@@ -1,10 +1,12 @@
-# An Algorithm to Compute the Hilbert Depth (`arXiv:1307.6084v2`)
+# An Algorithm to Compute the Hilbert Depth (`arXiv:1307.6084v3`)
 
-Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Adrian Popescu, *An algorithm to compute the Hilbert depth* (`arXiv:1307.6084v2`, `main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Adrian Popescu, *An algorithm to compute the Hilbert depth* (`arXiv:1307.6084v3`, `main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All mathematical definitions, theorems, lemmas, propositions, algorithms, Singular jet transcripts, and Figure 1 table entries in `main.tex` (`arXiv:1307.6084v2`) hold as stated under the paper's standing assumptions ($M \ne 0$ finitely generated $\mathbb{Z}$-graded module over $K[x_1, \ldots, x_n]$). For formalization traceability, four minor expository and computer-algebra convention points in the source text are noted below:
+All mathematical definitions, theorems, lemmas, propositions, algorithms, Singular jet transcripts, and Figure 1 table entries in `main.tex` (`arXiv:1307.6084v3`) hold as stated under the paper's standing assumptions ($M \ne 0$ finitely generated $\mathbb{Z}$-graded module over $K[x_1, \ldots, x_n]$). For formalization traceability, four minor expository and computer-algebra convention points in the source text are noted below:
 
 - `main.tex:399` (Remark 1.5): informally writes "smaller than $\dim M$" when referring back to the non-strict bound $\mathrm{hdepth}_1(M) \le \dim M$ proved in Theorem 1.4 (`main.tex:388`: "smaller or equal than $\dim M$"), with equality attained whenever $G(t)$ has nonnegative coefficients (`main.tex:390`).
 - `main.tex:367–368`, `432`, and `509–517` (Algorithm 1.3, Example 2.2, and Appendix `proc hdepth`): Algorithm 1.3 increments the truncation bound while `c < 0` (`advanceBoundLt` / `hdepthAlg`), and Appendix `proc hdepth` writes `if (c1 <= 0) { while (c1 < 0) ... }`, whereas the proof (`main.tex:392–394`) and Example 2.2 (`main.tex:432`) increment while `c <= 0` (`advanceBoundLe` / `hdepthAlgStrictPos`). Both variants terminate and return identical outputs on every valid rational Hilbert–Poincaré series (`hdepthAlgStrictPos_eq_hdepthAlg`); line 517 of the Appendix listing also prints `g` rather than the current jet `f`.
@@ -16,7 +18,7 @@ All mathematical definitions, theorems, lemmas, propositions, algorithms, Singul
 - **Title**: *An algorithm to compute the Hilbert depth*
 - **Author**: Adrian Popescu (Department of Mathematics, University of Kaiserslautern)
 - **Copyright / Public-Domain Dedication**: Dedicated to the public domain by the author under the Creative Commons Public Domain Certification (https://creativecommons.org/licenses/publicdomain/, recorded in `formalization.yaml`; no separate copyright reservation notice appears in the compiled TeX source).
-- **Source**: https://arxiv.org/abs/1307.6084 (`arXiv:1307.6084v2`, August 2013 revision, `main.tex`; initial `v1` submission 2013-07-23)
+- **Source**: https://arxiv.org/abs/1307.6084 (`arXiv:1307.6084v3`, August 2013 revision, `main.tex`; initial `v1` submission 2013-07-23)
 - **Source Paper License**: Creative Commons Public Domain Certification / Dedication (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: The original preprint is provided on an "as-is" basis without warranties or conditions of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules (`Papers/arxiv-1307.6084.lean` and `Papers/arxiv-1307.6084/*.lean`) together with `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with Adrian Popescu or the University of Kaiserslautern is implied.

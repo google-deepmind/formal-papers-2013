@@ -46,7 +46,7 @@ attractivity on `(0, ∞)^4` via Barbalat's lemma (Section 4, Theorem 4.1).
 
 ## Source correspondence
 
-* Source file in `arXiv:1303.4807`:
+* Source file in `arXiv:1303.4807v1`:
   - Lemma 2.4 (Section 2, lines 178–181): `barbalat_tendsto_zero`.
   - Logarithmic Lyapunov function `V` and Lemma 2.3(i)–(ii) bounds (Section 3, lines 243–267):
     `logLyapunov`, `logLyapunov_bounds_on_box`, `logLyapunov_lipschitz_on_box`.
@@ -58,7 +58,7 @@ attractivity on `(0, ∞)^4` via Barbalat's lemma (Section 4, Theorem 4.1).
 
 ## Formalization notes
 
-See `Papers/arxiv-1303.4807/README.md` (`## Formalization Notes`) for the sign discrepancy in
+See `README.md` (`## Formalization Notes`) for the sign discrepancy in
 Section 3 (line 297) requiring `IsDiagonalDominantOn` in `upperRightDini_logLyapunov_le` and
 `globallyAttractive_of_attracting_box`.
 -/

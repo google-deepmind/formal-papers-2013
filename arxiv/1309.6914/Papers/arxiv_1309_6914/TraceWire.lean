@@ -11,11 +11,11 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Card
-public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Logic.Equiv.Sum
 
+import Mathlib.Data.Fintype.Defs
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Logic.Equiv.Sum
 
 /-!
 # Tracing Finite Wire Bijections and Pure Cycle Counting

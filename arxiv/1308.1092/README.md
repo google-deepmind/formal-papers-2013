@@ -1,13 +1,15 @@
-# Unifying Geometrical Representations of Gauge Theory (`arXiv:1308.1092v1`)
+# Unifying Geometrical Representations of Gauge Theory (`arXiv:1308.1092v3`)
 
-Lean 4 formalization of Scott T. Alsid and Mario A. Serna, *Unifying Geometrical Representations of Gauge Theory*, *Foundations of Physics* **45**(1), 75–103 (2015), `arXiv:1308.1092v1` (compiled source: `FOOP-ThreeSchools.tex`). All results in `Papers.arxiv_1308_1092` are proved with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms or external axiomatized pillars.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Scott T. Alsid and Mario A. Serna, *Unifying Geometrical Representations of Gauge Theory*, *Foundations of Physics* **45**(1), 75–103 (2015), `arXiv:1308.1092v3` (compiled source: `FOOP-ThreeSchools.tex`). All results in `Papers.arxiv_1308_1092` are proved with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms or external axiomatized pillars.
 
 ## Source & Attribution
 
 - **Title**: *Unifying Geometrical Representations of Gauge Theory*
 - **Author(s)**: Scott T Alsid, Mario A Serna
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1308.1092 (`arXiv:1308.1092v1`); DOI: https://doi.org/10.1007/s10701-014-9841-x; Foundations of Physics. January 2015, Volume 45, Issue 1, pp   75-103
+- **Source**: https://arxiv.org/abs/1308.1092 (`arXiv:1308.1092v3`); DOI: https://doi.org/10.1007/s10701-014-9841-x; Foundations of Physics. January 2015, Volume 45, Issue 1, pp   75-103
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Lean 4 formalization of Scott T. Alsid and Mario A. Serna, *Unifying Geometrical
 This formalization covers all definitions, geometric constructions, inter-school correspondences, literature equivalences, hidden-time-dependence results, and explicit electromagnetic examples from Sections 2–6 and Appendix A of `FOOP-ThreeSchools.tex` (together with the mathematical surfaces, tangent disks, and compactified rings illustrated in Figures 1–7):
 
 - **Foundations and canonical shared carriers**: built directly on `TauCeti.finiteOrthonormalFrame`, `TauCeti.finiteGrassmannian`, `TauCeti.finiteGrassmannian.Tautological`, `TauCeti.Green.oneForm` / `TauCeti.Green.curl`, `PseudoEuclidean.IsCausalSignVec` / `PseudoEuclidean.signedInner`, `TauCeti.exists_isIsometricEmbedding_euclideanSpace_nash_proof`, and `TauCeti.Manifold.ContMDiffNondegenerateMetric` / `IsLeviCivitaConnection.christoffelSymbol_eq`.
-- **Five source statement discrepancies (repaired and witnessed)**: five sign and index discrepancies in `arXiv:1308.1092v1` (Christoffel sign in Eq. (8); omitted `i` factor in Wilczek–Zee transport and Eq. (10); `SO(2)` hidden-spatial-geometry potential sign in Eqs. (25)–(26); transposed plane-wave metric/tetrad entries and `xy`-slice component label in Section 5.1; and $F_{\sigma\tau}$ antisymmetry sign in Section 5.3) are documented in [Formalization Notes](#formalization-notes) with explicit smooth non-vacuous counterexamples and repaired verifications in [`ErrataWitnesses.lean`](Papers/arxiv_1308_1092/ErrataWitnesses.lean), and the repaired forms are used uniformly throughout the downstream proofs.
+- **Five source statement discrepancies (repaired and witnessed)**: five sign and index discrepancies in `arXiv:1308.1092v3` (Christoffel sign in Eq. (8); omitted `i` factor in Wilczek–Zee transport and Eq. (10); `SO(2)` hidden-spatial-geometry potential sign in Eqs. (25)–(26); transposed plane-wave metric/tetrad entries and `xy`-slice component label in Section 5.1; and $F_{\sigma\tau}$ antisymmetry sign in Section 5.3) are documented in [Formalization Notes](#formalization-notes) with explicit smooth non-vacuous counterexamples and repaired verifications in [`ErrataWitnesses.lean`](Papers/arxiv_1308_1092/ErrataWitnesses.lean), and the repaired forms are used uniformly throughout the downstream proofs.
 
 ## Module Map
 
@@ -37,13 +39,13 @@ This formalization covers all definitions, geometric constructions, inter-school
 
 ## Formalization Notes
 
-This note documents five sign and index discrepancies observed while formalizing Scott T. Alsid and Mario A. Serna, *Unifying Geometrical Representations of Gauge Theory*, *Foundations of Physics* **45**(1), 75–103 (2015), `arXiv:1308.1092v1` (compiled source: `FOOP-ThreeSchools.tex`). Each item below is accompanied by a verified counterexample witness and repaired identity on genuine smooth carriers in [`ErrataWitnesses.lean`](Papers/arxiv_1308_1092/ErrataWitnesses.lean), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This note documents five sign and index discrepancies observed while formalizing Scott T. Alsid and Mario A. Serna, *Unifying Geometrical Representations of Gauge Theory*, *Foundations of Physics* **45**(1), 75–103 (2015), `arXiv:1308.1092v3` (compiled source: `FOOP-ThreeSchools.tex`). Each item below is accompanied by a verified counterexample witness and repaired identity on genuine smooth carriers in [`ErrataWitnesses.lean`](Papers/arxiv_1308_1092/ErrataWitnesses.lean), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Sign of the Middle Derivative in the Levi-Civita Christoffel Formula (Section 2.3)
 
-- **Source location**: `FOOP-ThreeSchools.tex:261-263` (Section 2.3, Eq. (8), relative to Eq. (7) at lines 253–257, `arXiv:1308.1092v1`).
+- **Source location**: `FOOP-ThreeSchools.tex:261-263` (Section 2.3, Eq. (8), relative to Eq. (7) at lines 253–257, `arXiv:1308.1092v3`).
 - **Printed statement**:
   $$\Gamma^i_{jk} = \frac{1}{2} g^{im} \left(\partial_j g_{mk} - \partial_k g_{jm} - \partial_m g_{jk}\right), \qquad g_{ij} = u^a_i u^a_j.$$
 - **Discrepancy and repair**: With a minus sign on the middle term $\partial_k g_{jm}$, the printed formula (`printedChristoffelEq8`) fails symmetry in $(j, k)$ and violates the torsion-free tetrad covariant-derivative identity $\partial_j u^a_k + \varepsilon^{abc} A^b_j u^c_k = \Gamma^s_{jk} u^a_s$ (Eq. (7)). Restoring the standard plus sign,
@@ -58,7 +60,7 @@ This note documents five sign and index discrepancies observed while formalizing
 
 ### 2. Omitted Factor of `i` in Wilczek–Zee Transport and the Dubois-Violette–Georgelin Identity (Sections 2.2 and 2.4)
 
-- **Source location**: `FOOP-ThreeSchools.tex:229-230` (Section 2.2) and `FOOP-ThreeSchools.tex:297-299` (Section 2.4, Eq. (10)), relative to Eq. (4) (lines 180–183, `arXiv:1308.1092v1`).
+- **Source location**: `FOOP-ThreeSchools.tex:229-230` (Section 2.2) and `FOOP-ThreeSchools.tex:297-299` (Section 2.4, Eq. (10)), relative to Eq. (4) (lines 180–183, `arXiv:1308.1092v3`).
 - **Printed statements**: Working under Eq. (4)'s Hermitian gauge-potential convention
   $$(A_\mu)^a_{\ b} = i\,\vec{e}^{\;a} \cdot \partial_\mu \vec{e}_b,$$
   lines 229–230 print the Wilczek–Zee adiabatic transport equations as $\frac{dc_b}{dt} = -A_{ba} c_a$ and $\frac{dc_b}{dt} = -(A_\mu)_{ba} c_a \frac{d\lambda^\mu}{dt}$, and Eq. (10) prints the Dubois-Violette–Georgelin curvature identity as
@@ -75,7 +77,7 @@ This note documents five sign and index discrepancies observed while formalizing
 
 ### 3. Sign of the `SO(2)` Hidden-Spatial-Geometry Vector Potential (Section 5)
 
-- **Source location**: `FOOP-ThreeSchools.tex:471-478` (Section 5, Eq. (25) at line 472 and Eq. (26) at line 476, `arXiv:1308.1092v1`), relative to Eq. (23) at lines 458–461 ($A_{j\;b}^{\ a} = T^a_{\ b} A_j$, $T^a_{\ b} = -i\varepsilon^{ab}$), Section 4 Eq. (20) (line 434), and Section 3 line 352 ($A_\mu = \vec{e}^{\;2}\cdot\partial_\mu\vec{e}_1 = -\vec{e}^{\;1}\cdot\partial_\mu\vec{e}_2$).
+- **Source location**: `FOOP-ThreeSchools.tex:471-478` (Section 5, Eq. (25) at line 472 and Eq. (26) at line 476, `arXiv:1308.1092v3`), relative to Eq. (23) at lines 458–461 ($A_{j\;b}^{\ a} = T^a_{\ b} A_j$, $T^a_{\ b} = -i\varepsilon^{ab}$), Section 4 Eq. (20) (line 434), and Section 3 line 352 ($A_\mu = \vec{e}^{\;2}\cdot\partial_\mu\vec{e}_1 = -\vec{e}^{\;1}\cdot\partial_\mu\vec{e}_2$).
 - **Printed statements**: Eq. (25) (line 472) prints $\partial_j u^a_k + \varepsilon^{ab} A_j u^b_k - u^a_i \Gamma^i_{jk} = 0$, and Eq. (26) (line 476) solves it as
   $$A_j = -\frac{1}{2} \varepsilon_{ac} g^{kl} u^c_l (\partial_j u^a_k - \Gamma^i_{jk} u^a_i).$$
 - **Discrepancy and repair**: Substituting $(A_j)^a_{\ b} = -i \varepsilon^{ab} A_j$ into Eq. (20) ($\partial_j u^a_k - i A_{j\;b}^{\ a} u^b_k - u^a_i \Gamma^i_{jk} = 0$) gives $-i A_{j\;b}^{\ a} = -\varepsilon^{ab} A_j$, so the `SO(2)` relation is $\partial_j u^a_k - \varepsilon^{ab} A_j u^b_k - u^a_i \Gamma^i_{jk} = 0$ (`so2_tetrad_grassmannian_eq`), and solving for $A_j$ yields $+1/2$ (`hsgConnSO2` in [`Defs.lean`](Papers/arxiv_1308_1092/Defs.lean), `hsgConnSO2_eq_so2VectorPotential` in [`SlicePullbackAndSO2.lean`](Papers/arxiv_1308_1092/SlicePullbackAndSO2.lean)), matching `so2VectorPotential` and Section 3's Kaluza–Klein metric component $g_{\mu 5} = R A_\mu$.
@@ -87,7 +89,7 @@ This note documents five sign and index discrepancies observed while formalizing
 
 ### 4. Transposed `dσ²`/`dτ²` Metric Coefficients, Tetrad Norms, and `xy`-Slice Component Label (Section 5.1)
 
-- **Source location**: `FOOP-ThreeSchools.tex:542-545` (Eq. (30)), `FOOP-ThreeSchools.tex:553`, `FOOP-ThreeSchools.tex:583`, and `FOOP-ThreeSchools.tex:605-607` (Eq. (34)) (Section 5.1, `arXiv:1308.1092v1`).
+- **Source location**: `FOOP-ThreeSchools.tex:542-545` (Eq. (30)), `FOOP-ThreeSchools.tex:553`, `FOOP-ThreeSchools.tex:583`, and `FOOP-ThreeSchools.tex:605-607` (Eq. (34)) (Section 5.1, `arXiv:1308.1092v3`).
 - **Printed statements**:
   1. Eq. (30) (line 543) prints $ds^2 = k^2 \varrho^2 d\sigma^2 + A_0^2 \varrho^2 \sin^2(k(x_0 - \tau))\,d\tau^2$.
   2. Line 553 prints $u^\sigma_1 = \frac{1}{k\varrho}$ and $u^\tau_2 = \frac{1}{A_0\varrho\sin(k\tau)}$ (swapping $A_0 \sin(k(x_0 - \tau))$ with $k$ and omitting $x_0$).
@@ -101,7 +103,7 @@ This note documents five sign and index discrepancies observed while formalizing
 
 ### 5. Antisymmetry Sign of $F_{\sigma\tau}$ on the Charged-Sphere $xt$ Slice (Section 5.3)
 
-- **Source location**: `FOOP-ThreeSchools.tex:742` (Section 5.3, `arXiv:1308.1092v1`).
+- **Source location**: `FOOP-ThreeSchools.tex:742` (Section 5.3, `arXiv:1308.1092v3`).
 - **Printed statement**: Under $A_t = \frac{q}{4\pi x}$ ($A_x = A_y = A_z = 0$), $F_{tx} = E_x = \frac{q}{4\pi x^2}$, and the slice $x(\sigma, \tau) = \sigma$, $t(\sigma, \tau) = \tau$, $y = z = 0$, line 742 prints $F_{\sigma\tau} = \frac{q}{4\pi\sigma^2}$ together with $A_\tau = \frac{q}{4\pi\sigma}$ ($A_\sigma = 0$).
 - **Discrepancy and repair**: Since $x^1 = x = \sigma$ and $x^0 = t = \tau$, the slice pullback formula Eq. (24) gives
   $$F_{\sigma\tau} = \frac{\partial x^\mu}{\partial \sigma}\frac{\partial x^\nu}{\partial \tau} F_{\mu\nu} = F_{xt} = -F_{tx} = -\frac{q}{4\pi\sigma^2}, \qquad F_{\tau\sigma} = +\frac{q}{4\pi\sigma^2},$$

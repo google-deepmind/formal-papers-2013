@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_1306_6081.Correctness
 
 /-!
-# Cohort and General-Pool Floating-Size Bounds (`arXiv:1306.6081v1`)
+# Cohort and General-Pool Floating-Size Bounds (`arXiv:1306.6081v3`)
 
 This module formalizes the first part of Section 5 (`\label{sec:newcohort}`) of Boris Bukh's paper
-*An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v1`, 2013-06-25): assuming invariants
+*An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v3`, 2013-06-25): assuming invariants
 `1`–`14` and that Steps 4–8 cannot be executed, each cohort $\mathcal{C}_i$ satisfies
 $d(|\mathcal{C}_i| - |M_i|) < W + \sum_{S \in \mathcal{C}_i} (\mathrm{Sz}(S) - 1)$, and summing
 across all cohorts and double-counting vertex degrees bounds the general-pool excess

@@ -57,7 +57,7 @@ namespace EnzymeReduces
 
 /-- Reflexivity of `EnzymeReduces e`. -/
 theorem refl {α : Type u} {m n : ℕ} (e : Enzyme) (M : Mol α m n) : EnzymeReduces e M M :=
-  .iso (.refl M)
+  EnzymeReduces.iso (e := e) (MolIso.refl M)
 
 /-- Embeds a single `EnzymeStep e` into `EnzymeReduces e`. -/
 theorem single {α : Type u} {m n : ℕ} {e : Enzyme} {M₁ M₂ : Mol α m n}
@@ -73,9 +73,23 @@ theorem trans {α : Type u} {m n : ℕ} {e : Enzyme} {M₁ M₂ M₃ : Mol α m 
     | step hm hr => exact .step (hm.congr hi (.refl _)) hr
   | step hm _ ih => exact .step hm (ih h₂₃)
 
+/-- Left `MolIso` transport for `EnzymeReduces e`. -/
+theorem congr_left {α : Type u} {m n : ℕ} {e : Enzyme} {M₁ M₁' M₂ : Mol α m n}
+    (hi : MolIso M₁' M₁) (h : EnzymeReduces e M₁ M₂) : EnzymeReduces e M₁' M₂ :=
+  (EnzymeReduces.iso hi).trans h
+
 /-- Right `MolIso` transport for `EnzymeReduces e`. -/
 theorem congr_right {α : Type u} {m n : ℕ} {e : Enzyme} {M₁ M₂ M₂' : Mol α m n}
     (h : EnzymeReduces e M₁ M₂) (hi : MolIso M₂ M₂') : EnzymeReduces e M₁ M₂' := h.trans (.iso hi)
+
+/-- Congruence of `EnzymeReduces e` under boundary relabeling `relabelMol`. -/
+theorem relabel {α : Type u} {m₁ m₂ n₁ n₂ : ℕ} {e : Enzyme}
+    (eIn : Fin m₁ ≃ Fin m₂) (eOut : Fin n₁ ≃ Fin n₂)
+    {M₁ M₂ : Mol α m₁ n₁} (h : EnzymeReduces e M₁ M₂) :
+    EnzymeReduces e (relabelMol eIn eOut M₁) (relabelMol eIn eOut M₂) := by
+  induction h with
+  | iso hi => exact .iso (relabelMol_congr eIn eOut hi)
+  | step hm _ ih => exact .step (hm.relabel eIn eOut) ih
 
 /-- Left congruence of `EnzymeReduces e` under `tensor`. -/
 theorem tensor_left {α : Type u} {m₁ n₁ m₂ n₂ : ℕ} {e : Enzyme} {M₁ M₁' : Mol α m₁ n₁}
@@ -84,6 +98,60 @@ theorem tensor_left {α : Type u} {m₁ n₁ m₂ n₂ : ℕ} {e : Enzyme} {M₁
   induction h with
   | iso hi => exact .iso (tensor_congr hi (.refl M₂))
   | step hm _ ih => exact .step (hm.tensor_left M₂) ih
+
+/-- Right congruence of `EnzymeReduces e` under `tensor`. -/
+theorem tensor_right {α : Type u} {m₁ n₁ m₂ n₂ : ℕ} {e : Enzyme}
+    (M₁ : Mol α m₁ n₁) {M₂ M₂' : Mol α m₂ n₂} (h : EnzymeReduces e M₂ M₂') :
+    EnzymeReduces e (tensor M₁ M₂) (tensor M₁ M₂') := by
+  induction h with
+  | iso hi => exact .iso (tensor_congr (.refl M₁) hi)
+  | step hm _ ih => exact .step (hm.tensor_right M₁) ih
+
+/-- Simultaneous congruence of `EnzymeReduces e` under `tensor`. -/
+theorem tensor_both {α : Type u} {m₁ n₁ m₂ n₂ : ℕ} {e : Enzyme}
+    {M₁ M₁' : Mol α m₁ n₁} {M₂ M₂' : Mol α m₂ n₂}
+    (h₁ : EnzymeReduces e M₁ M₁') (h₂ : EnzymeReduces e M₂ M₂') :
+    EnzymeReduces e (tensor M₁ M₂) (tensor M₁' M₂') :=
+  (h₁.tensor_left M₂).trans (h₂.tensor_right M₁')
+
+/-- Congruence of `EnzymeReduces e` under feedback wire tracing `trace k`. -/
+theorem trace_wires {α : Type u} {m n : ℕ} (k : ℕ) {e : Enzyme}
+    {M₁ M₂ : Mol α (m + k) (n + k)} (h : EnzymeReduces e M₁ M₂) :
+    EnzymeReduces e (trace k M₁) (trace k M₂) := by
+  induction h with
+  | iso hi => exact .iso (trace_congr k hi)
+  | step hm _ ih => exact .step (hm.trace_wires k) ih
+
+/-- Left congruence of `EnzymeReduces e` under `comp`. -/
+theorem comp_left {α : Type u} {m n p : ℕ} {e : Enzyme}
+    {M₁ M₁' : Mol α m n} (M₂ : Mol α n p) (h : EnzymeReduces e M₁ M₁') :
+    EnzymeReduces e (comp M₁ M₂) (comp M₁' M₂) := by
+  induction h with
+  | iso hi => exact .iso (comp_congr hi (.refl M₂))
+  | step hm _ ih => exact .step (hm.comp_left M₂) ih
+
+/-- Right congruence of `EnzymeReduces e` under `comp`. -/
+theorem comp_right {α : Type u} {m n p : ℕ} {e : Enzyme}
+    (M₁ : Mol α m n) {M₂ M₂' : Mol α n p} (h : EnzymeReduces e M₂ M₂') :
+    EnzymeReduces e (comp M₁ M₂) (comp M₁ M₂') := by
+  induction h with
+  | iso hi => exact .iso (comp_congr (.refl M₁) hi)
+  | step hm _ ih => exact .step (hm.comp_right M₁) ih
+
+/-- Simultaneous congruence of `EnzymeReduces e` under `comp`. -/
+theorem comp_both {α : Type u} {m n p : ℕ} {e : Enzyme}
+    {M₁ M₁' : Mol α m n} {M₂ M₂' : Mol α n p}
+    (h₁ : EnzymeReduces e M₁ M₁') (h₂ : EnzymeReduces e M₂ M₂') :
+    EnzymeReduces e (comp M₁ M₂) (comp M₁' M₂') :=
+  (h₁.comp_left M₂).trans (h₂.comp_right M₁')
+
+/-- Congruence of `EnzymeReduces e` inside an arbitrary context `plug C ·`. -/
+theorem plug_ctx {α : Type u} {m n a b : ℕ} {e : Enzyme}
+    (C : Mol α (m + b) (n + a)) {X₁ X₂ : Mol α a b} (h : EnzymeReduces e X₁ X₂) :
+    EnzymeReduces e (plug C X₁) (plug C X₂) := by
+  induction h with
+  | iso hi => exact .iso (plug_congr (.refl C) hi)
+  | step hm _ ih => exact .step (hm.plug_ctx C) ih
 
 /-- Lifts `EnzymeReduces e` for a forward enzyme `e` into `ForwardReduces`. -/
 theorem toForwardReduces {α : Type u} {m n : ℕ} {e : Enzyme} (he : e.IsForward)
@@ -291,16 +359,16 @@ theorem comp_tensorA_swap {α : Type u} (A : Mol α 0 1) :
   rw [show finAddCommEquiv 0 1 = .refl (Fin 1) by ext x; fin_cases x; rfl] at hc; rw [hs]
   exact (comp_permMol_right (tensor A idWire) (finAddCommEquiv 1 1)).trans hc
 
-/-- Factors a `0 → 0` garbage molecule out of the middle of `comp E (comp (tensor M G) E')`. -/
-theorem comp_ends_garb {α : Type u} (E : Mol α 0 1) (M : Mol α 1 1) (E' : Mol α 1 0)
-    (G : Mol α 0 0) : MolIso (comp E (comp (tensor M G) E')) (tensor (comp E (comp M E')) G) :=
-  (comp_congr (.refl E) (comp_garb_left M G E')).trans (comp_garb_right E (comp M E') G)
+/-- Factors a `0 → 0` garbage molecule out of the middle of `comp E (comp (tensor M G) E2)`. -/
+theorem comp_ends_garb {α : Type u} (E : Mol α 0 1) (M : Mol α 1 1) (E2 : Mol α 1 0)
+    (G : Mol α 0 0) : MolIso (comp E (comp (tensor M G) E2)) (tensor (comp E (comp M E2)) G) :=
+  (comp_congr (.refl E) (comp_garb_left M G E2)).trans (comp_garb_right E (comp M E2) G)
 
-/-- Empty-list spine normal form `comp E (comp idWire E') ≈ tensor (comp E E') (molTensorList [])`.
+/-- Empty-list spine normal form `comp E (comp idWire E2) ≈ tensor (comp E E2) (molTensorList [])`.
 -/
-theorem chain_nil_iso {α : Type u} (E : Mol α 0 1) (E' : Mol α 1 0) :
-    MolIso (comp E (comp idWire E')) (tensor (comp E E') (molTensorList [])) :=
-  (comp_congr (.refl E) (comp_id_left E')).trans (tensor_emptyMol_right (comp E E')).symm
+theorem chain_nil_iso {α : Type u} (E : Mol α 0 1) (E2 : Mol α 1 0) :
+    MolIso (comp E (comp idWire E2)) (tensor (comp E E2) (molTensorList [])) :=
+  (comp_congr (.refl E) (comp_id_left E2)).trans (tensor_emptyMol_right (comp E E2)).symm
 
 /-- Absorbs a trailing `GARB` component `G` into the head of `molTensorList`. -/
 theorem tensor_garb_cons {α : Type u} {m n : ℕ} (M : Mol α m n) (G : Mol α 0 0)
@@ -311,16 +379,18 @@ theorem tensor_garb_cons {α : Type u} {m n : ℕ} (M : Mol α m n) (G : Mol α 
 /-- Sequential chain-unwinding induction helper for `EnzymeReduces`. -/
 theorem chain_ends_reduces {α : Type u} {e : Enzyme}
     (wrap : Mol α 0 1 → List (Mol α 0 1 × Mol α 1 0) → Mol α 1 0 → Mol α 0 0)
-    (hstep : ∀ E p xs E',
-      EnzymeStep e (wrap E (p :: xs) E') (tensor (wrap E xs E') (comp p.1 p.2)))
-    (hnil : ∀ E E', MolIso (wrap E [] E') (tensor (comp E E') (molTensorList [])))
-    (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0)) (E' : Mol α 1 0) :
-    EnzymeReduces e (wrap E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) := by
-  induction xs with
-  | nil => exact .iso (hnil E E')
-  | cons p _ ih =>
-    exact .step (hstep E p _ E') ((ih.tensor_left _).congr_right (tensor_garb_cons ..))
+    (hstep : ∀ E p xs E2,
+      EnzymeStep e (wrap E (p :: xs) E2) (tensor (wrap E xs E2) (comp p.1 p.2)))
+    (hnil : ∀ E E2, MolIso (wrap E [] E2) (tensor (comp E E2) (molTensorList [])))
+    (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0)) (E2 : Mol α 1 0) :
+    EnzymeReduces e (wrap E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  (by
+    induction xs with
+    | nil => exact .iso (hnil E E2)
+    | cons p _ ih =>
+      exact .step (hstep E p _ E2) ((ih.tensor_left _).congr_right (tensor_garb_cons ..)) :
+    EnzymeReduces e (wrap E xs E2) _)
 
 end SingleEnzymeAndWiringHelpers
 
@@ -475,8 +545,8 @@ theorem hasBetaRedex_of_enzymeStep_betaPlus {α : Type u} {m n : ℕ} {M M' : Mo
 
 /-- Absence of a `β⁺` redex forbids any `EnzymeStep .betaPlus` transition. -/
 theorem no_enzymeStep_betaPlus_of_not_hasBetaRedex {α : Type u} {m n : ℕ} {M : Mol α m n}
-    (h : ¬ HasBetaRedex M) (M' : Mol α m n) : ¬ EnzymeStep Enzyme.betaPlus M M' :=
-  fun hs ↦ h (hasBetaRedex_of_enzymeStep_betaPlus hs)
+    (h : ¬ HasBetaRedex M) (M2 : Mol α m n) : ¬ EnzymeStep Enzyme.betaPlus M M2 :=
+  fun hs ↦ h (hasBetaRedex_of_enzymeStep_betaPlus (M' := M2) hs)
 
 /-- Matches an incoming port `0` inside `tensorNode M₁ M₂` to its summand. -/
 theorem tensorIn_sum_eq {α : Type u} {m₁ n₁ m₂ n₂ k : ℕ}

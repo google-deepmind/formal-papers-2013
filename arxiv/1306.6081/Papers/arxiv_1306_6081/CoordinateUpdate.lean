@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_1306_6081.Correctness
 
 /-!
-# Coordinate-Update Formulas and Well-Formedness Preservation (`arXiv:1306.6081v1`)
+# Coordinate-Update Formulas and Well-Formedness Preservation (`arXiv:1306.6081v3`)
 
 This module provides the coordinate-freezing `Function.update` formulas for `floatSize`, `colorSum`,
 `frozenSum`, `floatSum`, `thPos`, and `thNeg`, monotonicity under frozen-coordinate extensions, and

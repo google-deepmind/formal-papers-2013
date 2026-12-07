@@ -37,7 +37,7 @@ All declarations reside in `Papers.«arxiv-1307.6084»`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1307.6084v2`, Section 1):
+- `main.tex` (`arXiv:1307.6084v3`, Section 1):
   - Rational Hilbert–Poincaré form (Eq. (1)): `hilbertSerreAmbientNumerator`,
     `hilbertSerreAmbientNumerator_spec`.
   - Algorithm 1.3: `moduleHDepthAlg`, `moduleHDepthAlgStrictPos`.

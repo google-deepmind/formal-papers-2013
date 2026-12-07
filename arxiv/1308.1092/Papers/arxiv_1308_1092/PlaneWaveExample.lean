@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # The `y`-Polarized Plane Wave Across All Three Geometrical Schools
 
 Formalizes Section 5.1 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge
-Theory* (`arXiv:1308.1092v1`), under standard Lean axioms. For the four-potential
+Theory* (`arXiv:1308.1092v3`), under standard Lean axioms. For the four-potential
 `A_y = A₀ cos(k(x - t))` of a `y`-polarized electromagnetic plane wave propagating along `+x`, we
 establish the full hidden-spatial-geometry, Grassmannian, and Kaluza–Klein representations on both
 the `yt`-slice (electric component) and the `xy`-slice (magnetic component), together with hidden
@@ -69,7 +69,7 @@ time dependence of the Grassmannian projector, its North-pole limit, and the uni
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 5.1 (Eqs. (27)–(35), lines 484–619).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 5.1 (Eqs. (27)–(35), lines 484–619).
 
 ## Formalization notes
 

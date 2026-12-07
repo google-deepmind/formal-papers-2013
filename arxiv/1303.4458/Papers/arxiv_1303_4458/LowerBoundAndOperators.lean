@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 This module formalizes the sphere-packing lower bound
 $|A| \ge \frac{\log M}{2 + \log(1/\varepsilon)}$ whenever $\mathrm{spg}(G(K, A)) > \varepsilon$
-(`Theorem 11` / `\label{theorem.log is necessary}`) from Section 3 of `arXiv:1303.4458v1`,
+(`Theorem 11` / `\label{theorem.log is necessary}`) from Section 3 of `arXiv:1303.4458v2`,
 together with the PhaseLift semidefinite feasibility predicate, noisy polarized edge weights,
 Cheeger conductance, normalized graph Laplacian, and connection Laplacian from Section 4.
 
@@ -38,7 +38,7 @@ Cheeger conductance, normalized graph Laplacian, and connection Laplacian from S
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`):
 - Section 3 (`\label{theorem.log is necessary}`, lines 504–562):
   `card_ge_log_div_of_spectralGap_gt`.
 - Section 4 (`\section{Numerical simulations}`, lines 579–653):

@@ -10,8 +10,8 @@ import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 -/
 
 /-!
-# End-to-End Strong Law of Large Numbers for VBAM (`arXiv:1308.5875`, Theorem 1)
+# End-to-End Strong Law of Large Numbers for VBAM (`arXiv:1308.5875v3`, Theorem 1)
 
-Formalizes the end-to-end Strong Law of Large Numbers (Theorem 1 `th:slln`) and the Section 5
+Formalizes the end-to-end Strong Law of Large Numbers (Theorem 1) and the Section 5
 random-walk model specialization (`th_slln_rwm`) for the Variational Bayesian Adaptive Metropolis
-(VBAM) algorithm from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875`), combining:
+(VBAM) algorithm from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`), combining:
 - `ae_stay_in_support_of_hstep`: almost-sure support invariance of the Markov chain `{X_k}`;
 - `lem_boundedness_frob_bounds` and `lem_sigmadifference`: uniform boundedness and diminishing
   covariance increments of the VB-AKF fixed-point sequence;
@@ -164,7 +164,7 @@ theorem ae_stay_in_support_of_hstep {d n : ℕ} {Ω : Type*} {mΩ : MeasurableSp
         exact hω
   exact MeasureTheory.ae_all_iff.mpr hk_all
 
-/-! ### 3. End-to-End Strong Law of Large Numbers (Theorem 1 `th:slln`) -/
+/-! ### 3. End-to-End Strong Law of Large Numbers (Theorem 1) -/
 
 private lemma isFeasibleCov_of_vbamSeq {n d : ℕ} {mu₁ mu₂ : ℝ}
     {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
@@ -192,11 +192,10 @@ private lemma nu_eq_init_add_of_vbamSeq {n d : ℕ} {mu₁ mu₂ : ℝ}
 private lemma frobNorm_seq_diff_le_of_bounded {d n : ℕ} {mu₁ mu₂ nu₀ R : ℝ}
     {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
     {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
-    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H : ℝ}
+    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv : ℝ}
     (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂) (hnu₀ : (d : ℝ) + 1 < nu₀)
     (hQ_psd : ∀ k, (Q k).PosSemidef) (hA_unit : ∀ k, IsUnit (A k))
     (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
-    (hMQ : ∀ k i j, |Q k i j| ≤ M_Q) (hMH : ∀ k i j, |H k i j| ≤ M_H)
     (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ max R 0)
     (hnu_init : (st 0).nu = nu₀)
     (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
@@ -207,7 +206,7 @@ private lemma frobNorm_seq_diff_le_of_bounded {d n : ℕ} {mu₁ mu₂ nu₀ R :
       frobNorm ((st (k + 1)).Sigma - (st k).Sigma) ≤
         cSigma * (nu₀ + ((k + 1 : ℕ) : ℝ) - (d : ℝ) - 1)⁻¹ := by
   obtain ⟨cS, cP, cXi, hcS, hcP, hcXi, hbounds⟩ :=
-    lem_boundedness_frob_bounds hmu₁ hmu₁₂ hQ_psd hA_unit hMA hMAinv hMQ hMH hy_bd hseq hUCO hUCC
+    lem_boundedness_frob_bounds hmu₁ hmu₁₂ hQ_psd hA_unit hMA hMAinv hy_bd hseq hUCO hUCC
   have hnu_all : ∀ k, (st k).nu = nu₀ + k := nu_eq_init_add_of_vbamSeq hnu_init hseq
   have hnu_pos : ∀ k ≥ 1, (d : ℝ) + 1 < (st k).nu := fun k _ ↦ by
     rw [hnu_all k]
@@ -240,7 +239,8 @@ private lemma frobNorm_seq_diff_le_of_bounded {d n : ℕ} {mu₁ mu₂ nu₀ R :
   simp only [Nat.add_sub_cancel] at hk
   rwa [hnu_all (k + 1)] at hk
 
-/-- **Strong Law of Large Numbers for VBAM (`arXiv:1308.5875`, Theorem 1 `th:slln`)**:
+/-- **Theorem 1** (Strong Law of Large Numbers for VBAM,
+`Revised_VBAM_corrected.tex:771-788`, `arXiv:1308.5875v3`):
 Suppose the unnormalized target density `piHat` on `ℝ^d` is measurable, nonnegative, bounded
 (`piHat ≤ M_pi`), integrable with positive total mass, and compactly supported
 (`‖x‖ > R → piHat x = 0`). Assume `(X_k, lam_k, st_k)` is an adapted VBAM Markov process whose
@@ -271,10 +271,9 @@ theorem th_slln {d n : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
       P[A_set.indicator (fun _ ↦ (1 : ℝ)) ∘ X (k + 1) | ℱ k] =ᵐ[P]
         fun ω ↦ (vbamKernel piHat (lam k ω) (st k ω).Sigma (X k ω)).real A_set)
     {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
-    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H : ℝ}
+    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv : ℝ}
     (hQ_psd : ∀ k, (Q k).PosSemidef) (hA_unit : ∀ k, IsUnit (A k))
     (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
-    (hMQ : ∀ k i j, |Q k i j| ≤ M_Q) (hMH : ∀ k i j, |H k i j| ≤ M_H)
     (hUCO : ∀ Sigma_seq : ℕ → Matrix (Fin d) (Fin d) ℝ,
       (∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)) →
       IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1)) Sigma_seq L β₁ β₂)
@@ -331,7 +330,7 @@ theorem th_slln {d n : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
       exact hω_norm k
     have hUCO_ω := hUCO (fun j ↦ (st (j + 1) ω).Sigma)
       (fun j ↦ isFeasibleCov_of_vbamSeq (hseq ω) (j + 1))
-    exact frobNorm_seq_diff_le_of_bounded hmu₁ hmu₁₂ hnu₀ hQ_psd hA_unit hMA hMAinv hMQ hMH
+    exact frobNorm_seq_diff_le_of_bounded hmu₁ hmu₁₂ hnu₀ hQ_psd hA_unit hMA hMAinv
       hy_bd (hnu_init ω) (hseq ω) hUCO_ω hUCC
   let cSigma : Ω → ℝ := fun ω ↦
     if h : ∀ k : ℕ, ‖X k ω‖ ≤ max R 0 then (hpath_bound ω h).choose else 0
@@ -363,7 +362,7 @@ theorem th_slln {d n : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     hR_supp hX_meas hΘ_meas hX0 hstep' ha_nn hgamma_nn hcSigma_nn hcLambda_nn hdim ha_sum
     hgamma_sum' hf_meas hf_bdd
 
-/-- **Section 5 Random-Walk Model SLLN Corollary (`th:slln` for Eq. (27), `eq:RWM`)**:
+/-- **Section 5 Random-Walk Model SLLN Corollary (Theorem 1 for Section 5 Eq. (27))**:
 Specializes `th_slln` to the Section 5 random-walk state-space model `A_k = I`, `H_k = I`, and
 `Q_k = rwmProcessCov d sigmaQ` (`sigmaQ ≠ 0`), automatically discharging positive semidefiniteness,
 invertibility, uniform entry bounds, UCO (`rwm_isUCO`), and UCC (`rwm_isUCC`). -/
@@ -413,10 +412,6 @@ theorem th_slln_rwm {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
       |((1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ i j| ≤ 1 := fun k i j ↦ by
     rw [inv_one]
     exact h1_bd k i j
-  have hQ_bd : ∀ (_k : ℕ) (i j : Fin d), |rwmProcessCov d sigmaQ i j| ≤ sigmaQ ^ 2 :=
-    fun k i j ↦ by
-      rw [rwmProcessCov_def, Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg (sq_nonneg _)]
-      simpa using mul_le_of_le_one_right (sq_nonneg sigmaQ) (h1_bd k i j)
   have hUCO : ∀ Sigma_seq : ℕ → Matrix (Fin d) (Fin d) ℝ,
       (∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)) →
       IsVBAMUniformlyCompletelyObservable (fun _ ↦ (1 : Matrix (Fin d) (Fin d) ℝ))
@@ -428,7 +423,7 @@ theorem th_slln_rwm {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     rwm_isUCC hsigmaQ
   exact th_slln hpi hM_pos hdelta hdelta1 hmu₁ hmu₁₂ hnu₀ hpi_nonneg hpi_le hpi_int_pos hR_supp
     hX_meas hlam_meas hSigma_meas hlam_mem hlam_step hnu_init hX0 hstep hQ_psd hA_unit h1_bd
-    hAinv_bd hQ_bd h1_bd hUCO hUCC hseq hgamma_nn hgamma_sum hf_meas hf_bdd
+    hAinv_bd hUCO hUCC hseq hgamma_nn hgamma_sum hf_meas hf_bdd
 
 /-! ### 4. Unconditional Non-Vacuity Witness -/
 

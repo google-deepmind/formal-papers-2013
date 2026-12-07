@@ -488,7 +488,8 @@ lemma trace_loops {α : Type u} {m n : ℕ} (k : ℕ) (M : Mol α (m + k) (n + k
 /-- `trace` preserves `Mol.IsPure`. -/
 @[simp]
 theorem trace_isPure {α : Type u} {m n : ℕ} (k : ℕ) (M : Mol α (m + k) (n + k)) :
-    (trace k M).IsPure ↔ M.IsPure := Iff.rfl
+    (trace k M).IsPure ↔ M.IsPure :=
+  (Iff.rfl : (trace k M).IsPure ↔ M.IsPure)
 
 /-- Congruence of `trace` under `MolIso`. -/
 theorem trace_congr {α : Type u} {m n : ℕ} (k : ℕ)

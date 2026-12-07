@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Classification of 4-Dimensional Nilpotent Jordan Algebras Over `ℝ`
 
 Formalizes the classification of 4-dimensional nilpotent commutative Jordan algebras over `ℝ` and
-identifies the associative subclass (`main.tex`, `arXiv:1301.6349v1`,
+identifies the associative subclass (`main.tex`, `arXiv:1301.6349v4`,
 Section 7.4).
 
 ## Source notation correspondence
@@ -54,7 +54,7 @@ them with `α = ±1`. The correspondence with `ModelsDimFour`'s models is:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 7.4, real dimension-4
+- `main.tex` (`arXiv:1301.6349v4`, Section 7.4, real dimension-4
   classification theorems).
 
 ## Formalization Notes

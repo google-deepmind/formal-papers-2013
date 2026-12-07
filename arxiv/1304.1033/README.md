@@ -1,14 +1,16 @@
 # A Fixed Point Theorem and Equilibria of Abstract Economies with w-Upper Semicontinuous Set-Valued Maps
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:1304.1033v1`, proving the fixed-point theorems for almost w-upper semicontinuous correspondences, the transfer from Yuan's two-constraint abstract economies to pure exchange economies with asymmetric information, and equilibrium existence theorems in locally convex real topological vector spaces.
 
 ## Formalization Notes
 
-The notes below record four statement discrepancies identified in the compiled LaTeX source of:
+The notes below record four statement discrepancies and two notational clarifications identified in the compiled LaTeX source of:
 
 > Carlos Hervés-Beloso and Monica Patriche, *"A Fixed Point Theorem and Equilibria of Abstract Economies with w-Upper Semicontinuous Set-Valued Maps"*, `arXiv:1304.1033v1` (2013), `main.tex`.
 
-For each item below, the Lean 4 formalization includes both a machine-checked counterexample (or joint-inconsistency proof) on canonical real locally convex carriers satisfying every standing assumption of the paper and a machine-checked proof of the amended statement.
+For items 1–4 below, the Lean 4 formalization includes both a machine-checked counterexample (or joint-inconsistency proof) on canonical real locally convex carriers satisfying every standing assumption of the paper and a machine-checked proof of the amended statement.
 
 ---
 
@@ -63,6 +65,24 @@ For each item below, the Lean 4 formalization includes both a machine-checked co
   - Counterexample without constraint compatibility: `GameTheory.not_forall_equilibrium_without_constraint_subset`.
   - Amended Definition 4.7 and Theorem 4.3: `GameTheory.HasEUSCSProperty`, `GameTheory.HasAgentEUSCSProperty`, and `GameTheory.exists_abstractEconomyEquilibrium_of_hasEUSCSProperty` (proved for arbitrary, possibly uncountable agent sets $I$ and arbitrary, not necessarily Hausdorff, locally convex real topological vector spaces $E_i$ under the weak compatibility condition $A_i(x) \cap P_i(x) \subseteq \mathrm{cl}_{X_i} B_i(x)$, with single-constraint specialization `GameTheory.exists_borglinKeidingEquilibrium_of_hasEUSCSProperty` and two-agent discontinuous witness `GameTheory.exists_equilibrium_twoAgentWitness`).
 
+---
+
+### 5. Section 4.2 Consumption-Space Dimension Notation (`arXiv:1304.1033v1`, `main.tex` lines 466–591)
+
+- **Compiled source statement**:
+  Lines 466–470 define each agent's two-period contingent bundle as $x^i = (x_0^i, x_1^i, \dots, x_m^i)$ with $x_j^i \in \mathbb{R}_+^l$ ($l$ commodities in period $0$ and in each of the $m$ future states), while lines 471, 493, 498, 502, 528, 534, 545, and 591 print $\mathbb{R}_+^{ml+1}$ / $\mathbb{R}_+^{lm+1}$ without parentheses around $m + 1$.
+- **Formalization (`Papers/arxiv_1304_1033/ExchangeEconomy.lean`)**:
+  `GameTheory.consumptionOrthant` models the intended $(m + 1)l$-dimensional orthant over `Option Ω × L → ℝ`, indexing period $0$ by `none` and future state $s \in \Omega$ by `some s`.
+
+---
+
+### 6. Definition 2.3 vs. Example 2.2 and Theorem 4.2 Semicontinuity Terminology (`arXiv:1304.1033v1`, `main.tex` lines 248, 288, and 927)
+
+- **Compiled source statement**:
+  Definition 2.3 (`main.tex` line 248) defines dual almost w-upper semicontinuity by requiring $\overline{T_{(1, 2)}^V}$ to be *lower semicontinuous*, whereas Example 2.2 (`main.tex` line 288) and the proof of Theorem 4.2 (`main.tex` line 927) write that $\overline{T_{(1, 2)}^V}$ (respectively $\overline{T_{i, V_i}}|_{W_i}$) is *upper semicontinuous*.
+- **Formalization (`Papers/arxiv_1304_1033/{Preliminaries,ThickenedEquilibrium}.lean`)**:
+  `IsDualAlmostWUpperSemicontinuous` faithfully preserves the literal Definition 2.3 condition via Mathlib's `LowerHemicontinuous`; Example 2.2 proves both `isDualAlmostWUpperSemicontinuous_exampleTwoTwo` and `upperHemicontinuous_graphAdherence_dualThickenedMap_exampleTwoTwo`; and `GameTheory.exists_abstractEconomyEquilibrium_of_dualAlmostWUpperSemicontinuous` omits the redundant continuity assumption since compactness of $D_i$ in Hausdorff $E_i$ automatically makes graph adherences upper hemicontinuous (`upperHemicontinuous_graphAdherence_of_subset_isCompact`), while `GameTheory.exists_abstractEconomyEquilibrium_exampleFourTwo_fin_two` also verifies `IsDualAlmostWUpperSemicontinuous` on $\overline{W_i}$.
+
 ## Source & Attribution
 
 - **Title**: *A Fixed Point Theorem and Equilibria of Abstract Economies with w-Upper Semicontinuous Set-Valued Maps*
@@ -71,7 +91,7 @@ For each item below, the Lean 4 formalization includes both a machine-checked co
 - **Source**: https://arxiv.org/abs/1304.1033 (`arXiv:1304.1033v1`, submitted 3 April 2013, `math.OC`)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (`CC BY 3.0`), https://creativecommons.org/licenses/by/3.0/ (full legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" basis, without warranties or conditions of any kind, either express or implied (see Sections 5 and 6 of CC BY 3.0, https://creativecommons.org/licenses/by/3.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_1304_1033/` (re-exported via `Papers/arxiv_1304_1033.lean`) together with `README.md` constitute an AI-generated machine-checked formalization adapted from `arXiv:1304.1033v1`. Mathematical definitions, examples, propositions, corollaries, and theorems have been translated into Lean 4 syntax and accompanied by formal proofs and statement-discrepancy analyses in the Formalization Notes section above. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_1304_1033/` together with `README.md` constitute an AI-generated machine-checked formalization adapted from `arXiv:1304.1033v1`. Mathematical definitions, examples, propositions, corollaries, and theorems have been translated into Lean 4 syntax and accompanied by formal proofs and statement-discrepancy analyses in the Formalization Notes section above. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -85,18 +105,43 @@ All declarations across these modules live inside `namespace Papers.arxiv_1304_1
 
 | Paper Section (`arXiv:1304.1033v1`) | Lean Module | Key Formalized Contents |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers/arxiv_1304_1033.lean` | Re-exports all modules of the formalization |
-| §2 Preliminaries and Notation (`main.tex` lines 111–291) | `Papers/arxiv_1304_1033/Preliminaries.lean` | Graph adherence $\overline{T}$ (`graphAdherence`), $\mathrm{cl}\,T(x) \subseteq \overline{T}(x)$ (`closure_subset_graphAdherence`), Lemma 2.1 (`upperHemicontinuous_add_inter`), thickened correspondences $T^V$ and Lemma 2.2 (`iInter_graphAdherence_thickenedMap_subset`), Definitions 2.1–2.3 (`IsWUpperSemicontinuous`, `IsAlmostWUpperSemicontinuous`, `IsDualAlmostWUpperSemicontinuous`), and Examples 2.1–2.2 |
-| §3 A New Fixed Point Theorem (`main.tex` lines 293–390) | `Papers/arxiv_1304_1033/FixedPoint.lean` | Product upper-hemicontinuous fixed-point theorem without Hausdorff separation (`exists_fixedPt_pi_of_upperHemicontinuous`), Theorem 3.1 (`exists_fixedPt_pi_of_almostWUpperSemicontinuous`), counterexample `not_exists_fixedPt_corollaryCounterexample`, amended Corollaries 3.1–3.2 (`exists_fixedPt_of_almostWUpperSemicontinuous`, `exists_mem_graphAdherence_of_almostWUpperSemicontinuous`), and discontinuous interval witness |
-| §4.1–4.2 Abstract & Exchange Economies (`main.tex` lines 392–620) | `Papers/arxiv_1304_1033/ExchangeEconomy.lean` | Definitions 4.1–4.2 (`GameTheory.IsAbstractEconomyEquilibrium`), Remarks 4.1–4.2 (Borglin–Keiding / Yannelis–Prabhakar reductions and Chateauneuf order-interval preferences `GameTheory.notMem_graphAdherence_orderIntervalPreference`), Definitions 4.3–4.6, Remark 4.3, Proposition 4.1 (`GameTheory.isAsymInfoEquilibrium_of_associatedEconomy`), uncertain-delivery correspondence `GameTheory.uncertainDeliveryConstraint`, and two-agent asymmetric-information boundary witness |
-| §4.3 Part I: Thickened Equilibria (`main.tex` lines 621–982) | `Papers/arxiv_1304_1033/ThickenedEquilibrium.lean` | Theorem 4.1 (`GameTheory.exists_abstractEconomyEquilibrium_of_almostWUpperSemicontinuous`), Example 4.1 literal-branch counterexample (`GameTheory.not_isOpen_nonempty_inter_exampleFourOneLiteral_fin_two`) & repaired `Fin 2` witness (`GameTheory.exists_abstractEconomyEquilibrium_exampleFourOne_fin_two`), Condition-(5) inconsistency proof (`GameTheory.not_forall_nonempty_convex_dualThickenedSubMap_of_irrefl`), and amended Theorem 4.2 (`GameTheory.exists_abstractEconomyEquilibrium_of_dualAlmostWUpperSemicontinuous`) + `Fin 2` witness |
-| §4.3 Part II: Selection Equilibria (`main.tex` lines 984–1112) | `Papers/arxiv_1304_1033/SelectionEquilibrium.lean` | Definition 4.7 (`GameTheory.HasEUSCSProperty`, `GameTheory.HasAgentEUSCSProperty`), counterexamples (`GameTheory.not_forall_equilibrium_without_nonempty_selection`, `GameTheory.not_forall_equilibrium_without_constraint_subset`), amended Theorem 4.3 in general non-Hausdorff locally convex spaces (`GameTheory.exists_abstractEconomyEquilibrium_of_hasEUSCSProperty`), Borglin–Keiding specialization, and `Fin 2` discontinuous witness |
+| §2 Preliminaries and Notation (`main.tex` lines 111–291) | `Papers/arxiv_1304_1033/Preliminaries.lean` | Graph adherence $\overline{T}$ (`graphAdherence`), $\mathrm{cl}\,T(x) \subseteq \overline{T}(x)$ (`closure_subset_graphAdherence`), Lemma 2.1 (`upperHemicontinuous_add_inter`), thickened correspondences $T^V$ (`thickenedMap`) and Lemma 2.2 (`iInter_graphAdherence_thickenedMap_subset`), Definitions 2.1–2.3 (`IsWUpperSemicontinuous`, `IsAlmostWUpperSemicontinuous`, `IsDualAlmostWUpperSemicontinuous`, `dualThickenedMap`, `dualThickenedSubMap`), and Examples 2.1–2.2 (`exampleTwoOneMap`, `exampleTwoTwoMapOne`, `exampleTwoTwoMapTwo`) |
+| §3 A New Fixed Point Theorem (`main.tex` lines 293–390) | `Papers/arxiv_1304_1033/FixedPoint.lean` | Product upper-hemicontinuous fixed-point theorem without Hausdorff separation (`exists_fixedPt_pi_of_upperHemicontinuous`), Theorem 3.1 (`exists_fixedPt_pi_of_almostWUpperSemicontinuous`, `exists_mem_graphAdherence_pi_of_almostWUpperSemicontinuous`), counterexample `not_exists_fixedPt_corollaryCounterexample`, amended Corollaries 3.1–3.2 (`exists_fixedPt_of_almostWUpperSemicontinuous`, `exists_mem_graphAdherence_of_almostWUpperSemicontinuous`), and discontinuous interval witness (`mem_graphAdherence_exampleTwoOneMap_one`) |
+| §4.1–4.2 Abstract & Exchange Economies (`main.tex` lines 392–620) | `Papers/arxiv_1304_1033/ExchangeEconomy.lean` | Definitions 4.1–4.2 (`GameTheory.IsAbstractEconomyEquilibrium`), Remarks 4.1–4.2 (`GameTheory.IsBorglinKeidingEquilibrium`, `GameTheory.isBorglinKeidingEquilibrium_iff_of_isClosed_setValuedGraph`, `GameTheory.notMem_graphAdherence_orderIntervalPreference`), Definitions 4.3–4.6 (`GameTheory.consumptionOrthant`, `GameTheory.IsPhysicallyFeasible`, `GameTheory.IsInformationallyFeasible`, `GameTheory.asymInfoBudget`, `GameTheory.asymInfoSet`, `GameTheory.IsAsymInfoEquilibrium`, `GameTheory.assocEconomySpace`, `GameTheory.assocSmallConstraint`, `GameTheory.assocInfoConstraint`, `GameTheory.assocBasePreference`, `GameTheory.assocPreference`, `GameTheory.assocBigConstraint`), Remark 4.3 (`GameTheory.assocSmallConstraint_inter_assocPreference_subset`), Proposition 4.1 (`GameTheory.isAsymInfoEquilibrium_of_associatedEconomy`), uncertain-delivery correspondence `GameTheory.uncertainDeliveryConstraint`, and two-agent asymmetric-information boundary witness (`GameTheory.isAsymInfoEquilibrium_asymInfoWitness`) |
+| §4.3 Part I: Thickened Equilibria (`main.tex` lines 621–982) | `Papers/arxiv_1304_1033/ThickenedEquilibrium.lean` | Theorem 4.1 (`GameTheory.exists_abstractEconomyEquilibrium_of_almostWUpperSemicontinuous`), Example 4.1 literal-branch counterexample (`GameTheory.not_isOpen_nonempty_inter_exampleFourOneLiteral_fin_two`) & repaired `Fin 2` witness (`GameTheory.exists_abstractEconomyEquilibrium_exampleFourOne_fin_two`), Condition-(5) inconsistency proof (`GameTheory.not_forall_nonempty_convex_dualThickenedSubMap_of_irrefl`), and amended Theorem 4.2 (`GameTheory.exists_abstractEconomyEquilibrium_of_dualAlmostWUpperSemicontinuous`) + `Fin 2` witness (`GameTheory.exists_abstractEconomyEquilibrium_exampleFourTwo_fin_two`) |
+| §4.3 Part II: Selection Equilibria (`main.tex` lines 984–1112) | `Papers/arxiv_1304_1033/SelectionEquilibrium.lean` | Definition 4.7 (`GameTheory.HasEUSCSProperty`, `GameTheory.HasAgentEUSCSProperty`), counterexamples (`GameTheory.hasWeakEUSCSProperty_always`, `GameTheory.not_forall_equilibrium_without_nonempty_selection`, `GameTheory.not_forall_equilibrium_without_constraint_subset`), amended Theorem 4.3 in general non-Hausdorff locally convex spaces (`GameTheory.exists_abstractEconomyEquilibrium_of_hasEUSCSProperty`), Borglin–Keiding specialization (`GameTheory.exists_borglinKeidingEquilibrium_of_hasEUSCSProperty`), and `Fin 2` discontinuous witness (`GameTheory.exists_equilibrium_twoAgentWitness`) |
+
+### Statement-by-Statement Correspondence (All 19 Core Statements)
+
+The table below (and the machine-parseable `literature-links` v1.0.2 sidecar `annotations/Papers/arxiv_1304_1033.jsonl`) lists the direct correspondence between each numbered definition, lemma, proposition, theorem, and corollary in `main.tex` (with its line range in the compiled source, since `main.tex` formats statements as plain paragraphs without TeX label tags) and its formal Lean declaration:
+
+| Source Item (`main.tex`) | Lean Declaration (`Papers.arxiv_1304_1033.*`) | Module |
+|:--- |:--- |:--- |
+| Lemma 2.1 (`139–145`) | `upperHemicontinuous_add_inter` | `Preliminaries.lean` |
+| Lemma 2.2 (`150–159`) | `iInter_graphAdherence_thickenedMap_subset` | `Preliminaries.lean` |
+| Definition 2.1 (`192–196`) | `IsWUpperSemicontinuous` | `Preliminaries.lean` |
+| Definition 2.2 (`198–203`) | `IsAlmostWUpperSemicontinuous` | `Preliminaries.lean` |
+| Definition 2.3 (`243–250`) | `IsDualAlmostWUpperSemicontinuous` | `Preliminaries.lean` |
+| Theorem 3.1 (`298–315`) | `exists_fixedPt_pi_of_almostWUpperSemicontinuous` | `FixedPoint.lean` |
+| Corollary 3.1 (`362–377`) | `exists_fixedPt_of_almostWUpperSemicontinuous` (counterexample: `not_exists_fixedPt_corollaryCounterexample`) | `FixedPoint.lean` |
+| Corollary 3.2 (`382–390`) | `exists_mem_graphAdherence_of_almostWUpperSemicontinuous` (counterexample: `not_exists_fixedPt_corollaryCounterexample`) | `FixedPoint.lean` |
+| Definition 4.1 (`403–405`) | Abstract economy $(X_i, A_i, P_i, B_i)_{i \in I}$ formalized via `A P B` in `GameTheory.IsAbstractEconomyEquilibrium` | `ExchangeEconomy.lean` |
+| Definition 4.2 (`407–410`) | `GameTheory.IsAbstractEconomyEquilibrium` | `ExchangeEconomy.lean` |
+| Definition 4.3 (`476–478`) | `GameTheory.consumptionOrthant`, `GameTheory.asymInfoSet`, `GameTheory.asymInfoBudget` | `ExchangeEconomy.lean` |
+| Definition 4.4 (`480–485`) | `GameTheory.IsPhysicallyFeasible`, `GameTheory.IsInformationallyFeasible` | `ExchangeEconomy.lean` |
+| Definition 4.5 (`501–513`) | `GameTheory.IsAsymInfoEquilibrium` | `ExchangeEconomy.lean` |
+| Definition 4.6 (`541–559`) | `GameTheory.assocEconomySpace`, `GameTheory.assocSmallConstraint`, `GameTheory.assocInfoConstraint`, `GameTheory.assocBasePreference`, `GameTheory.assocPreference`, `GameTheory.assocBigConstraint` | `ExchangeEconomy.lean` |
+| Proposition 4.1 (`565–567`) | `GameTheory.isAsymInfoEquilibrium_of_associatedEconomy` | `ExchangeEconomy.lean` |
+| Theorem 4.1 (`626–661`) | `GameTheory.exists_abstractEconomyEquilibrium_of_almostWUpperSemicontinuous` | `ThickenedEquilibrium.lean` |
+| Theorem 4.2 (`858–895`) | `GameTheory.exists_abstractEconomyEquilibrium_of_dualAlmostWUpperSemicontinuous` (inconsistency: `GameTheory.not_forall_nonempty_convex_dualThickenedSubMap_of_irrefl`) | `ThickenedEquilibrium.lean` |
+| Definition 4.7 (`987–996`) | `GameTheory.HasEUSCSProperty`, `GameTheory.HasAgentEUSCSProperty` (vacuity: `GameTheory.hasWeakEUSCSProperty_always`) | `SelectionEquilibrium.lean` |
+| Theorem 4.3 (`1001–1021`) | `GameTheory.exists_abstractEconomyEquilibrium_of_hasEUSCSProperty` (counterexamples: `GameTheory.not_forall_equilibrium_without_nonempty_selection`, `GameTheory.not_forall_equilibrium_without_constraint_subset`) | `SelectionEquilibrium.lean` |
 
 ## Verification Commands
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_1304_1033
-lake exe module-system PaperLib Papers
+lake exe axioms --module Papers.arxiv_1304_1033.Preliminaries --module Papers.arxiv_1304_1033.FixedPoint --module Papers.arxiv_1304_1033.ExchangeEconomy --module Papers.arxiv_1304_1033.ThickenedEquilibrium --module Papers.arxiv_1304_1033.SelectionEquilibrium
+lake exe module-system Papers
 ```

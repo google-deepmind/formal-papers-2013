@@ -93,7 +93,8 @@ lemma isRootAbs_def {α : Type u} (M : Mol α 0 1) (u : Fin M.numNodes) :
 
 /-- Characterization of `RootNotAbs`. -/
 lemma rootNotAbs_iff {α : Type u} (M : Mol α 0 1) :
-    RootNotAbs M ↔ ∀ u : Fin M.numNodes, ¬ IsRootAbs M u := Iff.rfl
+    RootNotAbs M ↔ ∀ u : Fin M.numNodes, ¬ IsRootAbs M u :=
+  (Iff.rfl : RootNotAbs M ↔ ∀ u : Fin M.numNodes, ¬ IsRootAbs M u)
 
 private lemma isRootAbs_unique {α : Type u} {M : Mol α 0 1} {u₁ u₂ : Fin M.numNodes}
     (h₁ : IsRootAbs M u₁) (h₂ : IsRootAbs M u₂) : u₁ = u₂ := by

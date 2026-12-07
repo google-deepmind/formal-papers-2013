@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -15,10 +15,10 @@ public import Papers.arxiv_1306_6081.Constants
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Bukh's Two-Coloring Algorithm: State, Invariants, and Nine Steps (`arXiv:1306.6081v1`)
+# Bukh's Two-Coloring Algorithm: State, Invariants, and Nine Steps (`arXiv:1306.6081v3`)
 
 This module formalizes Section 3 of Boris Bukh's paper *An improvement of the Beck-Fiala theorem*
-(`arXiv:1306.6081v1`, 2013-06-25): the floating-coloring algorithm state, the notation `floatSize`,
+(`arXiv:1306.6081v3`, 2013-06-25): the floating-coloring algorithm state, the notation `floatSize`,
 `frozenSum`, `floatSum`, `thNeg`, `thPos`, `thMax` and identities `(1−)` / `(1+)`, the fourteen
 invariants `1`–`14` (with signed branches `8+`/`8-`, `11+`/`11-`, `12-`/`12+`, `13-`/`13+`),
 initialization, the nine ordered progress steps, and the kernel-direction existence lemma for

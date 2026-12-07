@@ -1,5 +1,7 @@
 # Formalization of *Multihomogeneous Normed Algebras and Polynomial Identities* (`arXiv:1304.2451v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Leandro Cioletti, José Antônio Freitas, and Dimas José Gonçalves, *Multihomogeneous Normed Algebras and Polynomial Identities* (`arXiv:1304.2451v1`, `main.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -26,9 +28,9 @@ All declarations for this paper live strictly inside `namespace Papers.arxiv_130
 ## Module Map
 
 - [Papers/arxiv-1304.2451.lean](Papers/arxiv_1304_2451/) — root export umbrella.
-- [Papers/arxiv-1304.2451/Defs.lean](Papers/arxiv_1304_2451/Defs.lean) — `NonUnitalAlgebraNorm`, `WithAlgebraNorm`, tuple multidegrees `tupleToMultidegree` / `tupleMultidegreePart`, Definition 2 (`IsMultihomogeneousNorm`), `idIdeal`, and the quotient normed-space instance.
-- [Papers/arxiv-1304.2451/Basic.lean](Papers/arxiv_1304_2451/Basic.lean) — $\ell^1$ MN-algebra witness (`l1FreeNorm`), Proposition 1 (`identities_of_completion_of_isPI`), truncation/padding identities, Lemma 8 (`tendsto_multidegreePart_of_isMultihomogeneousNorm`), and Proposition 9 (`isClosed_idIdeal`).
-- [Papers/arxiv-1304.2451/Main.lean](Papers/arxiv_1304_2451/Main.lean) — Theorem 3 (`identities_in_banach_quotient`, `exists_banach_PI_algebra_with_same_identities`), Theorem 4 (`banach_nil_isNilpotent`), Corollary 5 (`isNilpotent_of_isPrincipalNil_completion`), Corollary 6 (`isNilpotent_of_isPrincipalNil_completion_quotient`), Theorem 7 (`multidegreePart_satisfiesPoly_of_infinite`), finite-field counterexample, and joint non-vacuity/sharpness witnesses.
+- [Papers/arxiv_1304_2451/Defs.lean](Papers/arxiv_1304_2451/Defs.lean) — `NonUnitalAlgebraNorm`, `WithAlgebraNorm`, tuple multidegrees `tupleToMultidegree` / `tupleMultidegreePart`, Definition 2 (`IsMultihomogeneousNorm`), `idIdeal`, and the quotient normed-space instance.
+- [Papers/arxiv_1304_2451/Basic.lean](Papers/arxiv_1304_2451/Basic.lean) — $\ell^1$ MN-algebra witness (`l1FreeNorm`), Proposition 1 (`identities_of_completion_of_isPI`), truncation/padding identities, Lemma 8 (`tendsto_multidegreePart_of_isMultihomogeneousNorm`), and Proposition 9 (`isClosed_idIdeal`).
+- [Papers/arxiv_1304_2451/Main.lean](Papers/arxiv_1304_2451/Main.lean) — Theorem 3 (`identities_in_banach_quotient`, `exists_banach_PI_algebra_with_same_identities`), Theorem 4 (`banach_nil_isNilpotent`), Corollary 5 (`isNilpotent_of_isPrincipalNil_completion`), Corollary 6 (`isNilpotent_of_isPrincipalNil_completion_quotient`), Theorem 7 (`multidegreePart_satisfiesPoly_of_infinite`), finite-field counterexample, and joint non-vacuity/sharpness witnesses.
 - `## Formalization Notes` — statement discrepancy log (`None.`).
 
 Shared paper-independent foundations promoted to `PaperLib/`:

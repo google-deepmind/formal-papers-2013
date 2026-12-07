@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_1309_6914.TracedMonoidal
+public import Papers.arxiv_1309_6914.ZipperRedex
 
 import Mathlib.Tactic.FinCases
 
@@ -85,8 +86,14 @@ theorem ForwardGarbReduces.appMol {α : Type u} {A A' D D' : Mol α 0 1}
     (hA : ForwardGarbReduces A A') (hD : ForwardGarbReduces D D') :
     ForwardGarbReduces (appMol A D) (appMol A' D') := (hA.tensor_both hD).comp_left appNode
 
-private lemma betaPlus_plugArg {α : Type u} (Arg : Mol α 0 1) :
-    ForwardReduces (comp absNode (tensor (comp (tensor idWire Arg) appNode) idWire))
+/-- Congruence of `EnzymeReduces e` under `appMol`. -/
+theorem EnzymeReduces.appMol {α : Type u} {e : Enzyme} {A A' D D' : Mol α 0 1}
+    (hA : EnzymeReduces e A A') (hD : EnzymeReduces e D D') :
+    EnzymeReduces e (appMol A D) (appMol A' D') := (hA.tensor_both hD).comp_left appNode
+
+private lemma betaPlus_plugArg_betaReduces {α : Type u} (Arg : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (comp absNode (tensor (comp (tensor idWire Arg) appNode) idWire))
       (tensor idWire Arg) := by
   have hswap : MolIso (tensor (tensor (idWire (α := α)) Arg) idWire)
       (relabelMol (Equiv.refl (Fin 2)) (relabelRight 1 (finAddCommEquiv 1 1))
@@ -124,13 +131,14 @@ private lemma betaPlus_plugArg {α : Type u} (Arg : Mol α 0 1) :
       (comp_id_right idWire).symm).trans (tensor_comp _ appNode idWire idWire))).trans
       ((comp_assoc _ _ _).symm.trans ((comp_congr (hpre.trans hmid) (MolIso.refl _)).trans
         (comp_assoc _ _ _)))
-  exact ((ForwardReduces.single (forwardMove_root (Enzyme.isForward_plus .beta))).comp_right
+  exact ((EnzymeReduces.single (enzymeStep_root Enzyme.betaPlus)).comp_right
     (tensor idWire Arg)).congr_left hlhs |>.congr_right (comp_id_right (tensor idWire Arg))
 
-/-- General `β⁺` contraction on a traced `(1 + k) → (1 + k)` body wrapped in `absNode ⊗ idMol k`
-and applied to `Arg : Mol α 0 1`. -/
-theorem beta_abs_trace {α : Type u} (k : ℕ) (M : Mol α (1 + k) (1 + k)) (Arg : Mol α 0 1) :
-    ForwardReduces
+/-- General `β⁺`-only contraction on a traced `(1 + k) → (1 + k)` body wrapped in
+`absNode ⊗ idMol k` and applied to `Arg : Mol α 0 1`. -/
+theorem beta_abs_trace_betaReduces {α : Type u} (k : ℕ) (M : Mol α (1 + k) (1 + k))
+    (Arg : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
       (appMol (trace (1 + k) (relabelMol (finCastEquiv (Nat.zero_add (1 + k)).symm)
         (finCastEquiv (Nat.add_assoc 1 1 k)) (comp M (tensor absNode (idMol k))))) Arg)
       (trace k (comp (tensor Arg (idMol k)) M)) := by
@@ -162,8 +170,8 @@ theorem beta_abs_trace {α : Type u} (k : ℕ) (M : Mol α (1 + k) (1 + k)) (Arg
     refine h0.trans ((trace_comp_left _ B).trans (trace_congr (1 + k)
       ((comp_relabel_swap_mid e₀ e₁ _ _).trans ((relabelMol_congr _ _ h3).trans ?_))))
     rw [relabelMol_relabelMol_eq, Equiv.trans_refl, Equiv.refl_trans]; exact MolIso.refl _
-  have hred := (ForwardReduces.trace_wires (1 + k) (ForwardReduces.relabel _ _
-    (((betaPlus_plugArg Arg).tensor_left (idMol k)).comp_right M))).congr_left happ
+  have hred := (EnzymeReduces.trace_wires (1 + k) (EnzymeReduces.relabel _ _
+    (((betaPlus_plugArg_betaReduces Arg).tensor_left (idMol k)).comp_right M))).congr_left happ
   let P := tensor Arg (idMol (α := α) k)
   let ek := finCastEquiv (Nat.zero_add k)
   let P₀ : Mol α k (1 + k) := relabelMol ek (Equiv.refl (Fin (1 + k))) P
@@ -200,9 +208,18 @@ theorem beta_abs_trace {α : Type u} (k : ℕ) (M : Mol α (1 + k) (1 + k)) (Arg
   exact hred.congr_right ((hcomp1.trans (trace_dinatural M' P₀)).trans
     (trace_congr k ((comp_congr hP0 (MolIso.refl M')).trans (comp_relabel_mid e₀ P M))))
 
-/-- Base specialization of `beta_abs_trace` at `k = 0`. -/
-theorem beta_abs_trace_zero {α : Type u} (M : Mol α 1 1) (Arg : Mol α 0 1) :
-    ForwardReduces (appMol (trace 1 (comp M absNode)) Arg) (comp Arg M) := by
+/-- General `β⁺` contraction on a traced `(1 + k) → (1 + k)` body wrapped in `absNode ⊗ idMol k`
+and applied to `Arg : Mol α 0 1`. -/
+theorem beta_abs_trace {α : Type u} (k : ℕ) (M : Mol α (1 + k) (1 + k)) (Arg : Mol α 0 1) :
+    ForwardReduces
+      (appMol (trace (1 + k) (relabelMol (finCastEquiv (Nat.zero_add (1 + k)).symm)
+        (finCastEquiv (Nat.add_assoc 1 1 k)) (comp M (tensor absNode (idMol k))))) Arg)
+      (trace k (comp (tensor Arg (idMol k)) M)) :=
+  (beta_abs_trace_betaReduces k M Arg).toForwardReduces (Enzyme.isForward_plus .beta)
+
+/-- Base specialization of `beta_abs_trace_betaReduces` at `k = 0` (`β⁺`-only). -/
+theorem beta_abs_trace_zero_betaReduces {α : Type u} (M : Mol α 1 1) (Arg : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus (appMol (trace 1 (comp M absNode)) Arg) (comp Arg M) := by
   have hl : MolIso (trace 1 (relabelMol (finCastEquiv (Nat.zero_add (1 + 0)).symm)
       (finCastEquiv (Nat.add_assoc 1 1 0)) (comp M (tensor absNode (idMol 0)))))
       (trace 1 (comp M absNode)) := by
@@ -212,8 +229,13 @@ theorem beta_abs_trace_zero {α : Type u} (M : Mol α 1 1) (Arg : Mol α 0 1) :
     exact trace_congr 1 (comp_congr (MolIso.refl M) (tensor_emptyMol_right absNode))
   have hr : MolIso (trace 0 (comp (tensor Arg (idMol 0)) M)) (comp Arg M) :=
     (trace_zero _).trans (comp_congr (tensor_emptyMol_right Arg) (MolIso.refl M))
-  exact ((beta_abs_trace 0 M Arg).congr_left (appMol_congr hl.symm (MolIso.refl Arg))).congr_right
-    hr
+  exact ((beta_abs_trace_betaReduces 0 M Arg).congr_left
+    (appMol_congr hl.symm (MolIso.refl Arg))).congr_right hr
+
+/-- Base specialization of `beta_abs_trace` at `k = 0`. -/
+theorem beta_abs_trace_zero {α : Type u} (M : Mol α 1 1) (Arg : Mol α 0 1) :
+    ForwardReduces (appMol (trace 1 (comp M absNode)) Arg) (comp Arg M) :=
+  (beta_abs_trace_zero_betaReduces M Arg).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Crossed fan-in gadget `comp swapMol fanInNode` appearing on bound-variable wires in `δ₂⁺`. -/
 @[expose] def swapFanIn {α : Type u} : Mol α 2 1 := comp swapMol fanInNode

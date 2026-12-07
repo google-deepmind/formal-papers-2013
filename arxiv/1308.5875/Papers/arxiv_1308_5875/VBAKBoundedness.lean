@@ -7,8 +7,8 @@ public import PaperLib.Probability.Filtering.KalmanStateStability
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,13 +16,12 @@ public import PaperLib.Probability.Filtering.KalmanStateStability
 -/
 
 /-!
-# VB-AKF Outer Boundedness and Section 5 Random-Walk Stability (`arXiv:1308.5875`)
+# VB-AKF Outer Boundedness and Section 5 Random-Walk Stability (`arXiv:1308.5875v3`)
 
 Formalizes the source-indexing fidelity checks, the outer fixed-point reduction of the VBAM
-filter step to standard Kalman filtering, Lemma 6 (`lem:boundedness`), uniform Frobenius-norm
-bounds for the outer sequence, and the Section 5 random-walk observability and controllability
-verification from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875`), under standard Lean
-axioms:
+filter step to standard Kalman filtering, Lemma 6, uniform Frobenius-norm bounds for the outer
+sequence, and the Section 5 random-walk observability and controllability verification from
+Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`), under standard Lean axioms:
 1. Indexing and equation fidelity checks (`paperTransitionLiteral_self_ne_one` and
    `vbakfInnerStepLiteral_ne_repaired_of_rho_lt_one`).
 2. Outer VBAM fixed-point update (`IsVBAMFixedPointUpdate`), one-step Kalman reduction lemmas,
@@ -99,7 +98,7 @@ theorem paperTransitionLiteral_self_ne_one :
     rw [hrange]
     simp [List.foldr]
 
-/-- Degrees-of-freedom fidelity check (Algorithm 1, Eq. (22), `eq:vk`): when `rho = 1 / 2 < 1`,
+/-- Degrees-of-freedom fidelity check (Algorithm 1, Eq. (22)): when `rho = 1 / 2 < 1`,
 `d = 1`, `n = 1`, and `nuPrev = 4`, the literal numerator `nuPrev - d - 1` differs from the
 repaired numerator `nuPred - d - 1`, causing both the inner update step and the `N = 1` outer
 step to disagree. -/
@@ -142,7 +141,7 @@ theorem vbakfInnerStepLiteral_ne_repaired_of_rho_lt_one :
 
 /-! ### 2. VBAM Fixed-Point Outer Update and Connection to Kalman Recursion -/
 
-/-- One-step VBAM outer update relation (`alg:ama`, step 5): either `out` is a feasible,
+/-- One-step VBAM outer update relation (Algorithm 2, step 5): either `out` is a feasible,
 strictly positive-definite fixed point of the repaired VB-AKF inner iteration, or truncation
 reverts `out.Sigma` to `SigmaPrev` and updates `(out.mean, out.cov)` by one Kalman measurement
 update with noise covariance `SigmaPrev`. -/
@@ -167,7 +166,7 @@ lemma isVBAMFixedPointUpdate_iff {n d : ℕ} (mu₁ mu₂ : ℝ) (P_pred : Matri
           vbakfInnerStepRepaired P_pred m_pred H y nuPrev nuK SigmaPrev out = out) ∨
         (out.Sigma = SigmaPrev ∧
           out.mean = m_pred + kalmanFilterGain H SigmaPrev P_pred *ᵥ (y - H *ᵥ m_pred) ∧
-          out.cov = kalmanMeasUpdateCov H SigmaPrev P_pred) := Iff.rfl
+          out.cov = kalmanMeasUpdateCov H SigmaPrev P_pred) := by rfl
 
 /-- In either branch of `IsVBAMFixedPointUpdate`, when `P_pred` is positive semidefinite,
 `out.cov` equals the Kalman measurement-update covariance with noise covariance `out.Sigma`. -/
@@ -204,7 +203,7 @@ theorem isVBAMFixedPointUpdate_mean_eq {n d : ℕ} {mu₁ mu₂ : ℝ}
   · rw [hmean, hSig]
 
 /-- In either branch of `IsVBAMFixedPointUpdate`, `out.Sigma` either remains equal to `SigmaPrev`
-(truncation) or satisfies the VB-AKF fixed-point equation Eq. (22) (`eq:vk`). -/
+(truncation) or satisfies the VB-AKF fixed-point equation Eq. (22). -/
 theorem isVBAMFixedPointUpdate_sigma_eq_or_trunc {n d : ℕ} {mu₁ mu₂ : ℝ}
     {P_pred : Matrix (Fin n) (Fin n) ℝ} {m_pred : Fin n → ℝ}
     {H : Matrix (Fin d) (Fin n) ℝ} {y : Fin d → ℝ} {nuPrev nuK : ℝ}
@@ -228,7 +227,7 @@ theorem isVBAMFixedPointUpdate_sigma_eq_or_trunc {n d : ℕ} {mu₁ mu₂ : ℝ}
 
 /-- For one inner iteration (`N = 1`, `ρ = 1`, `B = I`) of `vbakfOuterStep` followed by
 `vbamFilterCovStep`, `(out.mean, out.cov)` equals the Kalman update using `st.Sigma` and
-`out.Sigma` satisfies either truncation or Eq. (22) (`eq:vk`) with `nuK = st.nu + 1`. -/
+`out.Sigma` satisfies either truncation or Eq. (22) with `nuK = st.nu + 1`. -/
 theorem vbakfOuterStep_one_eq_kalman {n d : ℕ}
     (A Q : Matrix (Fin n) (Fin n) ℝ) (H : Matrix (Fin d) (Fin n) ℝ)
     (y : Fin d → ℝ) (st : VBAKFState n d) (isFeasible : Bool)
@@ -299,7 +298,7 @@ theorem vbakfOuterStep_one_eq_kalman {n d : ℕ}
       rw [hcand_nu]
       exact hcand_sig
 
-/-- Trajectory predicate for a VBAM filter sequence (`alg:ama`, step 5) using `ρ = 1`, `B = I`:
+/-- Trajectory predicate for a VBAM filter sequence (Algorithm 2, step 5) using `ρ = 1`, `B = I`:
 feasible initial/subsequent proposal covariances `Sigma_k`, positive-definite initial state
 covariance `P₀`, linearly growing degrees of freedom `nu_{k+1} = nu_k + 1` with `nu_0 > d + 1`,
 and each transition `(st k) ↦ (st (k + 1))` satisfying `IsVBAMFixedPointUpdate`. -/
@@ -521,197 +520,6 @@ private lemma mulVec_dotProduct_le_of_entry_le {m n : ℕ} {A : Matrix (Fin m) (
     _ = (m : ℝ) * (n : ℝ) * M ^ 2 * ∑ j : Fin n, x j * x j := by
         simp [Finset.sum_const, nsmul_eq_mul, sq, mul_assoc, mul_left_comm]
 
-/-- **Lemma 6 (`lem:boundedness`, `Revised_VBAM_corrected.tex:862-871`)**: for any
-`IsVBAMFixedPointSequence` with `0 < mu₁ ≤ mu₂`, invertible uniformly bounded transitions `A k`,
-PSD uniformly bounded process covariances `Q k`, uniformly bounded observation matrices `H k`,
-uniformly bounded observations `y k`, and UCO/UCC on `(A, H (· + 1), (st (· + 1)).Sigma, Q)`,
-the filtered covariances `(st k).cov` stay uniformly bounded above and away from zero in the
-Loewner order and the filtered means `(st k).mean` stay uniformly bounded in Euclidean norm. -/
-theorem lem_boundedness {n d : ℕ} {mu₁ mu₂ : ℝ}
-    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
-    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
-    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H R_y : ℝ}
-    (hmu₁ : 0 < mu₁) (_ : mu₁ ≤ mu₂)
-    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
-    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
-    (hMQ : ∀ k i j, |Q k i j| ≤ M_Q) (hMH : ∀ k i j, |H k i j| ≤ M_H)
-    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
-    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
-    (hUCO : IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1))
-      (fun j ↦ (st (j + 1)).Sigma) L β₁ β₂)
-    (hUCC : IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
-    ∃ p_lo p_hi M_m : ℝ, 0 < p_lo ∧ p_lo ≤ p_hi ∧ 0 ≤ M_m ∧
-      (∀ k, ((st k).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef ∧
-        (p_hi • (1 : Matrix (Fin n) (Fin n) ℝ) - (st k).cov).PosSemidef) ∧
-      (∀ k, Real.sqrt ((st k).mean ⬝ᵥ (st k).mean) ≤ M_m) := by
-  have hseq' := hseq
-  rw [isVBAMFixedPointSequence_iff] at hseq'
-  have hCov : IsWellPosedStateSpaceCov (st 0).cov Q (fun j ↦ (st (j + 1)).Sigma) := by
-    rw [isWellPosedStateSpaceCov_iff]
-    exact ⟨hseq'.2.1.posSemidef, hQ, fun j ↦ posDef_of_isFeasibleCov hmu₁ (hseq'.2.2.2 j).2.1⟩
-  have hfilt : ∀ k,
-      (st k).cov =
-          filteredCov (st 0).cov A (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q
-            (fun j ↦ H (j + 1)) (fun j ↦ (st (j + 1)).Sigma) k ∧
-        (st k).mean =
-          filteredState (st 0).mean (st 0).cov A (fun _ ↦ (0 : Matrix (Fin n) (Fin 0) ℝ))
-            (fun _ ↦ (0 : Fin 0 → ℝ)) (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q
-            (fun j ↦ H (j + 1)) (fun j ↦ (st (j + 1)).Sigma) (fun j ↦ y (j + 1)) k :=
-    fun k ↦ isVBAMFixedPointSequence_eq_filtered hmu₁ hQ hseq k
-  obtain ⟨p_lo, p_hi, hp_lo, hp_lohi, hP_bnd⟩ :=
-    exists_posDef_bounds_filteredCov hCov hseq'.2.1 hA hUCO hUCC
-  have hG_bd : ∀ (_ : ℕ) (i j : Fin n), |(1 : Matrix (Fin n) (Fin n) ℝ) i j| ≤ 1 :=
-    fun _ i j ↦ by
-      rw [Matrix.one_apply]
-      split_ifs <;> norm_num
-  have hB_bd : ∀ (_ : ℕ) (i : Fin n) (j : Fin 0),
-      |(0 : Matrix (Fin n) (Fin 0) ℝ) i j| ≤ 0 := fun _ _ j ↦ j.elim0
-  have hu_bd : ∀ _ : ℕ, Real.sqrt ((0 : Fin 0 → ℝ) ⬝ᵥ (0 : Fin 0 → ℝ)) ≤ 0 := fun _ ↦ by
-    simp
-  have hR_lo : ∀ j,
-      ((st (j + 1)).Sigma - mu₁ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef := fun j ↦ by
-    have hf := (hseq'.2.2.2 j).2.1
-    rw [isFeasibleCov_iff] at hf
-    exact hf.1
-  have hR_hi : ∀ j,
-      (mu₂ • (1 : Matrix (Fin d) (Fin d) ℝ) - (st (j + 1)).Sigma).PosSemidef := fun j ↦ by
-    have hf := (hseq'.2.2.2 j).2.1
-    rw [isFeasibleCov_iff] at hf
-    exact hf.2
-  obtain ⟨M_m, hMm0, hm_bnd⟩ := exists_norm_filteredState_le_of_uco_ucc (st 0).mean
-    hCov hseq'.2.1 hA hUCO hUCC hMA hMAinv hB_bd hG_bd hMQ (fun k ↦ hMH (k + 1))
-    hmu₁ hR_lo hR_hi hu_bd (fun k ↦ hy_bd (k + 1))
-  refine ⟨p_lo, p_hi, M_m, hp_lo, hp_lohi, hMm0, ?_, ?_⟩
-  · intro k
-    rw [(hfilt k).1]
-    exact hP_bnd k
-  · intro k
-    rw [(hfilt k).2]
-    exact hm_bnd k
-
-/-- Wrapper matching the literal wording of Lemma 6 (`lem:boundedness`): assumes UCO and UCC
-for every feasible sequence `Sigma_seq` satisfying `∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)`. -/
-theorem lem_boundedness_of_all_feasible {n d : ℕ} {mu₁ mu₂ : ℝ}
-    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
-    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
-    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H R_y : ℝ}
-    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
-    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
-    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
-    (hMQ : ∀ k i j, |Q k i j| ≤ M_Q) (hMH : ∀ k i j, |H k i j| ≤ M_H)
-    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
-    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
-    (hUCO_UCC : ∀ Sigma_seq : ℕ → Matrix (Fin d) (Fin d) ℝ,
-      (∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)) →
-      IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1)) Sigma_seq L β₁ β₂ ∧
-        IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
-    ∃ p_lo p_hi M_m : ℝ, 0 < p_lo ∧ p_lo ≤ p_hi ∧ 0 ≤ M_m ∧
-      (∀ k, ((st k).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef ∧
-        (p_hi • (1 : Matrix (Fin n) (Fin n) ℝ) - (st k).cov).PosSemidef) ∧
-      (∀ k, Real.sqrt ((st k).mean ⬝ᵥ (st k).mean) ≤ M_m) := by
-  have hseq' := hseq
-  rw [isVBAMFixedPointSequence_iff] at hseq'
-  obtain ⟨hUCO, hUCC⟩ :=
-    hUCO_UCC (fun j ↦ (st (j + 1)).Sigma) (fun j ↦ (hseq'.2.2.2 j).2.1)
-  exact lem_boundedness hmu₁ hmu₁₂ hQ hA hMA hMAinv hMQ hMH hy_bd hseq hUCO hUCC
-
-/-- Uniform Frobenius-norm bounds (needed for Lemma 8 `lem:sigmadifference`) deduced from
-`lem_boundedness` for `(st (k - 1)).Sigma`, `H k * (st k).cov * (H k)ᵀ`, and
-`(y k - H k *ᵥ (st k).mean) (y k - H k *ᵥ (st k).mean)ᵀ`. -/
-theorem lem_boundedness_frob_bounds {n d : ℕ} {mu₁ mu₂ : ℝ}
-    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
-    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
-    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H R_y : ℝ}
-    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
-    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
-    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
-    (hMQ : ∀ k i j, |Q k i j| ≤ M_Q) (hMH : ∀ k i j, |H k i j| ≤ M_H)
-    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
-    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
-    (hUCO : IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1))
-      (fun j ↦ (st (j + 1)).Sigma) L β₁ β₂)
-    (hUCC : IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
-    ∃ cSigma cP cXi : ℝ, 0 ≤ cSigma ∧ 0 ≤ cP ∧ 0 ≤ cXi ∧
-      ∀ k ≥ 1,
-        Real.sqrt (∑ i, ∑ j, ((st (k - 1)).Sigma i j) ^ 2) ≤ cSigma ∧
-          Real.sqrt (∑ i, ∑ j, ((H k * (st k).cov * (H k)ᵀ) i j) ^ 2) ≤ cP ∧
-          Real.sqrt (∑ i, ∑ j, ((Matrix.vecMulVec (y k - H k *ᵥ (st k).mean)
-            (y k - H k *ᵥ (st k).mean)) i j) ^ 2) ≤ cXi := by
-  obtain ⟨p_lo, p_hi, M_m, hp_lo, hp_lohi, hMm0, hP_bnd, hm_bnd⟩ :=
-    lem_boundedness hmu₁ hmu₁₂ hQ hA hMA hMAinv hMQ hMH hy_bd hseq hUCO hUCC
-  have hmu₂0 : 0 ≤ mu₂ := hmu₁.le.trans hmu₁₂
-  have hp_hi0 : 0 ≤ p_hi := hp_lo.le.trans hp_lohi
-  let M_H' : ℝ := max M_H 0
-  have hMH'0 : 0 ≤ M_H' := le_max_right _ _
-  have hMH' : ∀ k i j, |H k i j| ≤ M_H' := fun k i j ↦ (hMH k i j).trans (le_max_left _ _)
-  let cSigma : ℝ := (d : ℝ) * mu₂
-  let cP : ℝ := (d : ℝ) * ((n : ℝ) ^ 2 * M_H' ^ 2 * p_hi)
-  let cXi : ℝ := 2 * R_y ^ 2 + 2 * (d : ℝ) * (n : ℝ) * M_H' ^ 2 * M_m ^ 2
-  have hseq' := hseq
-  rw [isVBAMFixedPointSequence_iff] at hseq'
-  have hfeas_all : ∀ m, IsFeasibleCov mu₁ mu₂ (st m).Sigma := fun m ↦ by
-    cases m with
-    | zero => exact hseq'.1
-    | succ m => exact (hseq'.2.2.2 m).2.1
-  refine ⟨cSigma, cP, cXi, by dsimp only [cSigma]; positivity, by dsimp only [cP]; positivity,
-    by dsimp only [cXi]; positivity, fun k _ ↦ ⟨?_, ?_, ?_⟩⟩
-  · have hf := hfeas_all (k - 1)
-    have hpsd := posSemidef_of_isFeasibleCov hmu₁ hf
-    rw [isFeasibleCov_iff] at hf
-    exact frob_le_of_entry_le hmu₂0 (abs_entry_le_of_posSemidef_le hpsd hf.2)
-  · have hPpsd : (st k).cov.PosSemidef := by
-      have h1 := (hP_bnd k).1
-      have hI : (p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef :=
-        Matrix.PosSemidef.one.smul hp_lo.le
-      rw [show (st k).cov = ((st k).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)) +
-          p_lo • (1 : Matrix (Fin n) (Fin n) ℝ) by abel]
-      exact h1.add hI
-    have hP_ent : ∀ a b : Fin n, |(st k).cov a b| ≤ p_hi :=
-      abs_entry_le_of_posSemidef_le hPpsd (hP_bnd k).2
-    have hHP_ent : ∀ i : Fin d, ∀ b : Fin n, |(H k * (st k).cov) i b| ≤ (n : ℝ) * M_H' * p_hi :=
-      fun i b ↦ by simpa only [Fintype.card_fin] using entry_mul_le hMH'0 (hMH' k) hP_ent i b
-    have hHPH_ent : ∀ i j : Fin d,
-        |(H k * (st k).cov * (H k)ᵀ) i j| ≤ (n : ℝ) ^ 2 * M_H' ^ 2 * p_hi := fun i j ↦ by
-      have h1 := entry_mul_le (by positivity) hHP_ent
-        (fun b a ↦ show |(H k)ᵀ b a| ≤ M_H' from hMH' k a b) i j
-      refine h1.trans_eq ?_
-      simp only [Fintype.card_fin]
-      ring
-    exact frob_le_of_entry_le (by positivity) hHPH_ent
-  · let v : Fin d → ℝ := y k - H k *ᵥ (st k).mean
-    have hsum_eq : ∑ i : Fin d, ∑ j : Fin d, ((Matrix.vecMulVec v v) i j) ^ 2 =
-        (v ⬝ᵥ v) ^ 2 := by
-      simp only [Matrix.vecMulVec_apply, dotProduct, sq]
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ by ring
-    have hv_nn : 0 ≤ v ⬝ᵥ v := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
-    rw [hsum_eq, Real.sqrt_sq hv_nn]
-    have hy_sq : y k ⬝ᵥ y k ≤ R_y ^ 2 := by
-      have hnn : 0 ≤ y k ⬝ᵥ y k := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
-      rw [← Real.sq_sqrt hnn]
-      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) (hy_bd k) 2
-    have hm_sq : (st k).mean ⬝ᵥ (st k).mean ≤ M_m ^ 2 := by
-      have hnn : 0 ≤ (st k).mean ⬝ᵥ (st k).mean := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
-      rw [← Real.sq_sqrt hnn]
-      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) (hm_bnd k) 2
-    have hHm_sq : (H k *ᵥ (st k).mean) ⬝ᵥ (H k *ᵥ (st k).mean) ≤
-        (d : ℝ) * (n : ℝ) * M_H' ^ 2 * M_m ^ 2 := by
-      have h1 := mulVec_dotProduct_le_of_entry_le hMH'0 (hMH' k) (st k).mean
-      exact h1.trans (mul_le_mul_of_nonneg_left hm_sq (by positivity))
-    have hv_split : v ⬝ᵥ v ≤
-        2 * (y k ⬝ᵥ y k) + 2 * ((H k *ᵥ (st k).mean) ⬝ᵥ (H k *ᵥ (st k).mean)) := by
-      simp only [v, dotProduct, Pi.sub_apply]
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun i _ ↦ ?_
-      have hsq0 : 0 ≤ (y k i + (H k *ᵥ (st k).mean) i) ^ 2 := sq_nonneg _
-      linarith only [hsq0]
-    dsimp only [cXi]
-    linarith only [hv_split, hy_sq, hHm_sq]
-
-/-! ### 4. Section 5 Random-Walk State Space Model and Non-Vacuity Witness -/
-
 private lemma inv_smul_one {d : ℕ} {c : ℝ} (hc : c ≠ 0) :
     (c • (1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ = c⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ) := by
   apply Matrix.inv_eq_right_inv
@@ -747,7 +555,350 @@ private lemma posDef_inv_sub_inv {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ}
     ext (i | i) (j | j) <;> simp
   simpa using (Matrix.PosDef.fromBlocks₁₁ _ _ hB).mp hblockB
 
-/-- For the Section 5 random-walk state-space model (Eq. (27), `eq:RWM`, `A_k = I`, `H_k = I`),
+private lemma posSemidef_finset_sum {ι n : Type*}
+    (s : Finset ι) (f : ι → Matrix n n ℝ) (hf : ∀ x ∈ s, (f x).PosSemidef) :
+    (∑ x ∈ s, f x).PosSemidef := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [Matrix.PosSemidef.zero]
+  | @insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun x hx ↦ hf x (Finset.mem_insert_of_mem hx))
+
+private lemma exists_entry_bounds_of_ucc {n : ℕ}
+    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {L : ℕ} {γ₁ γ₂ : ℝ}
+    (hQ : ∀ k, (Q k).PosSemidef)
+    (hUCC : IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
+    ∃ M_Q : ℝ, 0 ≤ M_Q ∧ ∀ k i j, |Q k i j| ≤ M_Q := by
+  obtain ⟨hL, hγ₁, hγ₁₂, hbd⟩ := (isUniformlyCompletelyControllable_iff _ _ _ _ _ _).mp hUCC
+  have hγ₂0 : 0 ≤ γ₂ := (hγ₁.trans_le hγ₁₂).le
+  let M_Q : ℝ := max γ₂ (∑ k ∈ Finset.range L, ∑ i : Fin n, ∑ j : Fin n, |Q k i j|)
+  have hMQ0 : 0 ≤ M_Q := hγ₂0.trans (le_max_left _ _)
+  refine ⟨M_Q, hMQ0, fun k i j ↦ ?_⟩
+  by_cases hk : k < L
+  · have hk_mem : k ∈ Finset.range L := Finset.mem_range.mpr hk
+    have h1 : |Q k i j| ≤ ∑ j' : Fin n, |Q k i j'| :=
+      Finset.single_le_sum (f := fun j' ↦ |Q k i j'|) (fun j' _ ↦ abs_nonneg _)
+        (Finset.mem_univ j)
+    have h2 : (∑ j' : Fin n, |Q k i j'|) ≤ ∑ i' : Fin n, ∑ j' : Fin n, |Q k i' j'| :=
+      Finset.single_le_sum (f := fun i' ↦ ∑ j' : Fin n, |Q k i' j'|)
+        (fun i' _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)
+    have h3 : (∑ i' : Fin n, ∑ j' : Fin n, |Q k i' j'|) ≤
+        ∑ k' ∈ Finset.range L, ∑ i' : Fin n, ∑ j' : Fin n, |Q k' i' j'| :=
+      Finset.single_le_sum (f := fun k' ↦ ∑ i' : Fin n, ∑ j' : Fin n, |Q k' i' j'|)
+        (fun k' _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hk_mem
+    exact (h1.trans (h2.trans h3)).trans (le_max_right _ _)
+  · push Not at hk
+    have hk_mem : k ∈ Finset.Ico (k + 1 - L) (k + 1) := by
+      rw [Finset.mem_Ico]; omega
+    have hterm_psd : ∀ m : ℕ,
+        (kalmanTransition A (k + 1) (m + 1) * (1 : Matrix (Fin n) (Fin n) ℝ) * Q m *
+          (1 : Matrix (Fin n) (Fin n) ℝ)ᵀ * (kalmanTransition A (k + 1) (m + 1))ᵀ).PosSemidef :=
+      fun m ↦ by
+        simpa [Matrix.mul_assoc] using
+          (hQ m).mul_mul_conjTranspose_same (kalmanTransition A (k + 1) (m + 1))
+    have hC_sub_Q : (kalmanControlMatrix A (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ))
+        Q (k + 1 - L) (k + 1) - Q k).PosSemidef := by
+      rw [kalmanControlMatrix_def, ← Finset.add_sum_erase _ _ hk_mem]
+      have hk_term : kalmanTransition A (k + 1) (k + 1) * (1 : Matrix (Fin n) (Fin n) ℝ) * Q k *
+          (1 : Matrix (Fin n) (Fin n) ℝ)ᵀ * (kalmanTransition A (k + 1) (k + 1))ᵀ = Q k := by
+        simp [kalmanTransition_self]
+      rw [hk_term, add_sub_cancel_left]
+      exact posSemidef_finset_sum _ _ fun m _ ↦ hterm_psd m
+    have hQ_le_γ₂ : (γ₂ • (1 : Matrix (Fin n) (Fin n) ℝ) - Q k).PosSemidef := by
+      have hhi := (hbd (k + 1) (by omega)).2
+      simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using hhi.add hC_sub_Q
+    exact (abs_entry_le_of_posSemidef_le (hQ k) hQ_le_γ₂ i j).trans (le_max_left _ _)
+
+private lemma exists_entry_bounds_of_uco {n d : ℕ} {mu₁ mu₂ : ℝ}
+    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
+    {A : ℕ → Matrix (Fin n) (Fin n) ℝ} {H' : ℕ → Matrix (Fin d) (Fin n) ℝ}
+    {Sigma_seq : ℕ → Matrix (Fin d) (Fin d) ℝ} {L : ℕ} {β₁ β₂ : ℝ}
+    (hfeas : ∀ j, IsFeasibleCov mu₁ mu₂ (Sigma_seq j))
+    (hUCO : IsVBAMUniformlyCompletelyObservable A H' Sigma_seq L β₁ β₂) :
+    ∃ M_H : ℝ, 0 ≤ M_H ∧ ∀ k i j, |H' k i j| ≤ M_H := by
+  obtain ⟨hL, hβ₁, hβ₁₂, hbd⟩ := (isUniformlyCompletelyObservable_iff _ _ _ _ _ _).mp hUCO
+  have hβ₂0 : 0 ≤ β₂ := (hβ₁.trans_le hβ₁₂).le
+  have hmu₂ : 0 < mu₂ := hmu₁.trans_le hmu₁₂
+  let M_H : ℝ :=
+    max (Real.sqrt (mu₂ * β₂)) (∑ k ∈ Finset.range L, ∑ i : Fin d, ∑ j : Fin n, |H' k i j|)
+  have hMH0 : 0 ≤ M_H := (Real.sqrt_nonneg _).trans (le_max_left _ _)
+  refine ⟨M_H, hMH0, fun k i j ↦ ?_⟩
+  by_cases hk : k < L
+  · have hk_mem : k ∈ Finset.range L := Finset.mem_range.mpr hk
+    have h1 : |H' k i j| ≤ ∑ j' : Fin n, |H' k i j'| :=
+      Finset.single_le_sum (f := fun j' ↦ |H' k i j'|) (fun j' _ ↦ abs_nonneg _)
+        (Finset.mem_univ j)
+    have h2 : (∑ j' : Fin n, |H' k i j'|) ≤ ∑ i' : Fin d, ∑ j' : Fin n, |H' k i' j'| :=
+      Finset.single_le_sum (f := fun i' ↦ ∑ j' : Fin n, |H' k i' j'|)
+        (fun i' _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)
+    have h3 : (∑ i' : Fin d, ∑ j' : Fin n, |H' k i' j'|) ≤
+        ∑ k' ∈ Finset.range L, ∑ i' : Fin d, ∑ j' : Fin n, |H' k' i' j'| :=
+      Finset.single_le_sum (f := fun k' ↦ ∑ i' : Fin d, ∑ j' : Fin n, |H' k' i' j'|)
+        (fun k' _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) hk_mem
+    exact (h1.trans (h2.trans h3)).trans (le_max_right _ _)
+  · push Not at hk
+    have hk_mem : k ∈ Finset.Ico (k + 1 - L) (k + 1) := by
+      rw [Finset.mem_Ico]; omega
+    have hterm_psd : ∀ m : ℕ,
+        ((kalmanTransition A (m + 1) (k + 1))ᵀ * (H' m)ᵀ * (Sigma_seq m)⁻¹ * H' m *
+          kalmanTransition A (m + 1) (k + 1)).PosSemidef := fun m ↦ by
+      have hS_inv : (Sigma_seq m)⁻¹.PosSemidef :=
+        (posDef_of_isFeasibleCov hmu₁ (hfeas m)).inv.posSemidef
+      simpa [Matrix.mul_assoc, Matrix.transpose_mul] using
+        hS_inv.conjTranspose_mul_mul_same (H' m * kalmanTransition A (m + 1) (k + 1))
+    have hI_sub : (kalmanInfoMatrix A H' Sigma_seq (k + 1 - L) (k + 1) -
+        (H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k).PosSemidef := by
+      rw [kalmanInfoMatrix_def, ← Finset.add_sum_erase _ _ hk_mem]
+      have hk_term : (kalmanTransition A (k + 1) (k + 1))ᵀ * (H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k *
+          kalmanTransition A (k + 1) (k + 1) = (H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k := by
+        simp [kalmanTransition_self]
+      rw [hk_term, add_sub_cancel_left]
+      exact posSemidef_finset_sum _ _ fun m _ ↦ hterm_psd m
+    have hgram_le : (β₂ • (1 : Matrix (Fin n) (Fin n) ℝ) -
+        (H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k).PosSemidef := by
+      have hhi := (hbd (k + 1) (by omega)).2
+      simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using hhi.add hI_sub
+    have hSig_inv_lo : ((Sigma_seq k)⁻¹ - mu₂⁻¹ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef := by
+      have hf := hfeas k
+      have hpd := posDef_of_isFeasibleCov hmu₁ hf
+      rw [isFeasibleCov_iff] at hf
+      simpa [inv_smul_one hmu₂.ne'] using posDef_inv_sub_inv hpd hf.2
+    let v : Fin n → ℝ := Pi.single j (1 : ℝ)
+    let w : Fin d → ℝ := H' k *ᵥ v
+    have hquad1 : mu₂⁻¹ * (w ⬝ᵥ w) ≤ w ⬝ᵥ (Sigma_seq k)⁻¹ *ᵥ w := by
+      have h0 := hSig_inv_lo.dotProduct_mulVec_nonneg w
+      simp only [star_trivial, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+        dotProduct_sub, dotProduct_smul, smul_eq_mul, sub_nonneg] at h0
+      exact h0
+    have hquad2 : w ⬝ᵥ (Sigma_seq k)⁻¹ *ᵥ w =
+        v ⬝ᵥ ((H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k) *ᵥ v := by
+      dsimp only [w]
+      conv_lhs => arg 1; rw [← Matrix.vecMul_transpose]
+      rw [← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    have hquad3 : v ⬝ᵥ ((H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k) *ᵥ v ≤ β₂ * (v ⬝ᵥ v) := by
+      have h0 := hgram_le.dotProduct_mulVec_nonneg v
+      simp only [star_trivial, Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec,
+        dotProduct_sub, dotProduct_smul, smul_eq_mul, sub_nonneg] at h0
+      exact h0
+    have hv_dot : v ⬝ᵥ v = 1 := by
+      simp [v, dotProduct, Pi.single_apply]
+    have hw_sq : (H' k i j) ^ 2 ≤ w ⬝ᵥ w := by
+      have hwi : w i = H' k i j := by simp [w, v]
+      rw [← hwi, sq]
+      exact Finset.single_le_sum (fun i' _ ↦ mul_self_nonneg (w i')) (Finset.mem_univ i)
+    have hww_le : w ⬝ᵥ w ≤ mu₂ * β₂ := by
+      have hmul : mu₂⁻¹ * (w ⬝ᵥ w) ≤ β₂ := by
+        calc mu₂⁻¹ * (w ⬝ᵥ w) ≤ w ⬝ᵥ (Sigma_seq k)⁻¹ *ᵥ w := hquad1
+          _ = v ⬝ᵥ ((H' k)ᵀ * (Sigma_seq k)⁻¹ * H' k) *ᵥ v := hquad2
+          _ ≤ β₂ * (v ⬝ᵥ v) := hquad3
+          _ = β₂ := by rw [hv_dot, mul_one]
+      have := mul_le_mul_of_nonneg_left hmul hmu₂.le
+      rwa [← mul_assoc, mul_inv_cancel₀ hmu₂.ne', one_mul] at this
+    have habs : |H' k i j| ≤ Real.sqrt (mu₂ * β₂) :=
+      (Real.sqrt_sq_eq_abs (H' k i j)).symm ▸ Real.sqrt_le_sqrt (hw_sq.trans hww_le)
+    exact habs.trans (le_max_left _ _)
+
+/-- **Lemma 6** (`Revised_VBAM_corrected.tex:862-871`): for any
+`IsVBAMFixedPointSequence` with `0 < mu₁ ≤ mu₂`, invertible uniformly bounded transitions `A k`,
+PSD process covariances `Q k`, uniformly bounded observations `y k`, and UCO/UCC on
+`(A, H (· + 1), (st (· + 1)).Sigma, Q)` (which automatically supply uniform entry bounds on `Q`
+and `H (· + 1)`), the filtered covariances `(st k).cov` stay uniformly bounded above and away from
+zero in the Loewner order and the filtered means `(st k).mean` stay uniformly bounded in Euclidean
+norm. -/
+theorem lem_boundedness {n d : ℕ} {mu₁ mu₂ : ℝ}
+    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
+    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
+    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv R_y : ℝ}
+    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
+    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
+    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
+    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
+    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
+    (hUCO : IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1))
+      (fun j ↦ (st (j + 1)).Sigma) L β₁ β₂)
+    (hUCC : IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
+    ∃ p_lo p_hi M_m : ℝ, 0 < p_lo ∧ p_lo ≤ p_hi ∧ 0 ≤ M_m ∧
+      (∀ k, ((st k).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef ∧
+        (p_hi • (1 : Matrix (Fin n) (Fin n) ℝ) - (st k).cov).PosSemidef) ∧
+      (∀ k, Real.sqrt ((st k).mean ⬝ᵥ (st k).mean) ≤ M_m) := by
+  have hseq' := hseq
+  rw [isVBAMFixedPointSequence_iff] at hseq'
+  have hCov : IsWellPosedStateSpaceCov (st 0).cov Q (fun j ↦ (st (j + 1)).Sigma) := by
+    rw [isWellPosedStateSpaceCov_iff]
+    exact ⟨hseq'.2.1.posSemidef, hQ, fun j ↦ posDef_of_isFeasibleCov hmu₁ (hseq'.2.2.2 j).2.1⟩
+  have hfilt : ∀ k,
+      (st k).cov =
+          filteredCov (st 0).cov A (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q
+            (fun j ↦ H (j + 1)) (fun j ↦ (st (j + 1)).Sigma) k ∧
+        (st k).mean =
+          filteredState (st 0).mean (st 0).cov A (fun _ ↦ (0 : Matrix (Fin n) (Fin 0) ℝ))
+            (fun _ ↦ (0 : Fin 0 → ℝ)) (fun _ ↦ (1 : Matrix (Fin n) (Fin n) ℝ)) Q
+            (fun j ↦ H (j + 1)) (fun j ↦ (st (j + 1)).Sigma) (fun j ↦ y (j + 1)) k :=
+    fun k ↦ isVBAMFixedPointSequence_eq_filtered hmu₁ hQ hseq k
+  obtain ⟨p_lo, p_hi, hp_lo, hp_lohi, hP_bnd⟩ :=
+    exists_posDef_bounds_filteredCov hCov hseq'.2.1 hA hUCO hUCC
+  obtain ⟨M_Q, _, hMQ⟩ := exists_entry_bounds_of_ucc hQ hUCC
+  obtain ⟨M_H, _, hMH⟩ := exists_entry_bounds_of_uco hmu₁ hmu₁₂
+    (fun j ↦ (hseq'.2.2.2 j).2.1) hUCO
+  have hG_bd : ∀ (_ : ℕ) (i j : Fin n), |(1 : Matrix (Fin n) (Fin n) ℝ) i j| ≤ 1 :=
+    fun _ i j ↦ by
+      rw [Matrix.one_apply]
+      split_ifs <;> norm_num
+  have hB_bd : ∀ (_ : ℕ) (i : Fin n) (j : Fin 0),
+      |(0 : Matrix (Fin n) (Fin 0) ℝ) i j| ≤ 0 := fun _ _ j ↦ j.elim0
+  have hu_bd : ∀ _ : ℕ, Real.sqrt ((0 : Fin 0 → ℝ) ⬝ᵥ (0 : Fin 0 → ℝ)) ≤ 0 := fun _ ↦ by
+    simp
+  have hR_lo : ∀ j,
+      ((st (j + 1)).Sigma - mu₁ • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef := fun j ↦ by
+    have hf := (hseq'.2.2.2 j).2.1
+    rw [isFeasibleCov_iff] at hf
+    exact hf.1
+  have hR_hi : ∀ j,
+      (mu₂ • (1 : Matrix (Fin d) (Fin d) ℝ) - (st (j + 1)).Sigma).PosSemidef := fun j ↦ by
+    have hf := (hseq'.2.2.2 j).2.1
+    rw [isFeasibleCov_iff] at hf
+    exact hf.2
+  obtain ⟨M_m, hMm0, hm_bnd⟩ := exists_norm_filteredState_le_of_uco_ucc (st 0).mean
+    hCov hseq'.2.1 hA hUCO hUCC hMA hMAinv hB_bd hG_bd hMQ hMH
+    hmu₁ hR_lo hR_hi hu_bd (fun k ↦ hy_bd (k + 1))
+  refine ⟨p_lo, p_hi, M_m, hp_lo, hp_lohi, hMm0, ?_, ?_⟩
+  · intro k
+    rw [(hfilt k).1]
+    exact hP_bnd k
+  · intro k
+    rw [(hfilt k).2]
+    exact hm_bnd k
+
+/-- Wrapper matching the literal wording of **Lemma 6** (`Revised_VBAM_corrected.tex:862-871`):
+assumes UCO and UCC for every feasible sequence `Sigma_seq`
+satisfying `∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)`. -/
+theorem lem_boundedness_of_all_feasible {n d : ℕ} {mu₁ mu₂ : ℝ}
+    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
+    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
+    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv R_y : ℝ}
+    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
+    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
+    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
+    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
+    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
+    (hUCO_UCC : ∀ Sigma_seq : ℕ → Matrix (Fin d) (Fin d) ℝ,
+      (∀ k, IsFeasibleCov mu₁ mu₂ (Sigma_seq k)) →
+      IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1)) Sigma_seq L β₁ β₂ ∧
+        IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
+    ∃ p_lo p_hi M_m : ℝ, 0 < p_lo ∧ p_lo ≤ p_hi ∧ 0 ≤ M_m ∧
+      (∀ k, ((st k).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef ∧
+        (p_hi • (1 : Matrix (Fin n) (Fin n) ℝ) - (st k).cov).PosSemidef) ∧
+      (∀ k, Real.sqrt ((st k).mean ⬝ᵥ (st k).mean) ≤ M_m) := by
+  have hseq' := hseq
+  rw [isVBAMFixedPointSequence_iff] at hseq'
+  obtain ⟨hUCO, hUCC⟩ :=
+    hUCO_UCC (fun j ↦ (st (j + 1)).Sigma) (fun j ↦ (hseq'.2.2.2 j).2.1)
+  exact lem_boundedness hmu₁ hmu₁₂ hQ hA hMA hMAinv hy_bd hseq hUCO hUCC
+
+/-- Uniform Frobenius-norm bounds (supporting `lem_sigmadifference`) deduced from
+`lem_boundedness` for `(st (k - 1)).Sigma`, `H k * (st k).cov * (H k)ᵀ`, and
+`(y k - H k *ᵥ (st k).mean) (y k - H k *ᵥ (st k).mean)ᵀ`. -/
+theorem lem_boundedness_frob_bounds {n d : ℕ} {mu₁ mu₂ : ℝ}
+    {A Q : ℕ → Matrix (Fin n) (Fin n) ℝ} {H : ℕ → Matrix (Fin d) (Fin n) ℝ}
+    {y : ℕ → Fin d → ℝ} {st : ℕ → VBAKFState n d}
+    {L : ℕ} {β₁ β₂ γ₁ γ₂ M_A M_Ainv R_y : ℝ}
+    (hmu₁ : 0 < mu₁) (hmu₁₂ : mu₁ ≤ mu₂)
+    (hQ : ∀ k, (Q k).PosSemidef) (hA : ∀ k, IsUnit (A k))
+    (hMA : ∀ k i j, |A k i j| ≤ M_A) (hMAinv : ∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv)
+    (hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y)
+    (hseq : IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st)
+    (hUCO : IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1))
+      (fun j ↦ (st (j + 1)).Sigma) L β₁ β₂)
+    (hUCC : IsVBAMUniformlyCompletelyControllable A Q L γ₁ γ₂) :
+    ∃ cSigma cP cXi : ℝ, 0 ≤ cSigma ∧ 0 ≤ cP ∧ 0 ≤ cXi ∧
+      ∀ k ≥ 1,
+        Real.sqrt (∑ i, ∑ j, ((st (k - 1)).Sigma i j) ^ 2) ≤ cSigma ∧
+          Real.sqrt (∑ i, ∑ j, ((H k * (st k).cov * (H k)ᵀ) i j) ^ 2) ≤ cP ∧
+          Real.sqrt (∑ i, ∑ j, ((Matrix.vecMulVec (y k - H k *ᵥ (st k).mean)
+            (y k - H k *ᵥ (st k).mean)) i j) ^ 2) ≤ cXi := by
+  obtain ⟨p_lo, p_hi, M_m, hp_lo, hp_lohi, hMm0, hP_bnd, hm_bnd⟩ :=
+    lem_boundedness hmu₁ hmu₁₂ hQ hA hMA hMAinv hy_bd hseq hUCO hUCC
+  have hseq' := hseq
+  rw [isVBAMFixedPointSequence_iff] at hseq'
+  obtain ⟨M_H', hMH'0, hMH'⟩ := exists_entry_bounds_of_uco hmu₁ hmu₁₂
+    (fun j ↦ (hseq'.2.2.2 j).2.1) hUCO
+  have hmu₂0 : 0 ≤ mu₂ := hmu₁.le.trans hmu₁₂
+  have hp_hi0 : 0 ≤ p_hi := hp_lo.le.trans hp_lohi
+  let cSigma : ℝ := (d : ℝ) * mu₂
+  let cP : ℝ := (d : ℝ) * ((n : ℝ) ^ 2 * M_H' ^ 2 * p_hi)
+  let cXi : ℝ := 2 * R_y ^ 2 + 2 * (d : ℝ) * (n : ℝ) * M_H' ^ 2 * M_m ^ 2
+  have hfeas_all : ∀ m, IsFeasibleCov mu₁ mu₂ (st m).Sigma := fun m ↦ by
+    cases m with
+    | zero => exact hseq'.1
+    | succ m => exact (hseq'.2.2.2 m).2.1
+  refine ⟨cSigma, cP, cXi, by dsimp only [cSigma]; positivity, by dsimp only [cP]; positivity,
+    by dsimp only [cXi]; positivity, fun k hk ↦ ⟨?_, ?_, ?_⟩⟩
+  · have hf := hfeas_all (k - 1)
+    have hpsd := posSemidef_of_isFeasibleCov hmu₁ hf
+    rw [isFeasibleCov_iff] at hf
+    exact frob_le_of_entry_le hmu₂0 (abs_entry_le_of_posSemidef_le hpsd hf.2)
+  · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    have hPpsd : (st (j + 1)).cov.PosSemidef := by
+      have h1 := (hP_bnd (j + 1)).1
+      have hI : (p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)).PosSemidef :=
+        Matrix.PosSemidef.one.smul hp_lo.le
+      rw [show (st (j + 1)).cov = ((st (j + 1)).cov - p_lo • (1 : Matrix (Fin n) (Fin n) ℝ)) +
+          p_lo • (1 : Matrix (Fin n) (Fin n) ℝ) by abel]
+      exact h1.add hI
+    have hP_ent : ∀ a b : Fin n, |(st (j + 1)).cov a b| ≤ p_hi :=
+      abs_entry_le_of_posSemidef_le hPpsd (hP_bnd (j + 1)).2
+    have hHP_ent : ∀ i : Fin d, ∀ b : Fin n,
+        |(H (j + 1) * (st (j + 1)).cov) i b| ≤ (n : ℝ) * M_H' * p_hi :=
+      fun i b ↦ by simpa only [Fintype.card_fin] using entry_mul_le hMH'0 (hMH' j) hP_ent i b
+    have hHPH_ent : ∀ i m : Fin d,
+        |(H (j + 1) * (st (j + 1)).cov * (H (j + 1))ᵀ) i m| ≤
+          (n : ℝ) ^ 2 * M_H' ^ 2 * p_hi := fun i m ↦ by
+      have h1 := entry_mul_le (by positivity) hHP_ent
+        (fun b a ↦ show |(H (j + 1))ᵀ b a| ≤ M_H' from hMH' j a b) i m
+      refine h1.trans_eq ?_
+      simp only [Fintype.card_fin]
+      ring
+    exact frob_le_of_entry_le (by positivity) hHPH_ent
+  · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    let v : Fin d → ℝ := y (j + 1) - H (j + 1) *ᵥ (st (j + 1)).mean
+    have hsum_eq : ∑ i : Fin d, ∑ m : Fin d, ((Matrix.vecMulVec v v) i m) ^ 2 =
+        (v ⬝ᵥ v) ^ 2 := by
+      simp only [Matrix.vecMulVec_apply, dotProduct, sq]
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun m _ ↦ by ring
+    have hv_nn : 0 ≤ v ⬝ᵥ v := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+    rw [hsum_eq, Real.sqrt_sq hv_nn]
+    have hy_sq : y (j + 1) ⬝ᵥ y (j + 1) ≤ R_y ^ 2 := by
+      have hnn : 0 ≤ y (j + 1) ⬝ᵥ y (j + 1) := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+      rw [← Real.sq_sqrt hnn]
+      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) (hy_bd (j + 1)) 2
+    have hm_sq : (st (j + 1)).mean ⬝ᵥ (st (j + 1)).mean ≤ M_m ^ 2 := by
+      have hnn : 0 ≤ (st (j + 1)).mean ⬝ᵥ (st (j + 1)).mean :=
+        Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+      rw [← Real.sq_sqrt hnn]
+      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) (hm_bnd (j + 1)) 2
+    have hHm_sq : (H (j + 1) *ᵥ (st (j + 1)).mean) ⬝ᵥ (H (j + 1) *ᵥ (st (j + 1)).mean) ≤
+        (d : ℝ) * (n : ℝ) * M_H' ^ 2 * M_m ^ 2 := by
+      have h1 := mulVec_dotProduct_le_of_entry_le hMH'0 (hMH' j) (st (j + 1)).mean
+      exact h1.trans (mul_le_mul_of_nonneg_left hm_sq (by positivity))
+    have hv_split : v ⬝ᵥ v ≤
+        2 * (y (j + 1) ⬝ᵥ y (j + 1)) +
+          2 * ((H (j + 1) *ᵥ (st (j + 1)).mean) ⬝ᵥ (H (j + 1) *ᵥ (st (j + 1)).mean)) := by
+      simp only [v, dotProduct, Pi.sub_apply]
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      have hsq0 : 0 ≤ (y (j + 1) i + (H (j + 1) *ᵥ (st (j + 1)).mean) i) ^ 2 := sq_nonneg _
+      linarith only [hsq0]
+    dsimp only [cXi]
+    linarith only [hv_split, hy_sq, hHm_sq]
+
+/-! ### 4. Section 5 Random-Walk State Space Model and Non-Vacuity Witness -/
+
+/-- For the Section 5 random-walk state-space model (Eq. (27), `A_k = I`, `H_k = I`),
 any feasible covariance sequence `mu₁ • I ≤ Sigma_k ≤ mu₂ • I` (`0 < mu₁ ≤ mu₂`) yields
 uniform complete observability on horizon `L = 1` with constants `mu₂⁻¹` and `mu₁⁻¹`. -/
 theorem rwm_isUCO {d : ℕ} {mu₁ mu₂ : ℝ} {Sigma : ℕ → Matrix (Fin d) (Fin d) ℝ}
@@ -777,7 +928,7 @@ theorem rwm_isUCO {d : ℕ} {mu₁ mu₂ : ℝ} {Sigma : ℕ → Matrix (Fin d) 
     rwa [inv_smul_one hmu₁.ne'] at h
   exact ⟨hlo, hhi⟩
 
-/-- For the Section 5 random-walk state-space model (Eq. (27), `eq:RWM`, `A_k = I`,
+/-- For the Section 5 random-walk state-space model (Eq. (27), `A_k = I`,
 `Q_k = sigmaQ^2 I`) with `sigmaQ ≠ 0`, uniform complete controllability holds on horizon `L = 1`
 with constants `sigmaQ^2` and `sigmaQ^2`. -/
 theorem rwm_isUCC {d : ℕ} {sigmaQ : ℝ} (hsigma : sigmaQ ≠ 0) :
@@ -798,19 +949,18 @@ theorem rwm_isUCC {d : ℕ} {sigmaQ : ℝ} (hsigma : sigmaQ ≠ 0) :
   rw [hC, sub_self]
   exact ⟨Matrix.PosSemidef.zero, Matrix.PosSemidef.zero⟩
 
-/-- **Unconditional non-vacuity witness for Lemma 6 (`lem:boundedness`)**: on `Fin 2` with the
+/-- **Unconditional non-vacuity witness for Lemma 6**: on `Fin 2` with the
 Section 5 random-walk model (`A = 1`, `H = 1`, `Q = rwmProcessCov 2 1`), alternating
 observations `y`, and an anisotropic `IsVBAMFixedPointSequence` `st` with non-constant mean and
 covariance, all hypotheses and conclusions of `lem_boundedness` hold simultaneously. -/
 theorem lem_boundedness_nonvacuous_witness :
     ∃ (mu₁ mu₂ : ℝ) (A Q H : ℕ → Matrix (Fin 2) (Fin 2) ℝ) (y : ℕ → Fin 2 → ℝ)
-      (st : ℕ → VBAKFState 2 2) (L : ℕ) (β₁ β₂ γ₁ γ₂ M_A M_Ainv M_Q M_H R_y : ℝ),
+      (st : ℕ → VBAKFState 2 2) (L : ℕ) (β₁ β₂ γ₁ γ₂ M_A M_Ainv R_y : ℝ),
       A = (fun _ ↦ 1) ∧ H = (fun _ ↦ 1) ∧ Q = (fun _ ↦ rwmProcessCov 2 1) ∧
       y 1 ≠ y 0 ∧ st 1 ≠ st 0 ∧ (st 1).mean ≠ (st 0).mean ∧ (st 1).cov ≠ (st 0).cov ∧
       0 < mu₁ ∧ mu₁ ≤ mu₂ ∧
       (∀ k, (Q k).PosSemidef) ∧ (∀ k, IsUnit (A k)) ∧
       (∀ k i j, |A k i j| ≤ M_A) ∧ (∀ k i j, |(A k)⁻¹ i j| ≤ M_Ainv) ∧
-      (∀ k i j, |Q k i j| ≤ M_Q) ∧ (∀ k i j, |H k i j| ≤ M_H) ∧
       (∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ R_y) ∧
       IsVBAMFixedPointSequence mu₁ mu₂ A Q H y st ∧
       IsVBAMUniformlyCompletelyObservable A (fun j ↦ H (j + 1))
@@ -870,10 +1020,6 @@ theorem lem_boundedness_nonvacuous_witness :
     fun _ i j ↦ by
       rw [Matrix.one_apply]
       split_ifs <;> norm_num
-  have hQ_bd : ∀ k i j, |Q k i j| ≤ 1 := fun k i j ↦ by
-    dsimp only [Q]
-    rw [rwmProcessCov_def, one_pow, one_smul]
-    exact h1_bd k i j
   have hy_bd : ∀ k, Real.sqrt (y k ⬝ᵥ y k) ≤ 2 := fun k ↦ by
     dsimp only [y]
     split_ifs
@@ -942,10 +1088,10 @@ theorem lem_boundedness_nonvacuous_witness :
     exact h1_bd k i j
   have hA_unit : ∀ k, IsUnit (A k) := fun _ ↦ isUnit_one
   exact ⟨mu₁, mu₂, A, Q, H, y, st, 1, mu₂⁻¹, mu₁⁻¹, (1 : ℝ) ^ 2, (1 : ℝ) ^ 2,
-    1, 1, 1, 1, 2, rfl, rfl, rfl, hy_ne, hst_ne, hmean_ne, hcov_ne,
-    by norm_num, by norm_num, hQ_psd, hA_unit, h1_bd, hAinv_bd, hQ_bd, h1_bd, hy_bd,
+    1, 1, 2, rfl, rfl, rfl, hy_ne, hst_ne, hmean_ne, hcov_ne,
+    by norm_num, by norm_num, hQ_psd, hA_unit, h1_bd, hAinv_bd, hy_bd,
     hseq, hUCO, hUCC,
-    lem_boundedness (by norm_num) (by norm_num) hQ_psd hA_unit h1_bd hAinv_bd hQ_bd h1_bd
+    lem_boundedness (by norm_num) (by norm_num) hQ_psd hA_unit h1_bd hAinv_bd
       hy_bd hseq hUCO hUCC⟩
 
 end Papers.arxiv_1308_5875

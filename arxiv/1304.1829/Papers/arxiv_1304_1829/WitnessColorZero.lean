@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -15,7 +15,7 @@ public import Papers.arxiv_1304_1829.SwarDoubleFourAP
 
 This module packs the `15766` sorted elements of color `0` of the `2`-coloring of
 `[1, 30829]` extending `[1, 10] = {1, 4, 6, 7} ∪ {2, 3, 5, 8, 9, 10}` (`Theorem 3`,
-`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v1`) into `16`-bit lanes (`witnessPackedZero`)
+`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v3`) into `16`-bit lanes (`witnessPackedZero`)
 and certifies all six `1024`-step SWAR blocks under standard Lean axioms (`rfl`).
 
 ## Main declarations
@@ -26,7 +26,7 @@ and certifies all six `1024`-step SWAR blocks under standard Lean axioms (`rfl`)
 
 ## Source correspondence
 
-Supports Theorem 3 (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v1`).
+Supports Theorem 3 (`BJP_Nov-AVT.tex:214-217`, `arXiv:1304.1829v3`).
 
 ## Formalization Notes
 

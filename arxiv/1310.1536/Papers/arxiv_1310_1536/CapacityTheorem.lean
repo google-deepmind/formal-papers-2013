@@ -1078,10 +1078,12 @@ end DirectPart
 
 section MainCapacityTheorem
 
-/-- **Theorem 1 (Section III.A, eq. (8))**: the capacity region $\mathcal{C}(\mathbf{W})$
-of a general two-user interference channel equals the union of the information-spectrum
-achievable rate rectangles $\mathcal{R}_{\mathbf{W}}(\mathbf{X}_1, \mathbf{X}_2)$ over all
-independent input process pairs $(\mathbf{X}_1, \mathbf{X}_2) \in S_I$. -/
+/-- **Theorem 1** (Section III.A, eqs. (8)–(10),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:328-338`):
+the capacity region $\mathcal{C}(\mathbf{W})$ of a general two-user interference channel equals
+the union of the information-spectrum achievable rate rectangles
+$\mathcal{R}_{\mathbf{W}}(\mathbf{X}_1, \mathbf{X}_2)$ over all independent input process
+pairs $(\mathbf{X}_1, \mathbf{X}_2) \in S_I$. -/
 theorem capacityRegion_eq_iUnion_achievableRect {X₁ X₂ Y₁ Y₂ : Type*}
     [Finite X₁] [Finite X₂] [Fintype Y₁] [Fintype Y₂]
     (W : GeneralInterferenceChannel X₁ X₂ Y₁ Y₂) :
@@ -1096,8 +1098,9 @@ theorem capacityRegion_eq_iUnion_achievableRect {X₁ X₂ Y₁ Y₂ : Type*}
     exact achievableRect_subset_capacityRegion W
       (jointProcessMarginal₁ P₁₂) (jointProcessMarginal₂ P₁₂)
 
-/-- Explicit joint-process formulation of **Theorem 1** quantifying over all joint input
-processes $\mathbf{P}_{12}$ witnessing $\mathbf{X}_1 \perp \mathbf{X}_2$ via
+/-- Explicit joint-process formulation of **Theorem 1** (Section III.A, eqs. (8)–(10),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:328-338`) quantifying over all
+joint input processes $\mathbf{P}_{12}$ witnessing $\mathbf{X}_1 \perp \mathbf{X}_2$ via
 `AreIndependentProcesses`. -/
 theorem capacityRegion_eq_biUnion_areIndependentProcesses {X₁ X₂ Y₁ Y₂ : Type*}
     [Finite X₁] [Finite X₂] [Fintype Y₁] [Fintype Y₂]

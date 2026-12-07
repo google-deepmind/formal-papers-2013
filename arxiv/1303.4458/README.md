@@ -1,13 +1,15 @@
-# Phase retrieval from power spectra of masked signals (`arXiv:1303.4458v1`)
+# Phase retrieval from power spectra of masked signals (`arXiv:1303.4458v2`)
 
-Lean 4 formalization of Bandeira, Chen, and Mixon, *"Phase retrieval from power spectra of masked signals"* (`arXiv:1303.4458v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bandeira, Chen, and Mixon, *"Phase retrieval from power spectra of masked signals"* (`arXiv:1303.4458v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Phase retrieval from power spectra of masked signals*
 - **Author(s)**: Afonso S. Bandeira, Yutong Chen, Dustin G. Mixon
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1303.4458 (`arXiv:1303.4458v1`); arXiv math.FA (2013)
+- **Source**: https://arxiv.org/abs/1303.4458 (`arXiv:1303.4458v2`); arXiv math.FA (2013)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

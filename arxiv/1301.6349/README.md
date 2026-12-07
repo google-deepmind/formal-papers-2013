@@ -1,11 +1,13 @@
 # Construction of Nilpotent Jordan Algebras Over Any Arbitrary Fields
 
-Lean 4 formalization of **`arXiv:1301.6349v1`**, proved under standard Lean axioms (`propext`,
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **`arXiv:1301.6349v4`**, proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero open-conjecture hypotheses:
 
 - **Authors**: A. S. Hegazi, H. Abdelwahab
 - **Title**: *Construction of Nilpotent Jordan Algebras Over any Arbitrary Fields*
-- **Preprint**: [`arXiv:1301.6349v1`](https://arxiv.org/abs/1301.6349) (`math.RA`, 27 Jan 2013)
+- **Preprint**: [`arXiv:1301.6349v4`](https://arxiv.org/abs/1301.6349) (`math.RA`, 27 Jan 2013)
 
 ## Source & Attribution
 
@@ -13,7 +15,7 @@ Lean 4 formalization of **`arXiv:1301.6349v1`**, proved under standard Lean axio
 - **Author(s)**: A. S. Hegazi, H. Abdelwahab
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication
   and Certification.
-- **Source**: <https://arxiv.org/abs/1301.6349> (`arXiv:1301.6349v1`, submitted 27 Jan 2013);
+- **Source**: <https://arxiv.org/abs/1301.6349> (`arXiv:1301.6349v4`, submitted 27 Jan 2013);
   arXiv math.RA (2013)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification
   (<https://creativecommons.org/publicdomain/>)
@@ -21,13 +23,13 @@ Lean 4 formalization of **`arXiv:1301.6349v1`**, proved under standard Lean axio
   <https://creativecommons.org/publicdomain/>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1301_6349.lean`,
   `Papers/arxiv_1301_6349/*.lean`) and the [Formalization Notes](#formalization-notes) below are an
-  AI-generated mathematical formalization adapted from `arXiv:1301.6349v1`. No endorsement by or
+  AI-generated mathematical formalization adapted from `arXiv:1301.6349v4`. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
 
 All compiled definitions, lemmas, propositions, theorems, corollaries, algorithms, and remarks in
-`main.tex` (`arXiv:1301.6349v1`) are proved under standard Lean
+`main.tex` (`arXiv:1301.6349v4`) are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`), using reusable Jordan-extension and
 Skjelbred–Sund infrastructure in `PaperLib/Algebra/Jordan/`:
 
@@ -83,7 +85,7 @@ Skjelbred–Sund infrastructure in `PaperLib/Algebra/Jordan/`:
 
 ## Module Map & Source Correspondence
 
-| Lean Module | Source Correspondence (`arXiv:1301.6349v1`) | Key Declarations |
+| Lean Module | Source Correspondence (`arXiv:1301.6349v4`) | Key Declarations |
 | :--- | :--- | :--- |
 | `Papers/arxiv_1301_6349.lean` | Paper root export | Re-exports all 13 modules |
 | `Papers/arxiv_1301_6349/ModelsLowDim.lean` | Sec. 7.1–7.3 model tables | `J11`, `J21`, `J22`, `J31`, `J32`, `J33`, `J33Alt`, `J34` |
@@ -106,7 +108,7 @@ Skjelbred–Sund theorems live in `PaperLib/Algebra/Jordan/{Extension,CentralExt
 ## Formalization Notes
 
 Several statement discrepancies and typographical slips were found in `main.tex`
-(`arXiv:1301.6349v1`) during formalization; each mathematical discrepancy below gives an explicit
+(`arXiv:1301.6349v4`) during formalization; each mathematical discrepancy below gives an explicit
 compiling counterexample and its repaired Lean formalization:
 
 1. **Section 4, per-coordinate allowability in $U_r(J)$ (`main.tex:1029–1032`) and the Skjelbred–Sund classification theorem (`main.tex:1065–1072`)**:

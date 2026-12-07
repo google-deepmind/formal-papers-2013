@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tian-Xian Zhang, Xiang-Gen Xia, "OFDM
-   Synthetic Aperture Radar Imaging with Sufficient Cyclic Prefix", arXiv:1306.3604 (v1),
+   Synthetic Aperture Radar Imaging with Sufficient Cyclic Prefix", arXiv:1306.3604 (v2),
    https://arxiv.org/abs/1306.3604, DOI: https://doi.org/10.1109/TGRS.2014.2322813. Original
    paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -39,39 +39,39 @@ open Complex Real ZMod
 
 private lemma samplingInterval_eq_def (P : SarOfdmParams) :
     P.samplingInterval = 1 / P.B :=
-  rfl
+  P.samplingInterval_def
 
 private lemma symbolDuration_eq_def (P : SarOfdmParams) :
     P.symbolDuration = (P.N : ℝ) * P.samplingInterval :=
-  rfl
+  P.symbolDuration_def
 
 private lemma subcarrierSpacing_eq_def (P : SarOfdmParams) :
     P.subcarrierSpacing = P.B / (P.N : ℝ) :=
-  rfl
+  P.subcarrierSpacing_def
 
 private lemma guardInterval_eq_def (P : SarOfdmParams) :
     P.guardInterval = ((P.M - 1 : ℕ) : ℝ) * P.samplingInterval :=
-  rfl
+  P.guardInterval_def
 
 private lemma pulseDuration_eq_def (P : SarOfdmParams) :
     P.pulseDuration = P.symbolDuration + P.guardInterval :=
-  rfl
+  P.pulseDuration_def
 
 private lemma rangeResolution_eq_def (P : SarOfdmParams) :
     P.rangeResolution = P.c / (2 * P.B) :=
-  rfl
+  P.rangeResolution_def
 
 private lemma swathWidth_eq_def (P : SarOfdmParams) :
     P.swathWidth = (P.M : ℝ) * P.rangeResolution :=
-  rfl
+  P.swathWidth_def
 
 private lemma slantRange_eq_def (Rbar ym yp : ℝ) :
     SarOfdmParams.slantRange Rbar ym yp = Real.sqrt (Rbar ^ 2 + (ym - yp) ^ 2) :=
-  rfl
+  SarOfdmParams.slantRange_def Rbar ym yp
 
 private lemma broadsideSlantRange_eq_def (P : SarOfdmParams) (Rbar eta : ℝ) :
     P.broadsideSlantRange Rbar eta = Real.sqrt (Rbar ^ 2 + P.vp ^ 2 * eta ^ 2) :=
-  rfl
+  P.broadsideSlantRange_def Rbar eta
 
 private lemma ofdmBasebandPulse_eq_def (N : ℕ) (df T Tgi : ℝ) (S : Fin N → ℂ) (t : ℝ) :
     ofdmBasebandPulse N df T Tgi S t =
@@ -80,7 +80,7 @@ private lemma ofdmBasebandPulse_eq_def (N : ℕ) (df T Tgi : ℝ) (S : Fin N →
           ∑ k : Fin N, S k * Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (df : ℂ) * (t : ℂ))
       else
         0 :=
-  rfl
+  ofdmBasebandPulse_def N df T Tgi S t
 
 private lemma ofdmPassbandPulse_eq_def (N : ℕ) (fc df T Tgi : ℝ) (S : Fin N → ℂ) (t : ℝ) :
     ofdmPassbandPulse N fc df T Tgi S t =
@@ -90,7 +90,7 @@ private lemma ofdmPassbandPulse_eq_def (N : ℕ) (fc df T Tgi : ℝ) (S : Fin N 
             Complex.exp (2 * Real.pi * Complex.I * ((fc + (k : ℝ) * df : ℝ) : ℂ) * (t : ℂ))).re
       else
         0 :=
-  rfl
+  ofdmPassbandPulse_def N fc df T Tgi S t
 
 private lemma rangeCellEcho_eq_def (N : ℕ) (fc c T Tgi : ℝ) (S : Fin N → ℂ)
     (gm epsa Rm w : ℂ) (t : ℝ) :
@@ -104,12 +104,12 @@ private lemma rangeCellEcho_eq_def (N : ℕ) (fc c T Tgi : ℝ) (S : Fin N → �
           w
       else
         w :=
-  rfl
+  rangeCellEcho_def N fc c T Tgi S gm epsa Rm w t
 
 private lemma effectiveRcs_eq_def (fc c : ℝ) (gm epsa Rm : ℂ) :
     effectiveRcs fc c gm epsa Rm =
       gm * epsa * Complex.exp (-4 * Real.pi * Complex.I * (fc : ℂ) * Rm / (c : ℂ)) :=
-  rfl
+  effectiveRcs_def fc c gm epsa Rm
 
 /-! ### Waveform and Radar Geometry Parameter Identities -/
 
@@ -126,7 +126,7 @@ theorem subcarrierSpacing_eq_inv_symbolDuration (P : SarOfdmParams) :
 /-- Useful OFDM symbol duration equals the ratio of subcarrier count to bandwidth. -/
 theorem symbolDuration_eq (P : SarOfdmParams) :
     P.symbolDuration = (P.N : ℝ) / P.B := by
-  rw [symbolDuration_eq_def, samplingInterval_eq_def]
+  rw [symbolDuration_eq_def P, samplingInterval_eq_def P]
   ring
 
 /-- Total OFDM pulse duration equals `(N + M - 1)` sampling intervals. -/
@@ -163,13 +163,13 @@ theorem pulseDuration_swmp (P : SarOfdmParams) (hMN : P.M = P.N) :
 @[simp]
 theorem validPri_iff (P : SarOfdmParams) (Tpri : ℝ) :
     P.ValidPri Tpri ↔ 2 * P.swathWidth / P.c + P.pulseDuration < Tpri :=
-  Iff.rfl
+  P.validPri_def Tpri
 
 /-- Broadside instantaneous slant range specializes the general instantaneous slant range. -/
 theorem broadsideSlantRange_eq_slantRange (P : SarOfdmParams) (Rbar ym yp eta : ℝ)
     (hy : ym - yp = P.vp * eta) :
     P.broadsideSlantRange Rbar eta = SarOfdmParams.slantRange Rbar ym yp := by
-  rw [broadsideSlantRange_eq_def, slantRange_eq_def, hy]
+  rw [broadsideSlantRange_eq_def P, slantRange_eq_def, hy]
   ring_nf
 
 end SarOfdmParams
@@ -472,7 +472,8 @@ theorem ofdmBasebandPulse_sample_params (P : SarOfdmParams) (S : Fin P.N → ℂ
     ofdmBasebandPulse P.N P.subcarrierSpacing P.symbolDuration P.guardInterval S
         ((i : ℝ) * P.samplingInterval) =
       ofdmSample P.N P.M S i :=
-  ofdmBasebandPulse_sample P.hN P.hM P.hB rfl rfl rfl rfl S hi0 hi
+  ofdmBasebandPulse_sample P.hN P.hM P.hB P.samplingInterval_def P.symbolDuration_def
+    P.subcarrierSpacing_def P.guardInterval_def S hi0 hi
 
 /-- Discrete-time cyclic-prefix periodicity: the first `M - 1` samples of `ofdmSample N M S`
 equal the last `M - 1` samples `[s_N, ..., s_{N + M - 2}]`. -/

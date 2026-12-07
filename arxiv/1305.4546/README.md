@@ -1,11 +1,13 @@
 # Gröbner–Shirshov Bases for Some Lie Algebras (`arXiv:1305.4546`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Gröbner-Shirshov bases for some Lie algebras*
 - **Author(s)**: Yuqun Chen, Yu Li, Qingyan Tang
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1305.4546 (`arXiv:1305.4546`); arXiv math.RA (2013)
+- **Source**: https://arxiv.org/abs/1305.4546 (`arXiv:1305.4546v1`); arXiv math.RA (2013)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

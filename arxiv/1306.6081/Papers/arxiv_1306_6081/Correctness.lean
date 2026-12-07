@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_1306_6081.Algorithm
 
 /-!
-# Correctness of Bukh's Algorithm: Section 4 Lemmas and Initialization (`arXiv:1306.6081v1`)
+# Correctness of Bukh's Algorithm: Section 4 Lemmas and Initialization (`arXiv:1306.6081v3`)
 
 This module proves all six helper lemmas of Section 4 (`lem:thmonotone`, `lem:genonesided_benign`,
 `lem:onesided_benign`, `lem:other_chi_bound`, `lem:bannersign`, `lem:Dbound`) and verifies that

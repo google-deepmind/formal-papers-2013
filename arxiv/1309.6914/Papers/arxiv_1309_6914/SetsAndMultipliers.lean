@@ -120,47 +120,47 @@ private lemma chain_ends_step_getElem {α : Type u} {e : Enzyme}
 
 /-- Parallel readiness in `betaSet`: any `k`-th cell fires via `β⁺` (`zip_list_2.jpg`). -/
 theorem betaSet_step_getElem {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) (k : ℕ) (hk : k < xs.length) :
-    EnzymeStep Enzyme.betaPlus (betaSet E xs E')
-      (tensor (betaSet E (xs.eraseIdx k) E') (comp xs[k].1 xs[k].2)) :=
+    (E2 : Mol α 1 0) (k : ℕ) (hk : k < xs.length) :
+    EnzymeStep Enzyme.betaPlus (betaSet E xs E2)
+      (tensor (betaSet E (xs.eraseIdx k) E2) (comp xs[k].1 xs[k].2)) :=
   chain_ends_step_getElem (fun p ↦ betaSetCell p.1 p.2)
-    (fun p ↦ betaSetCell_betaStep p.1 p.2) E xs E' k hk
+    (fun p ↦ betaSetCell_betaStep p.1 p.2) E xs E2 k hk
 
 /-- All elements of a `β`-set reduce under `β⁺` to `comp p.1 p.2` (`zip_list_201.jpg`). -/
 theorem betaSet_reduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : EnzymeReduces Enzyme.betaPlus (betaSet E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+    (E2 : Mol α 1 0) : EnzymeReduces Enzyme.betaPlus (betaSet E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
   chain_ends_reduces betaSet
-    (fun E p _ E' ↦ chain_ends_step_at (betaSetCell_betaStep p.1 p.2) E [] _ E')
-    chain_nil_iso E xs E'
+    (fun E p _ E2 ↦ chain_ends_step_at (betaSetCell_betaStep p.1 p.2) E [] _ E2)
+    chain_nil_iso E xs E2
 
 /-- Lifts `betaSet_reduces` to `ForwardReduces`. -/
 theorem betaSet_forwardReduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : ForwardReduces (betaSet E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  (betaSet_reduces E xs E').toForwardReduces (Enzyme.isForward_plus .beta)
+    (E2 : Mol α 1 0) : ForwardReduces (betaSet E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  (betaSet_reduces E xs E2).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Parallel readiness in `phiSet`: any `k`-th cell fires via `φ⁺` (`zip_list_2.jpg`). -/
 theorem phiSet_step_getElem {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) (k : ℕ) (hk : k < xs.length) :
-    EnzymeStep Enzyme.phiPlus (phiSet E xs E')
-      (tensor (phiSet E (xs.eraseIdx k) E') (comp xs[k].1 xs[k].2)) :=
+    (E2 : Mol α 1 0) (k : ℕ) (hk : k < xs.length) :
+    EnzymeStep Enzyme.phiPlus (phiSet E xs E2)
+      (tensor (phiSet E (xs.eraseIdx k) E2) (comp xs[k].1 xs[k].2)) :=
   chain_ends_step_getElem (fun p ↦ phiSetCell p.1 p.2)
-    (fun p ↦ phiSetCell_phiStep p.1 p.2) E xs E' k hk
+    (fun p ↦ phiSetCell_phiStep p.1 p.2) E xs E2 k hk
 
 /-- All elements of a `φ`-set reduce under `φ⁺` to `comp p.1 p.2` (`zip_list_2.jpg`). -/
 theorem phiSet_reduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : EnzymeReduces Enzyme.phiPlus (phiSet E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+    (E2 : Mol α 1 0) : EnzymeReduces Enzyme.phiPlus (phiSet E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
   chain_ends_reduces phiSet
-    (fun E p _ E' ↦ chain_ends_step_at (phiSetCell_phiStep p.1 p.2) E [] _ E')
-    chain_nil_iso E xs E'
+    (fun E p _ E2 ↦ chain_ends_step_at (phiSetCell_phiStep p.1 p.2) E [] _ E2)
+    chain_nil_iso E xs E2
 
 /-- Lifts `phiSet_reduces` to `ForwardReduces`. -/
 theorem phiSet_forwardReduces {α : Type u} (E : Mol α 0 1) (xs : List (Mol α 0 1 × Mol α 1 0))
-    (E' : Mol α 1 0) : ForwardReduces (phiSet E xs E')
-      (tensor (comp E E') (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
-  (phiSet_reduces E xs E').toForwardReduces (Enzyme.isForward_plus .phi)
+    (E2 : Mol α 1 0) : ForwardReduces (phiSet E xs E2)
+      (tensor (comp E E2) (molTensorList (xs.map fun p ↦ comp p.1 p.2))) :=
+  (phiSet_reduces E xs E2).toForwardReduces (Enzyme.isForward_plus .phi)
 
 /-- Parallel readiness in `mixedSet`: any `k`-th cell fires immediately via `β⁺` or `φ⁺`
 (`zip_list_2.jpg` bottom). -/
@@ -181,15 +181,15 @@ theorem mixedSet_step_getElem {α : Type u} (E : Mol α 0 1)
       chain_ends_step_at (phiSetCell_phiStep p.1 p.2) E _ _ E'⟩
 
 /-- A mixed set releases `.inl` cells via `β⁺` and `.inr` cells via `φ⁺`, reducing in
-`ForwardReduces` to `comp E E'` and all pairs (`zip_list_2.jpg` bottom). -/
+`ForwardReduces` to `comp E E2` and all pairs (`zip_list_2.jpg` bottom). -/
 theorem mixedSet_reduces {α : Type u} (E : Mol α 0 1)
-    (xs : List ((Mol α 0 1 × Mol α 1 0) ⊕ (Mol α 0 1 × Mol α 1 0))) (E' : Mol α 1 0) :
-    ForwardReduces (mixedSet E xs E') (tensor (comp E E') (molTensorList (xs.map
+    (xs : List ((Mol α 0 1 × Mol α 1 0) ⊕ (Mol α 0 1 × Mol α 1 0))) (E2 : Mol α 1 0) :
+    ForwardReduces (mixedSet E xs E2) (tensor (comp E E2) (molTensorList (xs.map
       (Sum.elim (fun p ↦ comp p.1 p.2) (fun p ↦ comp p.1 p.2))))) := by
   induction xs with
-  | nil => exact .iso (chain_nil_iso E E')
+  | nil => exact .iso (chain_nil_iso E E2)
   | cons x _ ih =>
-    exact .step (mixedSet_step_getElem E (x :: _) E' 0 (by simp))
+    exact .step (mixedSet_step_getElem E (x :: _) E2 0 (by simp))
       ((ih.tensor_left _).congr_right (tensor_garb_cons ..))
 
 /-- `φ`-pair `(A, B)_φ` (`zip_list_5.jpg` top): `phiLHS` feeding `B` (top) and `A` (bottom). -/

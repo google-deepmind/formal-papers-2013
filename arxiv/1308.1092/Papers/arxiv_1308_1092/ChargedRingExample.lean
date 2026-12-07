@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -33,7 +33,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # The Electrically Charged Ring Across All Three Geometrical Schools
 
 Formalizes Section 5.2 of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge
-Theory* (`arXiv:1308.1092v1`), under standard Lean axioms. For the axial electric field
+Theory* (`arXiv:1308.1092v3`), under standard Lean axioms. For the axial electric field
 `E_z = -Q z / (4π (b² + z²)^(3/2))` and `zt`-slice scalar potential `A_τ = Q / (4π √(b² + σ²))`
 of a ring of charge `-Q` and radius `b > 0`, we construct the circular paraboloid immersion,
 diagonal tetrad, Grassmannian `2`-frame in `ℝ³`, and Kaluza–Klein ring immersion, prove agreement
@@ -69,7 +69,7 @@ concrete witness at `b = 1/2`, `Q = 2π`, `σ = 1`, `τ = 0`, `R = 1`.
 
 ## Source correspondence
 
-- Alsid and Serna (2015), `arXiv:1308.1092v1`, Section 5.2 (Eqs. (36)–(38), lines 624–697).
+- Alsid and Serna (2015), `arXiv:1308.1092v3`, Section 5.2 (Eqs. (36)–(38), lines 624–697).
 -/
 
 public section

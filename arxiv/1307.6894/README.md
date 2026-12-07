@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1307.6894v1` — The Operad of Temporal Wiring Diagrams
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source inspected: `main.tex` (`arXiv:1307.6894v1`, publication date `2013-07-25`, compiled document lines `422–2495`). All other formalized definitions, announcements, lemmas, propositions, examples, and Theorem 3.5.1 in Sections 2 and 3 match the compiled paper verbatim.

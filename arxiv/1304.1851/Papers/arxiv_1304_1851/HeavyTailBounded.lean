@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Zhong, Wenyi Zhang, Martin Haenggi,
-   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v1),
+   "Managing Interference Correlation Through Random Medium Access", arXiv:1304.1851 (v2),
    https://arxiv.org/abs/1304.1851, DOI: https://doi.org/10.1109/TWC.2013.122313.131613.
    Original paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.Layercake
 /-!
 # Heavy-Tail Divergence at `N = 1` and Bounded Path-Loss Analysis for FHMA
 
-Formalizes Sections III-D and III-E of Zhong–Zhang–Haenggi (`arXiv:1304.1851v1`), proving under
+Formalizes Sections III-D and III-E of Zhong–Zhang–Haenggi (`arXiv:1304.1851v2`), proving under
 standard Lean axioms:
 
 - **Section III-D (Heavy-tail divergence at `N = 1`, Eqs. 25–28, L609–653)**:
@@ -51,13 +51,11 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `paper.tex`, Section III-D (Eqs. 25–28, `\label{equ:1}`,
-  `\label{equ:ccdf_lowerb}`, L609–653): `palmPoissonConfigMeasure_void_ball`,
+- `paper.tex`, Section III-D (Eqs. 25–28, L609–653): `palmPoissonConfigMeasure_void_ball`,
   `nearest_interferer_cdf`, `fhma_one_ccdf_lower_bound`, `fhma_one_ccdf_lt`,
   `exp_neg_lt_one_sub_add_half_sq`, `fhma_one_ccdf_poly_lower_bound`,
   `fhma_one_tail_lintegral_eq_top`, `fhma_one_lintegral_inv_eq_top`.
-- Section III-E (`\label{sec:bounded}`, Eqs. 29–31, `\label{eqn:D_epsilon}`,
-  `\label{eqn:V_epsilon}`, L654–693): `boundedFhma_mean_local_delay`,
+- Section III-E (Eqs. 29–31, L654–693): `boundedFhma_mean_local_delay`,
   `boundedFhma_local_delay_variance`, `printedEq20BoundedFhmaVariance`,
   `counterexample_boundedFhmaDelayVariance_eq20`, `boundedFhmaMeanDelay_zero_eps`,
   `boundedFhmaDelayVariance_zero_eps`, `tendsto_boundedFhmaMeanDelay_zero`,
@@ -274,8 +272,9 @@ private lemma volume_annulus_pos (d : ℕ) [NeZero d] {R R' : ℝ} (hR : 0 < R) 
       linarith
   exact (isOpen_ball.measure_pos volume (nonempty_ball.mpr hδ)).trans_le (measure_mono hsub)
 
-/-- Strict heavy-tail CCDF lower bound at `N = 1` (Eq. 26): when `lam > 0`, `θ > 0`, `r₀ > 0`,
-and `t ≥ 1`, `ℙ^{x₀}(1 / ℙ^{x₀}(C_Φ) > t) > 1 - exp(-λ c_d θ^δ t^{-δ} r₀^d)`. -/
+/-- Strict heavy-tail CCDF lower bound at `N = 1` (Eq. 26):
+when `lam > 0`, `θ > 0`, `r₀ > 0`, and `t ≥ 1`,
+`ℙ^{x₀}(1 / ℙ^{x₀}(C_Φ) > t) > 1 - exp(-λ c_d θ^δ t^{-δ} r₀^d)`. -/
 public theorem fhma_one_ccdf_lt (d : ℕ) [NeZero d] {lam : ℝ≥0} (hlam : 0 < lam)
     {α r₀ θ t : ℝ} (hα : 0 < α) (hr₀ : 0 < r₀) (hθ : 0 < θ) (ht : 1 ≤ t)
     (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -926,9 +925,9 @@ public theorem printedEq20BoundedFhmaVariance_def (d N : ℕ) (lam α ε r₀ θ
         (boundedFhmaMeanDelay d N lam α ε r₀ θ W N₀) ^ 2 :=
   rfl
 
-/-- Counterexample to printed Eq. (30) (`\label{eqn:V_epsilon}`, L670): for every `N ≥ 1` and
-strictly positive `ε, θ, W, N₀`, `printedEq20BoundedFhmaVariance` is strictly smaller than the
-true bounded-path-loss FHMA local delay variance `boundedFhmaDelayVariance`. -/
+/-- Counterexample to printed Eq. (30) (Section III-E, `paper.tex:673`):
+for every `N ≥ 1` and strictly positive `ε, θ, W, N₀`, `printedEq20BoundedFhmaVariance` is strictly
+smaller than the true bounded-path-loss FHMA local delay variance `boundedFhmaDelayVariance`. -/
 public theorem counterexample_boundedFhmaDelayVariance_eq20 (d N : ℕ) [NeZero N] (lam : ℝ≥0)
     {α ε r₀ θ W N₀ : ℝ} (hε : 0 < ε) (hθ : 0 < θ) (hW : 0 < W) (hN₀ : 0 < N₀) :
     printedEq20BoundedFhmaVariance d N lam α ε r₀ θ W N₀ ≠
@@ -972,6 +971,18 @@ public theorem counterexample_boundedFhmaDelayVariance_eq20_witness :
       boundedFhmaDelayVariance 2 2 1 4 1 1 1 1 1 :=
   counterexample_boundedFhmaDelayVariance_eq20 2 2 1
     zero_lt_one zero_lt_one zero_lt_one zero_lt_one
+
+/-- Measure-level refutation of printed Eq. (30): the true variance of
+`boundedFhmaLocalDelayMeasure` differs from `printedEq20BoundedFhmaVariance` whenever `d < α` and
+`ε, θ, W, N₀ > 0`. -/
+public theorem counterexample_boundedFhmaDelayVariance_measure_ne_printed (d N : ℕ) [NeZero d]
+    [NeZero N] (lam : ℝ≥0) {α ε r₀ θ W N₀ : ℝ} (hdα : (d : ℝ) < α) (hε : 0 < ε) (hr₀ : 0 ≤ r₀)
+    (hθ : 0 < θ) (hW : 0 < W) (hN₀ : 0 < N₀) (x₀ : EuclideanSpace ℝ (Fin d)) :
+    ProbabilityTheory.variance (Nat.cast : ℕ → ℝ)
+        (boundedFhmaLocalDelayMeasure d N lam α ε r₀ θ W N₀ x₀) ≠
+      printedEq20BoundedFhmaVariance d N lam α ε r₀ θ W N₀ := by
+  rw [(boundedFhma_local_delay_variance d N lam hdα hε hr₀ hθ.le hW.le hN₀.le x₀).2]
+  exact (counterexample_boundedFhmaDelayVariance_eq20 d N lam hε hθ hW hN₀).symm
 
 private lemma boundedFhmaShift_zero_pos {N : ℕ} (hN : 2 ≤ N) {α r₀ θ : ℝ}
     (hr₀ : 0 < r₀) (hθ : 0 < θ) :

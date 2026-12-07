@@ -22,7 +22,7 @@ import Mathlib.Tactic.FieldSimp
 Formalization of the $K$-conjugacy class-count identities of Section 1 (`main.tex`, lines 71–72)
 and the orbit-sum and centralizer-quotient embedding of Section 2 (Lemma 2.1, `main.tex`, lines
 112–124) from Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor degree of finite
-groups"* (`arXiv:1309.5983v1`):
+groups"* (`arXiv:1309.5983v2`):
 
 1. **$K$-conjugacy orbits and $d(H, K) = k_K(H) / |H|$**: for any normal subgroup
    $H \trianglelefteq G$ and arbitrary subgroup $K \le G$ of a finite group $G$,
@@ -66,7 +66,7 @@ groups"* (`arXiv:1309.5983v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1309.5983v1`):
+* `main.tex` (`arXiv:1309.5983v2`):
   - Section 1, lines 71–72 (`d(H, K) = k_K(H) / |H|`, `d(G) = k_G(G) / |G|`):
     `Papers.«arxiv-1309.5983».conjActionSetoid`, `Papers.«arxiv-1309.5983».conjOrbitCount`,
     `Papers.«arxiv-1309.5983».relCommProb_eq_conjOrbitCount_div`,

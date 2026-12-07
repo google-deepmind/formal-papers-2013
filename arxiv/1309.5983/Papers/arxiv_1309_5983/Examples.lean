@@ -20,7 +20,7 @@ public import Papers.arxiv_1309_5983.Bounds
 
 Concrete finite-group evaluations verifying non-vacuity, strictness, and sharpness of every main
 theorem and repaired bound of Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor
-degree of finite groups"* (`arXiv:1309.5983v1`):
+degree of finite groups"* (`arXiv:1309.5983v2`):
 
 1. **Non-abelian symmetric group $S_3 = \mathrm{Perm}(\mathrm{Fin}\, 3)$**:
    $d^\otimes(S_3) = 5/12 < d^\wedge(S_3) = 1/2 = d(S_3)$ with $Z^\otimes(S_3) = \bot$.
@@ -59,7 +59,7 @@ degree of finite groups"* (`arXiv:1309.5983v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1309.5983v1`), Sections 1–2
+* `main.tex` (`arXiv:1309.5983v2`), Sections 1–2
   (Theorem 1.1, Theorem 1.2, Corollary 2.2): explicit non-vacuity, strict-inequality, and sharpness
   witnesses on $S_3$, $(S_3, S_3, A_3)$, $C_2 \times C_2$, and
   $(C_2 \times C_4, C_2 \times \{1\}, \{1\} \times C_4)$.

@@ -1,5 +1,7 @@
 # Locating Multiple Ultrasound Targets in Chorus (`arXiv:1312.5138v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, geometric and stochastic coverage analysis,
 tracking algorithms, and time-slot scheduling of *Locating Multiple Ultrasound Targets in Chorus*
 by Lei Song and Yongcai Wang (`arXiv:1312.5138v1`), verified under standard Lean axioms.
@@ -55,10 +57,10 @@ assumptions) and the sharp amended statements are formalized in `Papers/arxiv-13
   $d = 3$, where $0 < \omega < d < 2r - \omega$, yielding `paperBlindArea 3 1 1 3 < 0`), whereas a
   Lebesgue area is non-negative.
 - **Lean counterexamples**:
-  - `Papers.arxiv_1312_5138.paperBlindArea_neg_counterexample` (`Papers/arxiv-1312.5138/BlindArea.lean`)
-  - `Papers.arxiv_1312_5138.paperBlindArea_ne_blindArea` (`Papers/arxiv-1312.5138/BlindArea.lean`)
+  - `Papers.arxiv_1312_5138.paperBlindArea_neg_counterexample` (`Papers/arxiv_1312_5138/BlindArea.lean`)
+  - `Papers.arxiv_1312_5138.paperBlindArea_ne_blindArea` (`Papers/arxiv_1312_5138/BlindArea.lean`)
 - **Sharp amended statement**:
-  - `Papers.arxiv_1312_5138.blindArea_eq_repairedBlindArea` (`Papers/arxiv-1312.5138/BlindArea.lean`),
+  - `Papers.arxiv_1312_5138.blindArea_eq_repairedBlindArea` (`Papers/arxiv_1312_5138/BlindArea.lean`),
     together with monotonicity `Papers.arxiv_1312_5138.antitoneOn_repairedBlindArea` and boundary
     limits `Papers.arxiv_1312_5138.tendsto_repairedBlindArea_nhdsWithin_zero` and
     `Papers.arxiv_1312_5138.repairedBlindArea_eq_zero_of_two_mul_le`.
@@ -86,15 +88,15 @@ assumptions) and the sharp amended statements are formalized in `Papers/arxiv-13
      bounded by the audible disk of area $\pi r^2 < \pi (d/2)^2$.
 - **Lean counterexamples**:
   - `Papers.arxiv_1312_5138.paperThreeReceiverLowerBound_gt_prob_tdr_counterexample`
-    (`Papers/arxiv-1312.5138/LocatingConditions.lean`, giving a counterexample to the $\lambda \pi d^2 / 2$ exponent
+    (`Papers/arxiv_1312_5138/LocatingConditions.lean`, giving a counterexample to the $\lambda \pi d^2 / 2$ exponent
     even under $0 < d < 2r$ on the canonical planar Poisson point process)
   - `Papers.arxiv_1312_5138.repairedThreeReceiverLowerBound_gt_prob_tdr_of_two_mul_lt`
-    (`Papers/arxiv-1312.5138/LocatingConditions.lean`, establishing sharpness of $d \le 2r$)
+    (`Papers/arxiv_1312_5138/LocatingConditions.lean`, establishing sharpness of $d \le 2r$)
 - **Sharp amended statements**:
   - `Papers.arxiv_1312_5138.repairedThreeReceiverLowerBound_le_prob_tdr`,
     `Papers.arxiv_1312_5138.repairedThreeReceiverLowerBound_le_prob_tdr_of_pairwise_lt`, and
     `Papers.arxiv_1312_5138.repairedThreeReceiverLowerBound_le_poissonLaw_tdr`
-    (`Papers/arxiv-1312.5138/LocatingConditions.lean`), proving the lower bound
+    (`Papers/arxiv_1312_5138/LocatingConditions.lean`), proving the lower bound
     $1 - e^{-\lambda \pi d^2 / 4}\bigl(1 + \frac{\lambda \pi d^2}{4} + \frac{\lambda^2 \pi^2 d^4}{32}\bigr)$
     for all $0 \le d \le 2r$ (and the general radius-capped bound with $\min(r, d/2)$ for arbitrary
     $d \ge 0$).
@@ -134,9 +136,9 @@ assumptions) and the sharp amended statements are formalized in `Papers/arxiv-13
 
 | Paper Section (`arXiv:1312.5138v1`) | Lean Module | Key Formalized Results |
 |:--- |:--- |:--- |
-| Sections III–VI & Appendix (Definitions) | [`Papers/arxiv-1312.5138/Defs.lean`](Papers/arxiv_1312_5138/Defs.lean) | `confidentSeparationDist`, `audibleRegion`, physical rising-edge comparator model `comparatorDetectedSorted` & `detectedTargets`, `CanDetectTwoTOAs`, `CanDetectAllTOAs`, `blindRegion`, `blindArea`, `paperBlindArea`, `repairedBlindArea`, `blindRegionSet`, `toaDetectableRegion`, `tdrArea`, `paperThreeReceiverLowerBound`, `repairedThreeReceiverLowerBound`, `IsHistoricallyConsistent`, `selfConsistencyResidual`, `updateTargetParticleFilter`, `particleFilterOperationCount`, `divideClosestTargets`, `lbtaSchedule` |
-| Section III-D & III-E (Chorus Ranging & Theorem 1, Eq. (1)) | [`Papers/arxiv-1312.5138/Ranging.lean`](Papers/arxiv_1312_5138/Ranging.lean) | Two-target TOA detection `detectedTargets_pair_of_canDetectTwoTOAs`, triangle-inequality separation necessity `dist_targets_gt_of_canDetectTwoTOAs`, blind-region masking converse `mem_and_notMem_detectedTargets_of_mem_blindRegion`, multi-target sorted-distance chain equivalence `canDetectAllTOAs_iff_sortedByDist_isChain`, `detectedTargets_eq_sortedByDist_of_isChain` & `detectedTargets_eq_sortedByDist_of_canDetectAllTOAs`, Euclidean rigid-motion invariance `blindArea_congr_dist`, and half-disk bound `blindArea_le_half_pi_sq` |
-| Section III-E (Eq. (2)) & Section IX (Appendix Eqs. (12)–(15) Closed-Form Area) | [`Papers/arxiv-1312.5138/BlindArea.lean`](Papers/arxiv_1312_5138/BlindArea.lean) | Exact closed-form slice-integration identity `blindArea_eq_repairedBlindArea`, monotonicity `antitoneOn_repairedBlindArea`, boundary limits `tendsto_repairedBlindArea_nhdsWithin_zero` ($\pi r^2 / 2$) and `repairedBlindArea_eq_zero_of_two_mul_le` ($0$), and counterexamples `paperBlindArea_neg_counterexample` & `paperBlindArea_ne_blindArea` |
-| Section IV (Multi-Target TDR Bounds, Eqs. (3)–(5) & Theorem 2, Eq. (6)) | [`Papers/arxiv-1312.5138/LocatingConditions.lean`](Papers/arxiv_1312_5138/LocatingConditions.lean) | Multi-target union decomposition & subadditivity `blindAreaSet_le_sum_blindArea`, inscribed-disk inclusion `closedBall_half_subset_toaDetectableRegion` and area bound `pi_mul_half_sq_le_tdrArea` ($\pi (d/2)^2$), homogeneous planar Poisson tail `measureReal_three_le_homogeneous_planar`, amended Theorem 2 `repairedThreeReceiverLowerBound_le_prob_tdr` & `repairedThreeReceiverLowerBound_le_poissonLaw_tdr`, and counterexamples `paperThreeReceiverLowerBound_gt_prob_tdr_counterexample` & `repairedThreeReceiverLowerBound_gt_prob_tdr_of_two_mul_lt` |
-| Section V (Anonymous-Distance Tracking, Eqs. (7)–(11), Algorithm 1, Lemma 1) & Section VI (`DivideClosestTargets`, Algorithm 2 & LBTA) | [`Papers/arxiv-1312.5138/TrackingAndScheduling.lean`](Papers/arxiv_1312_5138/TrackingAndScheduling.lean) | Historical-consistency soundness `isHistoricallyConsistent_of_dist_le`, exact non-collinear three-anchor trilateration recovery & zero-residual uniqueness `trilaterateThreeAnchors_exact_recovery`, particle filter likelihood maximization `updateTargetParticleFilter_maximizes_likelihood`, sharp `m ⌈log₂ m⌉` merge-sort comparison bound and `O(n N_c l log(N_c l))` asymptotic complexity `particleFilterOperationCount_isBigO`, `DivideClosestTargets` correctness `divideClosestTargets_isSeparatedPartition`, equivalence with proper vertex colorings of `SimpleGraph.geometricGraph` (`chromaticNumber_geometricGraph_eq_iInf_isSeparatedPartition`), end-to-end LBTA Poisson three-receiver TDR coverage `lbtaSchedule_slot_tdr_prob_ge`, and concrete multi-target realization `exists_chorus_tracking_and_scheduling_scenario` |
+| Sections III–VI & Appendix (Definitions) | [`Papers/arxiv_1312_5138/Defs.lean`](Papers/arxiv_1312_5138/Defs.lean) | `confidentSeparationDist`, `audibleRegion`, physical rising-edge comparator model `comparatorDetectedSorted` & `detectedTargets`, `CanDetectTwoTOAs`, `CanDetectAllTOAs`, `blindRegion`, `blindArea`, `paperBlindArea`, `repairedBlindArea`, `blindRegionSet`, `toaDetectableRegion`, `tdrArea`, `paperThreeReceiverLowerBound`, `repairedThreeReceiverLowerBound`, `IsHistoricallyConsistent`, `selfConsistencyResidual`, `updateTargetParticleFilter`, `particleFilterOperationCount`, `divideClosestTargets`, `lbtaSchedule` |
+| Section III-D & III-E (Chorus Ranging & Theorem 1, Eq. (1)) | [`Papers/arxiv_1312_5138/Ranging.lean`](Papers/arxiv_1312_5138/Ranging.lean) | Two-target TOA detection `detectedTargets_pair_of_canDetectTwoTOAs`, triangle-inequality separation necessity `dist_targets_gt_of_canDetectTwoTOAs`, blind-region masking converse `mem_and_notMem_detectedTargets_of_mem_blindRegion`, multi-target sorted-distance chain equivalence `canDetectAllTOAs_iff_sortedByDist_isChain`, `detectedTargets_eq_sortedByDist_of_isChain` & `detectedTargets_eq_sortedByDist_of_canDetectAllTOAs`, Euclidean rigid-motion invariance `blindArea_congr_dist`, and half-disk bound `blindArea_le_half_pi_sq` |
+| Section III-E (Eq. (2)) & Section IX (Appendix Eqs. (12)–(15) Closed-Form Area) | [`Papers/arxiv_1312_5138/BlindArea.lean`](Papers/arxiv_1312_5138/BlindArea.lean) | Exact closed-form slice-integration identity `blindArea_eq_repairedBlindArea`, monotonicity `antitoneOn_repairedBlindArea`, boundary limits `tendsto_repairedBlindArea_nhdsWithin_zero` ($\pi r^2 / 2$) and `repairedBlindArea_eq_zero_of_two_mul_le` ($0$), and counterexamples `paperBlindArea_neg_counterexample` & `paperBlindArea_ne_blindArea` |
+| Section IV (Multi-Target TDR Bounds, Eqs. (3)–(5) & Theorem 2, Eq. (6)) | [`Papers/arxiv_1312_5138/LocatingConditions.lean`](Papers/arxiv_1312_5138/LocatingConditions.lean) | Multi-target union decomposition & subadditivity `blindAreaSet_le_sum_blindArea`, inscribed-disk inclusion `closedBall_half_subset_toaDetectableRegion` and area bound `pi_mul_half_sq_le_tdrArea` ($\pi (d/2)^2$), homogeneous planar Poisson tail `measureReal_three_le_homogeneous_planar`, amended Theorem 2 `repairedThreeReceiverLowerBound_le_prob_tdr` & `repairedThreeReceiverLowerBound_le_poissonLaw_tdr`, and counterexamples `paperThreeReceiverLowerBound_gt_prob_tdr_counterexample` & `repairedThreeReceiverLowerBound_gt_prob_tdr_of_two_mul_lt` |
+| Section V (Anonymous-Distance Tracking, Eqs. (7)–(11), Algorithm 1, Lemma 1) & Section VI (`DivideClosestTargets`, Algorithm 2 & LBTA) | [`Papers/arxiv_1312_5138/TrackingAndScheduling.lean`](Papers/arxiv_1312_5138/TrackingAndScheduling.lean) | Historical-consistency soundness `isHistoricallyConsistent_of_dist_le`, exact non-collinear three-anchor trilateration recovery & zero-residual uniqueness `trilaterateThreeAnchors_exact_recovery`, particle filter likelihood maximization `updateTargetParticleFilter_maximizes_likelihood`, sharp `m ⌈log₂ m⌉` merge-sort comparison bound and `O(n N_c l log(N_c l))` asymptotic complexity `particleFilterOperationCount_isBigO`, `DivideClosestTargets` correctness `divideClosestTargets_isSeparatedPartition`, equivalence with proper vertex colorings of `SimpleGraph.geometricGraph` (`chromaticNumber_geometricGraph_eq_iInf_isSeparatedPartition`), end-to-end LBTA Poisson three-receiver TDR coverage `lbtaSchedule_slot_tdr_prob_ge`, and concrete multi-target realization `exists_chorus_tracking_and_scheduling_scenario` |
 | Top-Level Export | [`Papers/arxiv-1312.5138.lean`](Papers/arxiv_1312_5138/) | Re-exports all modules of `Papers.arxiv_1312_5138` |

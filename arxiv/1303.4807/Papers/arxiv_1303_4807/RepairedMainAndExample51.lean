@@ -59,7 +59,7 @@ concrete non-vacuity witness satisfying all repaired hypotheses jointly (includi
 
 ## Source correspondence
 
-* Source file in `arXiv:1303.4807`:
+* Source file in `arXiv:1303.4807v1`:
   - Theorem 3.1 (Section 3, lines 219–228) and Theorem 4.1 (Section 4, lines 430–432):
     `existsUnique_almostPeriodic_and_globallyAttractive_of_diagDominant`,
     `existsUnique_almostPeriodic_and_globallyAttractive_of_permanence_diagDominant`.
@@ -68,9 +68,9 @@ concrete non-vacuity witness satisfying all repaired hypotheses jointly (includi
 
 ## Formalization notes
 
-See `Papers/arxiv-1303.4807/README.md` (`## Formalization Notes`) for full documentation of the
+See `README.md` (`## Formalization Notes`) for full documentation of the
 printed discrepancies in Lemma 2.2, Theorem 3.1, Theorem 4.1, and Example `(5.1)` (see
-`Papers/arxiv-1303.4807/Counterexamples.lean` for the formal disproof theorems).
+`Papers/arxiv_1303_4807/Counterexamples.lean` for the formal disproof theorems).
 -/
 
 public section
@@ -317,7 +317,7 @@ private lemma nonneg_affine_cos_sum {c₀ c₁ : ℝ} (hc₁ : 0 ≤ c₁) (hle 
 
 /-- Explicit parameter family for Example `(5.1)` of Section 5 (using the symmetric interpatch
 diffusion terms `D₁(t)(x₂ - x₁)` and `D₁(t)(x₁ - x₂)` of system `(1.2)`). -/
-noncomputable def example51Params : CompetitivePatchParams where
+@[expose] noncomputable def example51Params : CompetitivePatchParams where
   r₁ := fun t ↦ 5 + (1 / 2 : ℝ) * (Real.sin (Real.sqrt 2 * t) + Real.sin t)
   r₂ := fun t ↦ 5 + (2 / 5 : ℝ) * (Real.sin (Real.sqrt 2 * t) + Real.sin t)
   s₁ := fun t ↦ 4 + (1 / 2 : ℝ) * (Real.cos (Real.sqrt 2 * t) + Real.cos t)
@@ -494,7 +494,7 @@ private lemma const_params_H1 (r₁ r₂ s₁ s₂ a₁₁ a₁₂ a₂₁ a₂�
 
 /-- Concrete symmetric diagonally dominant parameter family (`r = 10`, intraspecific `4`,
 interspecific `1`, diffusion `1/4`). -/
-noncomputable def nonvacuityParams : CompetitivePatchParams where
+@[expose] noncomputable def nonvacuityParams : CompetitivePatchParams where
   r₁ := fun _ ↦ 10
   r₂ := fun _ ↦ 10
   s₁ := fun _ ↦ 10
@@ -511,7 +511,7 @@ noncomputable def nonvacuityParams : CompetitivePatchParams where
   D₂ := fun _ ↦ 1 / 4
 
 /-- Explicit compact positive coordinate box `[1, 3]^4` for `nonvacuityParams`. -/
-def nonvacuityBox : PositiveBox where
+@[expose] def nonvacuityBox : PositiveBox where
   x₁L := 1
   x₁M := 3
   y₁L := 1
@@ -791,7 +791,7 @@ theorem nonvacuity_ap_solution_existsUnique_globallyAttractive :
 /-- Concrete coupled-diffusion parameter family (`r = 10`, intraspecific `10`, interspecific `1`,
 positive diffusion `D₁ = D₂ = 1 / 10`) satisfying both `IsPermanenceParams` and
 `IsDiagonalDominantOn` on its canonical `permanenceBox`. -/
-noncomputable def permanenceDiagDominantParams : CompetitivePatchParams where
+@[expose] noncomputable def permanenceDiagDominantParams : CompetitivePatchParams where
   r₁ := fun _ ↦ 10
   r₂ := fun _ ↦ 10
   s₁ := fun _ ↦ 10

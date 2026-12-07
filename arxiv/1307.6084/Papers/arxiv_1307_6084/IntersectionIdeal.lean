@@ -10,7 +10,7 @@ import TauCeti.RingTheory.PowerSeries.ProdOneSubXPow
 /-!
 # The Intersection Ideal $(x) \cap (y_1, \dots, y_5)$ and its Quotient
 
-Formalization of Example 2.1 (`main.tex`, `arXiv:1307.6084v2`) over
+Formalization of Example 2.1 (`main.tex`, `arXiv:1307.6084v3`) over
 any field `K` (including `K = ℚ`) for both Singular's presentation-module quotient
 `K[x, y₁, …, y₅] ⧸ ((x) ∩ (y₁, …, y₅))` (`dim = 5`, numerator
 `1 + X - 4X² + 6X³ - 4X⁴ + X⁵`, degree-`5` jets, `hdepth₁ = 3`) and the ideal
@@ -32,7 +32,7 @@ All declarations reside in `Papers.«arxiv-1307.6084»`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1307.6084v2`, Section 2, Example 2.1):
+- `main.tex` (`arXiv:1307.6084v3`, Section 2, Example 2.1):
   `example1Ideal`, `example1Poly`, `zModuleDim_quotient_example1Ideal`,
   `hilbertSerreNumerator_quotient_example1Ideal`, `powerSeriesJet_five_example1Poly_pow_one`,
   `powerSeriesJet_five_example1Poly_pow_two`, `hdepthAlg_example1Poly`,

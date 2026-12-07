@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 This module combines the polarization recovery framework (`PolarizationAndFrames`), spectral
 graph expansion (`SpectralConnectivity` and `MaskGraphSpectrum`), and concentration bounds
 (`ConcentrationBounds`) to prove the main theorems of Bandeira, Chen, and Mixon
-(`arXiv:1303.4458v1`):
+(`arXiv:1303.4458v2`):
 - `Theorem 9`: for $c \ge 4$ and $A = (B \cup (-B))
   \setminus \{0\}$ with $B \subseteq \mathbb{Z}_M$ drawn with independent $\mathrm{Bernoulli}(
   \frac{c \log M}{M})$ entries, $\mathrm{spg}(G(K, A)) \ge 1 - \frac{6}{\sqrt{c}}$ with high
@@ -46,7 +46,7 @@ graph expansion (`SpectralConnectivity` and `MaskGraphSpectrum`), and concentrat
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`, Section 3):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`, Section 3):
 - `Theorem 9` (`\label{theorem.bound on spectral gap}`, lines 427–451):
   `spectralGap_symmetricMaskSet_ge_of_good_event`, `spectralGap_symmetricMaskSet_prob_bound`.
 - `Theorem 10` (`\label{theorem.main result}`, lines 455–498):

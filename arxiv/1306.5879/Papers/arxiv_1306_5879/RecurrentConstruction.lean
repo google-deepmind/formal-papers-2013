@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Tactic
 # Planar Recurrence of $\mathcal{L}$ (Cases 1–3)
 
 Formalizes Section 4, Part 2 (`H.tex`, lines 712–727) of M. Pourbarat, *Stable intersection of
-middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v1`), in Lean with standard axioms: every point
+middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v2`), in Lean with standard axioms: every point
 $(s, t) \in \mathcal{L}$ is mapped into `interior recurrentSetL` by a nonempty binary word of the
 transferred renormalization operators $(*)$ (Cases 1–3).
 

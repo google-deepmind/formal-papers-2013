@@ -1,10 +1,12 @@
-# *On Double 3-Term Arithmetic Progressions* (`arXiv:1304.1829v1`)
+# *On Double 3-Term Arithmetic Progressions* (`arXiv:1304.1829v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Theorem 4, Statement `(3a)` (`BJP_Nov-AVT.tex:382`, with Proof References at `L400, L403, L411`)
 
-- **Source location**: Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v1` (`BJP_Nov-AVT.tex`, line 382, and proof lines 400, 403, and 411).
+- **Source location**: Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*, `arXiv:1304.1829v3` (`BJP_Nov-AVT.tex`, line 382, and proof lines 400, 403, and 411).
 - **Note**: In Theorem 4, item `(3a)` (`BJP_Nov-AVT.tex:381-382`) states that for every $t > 1$ there exists $T = T(t)$ such that for every $a > 1$ and every covering $\{a, a + 1, \dots, a + T - 1\} = A_1 \cup \cdots \cup A_t$, some piece $A_q = \{x_1 < x_2 < \cdots < x_p\}$ has indices $1 \le i < j < k$ satisfying
   \[
     x_1 + x_k = 2 x_j \quad \text{and} \quad i + k = 2 j,
@@ -25,14 +27,14 @@
 - **Title**: *On Double 3-Term Arithmetic Progressions*
 - **Author(s)**: Tom Brown, Veselin Jungić, Andrew Poelstra
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1304.1829 (`arXiv:1304.1829v1`, version `v1`, 2013-04-05); arXiv math.CO (2013)
+- **Source**: https://arxiv.org/abs/1304.1829 (`arXiv:1304.1829v3`, version `v1`, 2013-04-05); arXiv math.CO (2013)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions* (`arXiv:1304.1829v1`, `BJP_Nov-AVT.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems. All declarations live strictly inside `namespace Papers.arxiv_1304_1829`.
+Lean 4 (`v4.36.0`, `module` system) formalization of Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions* (`arXiv:1304.1829v3`, `BJP_Nov-AVT.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external megatheorems. All declarations live strictly inside `namespace Papers.arxiv_1304_1829`.
 
 ## Module Map
 

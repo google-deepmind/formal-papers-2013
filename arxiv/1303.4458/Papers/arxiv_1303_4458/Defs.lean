@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -49,7 +49,7 @@ lifting, and relative reconstruction error definitions.
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`):
 - Section 1 (`\section{Introduction}`, lines 67–78): `dftStar`, `sinusoid`, `diagMask`,
   `signalInner`, `dftStar_conjTranspose_diagonal_mulVec`.
 - Section 2 (`\section{How to polarize Fourier masks}`,

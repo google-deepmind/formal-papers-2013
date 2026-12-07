@@ -50,7 +50,7 @@ Figure 2 from Section 6) of S. Pirzada and Mushtaq A. Bhat, *Energy of signed di
 
 - Section 2 (`arXiv:1309.6266v1`): Examples 2.2 (Figure 1), 2.3, 2.4, 2.5, and 2.6 (`P_n^l`
   specialization; general unique-cycle result is in
-  `Papers.«arxiv-1309.6266».StrongComponents`).
+  `Papers.arxiv_1309_6266.StrongComponents`).
 - Section 6 (`arXiv:1309.6266v1`): Figure 2 (`S_1`, `S_2` non-isomorphic cospectral zero-energy
   pair).
 
@@ -66,7 +66,7 @@ Figure 2 from Section 6) of S. Pirzada and Mushtaq A. Bhat, *Energy of signed di
   (`unicyclicTailCycle_four_three_charpoly_ne_swapped`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Matrix
 
@@ -997,7 +997,7 @@ theorem unicyclicTailCycle_four_three_charpoly_ne_swapped :
   simp [Polynomial.coeff_X_pow] at h1
 
 /-- Example 2.2 / Figure 1 sidigraph on `10` vertices (`Fin 10`). -/
-def fig1Sidigraph : SignedDigraph (Fin 10) :=
+@[expose] def fig1Sidigraph : SignedDigraph (Fin 10) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0, -1,  0,  0,  0,  0,  0,  0,  0,  0],
       ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
@@ -1009,6 +1009,53 @@ def fig1Sidigraph : SignedDigraph (Fin 10) :=
       ![ 0,  0,  0,  0,  0,  0,  0,  0,  0,  1],
       ![ 0,  0,  0,  0,  0,  0,  0,  1,  0,  0],
       ![ 0,  0,  0,  0,  0,  0,  0,  0, -1,  0]]
+
+theorem fig1Sidigraph_def :
+    fig1Sidigraph = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0, -1,  0,  0,  0,  0,  0,  0,  0,  0],
+        ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+        ![-1,  0,  0,  0,  0,  0,  0,  0,  0,  0],
+        ![ 0,  0, -1,  0,  0,  1,  0, -1,  0,  0],
+        ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+        ![ 0,  0,  0,  0,  0,  0, -1,  0,  0,  0],
+        ![ 0,  0,  0,  0, -1,  0,  0,  0,  0,  0],
+        ![ 0,  0,  0,  0,  0,  0,  0,  0,  0,  1],
+        ![ 0,  0,  0,  0,  0,  0,  0,  1,  0,  0],
+        ![ 0,  0,  0,  0,  0,  0,  0,  0, -1,  0]]) := by rfl
+
+theorem fig1Sidigraph_arcSign (i j : Fin 10) :
+    fig1Sidigraph.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0, -1,  0,  0,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+          ![-1,  0,  0,  0,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0, -1,  0,  0,  1,  0, -1,  0,  0],
+          ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0, -1,  0,  0,  0],
+          ![ 0,  0,  0,  0, -1,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0,  0,  0,  0,  1],
+          ![ 0,  0,  0,  0,  0,  0,  0,  1,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0,  0,  0, -1,  0]])).arcSign i j := by rfl
+
+@[simp] theorem fig1Sidigraph_sign (i j : Fin 10) :
+    fig1Sidigraph.sign i j =
+      Matrix.of
+        ![![ 0, -1,  0,  0,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+          ![-1,  0,  0,  0,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0, -1,  0,  0,  1,  0, -1,  0,  0],
+          ![ 0,  0,  0,  1,  0,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0, -1,  0,  0,  0],
+          ![ 0,  0,  0,  0, -1,  0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0,  0,  0,  0,  1],
+          ![ 0,  0,  0,  0,  0,  0,  0,  1,  0,  0],
+          ![ 0,  0,  0,  0,  0,  0,  0,  0, -1,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem fig1Sidigraph_isLoopless : fig1Sidigraph.IsLoopless := by
+  rw [isLoopless_iff]; intro v
+  rw [← sign_eq_zero_iff, fig1Sidigraph_sign]
+  fin_cases v <;> decide
 
 /-- Characteristic polynomial of Figure 1's sidigraph: `x^7 (x^3 + 1)` (**Example 2.2**). -/
 theorem fig1Sidigraph_charpoly :
@@ -1145,7 +1192,7 @@ theorem fig1Sidigraph_energy : fig1Sidigraph.energy = 2 := by
   norm_num
 
 /-- Left sidigraph `S_1` of Figure 2 on `5` vertices (`Fin 5`). -/
-def fig2S1 : SignedDigraph (Fin 5) :=
+@[expose] def fig2S1 : SignedDigraph (Fin 5) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0,  1,  0,  0,  0],
       ![ 0,  0,  1,  0,  0],
@@ -1153,14 +1200,78 @@ def fig2S1 : SignedDigraph (Fin 5) :=
       ![ 0,  0,  0,  0, -1],
       ![ 0,  0, -1,  0,  0]]
 
+theorem fig2S1_def :
+    fig2S1 = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0,  1,  0,  0,  0],
+        ![ 0,  0,  1,  0,  0],
+        ![-1,  0,  0,  1,  0],
+        ![ 0,  0,  0,  0, -1],
+        ![ 0,  0, -1,  0,  0]]) := by rfl
+
+theorem fig2S1_arcSign (i j : Fin 5) :
+    fig2S1.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0,  1,  0,  0,  0],
+          ![ 0,  0,  1,  0,  0],
+          ![-1,  0,  0,  1,  0],
+          ![ 0,  0,  0,  0, -1],
+          ![ 0,  0, -1,  0,  0]])).arcSign i j := by rfl
+
+@[simp] theorem fig2S1_sign (i j : Fin 5) :
+    fig2S1.sign i j =
+      Matrix.of
+        ![![ 0,  1,  0,  0,  0],
+          ![ 0,  0,  1,  0,  0],
+          ![-1,  0,  0,  1,  0],
+          ![ 0,  0,  0,  0, -1],
+          ![ 0,  0, -1,  0,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem fig2S1_isLoopless : fig2S1.IsLoopless := by
+  rw [isLoopless_iff]; intro v
+  rw [← sign_eq_zero_iff, fig2S1_sign]
+  fin_cases v <;> decide
+
 /-- Right sidigraph `S_2` of Figure 2 on `5` vertices (`Fin 5`). -/
-def fig2S2 : SignedDigraph (Fin 5) :=
+@[expose] def fig2S2 : SignedDigraph (Fin 5) :=
   SignedDigraph.ofMatrix <| Matrix.of
     ![![ 0,  1,  0, -1,  0],
       ![ 0,  0,  1,  0,  1],
       ![ 0,  0,  0,  1,  0],
       ![ 0,  0,  0,  0,  0],
       ![ 0,  0,  0,  0,  0]]
+
+theorem fig2S2_def :
+    fig2S2 = SignedDigraph.ofMatrix (Matrix.of
+      ![![ 0,  1,  0, -1,  0],
+        ![ 0,  0,  1,  0,  1],
+        ![ 0,  0,  0,  1,  0],
+        ![ 0,  0,  0,  0,  0],
+        ![ 0,  0,  0,  0,  0]]) := by rfl
+
+theorem fig2S2_arcSign (i j : Fin 5) :
+    fig2S2.arcSign i j =
+      (SignedDigraph.ofMatrix (Matrix.of
+        ![![ 0,  1,  0, -1,  0],
+          ![ 0,  0,  1,  0,  1],
+          ![ 0,  0,  0,  1,  0],
+          ![ 0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0]])).arcSign i j := by rfl
+
+@[simp] theorem fig2S2_sign (i j : Fin 5) :
+    fig2S2.sign i j =
+      Matrix.of
+        ![![ 0,  1,  0, -1,  0],
+          ![ 0,  0,  1,  0,  1],
+          ![ 0,  0,  0,  1,  0],
+          ![ 0,  0,  0,  0,  0],
+          ![ 0,  0,  0,  0,  0]] i j := by
+  exact SignedDigraph.ofMatrix_sign (fun a b ↦ by fin_cases a <;> fin_cases b <;> decide) i j
+
+theorem fig2S2_isLoopless : fig2S2.IsLoopless := by
+  rw [isLoopless_iff]; intro v
+  rw [← sign_eq_zero_iff, fig2S2_sign]
+  fin_cases v <;> decide
 
 theorem fig2S1_charpoly : fig2S1.charpoly = Polynomial.X ^ 5 := by
   have hnil : (fig2S1.adjMatrix ℤ) ^ 5 = 0 := by decide

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the main inequalities of Sections 1 and 2 (Theorem 1.1, Corollary 2.2, and
 Theorem 1.2) from Ahmad M. A. Alghamdi and Francesco G. Russo, *"Remarks on the tensor degree of
-finite groups"* (`arXiv:1309.5983v1`, `main.tex`, lines 76–101 and
+finite groups"* (`arXiv:1309.5983v2`, `main.tex`, lines 76–101 and
 132–163):
 
 1. **Repaired relative tensor-degree bounds (Theorem 1.1, `main.tex` lines 76–79, 132–141)**:
@@ -70,7 +70,7 @@ finite groups"* (`arXiv:1309.5983v1`, `main.tex`, lines 76–101 and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1309.5983v1`):
+* `main.tex` (`arXiv:1309.5983v2`):
   - Theorem 1.1 (lines 76–79, proof lines 132–141):
     `Papers.«arxiv-1309.5983».theorem_one_one_a_left`,
     `Papers.«arxiv-1309.5983».theorem_one_one_a_right`,

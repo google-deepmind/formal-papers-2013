@@ -1,9 +1,11 @@
 # Saving Phase: Injectivity and Stability for Phase Retrieval (`arXiv:1302.4618`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below target the compiled source
-`stability_acha_2013_10_11_mixon.tex` (`arXiv:1302.4618v2`, submitted
+`stability_acha_2013_10_11_mixon.tex` (`arXiv:1302.4618v3`, submitted
 2013-02-19, updated 2013-10-14).
 
 ### 1. `3 × 3` Discrete Fractional Fourier Transform Four-Power Conjecture (`§2.2`, L835 & `Conjecture 13`, L838–842)
@@ -58,7 +60,7 @@ All references below target the compiled source
 - **Title**: *Saving phase: Injectivity and stability for phase retrieval*
 - **Author(s)**: Afonso S. Bandeira, Jameson Cahill, Dustin G. Mixon, Aaron A. Nelson
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1302.4618 (`arXiv:1302.4618v2`); arXiv math.FA (2013), submitted 2013-02-19, updated 2013-10-14
+- **Source**: https://arxiv.org/abs/1302.4618 (`arXiv:1302.4618v3`); arXiv math.FA (2013), submitted 2013-02-19, updated 2013-10-14
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

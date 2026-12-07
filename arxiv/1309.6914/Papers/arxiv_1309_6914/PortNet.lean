@@ -57,7 +57,7 @@ of Marius Buliga, *Chemical concrete machine* (`arXiv:1309.6914v1`), under stand
 
 namespace Papers.arxiv_1309_6914
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -86,7 +86,7 @@ inductive NodeKind (α : Type u) : Type u
 namespace NodeKind
 
 /-- Number of incoming arrow ports of a node kind. -/
-def inArity {α : Type u} : NodeKind α → ℕ
+@[expose] def inArity {α : Type u} : NodeKind α → ℕ
   | .app => 2
   | .fanOut => 1
   | .fanIn => 2
@@ -95,7 +95,7 @@ def inArity {α : Type u} : NodeKind α → ℕ
   | .atom _ i _ => i
 
 /-- Number of outgoing arrow ports of a node kind. -/
-def outArity {α : Type u} : NodeKind α → ℕ
+@[expose] def outArity {α : Type u} : NodeKind α → ℕ
   | .app => 1
   | .fanOut => 2
   | .fanIn => 1
@@ -104,12 +104,12 @@ def outArity {α : Type u} : NodeKind α → ℕ
   | .atom _ _ o => o
 
 /-- Returns `true` iff the node kind is one of the five pure CCM essential node kinds. -/
-def isPure {α : Type u} : NodeKind α → Bool
+@[expose] def isPure {α : Type u} : NodeKind α → Bool
   | .atom _ _ _ => false
   | _ => true
 
 /-- Functorial relabeling of user-specified `"other molecule"` labels. -/
-def map {α : Type u} {β : Type v} (f : α → β) : NodeKind α → NodeKind β
+@[expose] def map {α : Type u} {β : Type v} (f : α → β) : NodeKind α → NodeKind β
   | .app => .app
   | .fanOut => .fanOut
   | .fanIn => .fanIn
@@ -167,11 +167,11 @@ theorem sigma_fin_ext {k : ℕ} {f : Fin k → ℕ} {p q : Σ v : Fin k, Fin (f 
   subst h₁
   exact congrArg (Sigma.mk v₁) (Fin.ext h₂)
 
-/-- A Chemical Concrete Machine molecule (Definition 2.1) with `m` free incoming arrows and `n`
-free outgoing arrows over user-atom alphabet `α`. Each directed arrow connects a free incoming
-boundary port (`Fin m`) or node outgoing port (`NodeOutPort node`) bijectively to a free outgoing
-boundary port (`Fin n`) or node incoming port (`NodeInPort node`), supplemented by `loops` closed
-`0`-node directed loops. -/
+/-- Definition 2.1 (label: `defmol`, `concrete_machine.tex:332-334`): Chemical Concrete Machine
+molecule with `m` free incoming arrows and `n` free outgoing arrows over user-atom alphabet `α`.
+Each directed arrow connects a free incoming boundary port (`Fin m`) or node outgoing port
+(`NodeOutPort node`) bijectively to a free outgoing boundary port (`Fin n`) or node incoming port
+(`NodeInPort node`), supplemented by `loops` closed `0`-node directed loops. -/
 structure Mol (α : Type u) (m n : ℕ) : Type u where
   /-- Number of nodes in the molecule. -/
   numNodes : ℕ
@@ -183,7 +183,7 @@ structure Mol (α : Type u) (m n : ℕ) : Type u where
   loops : ℕ
 
 /-- Bijection between outgoing node ports induced by a node bijection `σ` preserving `NodeKind`. -/
-def nodeOutEquiv {α : Type u} {k₁ k₂ : ℕ}
+@[expose] def nodeOutEquiv {α : Type u} {k₁ k₂ : ℕ}
     {n₁ : Fin k₁ → NodeKind α} {n₂ : Fin k₂ → NodeKind α}
     (σ : Fin k₁ ≃ Fin k₂) (hnode : ∀ v, n₂ (σ v) = n₁ v) :
     NodeOutPort n₁ ≃ NodeOutPort n₂ where
@@ -195,7 +195,7 @@ def nodeOutEquiv {α : Type u} {k₁ k₂ : ℕ}
   right_inv q := sigma_fin_ext (σ.apply_symm_apply q.1) rfl
 
 /-- Bijection between incoming node ports induced by a node bijection `σ` preserving `NodeKind`. -/
-def nodeInEquiv {α : Type u} {k₁ k₂ : ℕ}
+@[expose] def nodeInEquiv {α : Type u} {k₁ k₂ : ℕ}
     {n₁ : Fin k₁ → NodeKind α} {n₂ : Fin k₂ → NodeKind α}
     (σ : Fin k₁ ≃ Fin k₂) (hnode : ∀ v, n₂ (σ v) = n₁ v) :
     NodeInPort n₁ ≃ NodeInPort n₂ where
@@ -221,7 +221,7 @@ lemma nodeInEquiv_fst {α : Type u} {k₁ k₂ : ℕ}
 /-- Port-preserving isomorphism between two molecules `M₁, M₂ : Mol α m n` fixing boundary ports:
 equal counts of closed `0`-node loops together with a `NodeKind`-preserving node bijection
 intertwining `M₁.wire` and `M₂.wire`. -/
-def MolIso {α : Type u} {m n : ℕ} (M₁ M₂ : Mol α m n) : Prop :=
+@[expose] def MolIso {α : Type u} {m n : ℕ} (M₁ M₂ : Mol α m n) : Prop :=
   M₁.loops = M₂.loops ∧
   ∃ (σ : Fin M₁.numNodes ≃ Fin M₂.numNodes) (hnode : ∀ v, M₂.node (σ v) = M₁.node v),
     ∀ x, ((Equiv.refl (Fin n)).sumCongr (nodeInEquiv σ hnode)) (M₁.wire x) =
@@ -236,7 +236,6 @@ lemma molIso_def {α : Type u} {m n : ℕ} (M₁ M₂ : Mol α m n) :
           M₂.wire (((Equiv.refl (Fin m)).sumCongr (nodeOutEquiv σ hnode)) x)) := rfl
 
 /-- Characterization of `MolIso`. -/
-@[simp]
 lemma molIso_iff {α : Type u} {m n : ℕ} {M₁ M₂ : Mol α m n} :
     MolIso M₁ M₂ ↔
       M₁.loops = M₂.loops ∧
@@ -329,13 +328,13 @@ theorem numNodes_eq {α : Type u} {m n : ℕ} {M₁ M₂ : Mol α m n} (h : MolI
 end MolIso
 
 /-- Setoid of molecules up to port-preserving isomorphism `MolIso`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def molIsoSetoid (α : Type u) (m n : ℕ) : Setoid (Mol α m n) where
   r := MolIso
   iseqv := ⟨MolIso.refl, MolIso.symm, MolIso.trans⟩
 
 /-- Count of nodes in `M` satisfying a boolean predicate `pred : NodeKind α → Bool`. -/
-def Mol.countNodes {α : Type u} {m n : ℕ}
+@[expose] def Mol.countNodes {α : Type u} {m n : ℕ}
     (pred : NodeKind α → Bool) (M : Mol α m n) : ℕ :=
   (Finset.univ.filter fun v : Fin M.numNodes ↦ pred (M.node v)).card
 
@@ -365,7 +364,7 @@ theorem MolIso.countNodes_eq {α : Type u} {m n : ℕ} (pred : NodeKind α → B
 
 /-- Predicate stating that a molecule uses only the five essential CCM node kinds (zero `atom`
 nodes). -/
-def Mol.IsPure {α : Type u} {m n : ℕ} (M : Mol α m n) : Prop :=
+@[expose] def Mol.IsPure {α : Type u} {m n : ℕ} (M : Mol α m n) : Prop :=
   ∀ v : Fin M.numNodes, (M.node v).isPure = true
 
 /-- Characterization of `Mol.IsPure`. -/
@@ -391,7 +390,7 @@ end NodesAndMolecules
 section ElementaryMolecules
 
 /-- Pure wire-permutation molecule with `0` nodes and `0` loops induced by `e : Fin m ≃ Fin n`. -/
-def permMol {α : Type u} {m n : ℕ} (e : Fin m ≃ Fin n) : Mol α m n where
+@[expose] def permMol {α : Type u} {m n : ℕ} (e : Fin m ≃ Fin n) : Mol α m n where
   numNodes := 0
   node := Fin.elim0
   wire := e.sumCongr
@@ -402,32 +401,32 @@ def permMol {α : Type u} {m n : ℕ} (e : Fin m ≃ Fin n) : Mol α m n where
   loops := 0
 
 /-- Empty `0 → 0` molecule with `0` nodes and `0` loops. -/
-def emptyMol {α : Type u} : Mol α 0 0 :=
+@[expose] def emptyMol {α : Type u} : Mol α 0 0 :=
   permMol (Equiv.refl (Fin 0))
 
 /-- Closed `0 → 0` molecule consisting of `c` nodeless loops (`ess_101.jpg` row 2). -/
-def loopsMol {α : Type u} (c : ℕ) : Mol α 0 0 :=
+@[expose] def loopsMol {α : Type u} (c : ℕ) : Mol α 0 0 :=
   { emptyMol with loops := c }
 
 /-- Single nodeless closed loop (`ess_101.jpg` row 2, `convention_5.jpg`). -/
-def loopMol {α : Type u} : Mol α 0 0 :=
+@[expose] def loopMol {α : Type u} : Mol α 0 0 :=
   loopsMol 1
 
 /-- Identity molecule consisting of `m` parallel free arrows (`0` nodes, `0` loops). -/
-def idMol {α : Type u} (m : ℕ) : Mol α m m :=
+@[expose] def idMol {α : Type u} (m : ℕ) : Mol α m m :=
   permMol (Equiv.refl (Fin m))
 
 /-- Single free arrow `1 → 1` (`ess_101.jpg` row 2). -/
-def idWire {α : Type u} : Mol α 1 1 :=
+@[expose] def idWire {α : Type u} : Mol α 1 1 :=
   idMol 1
 
 /-- Crossing / transposition of two free arrows `2 → 2`. -/
-def swapMol {α : Type u} : Mol α 2 2 :=
+@[expose] def swapMol {α : Type u} : Mol α 2 2 :=
   permMol (Equiv.swap (0 : Fin 2) (1 : Fin 2))
 
 /-- Single-node molecule wrapping `k : NodeKind α` with its boundary arrows in canonical port
 order. -/
-def singleNodeMol {α : Type u} (k : NodeKind α) : Mol α k.inArity k.outArity where
+@[expose] def singleNodeMol {α : Type u} (k : NodeKind α) : Mol α k.inArity k.outArity where
   numNodes := 1
   node := fun _ ↦ k
   wire :=
@@ -452,22 +451,22 @@ def singleNodeMol {α : Type u} (k : NodeKind α) : Mol α k.inArity k.outArity 
   loops := 0
 
 /-- Essential green `application` molecule (`2 → 1`, `convention_1.jpg` row 1). -/
-def appNode {α : Type u} : Mol α 2 1 := singleNodeMol .app
+@[expose] def appNode {α : Type u} : Mol α 2 1 := singleNodeMol .app
 
 /-- Essential green `fan-out` molecule (`1 → 2`, `convention_1.jpg` row 2). -/
-def fanOutNode {α : Type u} : Mol α 1 2 := singleNodeMol .fanOut
+@[expose] def fanOutNode {α : Type u} : Mol α 1 2 := singleNodeMol .fanOut
 
 /-- Essential red `fan-in` molecule (`2 → 1`, `convention_1.jpg` row 3). -/
-def fanInNode {α : Type u} : Mol α 2 1 := singleNodeMol .fanIn
+@[expose] def fanInNode {α : Type u} : Mol α 2 1 := singleNodeMol .fanIn
 
 /-- Essential red `abstraction` molecule (`1 → 2`, `convention_1.jpg` row 4). -/
-def absNode {α : Type u} : Mol α 1 2 := singleNodeMol .abs
+@[expose] def absNode {α : Type u} : Mol α 1 2 := singleNodeMol .abs
 
 /-- Essential `terminal` molecule (`1 → 0`, `convention_1.jpg` row 5). -/
-def terminalNode {α : Type u} : Mol α 1 0 := singleNodeMol .terminal
+@[expose] def terminalNode {α : Type u} : Mol α 1 0 := singleNodeMol .terminal
 
 /-- Single user-specified `"other molecule"` node (`i → o`, Definition 2.1). -/
-def atomNode {α : Type u} (a : α) (i o : ℕ) : Mol α i o :=
+@[expose] def atomNode {α : Type u} (a : α) (i o : ℕ) : Mol α i o :=
   singleNodeMol (.atom a i o)
 
 @[simp]

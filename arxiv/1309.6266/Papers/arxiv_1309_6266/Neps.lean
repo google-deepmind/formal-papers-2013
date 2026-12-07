@@ -30,7 +30,7 @@ tuples, the Kronecker-power adjacency matrix and eigenvalue formulas, preservati
 balance under NEPS, the counterexample showing that the converse fails in general, and the
 equivalence of cycle balance, factorwise cycle balance, and cospectrality with the underlying
 unsigned sidigraph for Cartesian products. The two-factor Kronecker and Cartesian eigenvalue
-formulas (`Theorem 4.5 (I)` and `(II)`) are proved in `Papers.«arxiv-1309.6266».SchurKronecker`
+formulas (`Theorem 4.5 (I)` and `(II)`) are proved in `Papers.arxiv_1309_6266.SchurKronecker`
 (`SignedDigraph.eigenvalues_kroneckerProd` and `SignedDigraph.eigenvalues_cartesianProd`).
 
 ## Main declarations

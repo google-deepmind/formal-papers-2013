@@ -44,7 +44,7 @@ open positive orthant `(0, ∞)^4` and the closed nonnegative orthant `ℝ^4_{+0
 
 ## Source correspondence
 
-* Source file in `arXiv:1303.4807`:
+* Source file in `arXiv:1303.4807v1`:
   - Lemma 2.1 (Section 2, lines 148–150): `CompetitivePatchParams.nonnegOrthant_invariant`
     and `CompetitivePatchParams.posOrthant_invariant`.
 -/

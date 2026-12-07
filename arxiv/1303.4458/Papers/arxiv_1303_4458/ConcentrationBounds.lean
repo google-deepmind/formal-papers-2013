@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ This module formalizes the symmetric mask-set Fourier bias inequality (`Eq. (4)`
 Bernoulli collision and cardinality concentration bound (`Lemma 6`), the random-subset Fourier
 bias concentration bound (`Lemma 7`), and the two-component complex Bernstein/Chernoff
 concentration inequality (`Lemma 8`) from Section 3 of Bandeira, Chen, and Mixon
-(`arXiv:1303.4458v1`).
+(`arXiv:1303.4458v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ concentration inequality (`Lemma 8`) from Section 3 of Bandeira, Chen, and Mixon
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`, Section 3):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`, Section 3):
 - `Eq. (4)` (`\label{eq.bound on fourier bias}`, lines 291–301): `symmetricMaskSet`,
   `card_symmetricMaskSet_eq_two_mul`, `fourierBias_symmetricMaskSet_le_two_mul`.
 - `Lemma 6` (`\label{lemma.no collisions}`, lines 253–289): `noCollisions_prob_bound`.

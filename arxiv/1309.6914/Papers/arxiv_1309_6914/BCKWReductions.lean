@@ -47,11 +47,14 @@ concrete machine* (`arXiv:1309.6914v1`), under standard Lean axioms:
   `Papers.«arxiv-1309.6914».wPrimeMol_forwardReduces`,
   `Papers.«arxiv-1309.6914».kMol_forwardGarbReduces`,
   `Papers.«arxiv-1309.6914».wMol_forwardGarbReduces`: weak combinator reduction laws.
-- `Papers.«arxiv-1309.6914».ifThenElse_true_forwardReduces`,
+- `Papers.«arxiv-1309.6914».ifThenElse_true_betaReduces`,
+  `Papers.«arxiv-1309.6914».ifThenElse_true_forwardReduces`,
   `Papers.«arxiv-1309.6914».ifThenElse_true_forwardGarbReduces`,
+  `Papers.«arxiv-1309.6914».ifThenElse_false_betaReduces`,
   `Papers.«arxiv-1309.6914».ifThenElse_false_forwardReduces`,
   `Papers.«arxiv-1309.6914».ifThenElse_false_forwardGarbReduces`:
-  `IFTHENELSE` conditional branching on `TRUE` and `FALSE` (`bckw_112.jpg`, `bck_113.jpg`).
+  `β⁺`-only and `GARB`-shedding `IFTHENELSE` conditional branching on `TRUE` and `FALSE`
+  (`bckw_112.jpg`, `bck_113.jpg`).
 
 ## Source correspondence
 
@@ -165,10 +168,10 @@ private lemma comp_p_tensor_x_id2 {α : Type u} (p : Mol α 0 2) (x : Mol α 0 1
     ((tensor_comp emptyMol x p (idMol 2)).symm.trans (tensor_congr h0 (comp_id_right p)))
 
 /-- Contraction of a `2`-variable traced abstraction ladder `trace 2 (comp B abs2Ladder)`
-applied to `x₁` and `x₂`. -/
-theorem beta_abs_trace_two {α : Type u} (B : Mol α 2 1) (x₁ x₂ : Mol α 0 1) :
-    ForwardReduces (appMol (appMol (trace 2 (comp B abs2Ladder)) x₁) x₂)
-      (comp (tensor x₁ x₂) B) := by
+applied to `x₁` and `x₂` using only `β⁺` enzymes. -/
+theorem beta_abs_trace_two_betaReduces {α : Type u} (B : Mol α 2 1) (x₁ x₂ : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (trace 2 (comp B abs2Ladder)) x₁) x₂) (comp (tensor x₁ x₂) B) := by
   have hwrap : MolIso
       (trace (1 + 1) (relabelMol (finCastEquiv (Nat.zero_add (1 + 1)).symm)
         (finCastEquiv (Nat.add_assoc 1 1 1))
@@ -180,25 +183,34 @@ theorem beta_abs_trace_two {α : Type u} (B : Mol α 2 1) (x₁ x₂ : Mol α 0 
     exact trace_congr 2 ((comp_assoc B absNode (tensor absNode (idMol 1))).trans
       (comp_congr (MolIso.refl B) (comp_congr (MolIso.refl absNode)
         (tensor_congr (MolIso.refl absNode) idMol_one_iso))))
-  have h1 : ForwardReduces (appMol (appMol (trace 2 (comp B abs2Ladder)) x₁) x₂)
+  have h1 : EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (trace 2 (comp B abs2Ladder)) x₁) x₂)
       (appMol (trace 1 (comp (tensor x₁ (idMol 1)) (comp B absNode))) x₂) :=
-    ((beta_abs_trace 1 (comp B absNode) x₁).congr_left
-      (appMol_congr hwrap.symm (MolIso.refl x₁))).appMol (ForwardReduces.refl x₂)
+    ((beta_abs_trace_betaReduces 1 (comp B absNode) x₁).congr_left
+      (appMol_congr hwrap.symm (MolIso.refl x₁))).appMol (EnzymeReduces.refl _ x₂)
   have hmid : MolIso (trace 1 (comp (tensor x₁ (idMol 1)) (comp B absNode)))
       (trace 1 (comp (comp (tensor x₁ idWire) B) absNode)) :=
     trace_congr 1 ((comp_congr (tensor_congr (MolIso.refl x₁) idMol_one_iso)
       (MolIso.refl _)).trans (comp_assoc (tensor x₁ idWire) B absNode).symm)
-  have h2 := (beta_abs_trace_zero (comp (tensor x₁ idWire) B) x₂).congr_left
+  have h2 := (beta_abs_trace_zero_betaReduces (comp (tensor x₁ idWire) B) x₂).congr_left
     (appMol_congr hmid (MolIso.refl x₂))
   have h3 : MolIso (comp x₂ (comp (tensor x₁ idWire) B)) (comp (tensor x₁ x₂) B) :=
     (comp_assoc x₂ (tensor x₁ idWire) B).symm.trans
       (comp_congr (comp_y_tensor_x_id x₁ x₂) (MolIso.refl B))
   exact (h1.trans h2).congr_right h3
 
+/-- Contraction of a `2`-variable traced abstraction ladder `trace 2 (comp B abs2Ladder)`
+applied to `x₁` and `x₂`. -/
+theorem beta_abs_trace_two {α : Type u} (B : Mol α 2 1) (x₁ x₂ : Mol α 0 1) :
+    ForwardReduces (appMol (appMol (trace 2 (comp B abs2Ladder)) x₁) x₂)
+      (comp (tensor x₁ x₂) B) :=
+  (beta_abs_trace_two_betaReduces B x₁ x₂).toForwardReduces (Enzyme.isForward_plus .beta)
+
 /-- Contraction of a `3`-variable traced abstraction ladder `trace 3 (comp B abs3Ladder)`
-applied to `x₁`, `x₂`, and `x₃`. -/
-theorem beta_abs_trace_three {α : Type u} (B : Mol α 3 1) (x₁ x₂ x₃ : Mol α 0 1) :
-    ForwardReduces (appMol (appMol (appMol (trace 3 (comp B abs3Ladder)) x₁) x₂) x₃)
+applied to `x₁`, `x₂`, and `x₃` using only `β⁺` enzymes. -/
+theorem beta_abs_trace_three_betaReduces {α : Type u} (B : Mol α 3 1) (x₁ x₂ x₃ : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (appMol (trace 3 (comp B abs3Ladder)) x₁) x₂) x₃)
       (comp (tensor x₁ (tensor x₂ x₃)) B) := by
   let T₃ : Mol α 3 4 := tensor absNode (idMol 2)
   have habs : MolIso (comp (abs2Ladder (α := α)) T₃) abs3Ladder :=
@@ -212,21 +224,29 @@ theorem beta_abs_trace_three {α : Type u} (B : Mol α 3 1) (x₁ x₂ x₃ : Mo
       equiv_eq_refl (finCastEquiv (Nat.add_assoc 1 1 2)) fun z ↦ by fin_cases z <;> rfl,
       relabelMol_refl_eq]
     exact trace_congr 3 ((comp_assoc B abs2Ladder T₃).trans (comp_congr (MolIso.refl B) habs))
-  have h1 : ForwardReduces (appMol (appMol (appMol (trace 3 (comp B abs3Ladder)) x₁) x₂) x₃)
+  have h1 : EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (appMol (trace 3 (comp B abs3Ladder)) x₁) x₂) x₃)
       (appMol (appMol (trace 2 (comp (tensor x₁ (idMol 2)) (comp B abs2Ladder))) x₂) x₃) :=
-    (((beta_abs_trace 2 (comp B abs2Ladder) x₁).congr_left
-      (appMol_congr hwrap.symm (MolIso.refl x₁))).appMol (ForwardReduces.refl x₂)).appMol
-      (ForwardReduces.refl x₃)
+    (((beta_abs_trace_betaReduces 2 (comp B abs2Ladder) x₁).congr_left
+      (appMol_congr hwrap.symm (MolIso.refl x₁))).appMol (EnzymeReduces.refl _ x₂)).appMol
+      (EnzymeReduces.refl _ x₃)
   have hmid : MolIso (trace 2 (comp (tensor x₁ (idMol 2)) (comp B abs2Ladder)))
       (trace 2 (comp (comp (tensor x₁ (idMol 2)) B) abs2Ladder)) :=
     trace_congr 2 (comp_assoc (tensor x₁ (idMol 2)) B abs2Ladder).symm
-  have h2 := (beta_abs_trace_two (comp (tensor x₁ (idMol 2)) B) x₂ x₃).congr_left
+  have h2 := (beta_abs_trace_two_betaReduces (comp (tensor x₁ (idMol 2)) B) x₂ x₃).congr_left
     (appMol_congr (appMol_congr hmid (MolIso.refl x₂)) (MolIso.refl x₃))
   have h3 : MolIso (comp (tensor x₂ x₃) (comp (@tensor α 0 1 2 2 x₁ (idMol 2)) B))
       (comp (@tensor α 0 1 0 2 x₁ (tensor x₂ x₃)) B) :=
     (comp_assoc (tensor x₂ x₃) (@tensor α 0 1 2 2 x₁ (idMol 2)) B).symm.trans
       (comp_congr (comp_p_tensor_x_id2 (tensor x₂ x₃) x₁) (MolIso.refl B))
   exact (h1.trans h2).congr_right h3
+
+/-- Contraction of a `3`-variable traced abstraction ladder `trace 3 (comp B abs3Ladder)`
+applied to `x₁`, `x₂`, and `x₃`. -/
+theorem beta_abs_trace_three {α : Type u} (B : Mol α 3 1) (x₁ x₂ x₃ : Mol α 0 1) :
+    ForwardReduces (appMol (appMol (appMol (trace 3 (comp B abs3Ladder)) x₁) x₂) x₃)
+      (comp (tensor x₁ (tensor x₂ x₃)) B) :=
+  (beta_abs_trace_three_betaReduces B x₁ x₂ x₃).toForwardReduces (Enzyme.isForward_plus .beta)
 
 private lemma absTerm_app_iso_betaLHS {α : Type u} :
     MolIso (comp (tensor (absTerm (α := α)) idWire) appNode)
@@ -293,9 +313,9 @@ private lemma absTerm_app_iso_betaLHS {α : Type u} :
     (comp_assoc (relabelMol (Equiv.refl (Fin 2)) eSwap (tensor absNode idWire))
       (tensor appNode idWire) T₂).symm)
 
-/-- Contraction of a terminated bound variable `comp x absTerm` applied to `y`. -/
-theorem beta_absTerm {α : Type u} (x y : Mol α 0 1) :
-    ForwardReduces (appMol (comp x absTerm) y) (tensor x (comp y terminalNode)) := by
+/-- Contraction of a terminated bound variable `comp x absTerm` applied to `y` (`β⁺`-only). -/
+theorem beta_absTerm_betaReduces {α : Type u} (x y : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus (appMol (comp x absTerm) y) (tensor x (comp y terminalNode)) := by
   have hlhs : MolIso (appMol (comp x absTerm) y)
       (comp (tensor x y) (comp betaLHS (tensor idWire terminalNode))) := by
     have h1 := (comp_congr (tensor_congr (MolIso.refl (comp x absTerm))
@@ -303,9 +323,10 @@ theorem beta_absTerm {α : Type u} (x y : Mol α 0 1) :
       ((comp_congr (tensor_comp x absTerm y idWire) (MolIso.refl appNode)).trans
         (comp_assoc (tensor x y) (tensor absTerm idWire) appNode))
     exact h1.trans (comp_congr (MolIso.refl (tensor x y)) absTerm_app_iso_betaLHS)
-  have hstep : ForwardReduces (comp (tensor x y) (comp betaLHS (tensor idWire terminalNode)))
+  have hstep : EnzymeReduces Enzyme.betaPlus
+      (comp (tensor x y) (comp betaLHS (tensor idWire terminalNode)))
       (comp (tensor x y) (comp (idMol 2) (tensor idWire terminalNode))) :=
-    ((ForwardReduces.single (forwardMove_root (Enzyme.isForward_plus .beta))).comp_left
+    ((EnzymeReduces.single (enzymeStep_root Enzyme.betaPlus)).comp_left
       (tensor idWire terminalNode)).comp_right (tensor x y)
   have hrhs : MolIso (comp (tensor x y) (comp (idMol 2) (tensor idWire terminalNode)))
       (tensor x (comp y terminalNode)) :=
@@ -314,23 +335,36 @@ theorem beta_absTerm {α : Type u} (x y : Mol α 0 1) :
         (tensor_congr (comp_id_right x) (MolIso.refl _)))
   exact (hstep.congr_left hlhs).congr_right hrhs
 
+/-- Contraction of a terminated bound variable `comp x absTerm` applied to `y`. -/
+theorem beta_absTerm {α : Type u} (x y : Mol α 0 1) :
+    ForwardReduces (appMol (comp x absTerm) y) (tensor x (comp y terminalNode)) :=
+  (beta_absTerm_betaReduces x y).toForwardReduces (Enzyme.isForward_plus .beta)
+
 end CurriedBetaHelpers
 
 section CombinatorReductionLaws
 
-/-- Weak reduction law for `bMol`: `B f g x ↠ f (g x)` via `3 β⁺` moves. -/
-theorem bMol_forwardReduces {α : Type u} (f g x : Mol α 0 1) :
-    ForwardReduces (appMol (appMol (appMol bMol f) g) x) (appMol f (appMol g x)) := by
+/-- Weak reduction law for `bMol` using only `β⁺` enzymes: `B f g x ↠ f (g x)` via `3 β⁺` moves. -/
+theorem bMol_betaReduces {α : Type u} (f g x : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (appMol bMol f) g) x) (appMol f (appMol g x)) := by
   let B := comp (tensor (idWire (α := α)) appNode : Mol α 3 2) appNode
   have hrhs : MolIso (comp (tensor f (tensor g x)) B) (appMol f (appMol g x)) :=
     (comp_assoc (tensor f (tensor g x)) (tensor idWire appNode) appNode).symm.trans
       (comp_congr ((tensor_comp f idWire (tensor g x) appNode).symm.trans
         (tensor_congr (comp_id_right f) (MolIso.refl _))) (MolIso.refl appNode))
-  exact (beta_abs_trace_three B f g x).congr_right hrhs
+  exact (beta_abs_trace_three_betaReduces B f g x).congr_right hrhs
 
-/-- Weak reduction law for `cMol`: `C f x y ↠ (f y) x` via `3 β⁺` moves. -/
-theorem cMol_forwardReduces {α : Type u} (f x y : Mol α 0 1) :
-    ForwardReduces (appMol (appMol (appMol cMol f) x) y) (appMol (appMol f y) x) := by
+/-- Weak reduction law for `bMol`: `B f g x ↠ f (g x)` via `3 β⁺` moves. -/
+theorem bMol_forwardReduces {α : Type u} (f g x : Mol α 0 1) :
+    ForwardReduces (appMol (appMol (appMol bMol f) g) x) (appMol f (appMol g x)) :=
+  (bMol_betaReduces f g x).toForwardReduces (Enzyme.isForward_plus .beta)
+
+/-- Weak reduction law for `cMol` using only `β⁺` enzymes: `C f x y ↠ (f y) x` via `3 β⁺` moves.
+-/
+theorem cMol_betaReduces {α : Type u} (f x y : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (appMol cMol f) x) y) (appMol (appMol f y) x) := by
   let C := comp (tensor (idWire (α := α)) swapMol : Mol α 3 3)
     (comp (tensor (appNode (α := α)) idWire : Mol α 3 2) appNode)
   have hsw : MolIso (comp (tensor x y) (swapMol (α := α))) (tensor y x) := by
@@ -353,7 +387,12 @@ theorem cMol_forwardReduces {α : Type u} (f x y : Mol α 0 1) :
       appNode).symm.trans ?_
     exact comp_congr ((tensor_comp (tensor f y) appNode x idWire).symm.trans
       (tensor_congr (MolIso.refl _) (comp_id_right x))) (MolIso.refl appNode)
-  exact (beta_abs_trace_three C f x y).congr_right hrhs
+  exact (beta_abs_trace_three_betaReduces C f x y).congr_right hrhs
+
+/-- Weak reduction law for `cMol`: `C f x y ↠ (f y) x` via `3 β⁺` moves. -/
+theorem cMol_forwardReduces {α : Type u} (f x y : Mol α 0 1) :
+    ForwardReduces (appMol (appMol (appMol cMol f) x) y) (appMol (appMol f y) x) :=
+  (cMol_betaReduces f x y).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Unmultiplied weak reduction law for `wPrimeMol`: `W' f x ↠ f (comp x dupApp)`. -/
 theorem wPrimeMol_forwardReduces_dup {α : Type u} (f x : Mol α 0 1) :
@@ -373,11 +412,19 @@ theorem wPrimeMol_forwardReduces {α : Type u} {f x : Mol α 0 1} (hx : IsMultip
     ((((hx.comp_left appNode).congr_left (comp_assoc x fanOutNode appNode).symm).tensor_right
       f).comp_left appNode)
 
+/-- Weak reduction law for `kMol` retaining its `GARB` branch using only `β⁺` enzymes:
+`K x y ↠ tensor x (comp y terminalNode)` via `2 β⁺` moves. -/
+theorem kMol_betaReduces_garb {α : Type u} (x y : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol kMol x) y) (tensor x (comp y terminalNode)) :=
+  ((beta_abs_trace_zero_betaReduces absTerm x).appMol (EnzymeReduces.refl _ y)).trans
+    (beta_absTerm_betaReduces x y)
+
 /-- Weak reduction law for `kMol` retaining its `GARB` branch:
 `K x y ↠ tensor x (comp y terminalNode)` via `2 β⁺` moves. -/
 theorem kMol_forwardReduces_garb {α : Type u} (x y : Mol α 0 1) :
     ForwardReduces (appMol (appMol kMol x) y) (tensor x (comp y terminalNode)) :=
-  ((beta_abs_trace_zero absTerm x).appMol (ForwardReduces.refl y)).trans (beta_absTerm x y)
+  (kMol_betaReduces_garb x y).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Weak reduction law for `kMol`: `K x y ↠ x` in `ForwardGarbReduces`. -/
 theorem kMol_forwardGarbReduces {α : Type u} (x y : Mol α 0 1) :
@@ -385,22 +432,29 @@ theorem kMol_forwardGarbReduces {α : Type u} (x y : Mol α 0 1) :
   (ForwardGarbReduces.of_forwardReduces (kMol_forwardReduces_garb x y)).trans
     (ForwardGarbReduces.shedGarb x (comp y terminalNode))
 
-/-- Weak reduction law for `falseMol` retaining its `GARB` branch:
+/-- Weak reduction law for `falseMol` retaining its `GARB` branch using only `β⁺` enzymes:
 `FALSE x y ↠ tensor y (comp x terminalNode)` via `2 β⁺` moves. -/
-theorem falseMol_forwardReduces_garb {α : Type u} (x y : Mol α 0 1) :
-    ForwardReduces (appMol (appMol falseMol x) y) (tensor y (comp x terminalNode)) := by
-  have h1 : ForwardReduces (appMol (appMol falseMol x) y)
+theorem falseMol_betaReduces_garb {α : Type u} (x y : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol falseMol x) y) (tensor y (comp x terminalNode)) := by
+  have h1 : EnzymeReduces Enzyme.betaPlus (appMol (appMol falseMol x) y)
       (appMol (tensor (trace 1 absNode) (comp x terminalNode)) y) :=
-    (beta_absTerm (trace 1 absNode) x).appMol (ForwardReduces.refl y)
+    (beta_absTerm_betaReduces (trace 1 absNode) x).appMol (EnzymeReduces.refl _ y)
   have hl : MolIso (appMol (tensor (trace 1 (absNode (α := α))) (comp x terminalNode)) y)
       (tensor (appMol (trace 1 absNode) y) (comp x terminalNode)) :=
     (comp_congr (tensor_garb_swap_right (trace 1 absNode) (comp x terminalNode) y)
       (MolIso.refl appNode)).trans (comp_garb_left (tensor (trace 1 absNode) y) _ appNode)
-  have h2 : ForwardReduces (appMol (trace 1 (absNode (α := α))) y) y :=
-    (beta_abs_trace_zero idWire y).congr_left
+  have h2 : EnzymeReduces Enzyme.betaPlus (appMol (trace 1 (absNode (α := α))) y) y :=
+    (beta_abs_trace_zero_betaReduces idWire y).congr_left
       (appMol_congr (trace_congr 1 (comp_id_left absNode).symm) (MolIso.refl y))
       |>.congr_right (comp_id_right y)
   exact h1.trans ((h2.tensor_left (comp x terminalNode)).congr_left hl)
+
+/-- Weak reduction law for `falseMol` retaining its `GARB` branch:
+`FALSE x y ↠ tensor y (comp x terminalNode)` via `2 β⁺` moves. -/
+theorem falseMol_forwardReduces_garb {α : Type u} (x y : Mol α 0 1) :
+    ForwardReduces (appMol (appMol falseMol x) y) (tensor y (comp x terminalNode)) :=
+  (falseMol_betaReduces_garb x y).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Weak reduction law for `falseMol`: `FALSE x y ↠ y` in `ForwardGarbReduces`. -/
 theorem falseMol_forwardGarbReduces {α : Type u} (x y : Mol α 0 1) :
@@ -465,9 +519,11 @@ theorem wMol_forwardGarbReduces {α : Type u} {f x : Mol α 0 1} (hx : IsMultipl
   exact h1.trans (h2.trans (h3.trans (h4.trans (h5.trans (h6.trans (h7.trans
     (h8.trans (h9.trans (h10.trans (h11.trans h12))))))))))
 
-/-- `ifThenElseMol` evaluates any triple `IFTHENELSE c A B` to `(c A) B` in `3 β⁺` moves. -/
-theorem ifThenElse_eval_forwardReduces {α : Type u} (c A B : Mol α 0 1) :
-    ForwardReduces (appMol (appMol (appMol ifThenElseMol c) A) B) (appMol (appMol c A) B) := by
+/-- `ifThenElseMol` evaluates any triple `IFTHENELSE c A B` to `(c A) B` in `3 β⁺` moves
+(using only `β⁺` enzymes). -/
+theorem ifThenElse_eval_betaReduces {α : Type u} (c A B : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus
+      (appMol (appMol (appMol ifThenElseMol c) A) B) (appMol (appMol c A) B) := by
   let M := comp (tensor (appNode (α := α)) idWire : Mol α 3 2) appNode
   have hrhs : MolIso (comp (tensor c (tensor A B)) M) (appMol (appMol c A) B) := by
     have hass : MolIso (tensor c (tensor A B)) (@tensor α 0 2 0 1 (tensor c A) B) := by
@@ -479,14 +535,27 @@ theorem ifThenElse_eval_forwardReduces {α : Type u} (c A B : Mol α 0 1) :
       ((comp_assoc (@tensor α 0 2 0 1 (tensor c A) B) (tensor appNode idWire) appNode).symm.trans
         (comp_congr ((tensor_comp (tensor c A) appNode B idWire).symm.trans
           (tensor_congr (MolIso.refl _) (comp_id_right B))) (MolIso.refl appNode)))
-  exact (beta_abs_trace_three M c A B).congr_right hrhs
+  exact (beta_abs_trace_three_betaReduces M c A B).congr_right hrhs
+
+/-- `ifThenElseMol` evaluates any triple `IFTHENELSE c A B` to `(c A) B` in `3 β⁺` moves. -/
+theorem ifThenElse_eval_forwardReduces {α : Type u} (c A B : Mol α 0 1) :
+    ForwardReduces (appMol (appMol (appMol ifThenElseMol c) A) B) (appMol (appMol c A) B) :=
+  (ifThenElse_eval_betaReduces c A B).toForwardReduces (Enzyme.isForward_plus .beta)
+
+/-- Church conditional `IFTHENELSE TRUE A B` (`bckw_112.jpg`, `concrete_machine.tex:735`)
+reduces using only `β⁺` enzymes (`5 β⁺` moves, without `GARB` shedding) to
+`tensor A (comp B terminalNode)`. -/
+theorem ifThenElse_true_betaReduces {α : Type u} (A B : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus (appMol (appMol (appMol ifThenElseMol trueMol) A) B)
+      (tensor A (comp B terminalNode)) :=
+  (ifThenElse_eval_betaReduces trueMol A B).trans (kMol_betaReduces_garb A B)
 
 /-- Church conditional `IFTHENELSE TRUE A B` (`bckw_112.jpg`) reduces via `5 β⁺` moves
 (without `GARB` shedding) to `tensor A (comp B terminalNode)`. -/
 theorem ifThenElse_true_forwardReduces {α : Type u} (A B : Mol α 0 1) :
     ForwardReduces (appMol (appMol (appMol ifThenElseMol trueMol) A) B)
       (tensor A (comp B terminalNode)) :=
-  (ifThenElse_eval_forwardReduces trueMol A B).trans (kMol_forwardReduces_garb A B)
+  (ifThenElse_true_betaReduces A B).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Church conditional `IFTHENELSE TRUE A B` reduces via `ForwardGarbReduces` to `A`. -/
 theorem ifThenElse_true_forwardGarbReduces {α : Type u} (A B : Mol α 0 1) :
@@ -494,12 +563,20 @@ theorem ifThenElse_true_forwardGarbReduces {α : Type u} (A B : Mol α 0 1) :
   (ForwardGarbReduces.of_forwardReduces (ifThenElse_true_forwardReduces A B)).trans
     (ForwardGarbReduces.shedGarb A (comp B terminalNode))
 
+/-- Church conditional `IFTHENELSE FALSE A B` (`bck_113.jpg`, `concrete_machine.tex:745`)
+reduces using only `β⁺` enzymes (`5 β⁺` moves, without `GARB` shedding) to
+`tensor B (comp A terminalNode)`. -/
+theorem ifThenElse_false_betaReduces {α : Type u} (A B : Mol α 0 1) :
+    EnzymeReduces Enzyme.betaPlus (appMol (appMol (appMol ifThenElseMol falseMol) A) B)
+      (tensor B (comp A terminalNode)) :=
+  (ifThenElse_eval_betaReduces falseMol A B).trans (falseMol_betaReduces_garb A B)
+
 /-- Church conditional `IFTHENELSE FALSE A B` (`bck_113.jpg`) reduces via `5 β⁺` moves
 (without `GARB` shedding) to `tensor B (comp A terminalNode)`. -/
 theorem ifThenElse_false_forwardReduces {α : Type u} (A B : Mol α 0 1) :
     ForwardReduces (appMol (appMol (appMol ifThenElseMol falseMol) A) B)
       (tensor B (comp A terminalNode)) :=
-  (ifThenElse_eval_forwardReduces falseMol A B).trans (falseMol_forwardReduces_garb A B)
+  (ifThenElse_false_betaReduces A B).toForwardReduces (Enzyme.isForward_plus .beta)
 
 /-- Church conditional `IFTHENELSE FALSE A B` reduces via `ForwardGarbReduces` to `B`. -/
 theorem ifThenElse_false_forwardGarbReduces {α : Type u} (A B : Mol α 0 1) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 George T. Diderrich, "A Weyl Creation Algebra Approach to the Riemann Hypothesis",
-arXiv:1302.5033 (v1), https://arxiv.org/abs/1302.5033.
+arXiv:1302.5033 (v2), https://arxiv.org/abs/1302.5033.
 Copyright © 2013 George T. Diderrich.
 Licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/;
 legal code: https://creativecommons.org/licenses/by/3.0/legalcode), provided without warranties
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 This module formalizes Section 4 (Definitions 1–8, Lemma 1, Theorems 3 and 4) and Section 7.1
 (multi-mode Weyl algebras and oscillator normalizations) of George T. Diderrich's preprint
-*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v1`).
+*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v2`).
 
 All constructions use canonical algebraic and analytic carriers: the universal complex Weyl algebra
 `WeylAlgebra ℂ Unit` (for the single-mode wave-particle algebra $\Psi = A_1(\mathbb{C})$),

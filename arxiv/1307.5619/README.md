@@ -1,5 +1,7 @@
 # On the Mailbox Problem (`arXiv:1307.5619`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Uri Abraham and Gal Amram, *"On the
 Mailbox Problem"* (`arXiv:1307.5619`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ Mailbox Problem"* (`arXiv:1307.5619`), proved unconditionally under standard Lea
 - **Title**: *On the Mailbox Problem*
 - **Author(s)**: Uri Abraham, Gal Amram
 - **Copyright**: Copyright © 2013 Uri Abraham, Gal Amram (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1307.5619 (`arXiv:1307.5619`)
+- **Source**: https://arxiv.org/abs/1307.5619 (`arXiv:1307.5619v1`)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

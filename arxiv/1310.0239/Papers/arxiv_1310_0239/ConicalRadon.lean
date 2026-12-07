@@ -60,11 +60,11 @@ the radial-weight reduction to order `p = 0`, and a non-vacuity positivity witne
 
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
-* Eq. (1.1) (`cone.tex:140-146`): `conicalRadon`.
-* Lemma 2.1 / Eq. (2.1) (`cone.tex:442-477`): `conicalRadon_eq_cos_rpow_mul`.
+* Eq. (1.1) (`eq:C-radon`, `cone.tex:140-146`): `conicalRadon`.
+* Lemma 2.1 / Eq. (2.1) (`lem:munu`, `eq:munu`, `cone.tex:442-477`): `conicalRadon_eq_cos_rpow_mul`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Metric Set Filter Topology
 open scoped ContDiff Distributions Real
@@ -73,22 +73,24 @@ namespace Papers.arxiv_1310_0239
 
 section UpperHalfSpace
 
-/-- The open upper half-space `ℝ^{d - 1} × (0, ∞)` serving as the domain of test functions for
-the conical Radon transform. -/
-def upperHalfSpace (d : ℕ) :
+/-- The open upper half-space `ℝ^{d - 1} × (0, ∞)` (`cone.tex:136`) serving as the domain of
+test functions for the conical Radon transform. -/
+@[expose] def upperHalfSpace (d : ℕ) :
     TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (d - 1)) × ℝ) :=
   ⟨{p | 0 < p.2}, isOpen_lt continuous_const continuous_snd⟩
 
 /-- Unfolding equation for `upperHalfSpace`. -/
 theorem upperHalfSpace_def (d : ℕ) :
-    upperHalfSpace d = ⟨{p | 0 < p.2}, isOpen_lt continuous_const continuous_snd⟩ :=
+    upperHalfSpace d = ⟨{p | 0 < p.2}, isOpen_lt continuous_const continuous_snd⟩ := by
+  unfold upperHalfSpace
   rfl
 
 /-- Membership characterization for `upperHalfSpace`. -/
 @[simp, grind =]
 theorem mem_upperHalfSpace {d : ℕ} (p : EuclideanSpace ℝ (Fin (d - 1)) × ℝ) :
-    p ∈ upperHalfSpace d ↔ 0 < p.2 :=
-  Iff.rfl
+    p ∈ upperHalfSpace d ↔ 0 < p.2 := by
+  unfold upperHalfSpace
+  rfl
 
 end UpperHalfSpace
 
@@ -123,7 +125,8 @@ noncomputable def rpowMulTestFun {d : ℕ} (α : ℝ) (f : 𝓓(upperHalfSpace d
 @[simp, grind =]
 theorem rpowMulTestFun_apply {d : ℕ} (α : ℝ) (f : 𝓓(upperHalfSpace d, ℝ))
     (p : EuclideanSpace ℝ (Fin (d - 1)) × ℝ) :
-    rpowMulTestFun α f p = p.2 ^ α * f p :=
+    rpowMulTestFun α f p = p.2 ^ α * f p := by
+  unfold rpowMulTestFun
   rfl
 
 /-- Outside the open upper half-space, `rpowMulTestFun α f` vanishes. -/
@@ -204,9 +207,9 @@ end BoxSupport
 
 section ConicalRadon
 
-/-- The conical Radon transform `ℛ^{(p)} f (u, θ)` of a test function `f` on `upperHalfSpace d`,
-integrating `f` over the one-sided cone with vertex `(u, 0)`, axis `e_d`, half-opening angle `θ`,
-and radial weight `s ^ (-p)`. -/
+/-- Eq. (1.1) (`eq:C-radon`, `cone.tex:140-146`): the conical Radon transform `ℛ^{(p)} f (u, θ)` of
+a test function `f` on `upperHalfSpace d`, integrating `f` over the one-sided cone with vertex
+`(u, 0)`, axis `e_d`, half-opening angle `θ`, and radial weight `s ^ (-p)`. -/
 noncomputable def conicalRadon (d : ℕ) (p : ℝ) (f : 𝓓(upperHalfSpace d, ℝ))
     (u : EuclideanSpace ℝ (Fin (d - 1))) (θ : ℝ) : ℝ :=
   ∫ s in Ioi (0 : ℝ), s ^ (-p) * (s * Real.sin θ) ^ (d - 2) *
@@ -221,7 +224,8 @@ theorem conicalRadon_def (d : ℕ) (p : ℝ) (f : 𝓓(upperHalfSpace d, ℝ))
       ∫ s in Ioi (0 : ℝ), s ^ (-p) * (s * Real.sin θ) ^ (d - 2) *
         ∫ n : sphere (0 : EuclideanSpace ℝ (Fin (d - 1))) 1,
           f (u + (s * Real.sin θ) • (n : EuclideanSpace ℝ (Fin (d - 1))), s * Real.cos θ)
-            ∂(volume : Measure (EuclideanSpace ℝ (Fin (d - 1)))).toSphere :=
+            ∂(volume : Measure (EuclideanSpace ℝ (Fin (d - 1)))).toSphere := by
+  unfold conicalRadon
   rfl
 
 /-- The conical Radon transform of the zero test function vanishes. -/
@@ -560,8 +564,10 @@ end ConicalRadon
 
 section RelationToOrderZero
 
-/-- Reduction of the order-`p` conical Radon transform to order `0`:
-`ℛ^{(p)} f (u, θ) = cos(θ) ^ p * ℛ^{(0)} (y ^ (-p) f) (u, θ)` for `θ ∈ (0, π / 2)`. -/
+/-- Lemma 2.1, Eq. (2.1) (`lem:munu`, `eq:munu`, `cone.tex:442-455`): reduction of the order-`p`
+conical Radon transform to order `0`,
+`ℛ^{(p)} f (u, θ) = cos(θ) ^ p * ℛ^{(0)} (y ^ (-p) f) (u, θ)` for `θ ∈ (0, π / 2)` (with spatial
+argument `u ∈ ℝ^{d - 1}`, correcting the quantifier variable slip `k` at `cone.tex:445`). -/
 theorem conicalRadon_eq_cos_rpow_mul {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
     (f : 𝓓(upperHalfSpace d, ℝ)) (u : EuclideanSpace ℝ (Fin (d - 1))) {θ : ℝ}
     (hθ : θ ∈ Ioo (0 : ℝ) (π / 2)) :

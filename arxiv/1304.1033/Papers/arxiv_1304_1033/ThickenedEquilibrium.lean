@@ -84,7 +84,7 @@ $\overline{W_i}$.
   `exists_abstractEconomyEquilibrium_exampleFourTwo_fin_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1304_1033
 
@@ -272,12 +272,14 @@ end AlmostWUpperEquilibrium
 section DiscontinuousBenchmarkEconomy
 
 /-- Choice interval $X_i = [0, 4] \subseteq \mathbb{R}$ for the discontinuous benchmark economy. -/
+@[expose]
 def exampleFourOneX : Set ℝ := Icc 0 4
 lemma exampleFourOneX_def : exampleFourOneX = Icc 0 4 := rfl
 @[simp, grind =] lemma mem_exampleFourOneX_iff {r : ℝ} : r ∈ exampleFourOneX ↔ r ∈ Icc 0 4 :=
   Iff.rfl
 
 /-- Compact target interval $D_i = [0, 2] \subseteq [0, 4]$ inside `exampleFourOneX`. -/
+@[expose]
 def exampleFourOneD : Set exampleFourOneX := Subtype.val ⁻¹' Icc (0 : ℝ) 2
 lemma exampleFourOneD_def : exampleFourOneD = Subtype.val ⁻¹' Icc (0 : ℝ) 2 := rfl
 @[simp, grind =] lemma mem_exampleFourOneD_iff {y : exampleFourOneX} :
@@ -349,6 +351,7 @@ private lemma not_upperHemicontinuous_of_diag_zero {I : Type*}
 /-- First constraint correspondence $A_i : [0, 4]^I \to \mathcal{P}([0, 4])$ of the discontinuous
 benchmark economy: $[1 - x_i, 2]$ on $(0, 1)^I$ when $x_i < 1/2$, $[1 - x_i, 2)$ on $(0, 1)^I$ when
 $1/2 \le x_i$, $[3, 4]$ at $x = 0$, and $[0, 1/2]$ otherwise. -/
+@[expose]
 def exampleFourOneSmallConstraint {I : Type*} (i : I) (x : I → exampleFourOneX) :
     Set exampleFourOneX :=
   {y : exampleFourOneX |
@@ -374,7 +377,9 @@ lemma exampleFourOneSmallConstraint_def {I : Type*} (i : I) (x : I → exampleFo
 
 /-- Preference correspondence $P_i : [0, 4]^I \to \mathcal{P}([0, 4])$ of the discontinuous
 benchmark economy, equal to $[3/2, 2 + x_i]$ when $x \in [0, 1)^I$ and $[1, 2]$ otherwise. -/
-def exampleFourOnePreference {I : Type*} (i : I) (x : I → exampleFourOneX) : Set exampleFourOneX :=
+@[expose]
+def exampleFourOnePreference {I : Type*} (i : I) (x : I → exampleFourOneX) :
+    Set exampleFourOneX :=
   {y : exampleFourOneX | ((∀ j, (x j : ℝ) < 1) ∧ (y : ℝ) ∈ Icc (3 / 2) (2 + (x i : ℝ))) ∨
     (¬ (∀ j, (x j : ℝ) < 1) ∧ (y : ℝ) ∈ Icc 1 2)}
 
@@ -391,7 +396,9 @@ lemma exampleFourOnePreference_def {I : Type*} (i : I) (x : I → exampleFourOne
 
 /-- Second constraint correspondence $B_i : [0, 4]^I \to \mathcal{P}([0, 4])$ of the discontinuous
 benchmark economy, equal to $[0, 2]$ on $(0, 1)^I$, $[3, 4]$ at $x = 0$, and $[0, 2)$ otherwise. -/
-def exampleFourOneBigConstraint {I : Type*} (x : I → exampleFourOneX) : Set exampleFourOneX :=
+@[expose]
+def exampleFourOneBigConstraint {I : Type*} (x : I → exampleFourOneX) :
+    Set exampleFourOneX :=
   {y : exampleFourOneX | ((∀ j, (x j : ℝ) ∈ Ioo 0 1) ∧ (y : ℝ) ∈ Icc 0 2) ∨
     (¬ (∀ j, (x j : ℝ) ∈ Ioo 0 1) ∧ (((∀ j, (x j : ℝ) = 0) ∧ (y : ℝ) ∈ Icc 3 4) ∨
       (¬ (∀ j, (x j : ℝ) = 0) ∧ (y : ℝ) ∈ Ico 0 2)))}
@@ -671,6 +678,7 @@ theorem exists_abstractEconomyEquilibrium_exampleFourOne_fin_two :
 /-- Un-repaired global-product branch correspondence
 $A_i^{\mathrm{lit}} : [0, 4]^I \to \mathcal{P}([0, 4])$ assigning $[1 - x_i, 2]$ on $(0, 1/2)^I$,
 $[1 - x_i, 2)$ on $[1/2, 1)^I$, $[3, 4]$ at $x = 0$, and $[0, 1/2]$ otherwise. -/
+@[expose]
 def exampleFourOneLiteralSmallConstraint {I : Type*} (i : I) (x : I → exampleFourOneX) :
     Set exampleFourOneX :=
   {y : exampleFourOneX |
@@ -844,7 +852,9 @@ section DualThickenedWitness
 /-- Preference correspondence $P_i : [0, 4]^I \to \mathcal{P}([0, 4])$ for the dual-thickening
 benchmark economy, valued in $[0, 2]$: equal to $\{3/2\}$ on $[0, 1)^I$ when $x_i = 0$, $[3/2, 2]$
 on $[0, 1)^I$ when $x_i \ne 0$, and $\emptyset$ otherwise. -/
-def exampleFourTwoPreference {I : Type*} (i : I) (x : I → exampleFourOneX) : Set exampleFourOneX :=
+@[expose]
+def exampleFourTwoPreference {I : Type*} (i : I) (x : I → exampleFourOneX) :
+    Set exampleFourOneX :=
   {y : exampleFourOneX | (∀ j, (x j : ℝ) < 1) ∧
     (((x i : ℝ) = 0 ∧ (y : ℝ) = 3 / 2) ∨ ((x i : ℝ) ≠ 0 ∧ (y : ℝ) ∈ Icc (3 / 2) 2))}
 

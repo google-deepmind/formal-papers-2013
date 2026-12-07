@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Dimension-3 Nilpotent Jordan Algebras: Char 2, Finite Fields, Rationals, and Errata
 
-Part 2 of Section 7.3 (`arXiv:1301.6349v1`): repaired characteristic-2 classification, Erratum
+Part 2 of Section 7.3 (`arXiv:1301.6349v4`): repaired characteristic-2 classification, Erratum
 for `RatFunc (ZMod 2)`, Erratum for finite fields (`ZMod 5` and `ZMod 2`) and the sharp 5-class
 theorem for arbitrary finite fields, and infinitely many isomorphism classes over `ℚ`.
 
@@ -43,7 +43,7 @@ theorem for arbitrary finite fields, and infinitely many isomorphism classes ove
 
 ## Source correspondence
 
-`main.tex` (`arXiv:1301.6349v1`, Section 7.3, char-2, finite-field,
+`main.tex` (`arXiv:1301.6349v4`, Section 7.3, char-2, finite-field,
 and rational classifications).
 
 ## Formalization Notes

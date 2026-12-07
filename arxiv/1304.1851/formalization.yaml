@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1304.1851"
     source_category: "arxiv"
     arxiv: "1304.1851"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2013-04-05"
     updated_date: "2013-11-14"
     doi: "10.1109/TWC.2013.122313.131613"
@@ -52,9 +52,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

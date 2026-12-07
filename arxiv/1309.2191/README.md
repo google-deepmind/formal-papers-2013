@@ -1,5 +1,7 @@
 # The Cardinality of Sumsets: Different Summands (`arXiv:1309.2191v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Umbrella Target**: `Papers.arxiv_1309_2191` (`Papers/arxiv-1309.2191.lean`)
 **Axiom Footprint**: Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound` only); zero `sorry`, `admit`, `axiom`, or `native_decide`.
 

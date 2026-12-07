@@ -41,7 +41,7 @@ This module formalizes Theorem 3.3 and Example 3.4 of S. Pirzada and Mushtaq A. 
 - Section 3 (Theorem 3.3, Example 3.4) of `arXiv:1309.6266v1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial Real MeasureTheory
 
@@ -52,31 +52,54 @@ namespace Papers.arxiv_1309_6266
 section CoulsonFirstFormula
 
 /-- The Coulson integrand `n - i x φ'_S(i x) / φ_S(i x)` for a finite signed digraph `S`. -/
-noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (x : ℝ) : ℂ :=
   (Fintype.card V : ℂ) -
     (Complex.I * x * (S.charpoly.map (algebraMap ℝ ℂ)).derivative.eval (Complex.I * x)) /
       (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I * x)
 
+theorem coulsonIntegrand_def {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) (x : ℝ) :
+    coulsonIntegrand S x =
+      (Fintype.card V : ℂ) -
+        (Complex.I * x * (S.charpoly.map (algebraMap ℝ ℂ)).derivative.eval (Complex.I * x)) /
+          (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I * x) := by rfl
+
 /-- Real parts of purely imaginary eigenvalues `{ b ∈ ℝ | i b ∈ S.eigenvalues }`, i.e., the real
 poles of `coulsonIntegrand S`. -/
-noncomputable def SignedDigraph.imagEigs {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] noncomputable def SignedDigraph.imagEigs {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) : Finset ℝ :=
   by classical exact ((S.eigenvalues.filter fun z : ℂ ↦ z.re = 0).map Complex.im).toFinset
 
 /-- Symmetric truncated integration domain `[-R, R] \ ⋃_{b ∈ P} (b - ε, b + ε)` for Cauchy
 principal values at finite real poles `P` and at `±∞`. -/
-def coulsonPVSet (P : Finset ℝ) (R ε : ℝ) : Set ℝ :=
+@[expose] def coulsonPVSet (P : Finset ℝ) (R ε : ℝ) : Set ℝ :=
   Set.Icc (-R) R \ ⋃ b ∈ P, Set.Ioo (b - ε) (b + ε)
 
+theorem coulsonPVSet_def (P : Finset ℝ) (R ε : ℝ) :
+    coulsonPVSet P R ε = Set.Icc (-R) R \ ⋃ b ∈ P, Set.Ioo (b - ε) (b + ε) := by rfl
+
 /-- Symmetric Cauchy principal value
-`lim_{R → ∞} lim_{ε → 0⁺} ∫_{coulsonPVSet P R ε} f(x) dx = L`. -/
-def HasCauchyPV (P : Finset ℝ) (f : ℝ → ℂ) (L : ℂ) : Prop :=
+`lim_{R → ∞} lim_{ε → 0⁺} ∫_{coulsonPVSet P R ε} f(x) dx = L` (requiring local integrability on
+`coulsonPVSet P R ε` for sufficiently large `R` and small `ε > 0`). -/
+@[expose] def HasCauchyPV (P : Finset ℝ) (f : ℝ → ℂ) (L : ℂ) : Prop :=
   ∃ I : ℝ → ℂ,
     (∀ᶠ R : ℝ in Filter.atTop,
+      (∀ᶠ ε : ℝ in nhdsWithin 0 (Set.Ioi 0),
+        MeasureTheory.IntegrableOn f (coulsonPVSet P R ε)) ∧
       Filter.Tendsto (fun ε : ℝ ↦ ∫ x in coulsonPVSet P R ε, f x)
         (nhdsWithin 0 (Set.Ioi 0)) (nhds (I R))) ∧
     Filter.Tendsto I Filter.atTop (nhds L)
+
+theorem hasCauchyPV_iff (P : Finset ℝ) (f : ℝ → ℂ) (L : ℂ) :
+    HasCauchyPV P f L ↔
+      ∃ I : ℝ → ℂ,
+        (∀ᶠ R : ℝ in Filter.atTop,
+          (∀ᶠ ε : ℝ in nhdsWithin 0 (Set.Ioi 0),
+            MeasureTheory.IntegrableOn f (coulsonPVSet P R ε)) ∧
+          Filter.Tendsto (fun ε : ℝ ↦ ∫ x in coulsonPVSet P R ε, f x)
+            (nhdsWithin 0 (Set.Ioi 0)) (nhds (I R))) ∧
+        Filter.Tendsto I Filter.atTop (nhds L) := by rfl
 
 theorem mem_imagEigs_iff {V : Type*} [Fintype V] [DecidableEq V]
     (S : SignedDigraph V) (b : ℝ) :
@@ -761,6 +784,23 @@ private theorem multiset_const_mul_sum (c : ℝ) (m : Multiset ℂ) (f : ℂ →
 
 namespace SignedDigraph
 
+/-- For every `R : ℝ` and `ε > 0`, `coulsonIntegrand S` is Lebesgue integrable on
+`coulsonPVSet S.imagEigs R ε`. -/
+theorem integrableOn_coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V]
+    (S : SignedDigraph V) (R : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    MeasureTheory.IntegrableOn (coulsonIntegrand S) (coulsonPVSet S.imagEigs R ε) := by
+  have hcpt : IsCompact (coulsonPVSet S.imagEigs R ε) :=
+    isCompact_Icc.diff (isOpen_biUnion fun _ _ ↦ isOpen_Ioo)
+  have hcont_c : ContinuousOn (coulsonIntegrand S) (coulsonPVSet S.imagEigs R ε) := by
+    refine continuousOn_const.sub ?_
+    refine ContinuousOn.div ?_ ?_ (fun x hx ↦ coulson_eval_ne_zero_of_mem_pv S hε hx)
+    · exact (continuousOn_const.mul Complex.continuous_ofReal.continuousOn).mul
+        (by fun_prop : Continuous fun x : ℝ ↦
+          (S.charpoly.map (algebraMap ℝ ℂ)).derivative.eval (Complex.I * x)).continuousOn
+    · exact (by fun_prop : Continuous fun x : ℝ ↦
+        (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I * x)).continuousOn
+  exact hcont_c.integrableOn_compact hcpt
+
 /-- **Theorem 3.3 (Coulson's integral formula)**: for every finite signed digraph `S`,
 `S.energy = (1 / π) p.v. ∫_{-∞}^{∞} (n - i x φ'_S(i x) / φ_S(i x)) dx`, formulated as the
 symmetric Cauchy principal value `HasCauchyPV S.imagEigs (coulsonIntegrand S) (π * S.energy)`. -/
@@ -805,6 +845,8 @@ theorem coulson_integral_formula {V : Type*} [Fintype V] [DecidableEq V]
       exact aux S.eigenvalues h_each
     let M_P : ℝ := (∑ b ∈ S.imagEigs, |b|) + 1
     filter_upwards [h_all, Filter.eventually_ge_atTop M_P] with R hR_lim hR_P
+    refine ⟨Filter.eventually_of_mem self_mem_nhdsWithin fun ε hε ↦
+      S.integrableOn_coulsonIntegrand R hε, ?_⟩
     have hR_P' : ∀ b ∈ S.imagEigs, |b| + 1 ≤ R := fun b hb ↦ by
       have hle : |b| ≤ ∑ b' ∈ S.imagEigs, |b'| :=
         Finset.single_le_sum (fun b' _ ↦ abs_nonneg b') hb
@@ -822,16 +864,8 @@ theorem coulson_integral_formula {V : Type*} [Fintype V] [DecidableEq V]
       have hε0 : 0 < ε := hε.1
       have hcpt : IsCompact (coulsonPVSet S.imagEigs R ε) :=
         isCompact_Icc.diff (isOpen_biUnion fun _ _ ↦ isOpen_Ioo)
-      have hcont_c : ContinuousOn (coulsonIntegrand S) (coulsonPVSet S.imagEigs R ε) := by
-        refine continuousOn_const.sub ?_
-        refine ContinuousOn.div ?_ ?_ (fun x hx ↦ coulson_eval_ne_zero_of_mem_pv S hε0 hx)
-        · exact (continuousOn_const.mul Complex.continuous_ofReal.continuousOn).mul
-            (by fun_prop : Continuous fun x : ℝ ↦
-              (S.charpoly.map (algebraMap ℝ ℂ)).derivative.eval (Complex.I * x)).continuousOn
-        · exact (by fun_prop : Continuous fun x : ℝ ↦
-            (S.charpoly.map (algebraMap ℝ ℂ)).eval (Complex.I * x)).continuousOn
       have hint_c : MeasureTheory.IntegrableOn (coulsonIntegrand S)
-          (coulsonPVSet S.imagEigs R ε) := hcont_c.integrableOn_compact hcpt
+          (coulsonPVSet S.imagEigs R ε) := S.integrableOn_coulsonIntegrand R hε0
       have h_int_z : ∀ z ∈ S.eigenvalues,
           MeasureTheory.IntegrableOn (fun x : ℝ ↦ (z / (z - Complex.I * x)).re)
             (coulsonPVSet S.imagEigs R ε) := by
@@ -857,7 +891,7 @@ theorem coulson_integral_formula {V : Type*} [Fintype V] [DecidableEq V]
             (isCompact_Icc.diff (isOpen_biUnion fun _ _ ↦ isOpen_Ioo)).measurableSet
             fun x hx ↦ ?_
           rw [coulsonIntegrand_eq_sum_of_mem_pv S hε0 hx]
-          clear h_all h_each I hcont_c hint_c
+          clear h_all h_each I hint_c
           induction S.eigenvalues using Multiset.induction with
           | empty => simp
           | cons a t ih => simp only [Multiset.map_cons, Multiset.sum_cons, Complex.add_re, ih]
@@ -952,7 +986,7 @@ theorem coulson_negCycle_four :
   rcases hpv with ⟨I, hI_inner, hI_outer⟩
   have hev_I : ∀ᶠ R : ℝ in Filter.atTop,
       I R = ((∫ x in (-R)..R, (4 : ℝ) / (x ^ 4 + 1) : ℝ) : ℂ) := by
-    filter_upwards [hI_inner, Filter.eventually_gt_atTop (0 : ℝ)] with R hR_tend hR0
+    filter_upwards [hI_inner, Filter.eventually_gt_atTop (0 : ℝ)] with R ⟨_, hR_tend⟩ hR0
     have hconst : ∀ ε : ℝ,
         ∫ x in coulsonPVSet ∅ R ε, coulsonIntegrand (negCycle 4) x =
           ((∫ x in (-R)..R, (4 : ℝ) / (x ^ 4 + 1) : ℝ) : ℂ) := by

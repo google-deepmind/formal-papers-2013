@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Core Definitions for Unifying Geometrical Representations of Gauge Theory
 
 Defines the shared objects and local coordinate operators for Alsid and Serna (2015),
-*Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`), built directly on
+*Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v3`), built directly on
 canonical `TauCeti.finiteOrthonormalFrame`, `TauCeti.finiteGrassmannian`,
 `TauCeti.finiteGrassmannian.Tautological`, and `PseudoEuclidean` Lorentzian carriers.
 
@@ -46,7 +46,7 @@ canonical `TauCeti.finiteOrthonormalFrame`, `TauCeti.finiteGrassmannian`,
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Sections 2–5 and Appendix A.
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Sections 2–5 and Appendix A.
 
 ## Formalization notes
 

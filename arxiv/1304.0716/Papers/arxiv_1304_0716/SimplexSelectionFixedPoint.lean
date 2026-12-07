@@ -10,7 +10,7 @@ module
 -/
 
 public import Papers.arxiv_1304_0716.Defs
-public import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
+import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
 
 /-!
 # Selection and Fixed Point Theorems on Simplices for Nonconvex-Valued Correspondences
@@ -29,9 +29,10 @@ game theory* (`arXiv:1304.0716v1`), working under standard Lean axioms:
   (`exists_wnq_not_continuous_not_convex_valued`), together with a nonlinear simplex
   reparametrization (`exists_nonlinear_isSimplexReparametrization`).
 - Theorem 3 (`main.tex:273-279`): continuous selection theorem for WNQ correspondences on a
-  simplex (`exists_continuousOn_selection_of_wnq`).
-- Theorem 4 (`main.tex:321-326`): fixed point theorem for WNQ correspondences on a simplex
-  (`exists_fixedPt_of_wnq`).
+  simplex (`exists_continuousOn_selection_of_wnq`), together with a counterexample showing
+  `[T2Space F]` is necessary (`theorem3_fails_without_t2`).
+- Theorem 4 (`main.tex:321-326`): fixed point theorem for WNQ correspondences on a simplex in
+  any real topological vector space (`exists_fixedPt_of_wnq`).
 - Lemma 2 (`main.tex:351-359`, Yuan [20]): graph-adherence intersection criterion for thickened
   correspondences (`mem_graphAdherence_of_forall_mem_nhds_zero`).
 - Theorem 5 (`main.tex:340-347`): approximate WNQ fixed point theorem for graph adherence
@@ -356,23 +357,150 @@ theorem exists_continuousOn_selection_of_wnq {F E : Type*}
     · rcases mem_kkmSimplex_iff.mp (hg.mapsTo_stdSimplex hw) with ⟨hg0, hg1⟩
       exact hY.sum_mem (fun i _ ↦ hg0 i) hg1 fun i _ ↦ (hy i).2
 
+/-- Counterexample showing that Theorem 3 (`main.tex:273-279`) fails without the Hausdorff
+assumption `[T2Space F]`: on $\mathbb{R}$ endowed with the indiscrete topology, the correspondence
+$T(x) = \{x\}$ on the $1$-simplex $[0, 1]$ into Euclidean $[0, 1]$ is weakly naturally quasiconvex
+yet admits no continuous selection. -/
+theorem theorem3_fails_without_t2 :
+    ∃ (F : Type) (_ : AddCommGroup F) (_ : Module ℝ F)
+      (instTop : TopologicalSpace F) (_ : @ContinuousAdd F instTop _)
+      (_ : @ContinuousSMul ℝ F _ _ instTop)
+      (s : Affine.Simplex ℝ F 1) (Y : Set ℝ) (T : F → Set ℝ),
+      Convex ℝ Y ∧ Y.Nonempty ∧
+      IsWeaklyNaturallyQuasiconvexOn s.closedInterior Y T ∧
+      ¬ ∃ f : F → ℝ, @ContinuousOn F ℝ instTop _ f s.closedInterior ∧
+        ∀ x ∈ s.closedInterior, f x ∈ T x ∧ f x ∈ Y := by
+  let hCAdd : @ContinuousAdd ℝ ⊤ _ := @ContinuousAdd.mk ℝ ⊤ _ continuous_top
+  let hCSMul : @ContinuousSMul ℝ ℝ _ _ ⊤ := @ContinuousSMul.mk ℝ ℝ _ _ ⊤ continuous_top
+  let pts : Fin 2 → ℝ := ![0, 1]
+  have hpts_indep : AffineIndependent ℝ pts := by
+    rw [affineIndependent_iff_of_fintype]
+    intro w hw_sum hw_comb i
+    have h0 : (Finset.univ.weightedVSub pts w : ℝ) = 0 := hw_comb
+    rw [Finset.weightedVSub_eq_linear_combination Finset.univ hw_sum] at h0
+    simp only [Fin.sum_univ_two, pts, Matrix.cons_val_zero, Matrix.cons_val_one,
+      smul_eq_mul, mul_zero, zero_add, mul_one] at h0
+    rw [Fin.sum_univ_two] at hw_sum
+    fin_cases i
+    · dsimp; linarith
+    · exact h0
+  let s : Affine.Simplex ℝ ℝ 1 := ⟨pts, hpts_indep⟩
+  let Y : Set ℝ := Set.Icc (0 : ℝ) 1
+  let T : ℝ → Set ℝ := fun x ↦ {x}
+  have hT_wnq : IsWeaklyNaturallyQuasiconvexOn s.closedInterior Y T := by
+    rw [isWeaklyNaturallyQuasiconvexOn_iff]
+    intro n x hx
+    refine ⟨x, fun _ t ↦ t, fun i ↦ ⟨rfl, ?_⟩, isSimplexReparametrization_id (n + 1), ?_⟩
+    · rcases (simplexBarycenter_bijOn_closedInterior s).surjOn (hx i) with ⟨w, hw, hwx⟩
+      rcases mem_kkmSimplex_iff.mp hw with ⟨hw0, hw1⟩
+      rw [← hwx, simplexBarycenter_apply, Fin.sum_univ_two]
+      simp only [s, pts, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul,
+        mul_zero, zero_add, mul_one]
+      rw [Fin.sum_univ_two] at hw1
+      exact ⟨hw0 1, by linarith [hw0 0]⟩
+    · intro w _
+      rfl
+  refine ⟨ℝ, inferInstance, inferInstance, ⊤, hCAdd, hCSMul, s, Y, T,
+    convex_Icc 0 1, ⟨0, left_mem_Icc.mpr zero_le_one⟩, hT_wnq, ?_⟩
+  rintro ⟨f, hf_cont, hf_sel⟩
+  have h0_mem : (0 : ℝ) ∈ s.closedInterior := s.point_mem_closedInterior 0
+  have h1_mem : (1 : ℝ) ∈ s.closedInterior := s.point_mem_closedInterior 1
+  have hf0 : f 0 = 0 := by simpa [T] using (hf_sel 0 h0_mem).1
+  have hf1 : f 1 = 1 := by simpa [T] using (hf_sel 1 h1_mem).1
+  have hf_sub : @Continuous s.closedInterior ℝ
+      (@instTopologicalSpaceSubtype ℝ (· ∈ s.closedInterior) ⊤) _
+      (s.closedInterior.domRestrict f) :=
+    (@continuousOn_iff_continuous_domRestrict ℝ ℝ ⊤ _ f s.closedInterior).mp hf_cont
+  have hpre_open : @IsOpen s.closedInterior
+      (@instTopologicalSpaceSubtype ℝ (· ∈ s.closedInterior) ⊤)
+      ((s.closedInterior.domRestrict f) ⁻¹' Set.Iio (1 / 2 : ℝ)) :=
+    (@continuous_def _ _ (@instTopologicalSpaceSubtype ℝ (· ∈ s.closedInterior) ⊤) _).mp
+      hf_sub (Set.Iio (1 / 2 : ℝ)) isOpen_Iio
+  rcases hpre_open with ⟨U, hU_open, hU_eq⟩
+  rcases (@TopologicalSpace.isOpen_top_iff ℝ U).mp hU_open with rfl | rfl
+  · have h0_in : (⟨0, h0_mem⟩ : s.closedInterior) ∈
+        (s.closedInterior.domRestrict f) ⁻¹' Set.Iio (1 / 2 : ℝ) := by
+      change f 0 < 1 / 2
+      rw [hf0]; norm_num
+    rw [← hU_eq] at h0_in
+    exact h0_in
+  · have h1_in : (⟨1, h1_mem⟩ : s.closedInterior) ∈ Subtype.val ⁻¹' (univ : Set ℝ) := trivial
+    rw [hU_eq] at h1_in
+    change f 1 < 1 / 2 at h1_in
+    rw [hf1] at h1_in
+    norm_num at h1_in
+
 /-! ## Theorem 4: Fixed Point Theorem for WNQ Correspondences (`main.tex:321-326`) -/
 
 /-- Theorem 4 (`main.tex:321-326`): Every weakly naturally quasiconvex self-correspondence on a
-closed simplex in a Hausdorff real topological vector space has a fixed point. -/
+closed simplex in a real vector space (and hence in any real topological vector space) has a fixed
+point. -/
 theorem exists_fixedPt_of_wnq {F : Type*}
-    [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
-    [ContinuousAdd F] [ContinuousSMul ℝ F] [T2Space F]
+    [AddCommGroup F] [Module ℝ F]
     {m : ℕ} (s : Affine.Simplex ℝ F m) {T : F → Set F}
     (hT : IsWeaklyNaturallyQuasiconvexOn s.closedInterior s.closedInterior T) :
     ∃ xStar ∈ s.closedInterior, xStar ∈ T xStar := by
-  rcases exists_continuousOn_selection_of_wnq s (convex_simplex_closedInterior s) hT with
-    ⟨f, hf_cont, hf_sel⟩
-  rcases exists_isFixedPt_simplex_closedInterior s hf_cont
-      (fun x hx ↦ (hf_sel x hx).2) with ⟨xStar, hxStar, hfix⟩
-  have hmem : f xStar ∈ T xStar := (hf_sel xStar hxStar).1
-  rw [hfix] at hmem
-  exact ⟨xStar, hxStar, hmem⟩
+  classical
+  rcases (isWeaklyNaturallyQuasiconvexOn_iff.mp hT) s.points
+      (fun i ↦ s.point_mem_closedInterior i) with ⟨y, g, hy, hg, hcomb⟩
+  have hc_ex : ∀ i : Fin (m + 1), ∃ c ∈ kkmSimplex (Fin (m + 1)),
+      simplexBarycenter s.points c = y i := fun i ↦
+    (simplexBarycenter_bijOn_closedInterior s).surjOn (hy i).2
+  choose c hc_mem hc_eq using hc_ex
+  have hmaps : MapsTo (fun (w : Fin (m + 1) → ℝ) (j : Fin (m + 1)) ↦
+      ∑ i : Fin (m + 1), g i (w i) * c i j)
+      (kkmSimplex (Fin (m + 1))) (kkmSimplex (Fin (m + 1))) := by
+    intro w hw
+    rcases mem_kkmSimplex_iff.mp (hg.mapsTo_stdSimplex hw) with ⟨hg0, hg1⟩
+    rw [mem_kkmSimplex_iff]
+    refine ⟨fun j ↦ Finset.sum_nonneg fun i _ ↦ ?_, ?_⟩
+    · exact mul_nonneg (hg0 i) ((mem_kkmSimplex_iff.mp (hc_mem i)).1 j)
+    · calc
+        ∑ j : Fin (m + 1), ∑ i : Fin (m + 1), g i (w i) * c i j
+            = ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), g i (w i) * c i j := Finset.sum_comm
+        _ = ∑ i : Fin (m + 1), g i (w i) * ∑ j : Fin (m + 1), c i j := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [Finset.mul_sum]
+        _ = ∑ i : Fin (m + 1), g i (w i) * 1 := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [(mem_kkmSimplex_iff.mp (hc_mem i)).2]
+        _ = 1 := by simpa only [mul_one] using hg1
+  let φ : C(kkmSimplex (Fin (m + 1)), kkmSimplex (Fin (m + 1))) :=
+    ⟨hmaps.restrict _ _ _, Continuous.subtype_mk (continuous_pi fun j ↦
+      continuous_finset_sum_aux Finset.univ fun i _ ↦
+        ((hg.continuous_comp i).comp ((continuous_apply i).comp continuous_subtype_val)).mul
+          continuous_const) _⟩
+  obtain ⟨wStar, hwStar⟩ := TauCeti.brouwerFixedPoint_compactConvex
+    (isCompact_kkmSimplex (Fin (m + 1)))
+    (convex_kkmSimplex (Fin (m + 1)))
+    (kkmSimplex_nonempty (Fin (m + 1))) φ
+  let xStar : F := simplexBarycenter s.points wStar.1
+  refine ⟨xStar, simplexBarycenter_mapsTo_closedInterior s wStar.2, ?_⟩
+  have hmem : ∑ i : Fin (m + 1), g i (wStar.1 i) • y i ∈ T xStar := by
+    simpa only [xStar, simplexBarycenter_apply] using hcomb wStar.1 wStar.2
+  have hsum_eq : ∑ i : Fin (m + 1), g i (wStar.1 i) • y i = xStar := by
+    calc
+      ∑ i : Fin (m + 1), g i (wStar.1 i) • y i
+          = ∑ i : Fin (m + 1), g i (wStar.1 i) • ∑ j : Fin (m + 1), c i j • s.points j := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [← hc_eq i, simplexBarycenter_apply]
+      _ = ∑ i : Fin (m + 1), ∑ j : Fin (m + 1), (g i (wStar.1 i) * c i j) • s.points j := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Finset.smul_sum]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [smul_smul]
+      _ = ∑ j : Fin (m + 1), ∑ i : Fin (m + 1), (g i (wStar.1 i) * c i j) • s.points j :=
+        Finset.sum_comm
+      _ = ∑ j : Fin (m + 1), (∑ i : Fin (m + 1), g i (wStar.1 i) * c i j) • s.points j := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [Finset.sum_smul]
+      _ = ∑ j : Fin (m + 1), wStar.1 j • s.points j := by
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        have hj : ∑ i : Fin (m + 1), g i (wStar.1 i) * c i j = wStar.1 j :=
+          congrArg (fun u ↦ u.1 j) hwStar
+        exact congrArg (· • s.points j) hj
+      _ = xStar := by simp [xStar, simplexBarycenter_apply]
+  rwa [hsum_eq] at hmem
 
 /-! ## Lemma 2: Graph Adherence of Thickened Correspondences (`main.tex:351-359`) -/
 
@@ -425,13 +553,13 @@ private lemma correspondenceSubGraph_thickened_mono {X F : Type*} [Add F]
   exact mem_thickenedCorrespondence_iff.mpr ⟨add_subset_add_left hVW hyadd, hyY'⟩
 
 /-- Theorem 5 (`main.tex:340-347`): If a correspondence $T : K \to 2^K$ on a closed simplex $K$ in
-a Hausdorff real topological vector space is approximated on every neighborhood $V$ of $0$ by a
-WNQ correspondence $T^V : K \to 2^K$ with
+a real topological vector space is approximated on every neighborhood $V$ of $0$ by a WNQ
+correspondence $T^V : K \to 2^K$ with
 $\mathrm{Gr}(T^V) \subseteq \mathrm{cl}\,\mathrm{Gr}(T_V)$, then $\overline{T}$ has a fixed point
 $x^* \in K$. -/
 theorem exists_fixedPt_graphAdherence_of_approx_wnq {F : Type*}
     [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
-    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [T2Space F]
+    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     {m : ℕ} (s : Affine.Simplex ℝ F m) {T : F → Set F}
     (hTsub : ∀ x ∈ s.closedInterior, T x ⊆ s.closedInterior)
     (happrox : ∀ V ∈ 𝓝 (0 : F), ∃ T_V : F → Set F,
@@ -468,11 +596,11 @@ theorem exists_fixedPt_graphAdherence_of_approx_wnq {F : Type*}
   exact mem_graphAdherence_iff.mpr ⟨hxStar, mem_iInter.mp hxStar_Q ⟨V, hV⟩⟩
 
 /-- Theorem 6 (`main.tex:437-441`): Every correspondence $T : K \to 2^K$ with a $*$-weakly convex
-graph on a closed simplex $K$ in a Hausdorff real topological vector space has a graph-adherence
-fixed point $x^* \in \overline{T}(x^*)$. -/
+graph on a closed simplex $K$ in a real topological vector space has a graph-adherence fixed point
+$x^* \in \overline{T}(x^*)$. -/
 theorem exists_fixedPt_graphAdherence_of_star_wcg {F : Type*}
     [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
-    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [T2Space F]
+    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     {m : ℕ} (s : Affine.Simplex ℝ F m) {T : F → Set F}
     (hTsub : ∀ x ∈ s.closedInterior, T x ⊆ s.closedInterior)
     (hT : HasStarWeaklyConvexGraphOn s.closedInterior s.closedInterior T) :
@@ -488,7 +616,7 @@ $\overline{S}(x) \subseteq T(x)$ for all $x \in K$ and $S$ has a $*$-weakly conv
 $T$ has a fixed point $x^* \in T(x^*)$. -/
 theorem exists_fixedPt_of_graphAdherence_subset_of_star_wcg {F : Type*}
     [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
-    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [T2Space F]
+    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     {m : ℕ} (s : Affine.Simplex ℝ F m) {S T : F → Set F}
     (hSsub : ∀ x ∈ s.closedInterior, S x ⊆ s.closedInterior)
     (hST : ∀ x ∈ s.closedInterior,
@@ -499,11 +627,11 @@ theorem exists_fixedPt_of_graphAdherence_subset_of_star_wcg {F : Type*}
   exact ⟨xStar, hxStar, hST xStar hxStar hmem⟩
 
 /-- Theorem 7 (`main.tex:474-479`): Every $*$-weakly naturally quasiconvex correspondence
-$T : K \to 2^K$ on a closed simplex $K$ in a Hausdorff real topological vector space has a
-graph-adherence fixed point $x^* \in \overline{T}(x^*)$. -/
+$T : K \to 2^K$ on a closed simplex $K$ in a real topological vector space has a graph-adherence
+fixed point $x^* \in \overline{T}(x^*)$. -/
 theorem exists_fixedPt_graphAdherence_of_star_wnq {F : Type*}
     [AddCommGroup F] [Module ℝ F] [TopologicalSpace F]
-    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [T2Space F]
+    [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     {m : ℕ} (s : Affine.Simplex ℝ F m) {T : F → Set F}
     (hTsub : ∀ x ∈ s.closedInterior, T x ⊆ s.closedInterior)
     (hT : IsStarWeaklyNaturallyQuasiconvexOn s.closedInterior s.closedInterior T) :

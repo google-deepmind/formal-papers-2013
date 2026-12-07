@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Haagensen–Johnson Spin Constraint and Levi-Civita Connection
 
 Formalizes Section 2.3 of Alsid and Serna (2015), *Unifying Geometrical
-Representations of Gauge Theory* (`arXiv:1308.1092v1`), establishing the unique `SO(3)` inversion
+Representations of Gauge Theory* (`arXiv:1308.1092v3`), establishing the unique `SO(3)` inversion
 formula Eq. (6), its many-to-one tetrad degeneracy, torsion-free tetrad covariant-derivative
 compatibility (Eq. (7) and repaired Eq. (8)), and the canonical bridge to `TauCeti`'s manifold
 Levi-Civita connection.
@@ -43,7 +43,7 @@ Levi-Civita connection.
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2.3 (Eqs. (5)–(8), lines 242–268).
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 2.3 (Eqs. (5)–(8), lines 242–268).
 -/
 
 public section

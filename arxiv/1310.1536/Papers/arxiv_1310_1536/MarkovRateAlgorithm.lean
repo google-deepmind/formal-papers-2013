@@ -69,7 +69,8 @@ section StationaryMemorylessIC
 /-- A stationary discrete memoryless two-user interference channel
 $W^n({\bf y}_1, {\bf y}_2 \mid {\bf x}_1, {\bf x}_2) =
 \prod_{i=1}^n W(y_{1,i}, y_{2,i} \mid x_{1,i}, x_{2,i})$ induced by a single-letter channel
-`w : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂)` (Section III.B, assumption 1). -/
+`w : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂)` (Section III.B, assumption 1,
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:497-498`). -/
 def stationaryMemorylessIC {X₁ X₂ Y₁ Y₂ : Type*}
     (w : DiscreteChannel (X₁ × X₂) (Y₁ × Y₂)) :
     GeneralInterferenceChannel X₁ X₂ Y₁ Y₂ :=
@@ -290,7 +291,8 @@ private lemma effectiveChannel₂_joint_eq_processPrefixPMF {X₁ X₂ Y₁ Y₂
     channelJointPMF_apply, processPrefixPMF_map_pathProdEquiv, stationaryMemorylessIC_def]
   ring
 
-/-- **Repaired Mutual-Information-Rate Identity for User 1 (Section III.B, eq. (18))**:
+/-- **Repaired Mutual-Information-Rate Identity for User 1** (Section III.B, eq. (18),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:494-505`):
 when the two-user interference channel is stationary and memoryless (`stationaryMemorylessIC w`)
 and the independent input processes `μ₁, μ₂` are jointly shift-ergodic on `ℕ → X₁ × X₂`,
 the normalized block mutual information $\frac{1}{n} I(X_1^n; Y_1^n)$ converges to the spectral
@@ -337,7 +339,8 @@ theorem tendsto_mutualInfoRate_eq_spectralInfMutualInfo₁_of_jointErgodic
     (processPrefixPMF μ₁)
     (effectiveChannel₁_joint_eq_processPrefixPMF w μ₁ μ₂)
 
-/-- **Repaired Mutual-Information-Rate Identity for User 2 (Section III.B, eq. (19))**:
+/-- **Repaired Mutual-Information-Rate Identity for User 2** (Section III.B, eq. (19),
+`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:494-505`):
 symmetric counterpart of `tendsto_mutualInfoRate_eq_spectralInfMutualInfo₁_of_jointErgodic`. -/
 theorem tendsto_mutualInfoRate_eq_spectralInfMutualInfo₂_of_jointErgodic
     {X₁ X₂ Y₁ Y₂ : Type*}
@@ -1167,12 +1170,13 @@ private lemma tendsto_mutualInfoRate_phaseCollimatedIC :
   rw [hlim] at htot
   exact htot.congr fun k ↦ by ring
 
-/-- **Counterexample to Unrepaired Section III.B Eqs. (18)–(19)**: there exist finite alphabets,
-a stationary memoryless two-user interference channel `stationaryMemorylessIC w`, and two
-independent stationary shift-ergodic Markov chains `μ₁, μ₂` (each a period-$2$ phase-alternating
-chain with i.i.d. uniform payload bits on `Bool × Bool`) such that the spectral inf-mutual
-information rate $\underline{I}({\bf X}_1; {\bf Y}_1) = 0$ is strictly smaller than the
-normalized mutual-information rate limit
+/-- **Counterexample to Unrepaired Section III.B Eqs. (18)–(19)**
+(`An_information_spectrum_approach_to_the_capacity_region_of_GIFC.tex:494-505`):
+there exist finite alphabets, a stationary memoryless two-user interference channel
+`stationaryMemorylessIC w`, and two independent stationary shift-ergodic Markov chains `μ₁, μ₂`
+(each a period-$2$ phase-alternating chain with i.i.d. uniform payload bits on `Bool × Bool`)
+such that the spectral inf-mutual information rate $\underline{I}({\bf X}_1; {\bf Y}_1) = 0$ is
+strictly smaller than the normalized mutual-information rate limit
 $\lim_{n \to \infty} \frac{1}{n} I(X_1^n; Y_1^n) = \frac{1}{2} \log 2$. -/
 theorem exists_independent_ergodic_markov_spectralInfMutualInfo_lt_limit_mutualInfo :
     ∃ (X₁ X₂ Y₁ Y₂ : Type)

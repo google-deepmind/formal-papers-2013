@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Boris Bukh,
-   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v1 (2013-06-25),
+   "An improvement of the Beck-Fiala theorem", arXiv:1306.6081v3 (2013-06-25),
    https://arxiv.org/abs/1306.6081. Original paper copyright (c) 2013 Boris Bukh,
    licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/,
    legalcode: https://creativecommons.org/licenses/by/3.0/legalcode), provided without
@@ -14,10 +14,10 @@ module
 public import Papers.arxiv_1306_6081.Correctness
 
 /-!
-# Formal Counterexamples and Repaired Bounds (`arXiv:1306.6081v1`)
+# Formal Counterexamples and Repaired Bounds (`arXiv:1306.6081v3`)
 
 This module formalizes the two statement discrepancies found in Boris Bukh's paper
-*An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v1`, 2013-06-25):
+*An improvement of the Beck-Fiala theorem* (`arXiv:1306.6081v3`, 2013-06-25):
 
 1. **Inequality `(4e)` at $\Delta = 11$** (`bf2.tex`, lines 364 and 375):
    `\eqref{eq:const_inequalities}` asserts $\mathrm{Tw}_{\Delta - 1} \le \log_2 \log_2 d$ under

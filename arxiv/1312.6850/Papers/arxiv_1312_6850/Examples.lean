@@ -12,7 +12,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 
 This file formalizes the concrete matrix examples of local homomorphisms and local
 `⋆`-homomorphisms from Antonio M. Peralta, *"A note on 2-local representations of C*-algebras"*
-(`arXiv:1312.6850v2`):
+(`arXiv:1312.6850v3`):
 
 1. **Unitary equivalence of every `2 × 2` complex matrix to its transpose**
    (`exists_unitary_conj_eq_transpose`): every `A : Matrix (Fin 2) (Fin 2) ℂ` satisfies

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tian-Xian Zhang, Xiang-Gen Xia, "OFDM
-   Synthetic Aperture Radar Imaging with Sufficient Cyclic Prefix", arXiv:1306.3604 (v1),
+   Synthetic Aperture Radar Imaging with Sufficient Cyclic Prefix", arXiv:1306.3604 (v2),
    https://arxiv.org/abs/1306.3604, DOI: https://doi.org/10.1109/TGRS.2014.2322813. Original
    paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
@@ -14,7 +14,7 @@ module
 public import Papers.arxiv_1306_3604.Defs
 
 /-!
-# Insufficient Cyclic Prefix Analysis for OFDM SAR (`arXiv:1306.3604v1`)
+# Insufficient Cyclic Prefix Analysis for OFDM SAR (`arXiv:1306.3604v2`)
 
 Formalization of the insufficient cyclic prefix (`Mbar < M - 1`) signal decomposition,
 inter-range-cell interference (IRCI) matrix operator, frequency-domain IRCI expansion, and a
@@ -762,7 +762,7 @@ theorem insufficientCp_rangeCompression_decomp {N M Mbar : ℕ} [NeZero N] (hM :
 
 /-! ### Concrete Counterexample to the Unshifted Printed Exponent -/
 
-/-- Unshifted IRCI expression printed in `arXiv:1306.3604v1`, omitting the `M - 1` shift in the
+/-- Unshifted IRCI expression printed in `arXiv:1306.3604v2`, omitting the `M - 1` shift in the
 complex exponential and writing `Mbar - M + 2 + r` in the inner lower bound. -/
 @[expose] noncomputable def printedIrciTerm (N M Mbar : ℕ) [NeZero N] (S : Fin N → ℂ)
     (d : Fin M → ℂ) (s : ℤ → ℂ) (m : ZMod N) : ℂ :=
@@ -862,5 +862,58 @@ theorem printed_eq27_counterexample_N2_M2 :
     rw [hprinted]
     exact_mod_cast Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2)
   exact ⟨htrue, hprinted, hne⟩
+
+/-- Concrete discrepancy for printed Eq. (28) (`paper_final.tex:758`) at `N = 2, M = 2, Mbar = 0`,
+`S = ![1, 1]`, `d = ![0, 1]`, `w = 0`, `k = 1`: replacing the cyclically shifted spectrum
+`S'_1 = -1` with unprimed `S_1 = 1` violates the frequency-domain identity by `2 ≠ 0`. -/
+theorem printed_eq28_counterexample_N2_M2 :
+    let S : Fin 2 → ℂ := ![1, 1]
+    let d : Fin 2 → ℂ := ![0, 1]
+    let s := ofdmSample 2 2 S
+    let u_inc := receivedSample 2 d (insufficientCpGridSample 2 2 0 S) 0
+    let U := normDft 2 (truncateReceive 2 2 u_inc)
+    let Ubar := normDft 2 (cpLossVec 2 2 0 d s)
+    let S' := normDft 2 (shiftedOfdmBlock 2 2 s)
+    let D := ZMod.dft (zeroPaddedRcs 2 2 d)
+    U 1 = D 1 * S' 1 - Ubar 1 ∧
+      U 1 ≠ D 1 * S 1 - Ubar 1 := by
+  dsimp only
+  set S : Fin 2 → ℂ := ![1, 1]
+  set d : Fin 2 → ℂ := ![0, 1]
+  set s := ofdmSample 2 2 S
+  set u_inc := receivedSample 2 d (insufficientCpGridSample 2 2 0 S) 0
+  set U := normDft 2 (truncateReceive 2 2 u_inc)
+  set Ubar := normDft 2 (cpLossVec 2 2 0 d s)
+  set S' := normDft 2 (shiftedOfdmBlock 2 2 s)
+  set D := ZMod.dft (zeroPaddedRcs 2 2 d)
+  have hfreq := insufficientCp_freq_decomp (N := 2) (M := 2) (Mbar := 0)
+    (by decide) (by decide) (by decide) S d 0 1
+  have hW0 : normDft 2 (truncateReceive 2 2 (0 : ℤ → ℂ)) 1 = 0 := by
+    simp [normDft_apply, ZMod.dft_apply, truncateReceive_apply]
+  have hU : U 1 = D 1 * S' 1 - Ubar 1 := by
+    change normDft 2 (truncateReceive 2 2 u_inc) 1 = _
+    rw [hfreq, hW0, add_zero]
+  have hD1 : D 1 = -1 := by
+    have hchar : ZMod.stdAddChar (1 : ZMod 2) = -1 := by
+      rw [show (1 : ZMod 2) = ((1 : ℤ) : ZMod 2) from rfl, ZMod.stdAddChar_coe]
+      have hexp : (2 * Real.pi * Complex.I * ((1 : ℤ) : ℂ) / ((2 : ℕ) : ℂ)) =
+          Real.pi * Complex.I := by push_cast; ring
+      rw [hexp, Complex.exp_pi_mul_I]
+    simp [D, ZMod.dft_apply, sum_zmod_two, zeroPaddedRcs_apply, d,
+      show ((1 : ZMod 2)).val = 1 from rfl, hchar]
+  have hS'1 : S' 1 = -1 := by
+    dsimp only [S', s]
+    rw [normDft_shiftedOfdmBlock S 1]
+    have hexp : (2 * Real.pi * Complex.I * (((1 : ZMod 2).val : ℂ)) *
+        ((2 - 1 : ℕ) : ℂ) / ((2 : ℕ) : ℂ)) = Real.pi * Complex.I := by
+      rw [show ((1 : ZMod 2)).val = 1 from rfl]; push_cast; ring
+    rw [hexp, Complex.exp_pi_mul_I]
+    simp [S, show ((1 : ZMod 2)).val = 1 from rfl]
+  refine ⟨hU, ?_⟩
+  intro hbad
+  rw [hU, hD1, hS'1] at hbad
+  have hS1 : S 1 = 1 := by simp [S]
+  rw [hS1] at hbad
+  norm_num at hbad
 
 end Papers.arxiv_1306_3604

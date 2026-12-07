@@ -362,8 +362,9 @@ end LocalReactionPatterns
 
 section RewritingSemantics
 
-/-- Single chemical reaction step catalyzed by enzyme `e : Enzyme` at some molecular reaction site
-`C` (Definition 2.2, `ess_3.jpg`): `M₁ ≈ plug C e.lhs` rewrites to `M₂ ≈ plug C e.rhs`. -/
+/-- Definition 2.2 (label: `defmov`, `concrete_machine.tex:396-446`, `ess_3.jpg`): single chemical
+reaction step catalyzed by enzyme `e : Enzyme` at some molecular reaction site `C`, rewriting
+`M₁ ≈ plug C e.lhs` to `M₂ ≈ plug C e.rhs`. -/
 @[expose] def EnzymeStep {α : Type u} {m n : ℕ} (e : Enzyme) (M₁ M₂ : Mol α m n) : Prop :=
   ∃ C : Mol α (m + e.outPorts) (n + e.inPorts),
     MolIso M₁ (plug C e.lhs) ∧ MolIso M₂ (plug C e.rhs)
@@ -510,7 +511,8 @@ theorem ForwardMove.plug_ctx {α : Type u} {m n a b : ℕ}
   rcases h with ⟨e, he, hs⟩
   exact ⟨e, he, hs.plug_ctx C⟩
 
-/-- Multi-step directed forward CCM reduction modulo port-preserving isomorphism `MolIso`. -/
+/-- Multi-step directed forward CCM reduction modulo port-preserving isomorphism `MolIso`
+(Definition 2.2, label: `defmov`, `concrete_machine.tex:396-446`). -/
 inductive ForwardReduces {α : Type u} {m n : ℕ} : Mol α m n → Mol α m n → Prop
   | iso {M₁ M₂ : Mol α m n} (h : MolIso M₁ M₂) : ForwardReduces M₁ M₂
   | step {M₁ M₂ M₃ : Mol α m n}

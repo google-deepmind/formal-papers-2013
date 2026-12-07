@@ -1,5 +1,7 @@
 # The Core of the Games with Fractional Linear Utility Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Monica Patriche, *"The core of the games with fractional linear utility
 functions"* (`arXiv:1303.7041v1`, submitted 2013-03-28), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
@@ -28,7 +30,7 @@ statements proved in `Papers/arxiv-1303.7041/`.
   sign hypothesis on $N$ holds for the equality-normalized Charnes–Cooper program
   $d^\top y + d_0 t = 1$.
 - **Lean counterexample**: `Papers.arxiv_1303_7041.exists_frac_max_not_transformedPos_max_of_neg`
-  (`Papers/arxiv-1303.7041/SingleObjective.lean`), on $\Delta = [0, 1]$ (nonempty and compact) with
+  (`Papers/arxiv_1303_7041/SingleObjective.lean`), on $\Delta = [0, 1]$ (nonempty and compact) with
   $D(x) = 1 > 0$ and $N(x) = -1$.
 - **Amended statements**: `Papers.arxiv_1303_7041.schaible_eq_max_of_frac_max` (equality
   normalization $d^\top y + d_0 t = 1$, without any sign assumption on $N$), together with
@@ -56,7 +58,7 @@ statements proved in `Papers/arxiv-1303.7041/`.
   $N(x) \ge 0$, and $\gamma > \max(\gamma^*, n)$.
 - **Lean counterexample**:
   `Papers.arxiv_1303_7041.exists_neg_endowment_not_isBalancedTUGame_and_empty_core`
-  (`Papers/arxiv-1303.7041/SingleObjective.lean`), on two players, two resources, and two goods.
+  (`Papers/arxiv_1303_7041/SingleObjective.lean`), on two players, two resources, and two goods.
 - **Amended statements**: `Papers.arxiv_1303_7041.singleObjGame_isBalancedTUGame`,
   `Papers.arxiv_1303_7041.exists_inCore_singleObjGame`,
   `Papers.arxiv_1303_7041.equalDualAlloc_inCore_singleObjGame` (`SingleObjective.lean`), and
@@ -79,7 +81,7 @@ statements proved in `Papers/arxiv-1303.7041/`.
   all applications in Sections 3 and 4, the augmented right-hand side $b' = (1_I, 0)$ satisfies
   $b' \neq 0$ automatically.
 - **Lean counterexample**: `Papers.arxiv_1303_7041.exists_zero_rhs_primalParetoOpt_no_dual_eq`
-  (`Papers/arxiv-1303.7041/MultiobjectiveDuality.lean`), on $r = 2, m = 1, p = 1$ with $A = 0$,
+  (`Papers/arxiv_1303_7041/MultiobjectiveDuality.lean`), on $r = 2, m = 1, p = 1$ with $A = 0$,
   $b = 0$, $C = (1, -1)^\top$, and $x^* = (1)$.
 - **Amended statements**: `Papers.arxiv_1303_7041.isMolpPrimalParetoOpt_iff_exists_dual_eq`
   (adding `b ≠ 0`), alongside unconditional `Papers.arxiv_1303_7041.molp_paretoOpt_of_obj_eq`,
@@ -113,11 +115,11 @@ statements proved in `Papers/arxiv-1303.7041/`.
      coordinate.
 - **Lean counterexamples**:
   - `Papers.arxiv_1303_7041.exists_dualParetoOpt_first_col_not_mem_stableOutcomeSet`
-    (`Papers/arxiv-1303.7041/MultiobjectiveGame.lean`)
+    (`Papers/arxiv_1303_7041/MultiobjectiveGame.lean`)
   - `Papers.arxiv_1303_7041.exists_dualParetoOpt_neg_coord_under_posNumIndexSet_eq_univ`
-    (`Papers/arxiv-1303.7041/MultiobjectiveGame.lean`)
+    (`Papers/arxiv_1303_7041/MultiobjectiveGame.lean`)
   - `Papers.arxiv_1303_7041.exists_exchange_dualParetoOpt_first_col_not_mem_stableOutcomeSet`
-    (`Papers/arxiv-1303.7041/ExchangeEconomy.lean`)
+    (`Papers/arxiv_1303_7041/ExchangeEconomy.lean`)
 - **Amended statements**: `Papers.arxiv_1303_7041.multiEqualDualAlloc_mem_stableOutcomeSet` and
   `Papers.arxiv_1303_7041.multiEqualDualAlloc_mem_stableOutcomeSet_of_num_nonneg`
   (`MultiobjectiveGame.lean`), and
@@ -165,11 +167,11 @@ in full in `ExchangeEconomy.lean`.
 
 | Paper Section (`main.tex`) | Module | Main Formalized Results |
 |:--- |:--- |:--- |
-| Sec. 1 & 2.1, 3.1–3.2 (lines 200–201, 236–240, 574–605) | `Papers/arxiv-1303.7041/CooperativeCore.lean` | `IsBalancedCollection`, `maxBalancedWeightSum_eq_card`, `IsBalancedTUGame`, Bondareva–Shapley theorem `nonempty_inCore_iff_isBalancedTUGame`, `paretoDownwardNonneg`, `IsBalancedSetGame`, `IsSuperadditiveSetGame`, `imputationSet`, `stableOutcomeSet`. |
-| Sec. 2.1–2.2 (lines 242–487) | `Papers/arxiv-1303.7041/SingleObjective.lean` | Fractional linear production problems (1)–(3), Schaible transformations `charnesCooperQuotSet_eq_transformedPosSet`, `schaible_transformed_max_of_frac_max`, `schaible_eq_max_of_frac_max`, `concaveOn_transformedObj`, `convex_transformedPosSet`, single-objective game `singleObjGame`, balancedness `singleObjGame_isBalancedTUGame`, core nonemptiness `exists_inCore_singleObjGame`, LP dual core allocation `equalDualAlloc_inCore_singleObjGame`, and `Fin 3` benchmark `exists_joint_singleObj_benchmark_fin3`. |
-| Sec. 3.1–3.2 foundations (lines 542–575, 680–731) | `Papers/arxiv-1303.7041/MultiobjectiveDuality.lean` | Isermann multiobjective LP duality (`molp_weak_duality`, `molp_paretoOpt_of_obj_eq`, `molp_strong_duality_equiv`, `isMolpPrimalParetoOpt_iff_exists_dual_eq`, dual converse `exists_molpPrimalParetoOpt_eq_of_isMolpDualParetoOpt`), slack-variable inequality bridge `molpDualObj_mem_paretoOptimalOn_of_slack_dualParetoOpt`, Chakraborty–Gupta compactness `isCompact_multiTransformedLPSet_of_isBounded`, and Pareto external stability `exists_isParetoOptimalOn_ge_of_isCompact`. |
-| Sec. 3.1–3.2 (lines 488–675, 733–812) | `Papers/arxiv-1303.7041/MultiobjectiveGame.lean` | Chakraborty–Gupta feasibility `chakrabortyGupta_multiQuotSet_nonempty_and_convex`, multiobjective production game `multiObjProdGame`, balancedness `multiObjProdGame_isBalancedSetGame`, balanced non-superadditive witness `exists_multiObjProdGame_balanced_and_not_superadditive`, dual stable-outcome and imputation membership `multiEqualDualAlloc_mem_stableOutcomeSet` and `multiEqualDualAlloc_mem_stableOutcomeSet_of_num_nonneg`, and `Fin 3` benchmark `exists_joint_multiObj_benchmark_fin3`. |
-| Sec. 4 (lines 813–1078) | `Papers/arxiv-1303.7041/ExchangeEconomy.lean` | Pure exchange economy allocations `IsFeasibleExchangeAlloc`, coalitional matrix `exchangeCoalitionMatrix` and `Fin (n * m)` reindexing `exchangeCoalitionMatrixFin`, automatic compactness `isCompact_exchangeFeasibleSet`, balancedness `exchangeGame_isBalancedSetGame`, dual stable-outcome and imputation membership `exchangeEqualDualAlloc_mem_stableOutcomeSet` and `exchangeEqualDualAlloc_mem_stableOutcomeSet_of_num_nonneg`, and `Fin 2` benchmark `exists_joint_exchange_benchmark_fin2`. |
+| Sec. 1 & 2.1, 3.1–3.2 (lines 200–201, 236–240, 574–605) | `Papers/arxiv_1303_7041/CooperativeCore.lean` | `IsBalancedCollection`, `maxBalancedWeightSum_eq_card`, `IsBalancedTUGame`, Bondareva–Shapley theorem `nonempty_inCore_iff_isBalancedTUGame`, `paretoDownwardNonneg`, `IsBalancedSetGame`, `IsSuperadditiveSetGame`, `imputationSet`, `stableOutcomeSet`. |
+| Sec. 2.1–2.2 (lines 242–487) | `Papers/arxiv_1303_7041/SingleObjective.lean` | Fractional linear production problems (1)–(3), Schaible transformations `charnesCooperQuotSet_eq_transformedPosSet`, `schaible_transformed_max_of_frac_max`, `schaible_eq_max_of_frac_max`, `concaveOn_transformedObj`, `convex_transformedPosSet`, single-objective game `singleObjGame`, balancedness `singleObjGame_isBalancedTUGame`, core nonemptiness `exists_inCore_singleObjGame`, LP dual core allocation `equalDualAlloc_inCore_singleObjGame`, and `Fin 3` benchmark `exists_joint_singleObj_benchmark_fin3`. |
+| Sec. 3.1–3.2 foundations (lines 542–575, 680–731) | `Papers/arxiv_1303_7041/MultiobjectiveDuality.lean` | Isermann multiobjective LP duality (`molp_weak_duality`, `molp_paretoOpt_of_obj_eq`, `molp_strong_duality_equiv`, `isMolpPrimalParetoOpt_iff_exists_dual_eq`, dual converse `exists_molpPrimalParetoOpt_eq_of_isMolpDualParetoOpt`), slack-variable inequality bridge `molpDualObj_mem_paretoOptimalOn_of_slack_dualParetoOpt`, Chakraborty–Gupta compactness `isCompact_multiTransformedLPSet_of_isBounded`, and Pareto external stability `exists_isParetoOptimalOn_ge_of_isCompact`. |
+| Sec. 3.1–3.2 (lines 488–675, 733–812) | `Papers/arxiv_1303_7041/MultiobjectiveGame.lean` | Chakraborty–Gupta feasibility `chakrabortyGupta_multiQuotSet_nonempty_and_convex`, multiobjective production game `multiObjProdGame`, balancedness `multiObjProdGame_isBalancedSetGame`, balanced non-superadditive witness `exists_multiObjProdGame_balanced_and_not_superadditive`, dual stable-outcome and imputation membership `multiEqualDualAlloc_mem_stableOutcomeSet` and `multiEqualDualAlloc_mem_stableOutcomeSet_of_num_nonneg`, and `Fin 3` benchmark `exists_joint_multiObj_benchmark_fin3`. |
+| Sec. 4 (lines 813–1078) | `Papers/arxiv_1303_7041/ExchangeEconomy.lean` | Pure exchange economy allocations `IsFeasibleExchangeAlloc`, coalitional matrix `exchangeCoalitionMatrix` and `Fin (n * m)` reindexing `exchangeCoalitionMatrixFin`, automatic compactness `isCompact_exchangeFeasibleSet`, balancedness `exchangeGame_isBalancedSetGame`, dual stable-outcome and imputation membership `exchangeEqualDualAlloc_mem_stableOutcomeSet` and `exchangeEqualDualAlloc_mem_stableOutcomeSet_of_num_nonneg`, and `Fin 2` benchmark `exists_joint_exchange_benchmark_fin2`. |
 
 See `## Formalization Notes` for statement discrepancies identified during formalization, together
 with their compiling Lean counterexamples and amended statements.

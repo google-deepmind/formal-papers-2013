@@ -1,5 +1,7 @@
 # Enhanced Secure Key Exchange Systems Based on the Johnson-Noise Scheme (`arXiv:1302.3901`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Laszlo B. Kish, *"Enhanced secure key exchange systems based on the Johnson-noise scheme"* (`arXiv:1302.3901`, DOI: `10.2478/mms-2013-0017`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorems.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Laszlo B. Kish, *"Enhanced secure key exchan
 - **Title**: *Enhanced secure key exchange systems based on the Johnson-noise scheme*
 - **Author(s)**: Laszlo B. Kish
 - **Copyright**: Copyright © 2013 Laszlo B. Kish (retained under CC BY 3.0).
-- **Source**: https://arxiv.org/abs/1302.3901 (`arXiv:1302.3901`); DOI: https://doi.org/10.2478/mms-2013-0017
+- **Source**: https://arxiv.org/abs/1302.3901 (`arXiv:1302.3901v2`); DOI: https://doi.org/10.2478/mms-2013-0017
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

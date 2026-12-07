@@ -17,7 +17,7 @@ import Mathlib.Analysis.CStarAlgebra.GelfandDuality
 This file formalizes the main structural theorems, multiplier/bidual extensions, projection
 predicates, representations, linearity equivalence, and concrete connections of Section 2 and
 Section 3 of Antonio M. Peralta, *"A note on 2-local representations of C*-algebras"*
-(`arXiv:1312.6850v2`):
+(`arXiv:1312.6850v3`):
 
 1. **Bitranspose of Jordan and Jordan `⋆`-homomorphisms**: bounded Jordan homomorphisms and
    (not a priori bounded) Jordan `⋆`-homomorphisms between `C*`-algebras lift via

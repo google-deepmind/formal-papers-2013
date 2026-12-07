@@ -449,7 +449,7 @@ end SignedDigraph
 
 /-- Undirected signed matching on `Fin 4` with edge `{0, 1}` positive and edge `{2, 3}` negative,
 attaining maximal energy `E(Σ) = 2q = 4` while having edges of both signs. -/
-def cexMixedMatchingSg : SignedSimpleGraph (Fin 4) where
+@[expose] def cexMixedMatchingSg : SignedSimpleGraph (Fin 4) where
   graph :=
     { Adj := fun i j ↦
         (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2)
@@ -457,13 +457,20 @@ def cexMixedMatchingSg : SignedSimpleGraph (Fin 4) where
       loopless := ⟨fun i ↦ by fin_cases i <;> decide⟩ }
   sign e := if e = s(0, 1) then .pos else .neg
 
+theorem cexMixedMatchingSg_adj (i j : Fin 4) :
+    cexMixedMatchingSg.graph.Adj i j ↔
+      (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) := by rfl
+
+theorem cexMixedMatchingSg_sign (e : Sym2 (Fin 4)) :
+    cexMixedMatchingSg.sign e = if e = s(0, 1) then .pos else .neg := by rfl
+
 instance instDecidableRelCexMixedMatchingSgAdj : DecidableRel cexMixedMatchingSg.graph.Adj :=
   fun i j ↦ inferInstanceAs <| Decidable
     ((i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2))
 
 /-- Symmetric sidigraph on `Fin 4` with positive `K_2` on `{0, 1}` and negative `K_2` on `{2, 3}`,
 attaining `E(S) = a = 4` while being heterogeneous (`¬ IsAllPos ∧ ¬ IsAllNeg`). -/
-def cexMixedMatching : SignedDigraph (Fin 4) where
+@[expose] def cexMixedMatching : SignedDigraph (Fin 4) where
   arcSign i j :=
     if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) then some .pos
     else if (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 2) then some .neg

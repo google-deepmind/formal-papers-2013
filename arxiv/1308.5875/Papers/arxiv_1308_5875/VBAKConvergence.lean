@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isambi S. Mbalawata, Simo Särkkä, Matti
    Vihola, Heikki Haario, "Adaptive Metropolis Algorithm Using Variational Bayesian Adaptive
-   Kalman Filter", arXiv:1308.5875, https://arxiv.org/abs/1308.5875. Original paper copyright
-   (c) 2013 the author(s), licensed under CC BY 3.0
+   Kalman Filter", arXiv:1308.5875v3, https://arxiv.org/abs/1308.5875v3. Original paper
+   copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Topology.Instances.Matrix
 
 /-!
-# Convergence of the VB-AKF Inner Fixed-Point Iteration (`arXiv:1308.5875`, Theorem 7)
+# Convergence of the VB-AKF Inner Fixed-Point Iteration (`arXiv:1308.5875v3`, Theorem 7)
 
 Formalizes the full-sequence convergence analysis of the inner fixed-point recursion of the
-Variational Bayesian Adaptive Kalman Filter (VB-AKF, Algorithm 1 / Eq. (22), Theorem 7 `thm:vbak`)
-from Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875`):
+Variational Bayesian Adaptive Kalman Filter (VB-AKF, Algorithm 1 / Eq. (22), Theorem 7) from
+Mbalawata–Särkkä–Vihola–Haario (`arXiv:1308.5875v3`):
 1. Gradient Lipschitz-type bound along iterates (`vbakf_grad_bound`), compactness of Loewner boxes
    (`loewner_box_isCompact`), and finite-length Łojasiewicz summability
    (`lojasiewicz_summable_dist`).
@@ -552,9 +552,9 @@ private lemma vbakfInnerStepRepaired_fixed_of_tendsto {n d : ℕ}
   rw [vbakfInnerStepRepaired_def]; dsimp only
   simp only [G_Sig, G_P, G_m, G_K, S_fn] at hSig_eq hm_eq hP_eq; rw [hSig_eq, hm_eq, hP_eq]
 
-/-! ### 3. Main Theorem (Theorem 7, `thm:vbak`, Repaired) and Non-Vacuity Witness -/
+/-! ### 3. Main Theorem (Theorem 7, Repaired) and Non-Vacuity Witness -/
 
-/-- **Theorem 7 (`thm:vbak`, `Revised_VBAM_corrected.tex:892-896`, repaired)**:
+/-- **Theorem 7** (`Revised_VBAM_corrected.tex:892-896`, repaired):
 under `P_pred.PosDef`, `SigmaPred.PosDef`, `d + 1 < nuPred`, and `nuK = nuPred + 1`, the VB-AKF
 inner fixed-point sequence `(Sigma^{(j)}, m^{(j)}, P^{(j)})` converges as `j → ∞` to a strictly
 positive-definite fixed point `(Sigma_*, m_*, P_*)` satisfying uniform upper and lower Loewner

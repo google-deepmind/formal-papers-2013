@@ -1,5 +1,7 @@
 # Topological Entropy and Stability of Linear Switched Systems (`arXiv:1310.5351`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Getachew K. Befekadu,
 *A brief remark on the topological entropy for linear switched systems*
 (`main.tex`, `arXiv:1310.5351`), verified with zero `sorry`s under
@@ -147,38 +149,10 @@ subsequent lemmas, propositions, theorems, or corollaries appear after Propositi
 - **Title**: *A brief remark on the topological entropy for linear switched systems*
 - **Author(s)**: Getachew K. Befekadu
 - **Copyright**: Dedicated to the public domain under Creative Commons Public Domain Dedication and Certification.
-- **Source**: https://arxiv.org/abs/1310.5351 (`arXiv:1310.5351`); arXiv math.DS (2013)
+- **Source**: https://arxiv.org/abs/1310.5351 (`arXiv:1310.5351v1`); arXiv math.DS (2013)
 - **Source Paper License**: Creative Commons Public Domain Dedication and Certification (https://creativecommons.org/licenses/publicdomain/)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see https://creativecommons.org/licenses/publicdomain/).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Proposition 1** (`prop:P1`, `main.tex:242-251`, `arXiv:1310.5351`) — refuted under all standing
-  and local hypotheses of the paper (distinct Hurwitz-stable mode matrices $A_p$, a
-  Levi–Malcev splitting $\mathfrak{g} = \mathfrak{m} \oplus \mathfrak{h}$ with nontrivial
-  radical $\mathfrak{m}$ and nontrivial semisimple complement $\mathfrak{h}$, a compact connected
-  $n$-dimensional $C^\infty$ manifold $\mathscr{X}$ smoothly embedded in $\mathbb{R}^n$ with
-  nonempty interior, a nonempty compact subset $\mathscr{K} \subseteq \mathscr{X}$ [with nonempty
-  interior in `proposition1_literal_refuted`], admissible switching $\sigma$, and `Eq3.1`) by
-  `Papers.arxiv_1310_5351.proposition1_literal_refuted`,
-  `Papers.arxiv_1310_5351.not_proposition1_literal`,
-  `Papers.arxiv_1310_5351.proposition1_forall_switching_refuted`, and
-  `Papers.arxiv_1310_5351.not_proposition1_forall_switching`, with joint hypothesis non-vacuity
-  and a distinct-mode GUES $2 \times 2$ witness checked by
-  `Papers.arxiv_1310_5351.exists_switchedSystem_nonVacuity`. See
-  `## Formalization Notes`.
-- **Supporting estimates (`Eq3.5`) and (`Eq3.3`)** (`main.tex:253-272`, `arXiv:1310.5351`) — refuted
-  under standard Lean axioms by `Papers.arxiv_1310_5351.eq_3_5_refuted` (on distinct Hurwitz
-  modes with nontrivial Levi–Malcev factors, showing ${\lambda_p^{\mathfrak{h}}}^* = 0$ identically
-  for semisimple $\mathfrak{h}$ so `ceA` remains non-GUES despite
-  $\bar{\lambda}_p^{\mathfrak{m}} + {\lambda_p^{\mathfrak{h}}}^* = -1/10 < 0$) and
-  `Papers.arxiv_1310_5351.eq_3_3_refuted` (exhibiting transient growth exceeding
-  $e^{\bar{\lambda}_p^{\mathfrak{m}} t} \lVert x_0 \rVert$ for all $t > 0$ on a Hurwitz-stable
-  Jordan block). See `## Formalization Notes`.
-Downstream results not formalized (depend on refuted `prop:P1`): None (no compiled theorems,
-propositions, lemmas, or corollaries appear after `prop:P1` in
-`main.tex`).
 
 ## Module Architecture
 

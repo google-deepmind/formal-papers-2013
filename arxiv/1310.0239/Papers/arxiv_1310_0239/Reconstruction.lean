@@ -49,11 +49,11 @@ supported functions `f : 𝓓(upperHalfSpace d, ℝ)` for all dimensions `d ≥ 
 
 Source: Markus Haltmeier, `arXiv:1310.0239v1` (`cone.tex`).
 
-* Theorem 1.1, Eq. (1.3) (`cone.tex:248-260`, `cone.tex:628-757`):
-  `fourier_hankel_inversion_rpowMulTestFun`, `aux1_fourier_bessel_identity`,
+* Theorem 1.1, Eq. (1.3) (`thm:fbp`, `eq:fbp`, `cone.tex:248-260`, `cone.tex:628-757`):
+  `fourier_hankel_inversion_rpowMulTestFun`, `aux1_fourier_bessel_identity` (`eq:aux1`),
   `conicalRadon_inversion_fbp_zero`, `integrableOn_conicalRadon_inversion_fbp`,
   `conicalRadon_inversion_fbp`, `conicalRadon_inversion_fbp_real`.
-* Theorem 1.1, Eq. (1.4) (`cone.tex:262-278`, `cone.tex:760-803`):
+* Theorem 1.1, Eq. (1.4) (`thm:fbp`, `eq:fbp2`, `cone.tex:262-278`, `cone.tex:760-803`):
   `conicalRadon_inversion_fbp2`, `conicalRadon_inversion_fbp2_real`.
 -/
 
@@ -131,7 +131,8 @@ private lemma integral_toSphere_neg_eq_self {E : Type*} [NormedAddCommGroup E]
 
 section FourierHankelInversion
 
-/-- Horizontal physics-Fourier and vertical Hankel inversion for `(y ^ ((d - 3) / 2) f)(x, y)`. -/
+/-- Horizontal physics-Fourier and vertical Hankel inversion for `(y ^ ((d - 3) / 2) f)(x, y)`
+(`cone.tex:635-645`). -/
 theorem fourier_hankel_inversion_rpowMulTestFun {d : ℕ} (hd : 2 ≤ d)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) {y : ℝ} (hy : 0 < y) :
     ((y ^ (((d : ℝ) - 3) / 2) * f (x, y) : ℝ) : ℂ) =
@@ -206,8 +207,8 @@ theorem fourier_hankel_inversion_rpowMulTestFun {d : ℕ} (hd : 2 ≤ d)
   dsimp only
   rw [hhankel_inv k]
 
-/-- Auxiliary angular-frequency integral identity: for `d ≥ 2`, `f : 𝓓(upperHalfSpace d, ℝ)`,
-`x : ℝ^{d - 1}`, and `y > 0`,
+/-- Eq. (2.4) (`eq:aux1`, `cone.tex:662-674`): auxiliary angular-frequency integral identity for
+`d ≥ 2`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
 `y ^ ((d - 3) / 2) f(x, y) = (2π)^(3(1 - d)/2) ∫_{0}^{π/2} (tan(θ)^((3 - d)/2) / cos θ)
   ∫_{ℝ^{d - 1}} ‖k‖^((d + 1)/2) (ℱ ℛ^{(0)} f)(k, θ) J_{(d - 3)/2}(‖k‖ tan θ y) exp(i ⟪x, k⟫)
   dk dθ`. -/
@@ -386,9 +387,9 @@ end FourierHankelInversion
 
 section SphericalBackprojection
 
-/-- Spherical filtered back-projection reconstruction at weight `p = 0`:
-for `d ≥ 2`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
-`f(x, y) = (2π)^(1 - d) ∫_{0}^{π/2} (cos θ)⁻¹ ∫_{S^{d - 2}}
+/-- Theorem 1.1, Eq. (1.3) (`thm:fbp`, `eq:fbp`) at weight `p = 0` (`cone.tex:715-738`): spherical
+filtered back-projection reconstruction for `d ≥ 2`, `f : 𝓓(upperHalfSpace d, ℝ)`,
+`x : ℝ^{d - 1}`, and `y > 0`, `f(x, y) = (2π)^(1 - d) ∫_{0}^{π/2} (cos θ)⁻¹ ∫_{S^{d - 2}}
   (ℐ^{(1 - d)} ℛ^{(0)} f)(x + (y tan θ) n, θ) dn dθ`. -/
 theorem conicalRadon_inversion_fbp_zero {d : ℕ} (hd : 2 ≤ d)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) {y : ℝ} (hy : 0 < y) :
@@ -624,8 +625,9 @@ theorem conicalRadon_inversion_fbp_zero {d : ℕ} (hd : 2 ≤ d)
     Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos hy _).ne'
   exact mul_left_cancel₀ hy_ne haux
 
-/-- Outer `L¹(0, π / 2)` integrability of the spherical back-projection integral for all `d ≥ 2`,
-`p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y ∈ ℝ`. -/
+/-- Auxiliary outer `L¹(0, π / 2)` integrability lemma for Theorem 1.1, Eq. (1.3)
+(`cone.tex:251-260`) for all `d ≥ 2`, `p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`,
+and `y ∈ ℝ`. -/
 theorem integrableOn_conicalRadon_inversion_fbp {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) (y : ℝ) :
     IntegrableOn
@@ -642,8 +644,9 @@ theorem integrableOn_conicalRadon_inversion_fbp {d : ℕ} (hd : 2 ≤ d) (p : �
   dsimp only
   rw [integral_const_mul]
 
-/-- First exact spherical filtered back-projection reconstruction formula (`ℂ`-valued form): for
-every `d ≥ 2`, `p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
+/-- Theorem 1.1, Eq. (1.3) (`thm:fbp`, `eq:fbp`, `cone.tex:248-260`, `ℂ`-valued form): first exact
+spherical filtered back-projection reconstruction formula for every `d ≥ 2`, `p ∈ ℝ`,
+`f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
 `f(x, y) = (y ^ p / (2π)^(d - 1)) ∫_{0}^{π/2} (cos θ ^ (1 + p))⁻¹ ∫_{S^{d - 2}}
   (ℐ^{(1 - d)} ℛ^{(p)} f)(x + (y tan θ) n, θ) dn dθ`. -/
 theorem conicalRadon_inversion_fbp {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
@@ -697,10 +700,10 @@ theorem conicalRadon_inversion_fbp {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
           push_cast
           ring
 
-/-- First exact spherical filtered back-projection reconstruction formula (`ℝ`-valued form): for
-every `d ≥ 2`, `p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`, `f(x, y)`
-equals the real filtered back-projection integral of
-`n ↦ (ℐ^{(1 - d)} ℛ^{(p)} f (x + (y tan θ) n, θ)).re`. -/
+/-- Theorem 1.1, Eq. (1.3) (`thm:fbp`, `eq:fbp`, `cone.tex:248-260`, `ℝ`-valued form): first exact
+spherical filtered back-projection reconstruction formula for every `d ≥ 2`, `p ∈ ℝ`,
+`f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`, equating `f(x, y)` to the real
+filtered back-projection integral of `n ↦ (ℐ^{(1 - d)} ℛ^{(p)} f (x + (y tan θ) n, θ)).re`. -/
 theorem conicalRadon_inversion_fbp_real {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) {y : ℝ} (hy : 0 < y) :
     f (x, y) =
@@ -780,8 +783,9 @@ private lemma tan_jac_weight_eq {y : ℝ} (hy : 0 < y) (p : ℝ)
       = (y * y ^ (p - 1)) * (Real.cos θ ^ (1 - p) / Real.cos θ ^ 2) := by ring
     _ = y ^ p * (Real.cos θ ^ (1 + p))⁻¹ := by rw [hy_comb, hcos_comb]
 
-/-- Second exact Cartesian filtered back-projection reconstruction formula (`ℂ`-valued form): for
-every `d ≥ 2`, `p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
+/-- Theorem 1.1, Eq. (1.4) (`thm:fbp`, `eq:fbp2`, `cone.tex:262-278`, `ℂ`-valued form): second exact
+Cartesian filtered back-projection reconstruction formula for every `d ≥ 2`, `p ∈ ℝ`,
+`f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`,
 `f(x, y) = (2π)^(1 - d) ∫_{ℝ^{d - 1}} ((‖u - x‖^2 + y^2)^((p - 1)/2) / ‖u - x‖^(d - 2)) *
   (ℐ^{(1 - d)} ℛ^{(p)} f)(u, arctan(‖u - x‖ / y)) du`. -/
 theorem conicalRadon_inversion_fbp2 {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
@@ -855,9 +859,10 @@ theorem conicalRadon_inversion_fbp2 {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
   push_cast
   ring
 
-/-- Second exact Cartesian filtered back-projection reconstruction formula (`ℝ`-valued form): for
-every `d ≥ 2`, `p ∈ ℝ`, `f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`, `f(x, y)`
-equals the Cartesian filtered back-projection integral of
+/-- Theorem 1.1, Eq. (1.4) (`thm:fbp`, `eq:fbp2`, `cone.tex:262-278`, `ℝ`-valued form): second exact
+Cartesian filtered back-projection reconstruction formula for every `d ≥ 2`, `p ∈ ℝ`,
+`f : 𝓓(upperHalfSpace d, ℝ)`, `x : ℝ^{d - 1}`, and `y > 0`, equating `f(x, y)` to the real
+Cartesian filtered back-projection integral of
 `u ↦ (ℐ^{(1 - d)} ℛ^{(p)} f (u, arctan(‖u - x‖ / y))).re`. -/
 theorem conicalRadon_inversion_fbp2_real {d : ℕ} (hd : 2 ≤ d) (p : ℝ)
     (f : 𝓓(upperHalfSpace d, ℝ)) (x : EuclideanSpace ℝ (Fin (d - 1))) {y : ℝ} (hy : 0 < y) :

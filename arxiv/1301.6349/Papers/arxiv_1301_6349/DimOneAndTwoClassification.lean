@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Classification of Nilpotent Jordan Algebras of Dimensions 1 and 2
 
-Sections 7.1–7.2 (`arXiv:1301.6349v1`) over an arbitrary field `K`: dimension-1 uniqueness
+Sections 7.1–7.2 (`arXiv:1301.6349v4`) over an arbitrary field `K`: dimension-1 uniqueness
 (`equiv_J11_of_finrank_eq_one`), `H²(J11 K, K)` orbit analysis
 (`centralExt_j11_nonempty_equiv_J22`), dimension-2 classification (`classification_dim_two`,
 `not_equiv_J21_J22`, `quotientFiniteNilpotentJordanTwoEquivBool`), and associativity in dimension
@@ -35,7 +35,7 @@ Sections 7.1–7.2 (`arXiv:1301.6349v1`) over an arbitrary field `K`: dimension-
 
 ## Source correspondence
 
-`main.tex` (`arXiv:1301.6349v1`, Sections 7.1–7.2).
+`main.tex` (`arXiv:1301.6349v4`, Sections 7.1–7.2).
 
 ## Formalization Notes
 

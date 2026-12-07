@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Afonso S. Bandeira, Yutong Chen, Dustin G.
-   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v1),
+   Mixon, "Phase retrieval from power spectra of masked signals", arXiv:1303.4458 (v2),
    https://arxiv.org/abs/1303.4458. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Polarization Identity, Full-Spark Vertex Frames, and Modulation Trick
 
-This module formalizes Section 2 of Bandeira, Chen, and Mixon (`arXiv:1303.4458v1`), establishing
+This module formalizes Section 2 of Bandeira, Chen, and Mixon (`arXiv:1303.4458v2`), establishing
 the three-term cube-root polarization identity, phase propagation across connected components of
 the induced mask graph, full-spark recovery from injective intensity measurements, the Vandermonde
 characterization and deterministic construction of full-spark vertex frames, and the modulation
@@ -42,7 +42,7 @@ trick realizing polarized vertex combinations as masked discrete Fourier transfo
 
 ## Source correspondence
 
-From `FourierMasks.tex` (`arXiv:1303.4458v1`, Section 2):
+From `FourierMasks.tex` (`arXiv:1303.4458v2`, Section 2):
 - `Eq. (1)` (`\label{eq.polarization trick}`, lines 102–106): `polarization_identity_complex`,
   `polarization_inner_eq`.
 - Phase propagation & full-spark recovery (lines 108–112):

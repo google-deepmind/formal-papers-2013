@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 Word concatenation and commutativity for the transferred planar renormalization operators $(*)$,
 together with the rational enclosures and Diophantine gap bounds $p^i / q^j$ used in Lemma 1 and
 Lemma 2 of Section 4 (`H.tex`, lines 483–727) of M. Pourbarat, *Stable intersection of
-middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v1`), in Lean with standard axioms.
+middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v2`), in Lean with standard axioms.
 
 ## Source correspondence
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Hegazi, H. Abdelwahab, "Construction
-   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v1,
+   of Nilpotent Jordan Algebras Over any Arbitrary Fields", arXiv:1301.6349v4,
    https://arxiv.org/abs/1301.6349. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Deciding Isomorphism of Finite-Dimensional Jordan Algebras
 
-Formalization of Section 6 (`main.tex`, `arXiv:1301.6349v1`) of
+Formalization of Section 6 (`main.tex`, `arXiv:1301.6349v4`) of
 Hegazi--Abdelwahab, together with the real counterexample demonstrating the scope correction to the
 Gr\"obner basis isomorphism algorithm.
 
@@ -42,7 +42,7 @@ Gr\"obner basis isomorphism algorithm.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1301.6349v1`, Section 6): invariants,
+- `main.tex` (`arXiv:1301.6349v4`, Section 6): invariants,
   structure-constant ideal, Generalized Weak Nullstellensatz, Gr\"obner isomorphism test, and
   automorphism varieties.
 
@@ -201,7 +201,7 @@ theorem isoEquations_def :
       insert (isoDetPoly n k) { p | ∃ i j m : Fin n, p = isoMulPoly b₁ b₂ i j m } := by rfl
 
 /-- Upper-triangular homomorphism equations (`j ≤ i`) together with `isoDetPoly n k`, as stated in
-Section 6 of `arXiv:1301.6349v1`. -/
+Section 6 of `arXiv:1301.6349v4`. -/
 noncomputable def isoUpperEquations : Set (MvPolynomial (IsoVar n) k) :=
   insert (isoDetPoly n k) { p | ∃ i j m : Fin n, j ≤ i ∧ p = isoMulPoly b₁ b₂ i j m }
 theorem isoUpperEquations_def :
@@ -755,7 +755,7 @@ theorem one_notMem_isoIdeal_j33_real :
     (j33Basis ℝ 1) (j33Basis ℝ (-1))).mp baseChangeAlg_j33_real_one_equiv_neg_one
 
 /-- Counterexample over `ℝ` to the Gr\"obner isomorphism test in Section 6 of
-`arXiv:1301.6349v1`: `J33 ℝ 1` and `J33 ℝ (-1)` are non-isomorphic over `ℝ`, yet `1 ∉ isoIdeal`
+`arXiv:1301.6349v4`: `J33 ℝ 1` and `J33 ℝ (-1)` are non-isomorphic over `ℝ`, yet `1 ∉ isoIdeal`
 and for every monomial order `m` the reduced Gr\"obner basis `G` satisfies `G ≠ {1}`. -/
 theorem erratum_algorithm_real_counterexample :
     ¬ Nonempty (J33 ℝ 1 ≃ₙₐ[ℝ] J33 ℝ (-1)) ∧

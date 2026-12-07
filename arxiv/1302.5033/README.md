@@ -1,8 +1,10 @@
-# A Weyl Creation Algebra Approach to the Riemann Hypothesis (`arXiv:1302.5033v1`)
+# A Weyl Creation Algebra Approach to the Riemann Hypothesis (`arXiv:1302.5033v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the rigorously stated definitions, lemma, theorems, and concrete
 algebraic computations in George T. Diderrich's preprint
-*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v1`).
+*A Weyl Creation Algebra Approach to the Riemann Hypothesis* (`arXiv:1302.5033v2`).
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and zero custom axioms.
@@ -11,14 +13,14 @@ All declarations are proved under standard Lean axioms (`propext`, `Classical.ch
 
 The notes below record verified mathematical statement discrepancies identified while formalizing
 George T. Diderrich's preprint *A Weyl Creation Algebra Approach to the Riemann Hypothesis*
-(`arXiv:1302.5033v1`, compiled source `main.tex`). Each entry cites
+(`arXiv:1302.5033v2`, compiled source `main.tex`). Each entry cites
 the exact compiled source location, states the discrepancy, provides a compiling Lean 4
 counterexample on the paper's actual mathematical objects, and points to the sharp repaired
 statement.
 
 ### 1. Theorem 2 — Interior Pole-Free Index Range (`main.tex`, lines 119–123)
 
-- **Compiled source (`arXiv:1302.5033v1`, Section 1.2, Theorem 2, lines 119–123)**:
+- **Compiled source (`arXiv:1302.5033v2`, Section 1.2, Theorem 2, lines 119–123)**:
   Theorem 2 states that
   $$L_n(s) = \frac{\pi}{\sin(\pi s)} \frac{\eta_n(1 - s)}{n!} \qquad (0 < \mathrm{Re}(s) < n + 1)$$
   extends meromorphically throughout the $s$-plane with possible poles at the integers except for
@@ -46,7 +48,7 @@ statement.
 
 ### 2. Section 8 — Multiplicative Identity for Step Factors $a_{(m)} = 1 - s/m$ (`main.tex`, line 1224)
 
-- **Compiled source (`arXiv:1302.5033v1`, Section 8, lines 1221–1224)**:
+- **Compiled source (`arXiv:1302.5033v2`, Section 8, lines 1221–1224)**:
   With $a_{(m)} = 1 - \frac{s}{m}$ for positive integers $m$, line 1224 writes
   $$a_{(m)} a_{(n)} = a_{(n)} + a_{(m)} + (-1) a_{(mn)}.$$
 - **Note**:
@@ -81,7 +83,7 @@ statement.
 - **Copyright**: Copyright © 2013 George T. Diderrich (retained under the Creative Commons license
   below)
 - **Source**: [https://arxiv.org/abs/1302.5033](https://arxiv.org/abs/1302.5033)
-  (`arXiv:1302.5033v1`, submitted 2013)
+  (`arXiv:1302.5033v2`, submitted 2013)
 - **License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0),
   [https://creativecommons.org/licenses/by/3.0/](https://creativecommons.org/licenses/by/3.0/)
   (legal code:

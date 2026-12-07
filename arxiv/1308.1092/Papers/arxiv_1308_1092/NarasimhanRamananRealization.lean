@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -30,7 +30,7 @@ Constructs explicit `C¹` orthonormal-frame realizations of arbitrary `C¹` Herm
 abelian `U(1)` (`CP^{N-1}`), and real `SO(2)` gauge potentials on compact subsets of flat
 spacetime `ℝ^d`, proving the local flat-space Narasimhan–Ramanan universality claims in Section 2.2
 (lines 167–172) of Alsid and Serna (2015), *Unifying Geometrical Representations of Gauge Theory*
-(`arXiv:1308.1092v1`), under standard Lean axioms.
+(`arXiv:1308.1092v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ spacetime `ℝ^d`, proving the local flat-space Narasimhan–Ramanan universalit
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), Section 2.2
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), Section 2.2
   (lines 167–172).
 -/
 

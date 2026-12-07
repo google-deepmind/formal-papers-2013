@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong Luo, "Weakly convex biharmonic
    hypersurfaces in nonpositive curvature space forms are minimal", arXiv:1305.7198,
-   https://arxiv.org/abs/1305.7198v1, DOI: https://doi.org/10.1007/s00025-013-0328-4. Original
+   https://arxiv.org/abs/1305.7198v2, DOI: https://doi.org/10.1007/s00025-013-0328-4. Original
    paper copyright (c) 2013 the author(s), licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical

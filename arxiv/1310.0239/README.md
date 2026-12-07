@@ -1,5 +1,7 @@
 # Exact Reconstruction Formulas for a Radon Transform over Cones
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Author**: Markus Haltmeier
@@ -40,6 +42,24 @@ in `PaperLib.Analysis.Fourier.SphericalHankel` (`S^0` surface measure, radial Fo
 for `n = 1`, radial Bessel lifts, and pointwise Hankel inversion) and
 `PaperLib.Analysis.Fourier.RieszPotential` (physics-convention Fourier transform, negative-order
 Riesz multipliers, even-order Laplacian powers, and one-dimensional Hilbert-transform derivative).
+
+## Source Correspondence
+
+| Source item (`cone.tex`) | Lean declarations (`Papers.arxiv_1310_0239.*`) | Module |
+|:--- |:--- |:--- |
+| Eq. (1.1) (`eq:C-radon`, `cone.tex:140-146`) | `conicalRadon` | `ConicalRadon.lean` |
+| Eq. (1.2) (`eq:riesz`, `cone.tex:222-227`) | `rieszFirst`, `rieszFirst_conicalRadon_eq_integral` | `FourierSlice.lean` |
+| **Theorem 1.1**, Eq. (1.3) (`thm:fbp`, `eq:fbp`, `cone.tex:248-260`) | `conicalRadon_inversion_fbp`, `conicalRadon_inversion_fbp_real` | `Reconstruction.lean` |
+| **Theorem 1.1**, Eq. (1.4) (`thm:fbp`, `eq:fbp2`, `cone.tex:262-278`) | `conicalRadon_inversion_fbp2`, `conicalRadon_inversion_fbp2_real` | `Reconstruction.lean` |
+| **Corollary 1.2(a)**, first display (`thm:fbp-23d`, `it:fbp-2d`, `cone.tex:296-312`) | `conicalRadon_inversion_fbp_dim2`, `conicalRadon_inversion_fbp_dim2_unit` | `LowDimReconstruction.lean` |
+| **Corollary 1.2(a)**, second display (`thm:fbp-23d`, `it:fbp-2d`, `cone.tex:313-322`) | `conicalRadon_inversion_fbp2_dim2` (repaired), `conicalRadon_inversion_fbp2_dim2_printed_counterexample` (printed) | `LowDimReconstruction.lean` |
+| **Corollary 1.2(b)** (`thm:fbp-23d`, `it:fbp-3d`, `cone.tex:324-354`) | `conicalRadon_inversion_fbp_dim3`, `conicalRadon_inversion_fbp2_dim3` | `LowDimReconstruction.lean` |
+| Odd-dimensional locality (`cone.tex:370-372`) | `conicalRadon_inversion_fbp_odd`, `conicalRadon_inversion_fbp2_odd`, `rieszFirst_conicalRadon_odd_eq_iterate_laplacian` | `LowDimReconstruction.lean`, `LowDimOperators.lean` |
+| **Theorem 1.3**, Eq. (1.5) (`thm:fourierslice`, `eq:fourierslice`, `cone.tex:384-404`) | `fourierslice` | `FourierSlice.lean` |
+| **Lemma 2.1**, Eq. (2.1) (`lem:munu`, `eq:munu`, `cone.tex:442-455`) | `conicalRadon_eq_cos_rpow_mul` | `ConicalRadon.lean` |
+| Eq. (2.2) (`eq:ps`, `cone.tex:531-539`) | `integral_toSphere_cexp_neg_mul_inner` | `FourierSlice.lean` |
+| Eq. (2.3) (`eq:fs-0`, `cone.tex:584-592`) | `fourierslice_zero` | `FourierSlice.lean` |
+| Eq. (2.4) (`eq:aux1`, `cone.tex:662-674`) | `aux1_fourier_bessel_identity` | `Reconstruction.lean` |
 
 ## Formalization Notes
 
@@ -90,6 +110,26 @@ Source examined: Markus Haltmeier, *Exact reconstruction formulas for a Radon tr
   `Papers.arxiv_1310_0239.conicalRadon_inversion_fbp2_dim2`
   (`Papers/arxiv_1310_0239/LowDimReconstruction.lean`).
 
+### 2. Theorem 1.3 Domain (`cone.tex:384-397`)
+
+- **Printed domain (`cone.tex:386`)**: Theorem 1.3 writes $(\mathbf{k}, \theta) \in \mathbb{R} \times
+  (0, \pi / 2)$, which is a typographical slip for $\mathbf{k} \in \mathbb{R}^{d - 1}$ (matching
+  $f \in C_c^\infty(\mathbb{R}^{d - 1} \times (0, \infty))$ and the discussion at `cone.tex:412`).
+  Moreover, Eq. (1.5) evaluates the Hankel transform $\mathcal{H}_{(d - 3) / 2}$ at $\lambda =
+  |\mathbf{k}| \tan\theta \in (0, \infty)$ (`cone.tex:215`) and multiplies by $|\mathbf{k}|^{(d - 3) / 2}$,
+  which is singular at $\mathbf{k} = 0$ for $d = 2$ (compare Eq. (2.2) at `cone.tex:538` and Eq. (2.3)
+  for $d = 2$).
+- **Formalization**: `Papers.arxiv_1310_0239.fourierslice` (`Papers/arxiv_1310_0239/FourierSlice.lean`)
+  quantifies over nonzero `k : EuclideanSpace ℝ (Fin (d - 1))` (`hk : k ≠ 0`) and
+  `θ ∈ Ioo (0 : ℝ) (π / 2)`.
+
+### 3. Lemma 2.1 Quantifier Variable (`cone.tex:442-455`)
+
+- **Printed statement (`cone.tex:445`)**: Lemma 2.1 quantifies over $(\mathbf{k}, \theta) \in
+  \mathbb{R}^{d - 1} \times (0, \pi / 2)$ while Eq. (2.1) (`cone.tex:448-450`) evaluates at $\mathbf{u}$.
+  `Papers.arxiv_1310_0239.conicalRadon_eq_cos_rpow_mul` (`Papers/arxiv_1310_0239/ConicalRadon.lean`)
+  quantifies over `u : EuclideanSpace ℝ (Fin (d - 1))` and `θ ∈ Ioo (0 : ℝ) (π / 2)`.
+
 ## Source & Attribution
 
 - **Title**: *Exact reconstruction formulas for a Radon transform over cones*
@@ -98,4 +138,4 @@ Source examined: Markus Haltmeier, *Exact reconstruction formulas for a Radon tr
 - **Source**: https://arxiv.org/abs/1310.0239 (`arXiv:1310.0239`, `arXiv:1310.0239v1`); DOI: https://doi.org/10.1088/0266-5611/30/3/035001; Inverse Probl. 30 (2014) 035001
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (CC BY 3.0) (https://creativecommons.org/licenses/by/3.0/, legal code: https://creativecommons.org/licenses/by/3.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Sections 5–6 of CC BY 3.0; see https://creativecommons.org/licenses/by/3.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

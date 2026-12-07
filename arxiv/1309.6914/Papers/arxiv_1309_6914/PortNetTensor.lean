@@ -41,14 +41,14 @@ Lean axioms.
 
 namespace Papers.arxiv_1309_6914
 
-@[expose] public section
+public section
 
 universe u
 
 section SpatialOperations
 
 /-- Canonical associativity equivalence `Fin ((a + b) + c) ≃ Fin (a + (b + c))`. -/
-def finAddAssocEquiv (a b c : ℕ) : Fin ((a + b) + c) ≃ Fin (a + (b + c)) :=
+@[expose] def finAddAssocEquiv (a b c : ℕ) : Fin ((a + b) + c) ≃ Fin (a + (b + c)) :=
   (finSumFinEquiv.symm.trans ((finSumFinEquiv.symm.sumCongr (Equiv.refl (Fin c))).trans
     (Equiv.sumAssoc (Fin a) (Fin b) (Fin c)))).trans
     (((Equiv.refl (Fin a)).sumCongr finSumFinEquiv).trans finSumFinEquiv)
@@ -72,7 +72,7 @@ lemma finAddAssocEquiv_inr (a b c : ℕ) (k : Fin c) :
     Sum.map_inr, Equiv.refl_apply, Equiv.sumAssoc_apply_inr]
 
 /-- Relabels the external incoming and outgoing boundary ports of `M` along `eIn` and `eOut`. -/
-def relabelMol {α : Type u} {m₁ m₂ n₁ n₂ : ℕ}
+@[expose] def relabelMol {α : Type u} {m₁ m₂ n₁ n₂ : ℕ}
     (eIn : Fin m₁ ≃ Fin m₂) (eOut : Fin n₁ ≃ Fin n₂) (M : Mol α m₁ n₁) : Mol α m₂ n₂ where
   numNodes := M.numNodes
   node := M.node
@@ -194,10 +194,11 @@ theorem relabelMol_relabelMol {α : Type u} {m₁ m₂ m₃ n₁ n₂ n₃ : ℕ
 @[simp]
 theorem relabelMol_isPure {α : Type u} {m₁ m₂ n₁ n₂ : ℕ}
     (eIn : Fin m₁ ≃ Fin m₂) (eOut : Fin n₁ ≃ Fin n₂) (M : Mol α m₁ n₁) :
-    (relabelMol eIn eOut M).IsPure ↔ M.IsPure := Iff.rfl
+    (relabelMol eIn eOut M).IsPure ↔ M.IsPure :=
+  (Iff.rfl : (relabelMol eIn eOut M).IsPure ↔ M.IsPure)
 
 /-- Node indexing of the disjoint juxtaposition `tensor M₁ M₂`. -/
-def tensorNode {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorNode {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) (v : Fin (M₁.numNodes + M₂.numNodes)) : NodeKind α :=
   Sum.elim M₁.node M₂.node (finSumFinEquiv.symm v)
 
@@ -228,7 +229,7 @@ lemma tensorNode_natAdd {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
   tensorNode_inr M₁ M₂ v₂
 
 /-- Auxiliary inverse of `tensorOutEquiv` on `(Fin M₁.numNodes ⊕ Fin M₂.numNodes)`. -/
-def tensorOutInv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorOutInv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) :
     (s : Fin M₁.numNodes ⊕ Fin M₂.numNodes) →
       Fin (Sum.elim M₁.node M₂.node s).outArity →
@@ -267,7 +268,7 @@ lemma tensorOutInv_gen {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
       rfl
 
 /-- Auxiliary inverse of `tensorInEquiv` on `(Fin M₁.numNodes ⊕ Fin M₂.numNodes)`. -/
-def tensorInInv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorInInv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) :
     (s : Fin M₁.numNodes ⊕ Fin M₂.numNodes) →
       Fin (Sum.elim M₁.node M₂.node s).inArity →
@@ -306,7 +307,7 @@ lemma tensorInInv_gen {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
       rfl
 
 /-- Outgoing node-port equivalence for `tensor M₁ M₂`. -/
-def tensorOutEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorOutEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) :
     (NodeOutPort M₁.node ⊕ NodeOutPort M₂.node) ≃ NodeOutPort (tensorNode M₁ M₂) where
   toFun
@@ -339,7 +340,7 @@ def tensorOutEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
       exact sigma_fin_ext rfl rfl
 
 /-- Incoming node-port equivalence for `tensor M₁ M₂`. -/
-def tensorInEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorInEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) :
     (NodeInPort M₁.node ⊕ NodeInPort M₂.node) ≃ NodeInPort (tensorNode M₁ M₂) where
   toFun
@@ -372,7 +373,7 @@ def tensorInEquiv {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
       exact sigma_fin_ext rfl rfl
 
 /-- Port-wiring bijection of `tensor M₁ M₂`. -/
-def tensorWire {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensorWire {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) :
     (Fin (m₁ + m₂) ⊕ NodeOutPort (tensorNode M₁ M₂)) ≃
       (Fin (n₁ + n₂) ⊕ NodeInPort (tensorNode M₁ M₂)) :=
@@ -387,7 +388,7 @@ def tensorWire {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
   eSrc.trans ((M₁.wire.sumCongr M₂.wire).trans eTgt)
 
 /-- Disjoint juxtaposition (finite union) of two molecules `M₁` and `M₂` (Definition 2.1). -/
-def tensor {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
+@[expose] def tensor {α : Type u} {m₁ n₁ m₂ n₂ : ℕ}
     (M₁ : Mol α m₁ n₁) (M₂ : Mol α m₂ n₂) : Mol α (m₁ + m₂) (n₁ + n₂) where
   numNodes := M₁.numNodes + M₂.numNodes
   node := tensorNode M₁ M₂

@@ -1,5 +1,7 @@
 # Positive Integer Powers of Symmetric `(0,1)`-Heptadiagonal Matrix
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the symmetric $(0,1)$-heptadiagonal matrix determinants, Chebyshev-II
 spectral theory, diagonalization, and positive integer power formulas.
 
@@ -9,7 +11,7 @@ spectral theory, diagonalization, and positive integer power formulas.
 - **Authors**: Murat Gubes and Durmus Bozkurt
 - **Copyright**: Copyright © 2013–2014 Murat Gubes and Durmus Bozkurt (retained under the license
   below)
-- **Source**: `https://arxiv.org/abs/1312.5238` (`arXiv:1312.5238`, staged LaTeX source in
+- **Source**: `https://arxiv.org/abs/1312.5238` (`arXiv:1312.5238v2`, staged LaTeX source in
   `main.tex`, submitted `2013-12-18`, revised `2014-07-18`)
 - **Source Paper License**: Creative Commons Attribution 3.0 Unported (`CC BY 3.0`),
   `https://creativecommons.org/licenses/by/3.0/` (legal code:

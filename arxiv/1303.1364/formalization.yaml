@@ -23,7 +23,8 @@ sources:
     year: 2013
     url: "https://arxiv.org/abs/1303.1364v1"
     source_category: "arxiv"
-    arxiv: "1303.1364v1"
+    arxiv: "1303.1364"
+    arxiv_version: "v1"
     submitted_date: "2013-03-06"
     venue: "Ars Combinatoria 131 (2017), 273-283"
 

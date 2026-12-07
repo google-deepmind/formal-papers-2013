@@ -1,5 +1,7 @@
 # Linear Precoder Design for MIMO Interference Channels with Finite-Alphabet Signaling (`arXiv:1307.4815v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the definitions, rate formulas, low- and high-SNR asymptotic precoding characterizations, interference-alignment sum-rate loss analysis, Wirtinger gradients, KKT optimality conditions, iterative gradient-ascent algorithm, and soft MAP multiuser detector identities from Wu, Xiao, Gao, Matyjas, and Ding (`arXiv:1307.4815v1`).
 
 ## Source & Attribution

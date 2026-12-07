@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Pourbarat, "Stable intersection of
-   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v1), https://arxiv.org/abs/1306.5879. Original
+   middle-$\alpha$ Cantor sets", arXiv:1306.5879 (v2), https://arxiv.org/abs/1306.5879. Original
    paper copyright (c) 2013 M. Pourbarat, licensed under CC BY 3.0
    (https://creativecommons.org/licenses/by/3.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/3.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Lemma 1: Inductive Paving and Recurrence of Vertical Slices $I_s^\pm$
 
 Formalizes Lemma 1 (`H.tex`, lines 536–690) of M. Pourbarat, *Stable intersection of
-middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v1`), in Lean with standard axioms: forward path
+middle-$\alpha$ Cantor sets* (`arXiv:1306.5879v2`), in Lean with standard axioms: forward path
 descent from $D_1$ (`28, 37`) to $\mathfrak{D}$ (`1, 1`) via Conditions (1)–(3), proving
 recurrence of $I_s^-$ ($s \in [s_1, s_{\mathrm{crit}}]$) and $I_s^+$ ($s \in (s_{\mathrm{crit}},
 s_2]$) under the binary return maps $(**)$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott T Alsid, Mario A Serna, "Unifying
-   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v1),
+   Geometrical Representations of Gauge Theory", arXiv:1308.1092 (v3),
    https://arxiv.org/abs/1308.1092, DOI: https://doi.org/10.1007/s10701-014-9841-x. Public
    domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Formalizes the gauge/coordinate invariance results at the end of Section 4 and the `SO(2)`
 pullback and hidden-spatial-geometry gauge-potential theorems at the opening of Section 5 of Alsid
-and Serna (2015), *Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v1`),
+and Serna (2015), *Unifying Geometrical Representations of Gauge Theory* (`arXiv:1308.1092v3`),
 together with arbitrary-signature and slice-pulled-back Kaluza–Klein induced metrics
 (`kkSignedInducedMetric`, `sliceLorentzMetric`, `kkSliceImmersion`, `kkSliceInducedMetric`).
 
@@ -52,7 +52,7 @@ together with arbitrary-signature and slice-pulled-back Kaluza–Klein induced m
 
 ## Source correspondence
 
-- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v1`), end of Section 4 and opening of Section 5
+- `FOOP-ThreeSchools.tex` (`arXiv:1308.1092v3`), end of Section 4 and opening of Section 5
   (Eqs. (23)–(26), lines 441–482), and Section 3/5 Kaluza–Klein slice pullbacks (Eq. (11)).
 -/
 

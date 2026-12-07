@@ -1,5 +1,7 @@
 # On the Determinant of the Distance Matrix of a Bicyclic Graph
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shi-Cai Gong, Ju-Li Zhang, and Guang-Hui Xu, *"On the determinant of the
 distance matrix of a bicyclic graph"* (`arXiv:1308.2281v1`, 2013).
 
@@ -29,7 +31,7 @@ Graph carriers, distance matrices (`SimpleGraph.distanceMatrix`), pendant-path a
 ## Module Map
 
 - `Papers/arxiv-1308.2281.lean` — Top-level umbrella exporting all five paper modules.
-- `Papers/arxiv-1308.2281/Preliminaries.lean` — Section 2 preliminary results:
+- `Papers/arxiv_1308_2281/Preliminaries.lean` — Section 2 preliminary results:
   - Auxiliary matrices `matB`, `matC`, `vecF`, `matH`, tridiagonal determinant `det_matC`, unitness
     `isUnit_det_matC`, and inverse quadratic form `vecF_dotProduct_inv_mulVec_vecF` (Lemma 2.1).
   - Closed-form repeated-root linear recurrence solutions `eq_of_recurrence_neg_four` and
@@ -38,7 +40,7 @@ Graph carriers, distance matrices (`SimpleGraph.distanceMatrix`), pendant-path a
     `det_distanceMatrix_wedge_pathGraph_two_indep`, `det_distanceMatrix_attachPendant_one_indep`,
     Lemma 2.3).
   - Bridge-to-pendant contraction (`det_distanceMatrix_bridgeJoin_eq_wedge_pendant`, Lemma 2.4).
-- `Papers/arxiv-1308.2281/InftyGraph.lean` — Sections 1 and 3 infinity-graph structure and
+- `Papers/arxiv_1308_2281/InftyGraph.lean` — Sections 1 and 3 infinity-graph structure and
   reductions:
   - Infinity graphs `inftyGraph` ($\infty(p, k, q)$) and central-pendant bicyclic graphs
     `inftyPendantGraph` ($G(p, q; n)$) with distance matrix `inftyDistanceMatrix` ($D_n$),
@@ -48,7 +50,7 @@ Graph carriers, distance matrices (`SimpleGraph.distanceMatrix`), pendant-path a
     planted-tree determinant reduction `det_distanceMatrix_eq_inftyDistanceMatrix` (Theorem 3.1).
   - Second-order recurrence `det_inftyDistanceMatrix_add_two` and `det_inftyDistanceMatrix_rec`
     ($\det D_n = -4 \det D_{n-1} - 4 \det D_{n-2}$ for $n \ge 2$, Theorem 3.2).
-- `Papers/arxiv-1308.2281/BaseDeterminants.lean` — Section 3 base determinants $\det D_0$ and
+- `Papers/arxiv_1308_2281/BaseDeterminants.lean` — Section 3 base determinants $\det D_0$ and
   $\det D_1$ (Theorem 3.3):
   - Cycle-swap symmetry `inftyPendantSwapIso`, `det_inftyDistanceMatrix_comm` and even-cycle
     vanishing `det_inftyDistanceMatrix_even_left`, `det_inftyDistanceMatrix_even_right`,
@@ -57,11 +59,11 @@ Graph carriers, distance matrices (`SimpleGraph.distanceMatrix`), pendant-path a
     Eq. (3.1)), `det_matDp`, unitriangular congruence to the `matB` block core, and
     Schur-complement evaluation `det_inftyDistanceMatrix_odd_zero_commRing`,
     `det_inftyDistanceMatrix_odd_one_commRing`, `det_inftyDistanceMatrix_zero_one_of_odd`.
-- `Papers/arxiv-1308.2281/DisjointCycles.lean` — Sections 1 and 3 induced-subgraph
+- `Papers/arxiv_1308_2281/DisjointCycles.lean` — Sections 1 and 3 induced-subgraph
   characterization:
   - Induced $\infty(p, k, q)$ embedding `exists_inftyGraph_embedding_of_disjoint_simpleCycles` for
     any finite bicyclic graph with two edge-disjoint simple cycles.
-- `Papers/arxiv-1308.2281/MainResults.lean` — Section 3 main formula, disjoint-cycle determinant
+- `Papers/arxiv_1308_2281/MainResults.lean` — Section 3 main formula, disjoint-cycle determinant
   evaluation, planted-tree independence, remark specializations, and witnesses:
   - General $G(p, q; n)$ and bicyclic determinant formulas `det_inftyDistanceMatrix_of_odd`,
     `det_distanceMatrix_bicyclic_of_even`, `det_distanceMatrix_bicyclic_of_odd`, and

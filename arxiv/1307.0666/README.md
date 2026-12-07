@@ -1,5 +1,7 @@
 # Stability Type Results Concerning the Fundamental Equation of Information of Multiplicative Type (`arXiv:1307.0666v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Eszter Gselmann, *"Stability type results concerning the fundamental equation of information of multiplicative type"* (`arXiv:1307.0666v1`, DOI: `10.4064/cm114-1-4`).
 
 ## Formalization Notes

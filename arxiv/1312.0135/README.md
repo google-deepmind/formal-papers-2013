@@ -1,10 +1,12 @@
 # On Annulus Containing All the Zeros of a Polynomial (`arXiv:1312.0135v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of N. A. Rather and Suhail Gulzar, *"On annulus containing all the zeros of a polynomial"* (`arXiv:1312.0135v1`, *Appl. Math. E-Notes* 13 (2013), 155–159). Every definition, lemma, theorem, specialization, numerical example, and formalization-note counterexample is proved with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source examined: `main.tex` (`arXiv:1312.0135v1`, N. A. Rather & Suhail Gulzar, *"On annulus containing all the zeros of a polynomial"*, *Appl. Math. E-Notes* 13 (2013), 155–159). All counterexamples and clarified bounds below are formalized and proved under standard Lean axioms in [`Papers/arxiv-1312.0135/Errata.lean`](Papers/arxiv_1312_0135/Errata.lean), [`Papers/arxiv-1312.0135/AnnulusBounds.lean`](Papers/arxiv_1312_0135/AnnulusBounds.lean), and [`Papers/arxiv-1312.0135/Example.lean`](Papers/arxiv_1312_0135/Example.lean).
+Source examined: `main.tex` (`arXiv:1312.0135v1`, N. A. Rather & Suhail Gulzar, *"On annulus containing all the zeros of a polynomial"*, *Appl. Math. E-Notes* 13 (2013), 155–159). All counterexamples and clarified bounds below are formalized and proved under standard Lean axioms in [`Papers/arxiv_1312_0135/Errata.lean`](Papers/arxiv_1312_0135/Errata.lean), [`Papers/arxiv_1312_0135/AnnulusBounds.lean`](Papers/arxiv_1312_0135/AnnulusBounds.lean), and [`Papers/arxiv_1312_0135/Example.lean`](Papers/arxiv_1312_0135/Example.lean).
 
 ### 1. Cauchy's Comparison-Polynomial Theorem (Theorem A, `main.tex:42-45`)
 

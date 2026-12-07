@@ -9,7 +9,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PaperLib.Analysis.FunctionalEquation.ConeHom
 public import Papers.arxiv_1307_0655.Defs
+
+import PaperLib.Analysis.FunctionalEquation.Associativity
+import PaperLib.Analysis.FunctionalEquation.InfoEquation
+import PaperLib.Analysis.FunctionalEquation.InfoRegularity
+import Papers.arxiv_1307_0655.MainTheorem
 
 /-!
 # Regular Solutions and Corollaries of the Modified Entropy Equation (`arXiv:1307.0655v1`)
@@ -40,11 +47,11 @@ Eszter Gselmann, *"On the modified entropy equation"* (`arXiv:1307.0655v1`).
 ## Source correspondence
 
 - `main.tex`:
-  - Theorem `\label{Thm2.1}` (lines 624–740): `modified_entropy_continuous_solution`.
-  - Remark and proof (lines 742–760): `modified_entropy_boundary_continuous_solution`.
-  - Theorem (lines 765–822): `agms_entropy_equation_solution`.
-  - Theorem `\label{aczel}` (lines 825–923): `aczel_entropy_equation_iff`.
-  - Corollary (lines 925–945): `kaminski_mikusinski_entropy_corollary`.
+  - Theorem 3.1 (lines 624–740): `modified_entropy_continuous_solution`.
+  - Remark 3.2 and proof (lines 742–760): `modified_entropy_boundary_continuous_solution`.
+  - Theorem 3.3 (lines 765–822): `agms_entropy_equation_solution`.
+  - Theorem 3.4 (lines 825–923): `aczel_entropy_equation_iff`.
+  - Corollary 3.5 (lines 925–945): `kaminski_mikusinski_entropy_corollary`.
 
 ## Formalization Notes
 
@@ -558,14 +565,92 @@ private lemma continuousOn_of_isMultiplicativeOn_not_proj_sum_continuousOn {k : 
     rw [← hmul hco hso, hprod]
   exact (hcat.congr hev).continuousWithinAt
 
+private lemma proj_log_regularize {k : ℕ} (i₀ : Fin k) {l₀ : (Fin k → ℝ) → ℝ}
+    (hl₀ : Real.IsLogarithmicOn (Real.openPosOrthant (Fin k)) l₀)
+    (hsum_cont : ContinuousOn
+      (fun t : Fin k → ℝ ↦ (1 - t i₀) * l₀ (1 - t) + t i₀ * l₀ t)
+      (Real.unitOpenBox (Fin k))) :
+    ∃ (l : (Fin k → ℝ) → ℝ) (φ : ℝ → ℝ),
+      ContinuousOn l (Real.openPosOrthant (Fin k)) ∧
+      Real.IsLogarithmicOn (Real.openPosOrthant (Fin k)) l ∧
+      (∀ ⦃a b : ℝ⦄, 0 < a → 0 < b → φ (a + b) = φ a + φ b) ∧
+      ∀ x ∈ Real.openPosOrthant (Fin k), x i₀ * l₀ x = x i₀ * l x + φ (x i₀) := by
+  obtain ⟨l_coord, hl_coord, hl₀_sum⟩ := Real.isLogarithmicOn_openPosOrthant_iff_sum.mp hl₀
+  let half : Fin k → ℝ := fun _ ↦ 1 / 2
+  have hupd_maps : ∀ j : Fin k,
+      Set.MapsTo (fun t : ℝ ↦ Function.update half j t) (Set.Ioo (0 : ℝ) 1)
+        (Real.unitOpenBox (Fin k)) := fun j t ht m ↦ by
+    by_cases hmj : m = j
+    · subst hmj; simp [ht.1, ht.2]
+    · simp [half, hmj]; norm_num
+  have hupd_sum : ∀ (j : Fin k) {t : ℝ}, 0 < t → t < 1 →
+      l₀ (Function.update half j t) =
+        l_coord j t + ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2) ∧
+      l₀ (1 - Function.update half j t) =
+        l_coord j (1 - t) + ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2) := by
+    intro j t ht0 ht1
+    have hmem : Function.update half j t ∈ Real.unitOpenBox (Fin k) := hupd_maps j ⟨ht0, ht1⟩
+    refine ⟨?_, ?_⟩
+    · rw [hl₀_sum _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) hmem),
+        ← Finset.add_sum_erase _ _ (Finset.mem_univ j), Function.update_self]
+      congr 1; exact Finset.sum_congr rfl fun m hm ↦ by
+        rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
+    · rw [hl₀_sum _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
+          (Real.one_sub_mem_unitOpenBox hmem)),
+        ← Finset.add_sum_erase _ _ (Finset.mem_univ j)]
+      simp only [Pi.sub_apply, Pi.one_apply, Function.update_self]; congr 1
+      refine Finset.sum_congr rfl fun m hm ↦ ?_
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]; dsimp only [half]; norm_num
+  have hcont_i₀ : ContinuousOn
+      (fun t : ℝ ↦ t * l_coord i₀ t + (1 - t) * l_coord i₀ (1 - t)) (Set.Ioo (0 : ℝ) 1) := by
+    refine ((hsum_cont.comp (continuous_const.update i₀ continuous_id).continuousOn
+      (hupd_maps i₀)).sub
+      (continuousOn_const (c := ∑ j ∈ Finset.univ.erase i₀, l_coord j (1 / 2)))).congr
+      fun t ht ↦ ?_
+    obtain ⟨hl1, hl2⟩ := hupd_sum i₀ ht.1 ht.2
+    simp only [Function.comp_apply, Pi.sub_apply, id_eq, Function.update_self]
+    rw [hl1, hl2]; ring
+  obtain ⟨c₀, φ, hφ_add, hl_i₀⟩ := log_coord_proj_split (hl_coord i₀) hcont_i₀
+  have hc_other : ∀ j : Fin k, j ≠ i₀ →
+      ∃ c_j : ℝ, ∀ t : ℝ, 0 < t → l_coord j t = c_j * Real.log t := by
+    intro j hj
+    refine log_coord_other_eq_mul_log (hl_coord j) ?_
+    refine ((continuousOn_const (c := (2 : ℝ))).mul ((hsum_cont.comp
+      (continuous_const.update j continuous_id).continuousOn (hupd_maps j)).sub
+      (continuousOn_const (c := ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2))))).congr
+      fun t ht ↦ ?_
+    obtain ⟨hl1, hl2⟩ := hupd_sum j ht.1 ht.2
+    simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, id_eq]
+    rw [Function.update_of_ne hj.symm]
+    dsimp only [half]
+    rw [hl1, hl2, hl_coord j ht.1 (sub_pos.mpr ht.2)]; ring
+  classical
+  let c : Fin k → ℝ := fun j ↦ if hj : j = i₀ then c₀ else Classical.choose (hc_other j hj)
+  let l : (Fin k → ℝ) → ℝ := fun x ↦ ∑ j : Fin k, c j * Real.log (x j)
+  have ⟨hl_cont, hl_log⟩ :=
+    Real.continuousOn_openPosOrthant_logarithmic_iff.mpr ⟨c, fun _ _ ↦ rfl⟩
+  refine ⟨l, φ, hl_cont, hl_log, hφ_add, fun x hx ↦ ?_⟩
+  rw [hl₀_sum x hx]; dsimp only [l]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i₀),
+    ← Finset.add_sum_erase _ _ (Finset.mem_univ i₀)]
+  have hsum_eq : ∑ j ∈ Finset.univ.erase i₀, l_coord j (x j) =
+      ∑ j ∈ Finset.univ.erase i₀, c j * Real.log (x j) :=
+    Finset.sum_congr rfl fun j hj ↦ by
+      have hne_j : j ≠ i₀ := Finset.ne_of_mem_erase hj
+      simp only [c, hne_j, ↓reduceDIte]
+      exact Classical.choose_spec (hc_other j hne_j) (x j) (hx j)
+  rw [hsum_eq]; simp only [c, ↓reduceDIte]
+  rw [mul_add, hl_i₀ (x i₀) (hx i₀), mul_add]; ring
+
 end RegularityExtraction
 
 section MainTheorems
 
 /-- **Boundary-continuous solution of Gselmann's modified entropy equation** (`arXiv:1307.0655v1`,
-Section 3 Remark): if `(μ, f)` solves `IsModifiedEntropyEqOn (Real.openPosOrthant (Fin k)) μ f`
-with `μ` multiplicative on `Real.openPosOrthant (Fin k)`, `f` symmetric on
-`Real.posOrthant (Fin k)`, and the boundary trace `(u, v) ↦ f 0 u v` continuous on
+Remark 3.2, `main.tex:742-760`): if `(μ, f)` solves
+`IsModifiedEntropyEqOn (Real.openPosOrthant (Fin k)) μ f` with `μ` multiplicative on
+`Real.openPosOrthant (Fin k)`, `f` symmetric on `Real.posOrthant (Fin k)`, and the boundary
+trace `(u, v) ↦ f 0 u v` continuous on
 `Real.openPosOrthant (Fin k) ×ˢ Real.openPosOrthant (Fin k)`, then `f` falls into the three
 continuous representation branches according to whether `μ` is a projection, `μ ≡ 1`, or
 otherwise. -/
@@ -635,83 +720,19 @@ theorem modified_entropy_boundary_continuous_solution {k : ℕ}
       obtain ⟨l₀, hl₀, hrep₀⟩ := Real.exists_log_of_isFEIMOn_proj_sym
         hμ_box (isProjectionOn_unitOpenBox_of_openPosOrthant hproj) hne hfeim
         (fun _ ht ↦ infoProfile_symm hsymm ht)
-      obtain ⟨l_coord, hl_coord, hl₀_sum⟩ := Real.isLogarithmicOn_openPosOrthant_iff_sum.mp hl₀
-      let half : Fin k → ℝ := fun _ ↦ 1 / 2
-      have hupd_maps : ∀ j : Fin k,
-          Set.MapsTo (fun t : ℝ ↦ Function.update half j t) (Set.Ioo (0 : ℝ) 1)
-            (Real.unitOpenBox (Fin k)) := fun j t ht m ↦ by
-        by_cases hmj : m = j
-        · subst hmj; simp [ht.1, ht.2]
-        · simp [half, hmj]; norm_num
-      have hupd_sum : ∀ (j : Fin k) {t : ℝ}, 0 < t → t < 1 →
-          l₀ (Function.update half j t) =
-            l_coord j t + ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2) ∧
-          l₀ (1 - Function.update half j t) =
-            l_coord j (1 - t) + ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2) := by
-        intro j t ht0 ht1
-        have hmem : Function.update half j t ∈ Real.unitOpenBox (Fin k) := hupd_maps j ⟨ht0, ht1⟩
-        refine ⟨?_, ?_⟩
-        · rw [hl₀_sum _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) hmem),
-            ← Finset.add_sum_erase _ _ (Finset.mem_univ j), Function.update_self]
-          congr 1; exact Finset.sum_congr rfl fun m hm ↦ by
-            rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]
-        · rw [hl₀_sum _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
-              (Real.one_sub_mem_unitOpenBox hmem)),
-            ← Finset.add_sum_erase _ _ (Finset.mem_univ j)]
-          simp only [Pi.sub_apply, Pi.one_apply, Function.update_self]; congr 1
-          refine Finset.sum_congr rfl fun m hm ↦ ?_
-          rw [Function.update_of_ne (Finset.ne_of_mem_erase hm)]; dsimp only [half]; norm_num
-      have hcont_i₀ : ContinuousOn
-          (fun t : ℝ ↦ t * l_coord i₀ t + (1 - t) * l_coord i₀ (1 - t)) (Set.Ioo (0 : ℝ) 1) := by
-        refine ((hh_cont.comp (continuous_const.update i₀ continuous_id).continuousOn
-          (hupd_maps i₀)).sub
-          (continuousOn_const (c := ∑ j ∈ Finset.univ.erase i₀, l_coord j (1 / 2)))).congr
-          fun t ht ↦ ?_
-        have hγt := hupd_maps i₀ ht
-        have hμ1 : μ (Function.update half i₀ t) = t := by
-          rw [hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) hγt)]; simp
-        have hμ2 : μ (1 - Function.update half i₀ t) = 1 - t := by
-          rw [hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
-            (Real.one_sub_mem_unitOpenBox hγt))]; simp
-        obtain ⟨hl1, hl2⟩ := hupd_sum i₀ ht.1 ht.2
-        simp only [Function.comp_apply, Pi.sub_apply, id_eq]
-        rw [hrep₀ _ hγt, hμ1, hμ2, hl1, hl2]; ring
-      obtain ⟨c₀, φ, hφ_add, hl_i₀⟩ := log_coord_proj_split (hl_coord i₀) hcont_i₀
-      have hc_other : ∀ j : Fin k, j ≠ i₀ →
-          ∃ c_j : ℝ, ∀ t : ℝ, 0 < t → l_coord j t = c_j * Real.log t := by
-        intro j hj
-        refine log_coord_other_eq_mul_log (hl_coord j) ?_
-        refine ((continuousOn_const (c := (2 : ℝ))).mul ((hh_cont.comp
-          (continuous_const.update j continuous_id).continuousOn (hupd_maps j)).sub
-          (continuousOn_const (c := ∑ m ∈ Finset.univ.erase j, l_coord m (1 / 2))))).congr
-          fun t ht ↦ ?_
-        have hγt := hupd_maps j ht
-        have hμ1 : μ (Function.update half j t) = 1 / 2 := by
-          rw [hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) hγt)]; simp [half, hj.symm]
-        have hμ2 : μ (1 - Function.update half j t) = 1 / 2 := by
-          rw [hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
-            (Real.one_sub_mem_unitOpenBox hγt))]; simp [half, hj.symm]; norm_num
-        obtain ⟨hl1, hl2⟩ := hupd_sum j ht.1 ht.2
-        simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, id_eq]
-        rw [hrep₀ _ hγt, hμ1, hμ2, hl1, hl2, hl_coord j ht.1 (sub_pos.mpr ht.2)]; ring
-      classical
-      let c : Fin k → ℝ := fun j ↦ if hj : j = i₀ then c₀ else Classical.choose (hc_other j hj)
-      let l : (Fin k → ℝ) → ℝ := fun x ↦ ∑ j : Fin k, c j * Real.log (x j)
-      have ⟨hl_cont, hl_log⟩ :=
-        Real.continuousOn_openPosOrthant_logarithmic_iff.mpr ⟨c, fun _ _ ↦ rfl⟩
+      have hsum_cont : ContinuousOn
+          (fun t : Fin k → ℝ ↦ (1 - t i₀) * l₀ (1 - t) + t i₀ * l₀ t)
+          (Real.unitOpenBox (Fin k)) :=
+        hh_cont.congr fun t ht ↦ by
+          rw [hrep₀ t ht, hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
+            (Real.one_sub_mem_unitOpenBox ht)),
+            hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) ht)]
+          simp only [Pi.sub_apply, Pi.one_apply]
+      obtain ⟨l, φ, hl_cont, hl_log, hφ_add, hcoord_eq⟩ :=
+        proj_log_regularize i₀ hl₀ hsum_cont
       have hμl_eq : ∀ x ∈ Real.openPosOrthant (Fin k),
           μ x * l₀ x = μ x * l x + φ (x i₀) := fun x hx ↦ by
-        rw [hi₀ x hx, hl₀_sum x hx]; dsimp only [l]
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i₀),
-          ← Finset.add_sum_erase _ _ (Finset.mem_univ i₀)]
-        have hsum_eq : ∑ j ∈ Finset.univ.erase i₀, l_coord j (x j) =
-            ∑ j ∈ Finset.univ.erase i₀, c j * Real.log (x j) :=
-          Finset.sum_congr rfl fun j hj ↦ by
-            have hne_j : j ≠ i₀ := Finset.ne_of_mem_erase hj
-            simp only [c, hne_j, ↓reduceDIte]
-            exact Classical.choose_spec (hc_other j hne_j) (x j) (hx j)
-        rw [hsum_eq]; simp only [c, ↓reduceDIte]
-        rw [mul_add, hl_i₀ (x i₀) (hx i₀), mul_add]; ring
+        rw [hi₀ x hx]; exact hcoord_eq x hx
       have hprof_mul' : ∀ ⦃y z : Fin k → ℝ⦄, y ∈ Real.openPosOrthant (Fin k) →
           z ∈ Real.openPosOrthant (Fin k) →
           μ (y + z) * infoProfile f (y / (y + z)) =
@@ -828,18 +849,19 @@ theorem modified_entropy_boundary_continuous_solution {k : ℕ}
     rw [← add_assoc] at hH; linarith
 
 /-- **Continuous solution of Gselmann's modified entropy equation** (`arXiv:1307.0655v1`,
-Theorem `\label{Thm2.1}`): if `(μ, f)` solves
+Theorem 3.1, `main.tex:624-740`): if `(μ, f)` solves
 `IsModifiedEntropyEqOn (Real.openPosOrthant (Fin k)) μ f` with `μ` multiplicative on
 `Real.openPosOrthant (Fin k)`, `f` symmetric on `Real.posOrthant (Fin k)`, and `f` continuous on
-`Real.posOrthant (Fin k) ×ˢ Real.posOrthant (Fin k) ×ˢ Real.posOrthant (Fin k)`, then `f` falls
-into the three continuous representation branches. -/
+`Real.openPosOrthant (Fin k) ×ˢ Real.openPosOrthant (Fin k) ×ˢ Real.openPosOrthant (Fin k)`,
+then `f` falls into the three continuous representation branches. -/
 theorem modified_entropy_continuous_solution {k : ℕ}
     {μ : (Fin k → ℝ) → ℝ} (hμ : Real.IsMultiplicativeOn (Real.openPosOrthant (Fin k)) μ)
     {f : (Fin k → ℝ) → (Fin k → ℝ) → (Fin k → ℝ) → ℝ}
     (hsymm : IsSymmetric3 (Real.posOrthant (Fin k)) f)
     (heq : IsModifiedEntropyEqOn (Real.openPosOrthant (Fin k)) μ f)
     (hcont : ContinuousOn (fun p : (Fin k → ℝ) × (Fin k → ℝ) × (Fin k → ℝ) ↦ f p.1 p.2.1 p.2.2)
-      (Real.posOrthant (Fin k) ×ˢ Real.posOrthant (Fin k) ×ˢ Real.posOrthant (Fin k))) :
+      (Real.openPosOrthant (Fin k) ×ˢ Real.openPosOrthant (Fin k) ×ˢ
+        Real.openPosOrthant (Fin k))) :
     (Real.IsProjectionOn (Real.openPosOrthant (Fin k)) μ →
       ∃ (l ψ₁ : (Fin k → ℝ) → ℝ),
         ContinuousOn l (Real.openPosOrthant (Fin k)) ∧
@@ -861,18 +883,118 @@ theorem modified_entropy_continuous_solution {k : ℕ}
         ∀ x ∈ Real.openPosOrthant (Fin k), ∀ y ∈ Real.openPosOrthant (Fin k),
           ∀ z ∈ Real.openPosOrthant (Fin k),
           f x y z = b * (μ x + μ y + μ z) + ψ₃ (x + y + z)) := by
-  have hmap : Continuous
-      (fun p : (Fin k → ℝ) × (Fin k → ℝ) ↦ ((0 : Fin k → ℝ), p.1, p.2)) :=
-    continuous_const.prodMk (continuous_fst.prodMk continuous_snd)
-  exact modified_entropy_boundary_continuous_solution hμ hsymm heq
-    (hcont.comp hmap.continuousOn fun _ hp ↦ ⟨Real.zero_mem_posOrthant (Fin k),
-      Real.openPosOrthant_subset_posOrthant (Fin k) hp.1,
-      Real.openPosOrthant_subset_posOrthant (Fin k) hp.2⟩)
+  have hgen := modified_entropy_general_solution hμ hsymm heq
+  have hs3 : ∀ {s : Fin k → ℝ},
+      s ∈ Real.openPosOrthant (Fin k) → s / 3 ∈ Real.openPosOrthant (Fin k) := fun hs i ↦
+    div_pos (hs i) three_pos
+  have hdiag_sum : ∀ s : Fin k → ℝ, s / 3 + s / 3 + s / 3 = s := fun s ↦ by
+    ext i; simp only [Pi.add_apply, Pi.div_apply, Pi.ofNat_apply]; ring
+  have hdiv3_cont : Continuous (fun s : Fin k → ℝ ↦ s / 3) :=
+    continuous_pi fun i ↦ (continuous_apply i).div_const 3
+  have hdiag_cont :
+      ContinuousOn (fun s : Fin k → ℝ ↦ f (s / 3) (s / 3) (s / 3))
+        (Real.openPosOrthant (Fin k)) :=
+    hcont.comp (hdiv3_cont.prodMk (hdiv3_cont.prodMk hdiv3_cont)).continuousOn
+      fun _ hs ↦ ⟨hs3 hs, hs3 hs, hs3 hs⟩
+  let γ : (Fin k → ℝ) → (Fin k → ℝ) × (Fin k → ℝ) × (Fin k → ℝ) := fun t ↦ (t, 1 - t, 1)
+  have hγ_cont : Continuous γ :=
+    continuous_id.prodMk
+      ((continuous_pi fun i ↦ continuous_const.sub (continuous_apply i)).prodMk continuous_const)
+  have htri_cont : ContinuousOn (fun t : Fin k → ℝ ↦ f t (1 - t) 1) (Real.unitOpenBox (Fin k)) :=
+    hcont.comp hγ_cont.continuousOn fun _ ht ↦
+      ⟨Real.unitOpenBox_subset_openPosOrthant (Fin k) ht,
+        Real.unitOpenBox_subset_openPosOrthant (Fin k) (Real.one_sub_mem_unitOpenBox ht),
+        Real.one_mem_openPosOrthant (Fin k)⟩
+  have htri_sum : ∀ t : Fin k → ℝ, t + (1 - t) + 1 = 2 := fun t ↦ by
+    ext i; simp only [Pi.add_apply, Pi.sub_apply, Pi.ofNat_apply]; ring
+  refine ⟨?_, ?_, ?_⟩
+  · intro hproj
+    rcases Real.isProjectionOn_openPosOrthant_iff.mp hproj with hμ0 | ⟨i₀, hi₀⟩
+    · obtain ⟨_, ψ₁, _, hrep₁⟩ := hgen.1 hproj
+      refine ⟨fun _ ↦ 0, ψ₁, continuousOn_const,
+        (Real.isProjectionOn_zero (Real.openPosOrthant (Fin k))).2.2.1, ?_, ?_⟩
+      · refine hdiag_cont.congr fun s hs ↦ ?_
+        dsimp only
+        rw [hrep₁ (s / 3) (hs3 hs) (s / 3) (hs3 hs) (s / 3) (hs3 hs), hμ0 _ (hs3 hs),
+          hdiag_sum s]; ring
+      · intro x hx y hy z hz
+        rw [hrep₁ x hx y hy z hz, hμ0 x hx, hμ0 y hy, hμ0 z hz]; ring
+    · obtain ⟨l₀, ψ₀, hl₀, hrep₀⟩ := hgen.1 hproj
+      have hl₀_1 : l₀ 1 = 0 := by
+        have h := (Real.isLogarithmicOn_openPosOrthant_iff.mp hl₀)
+          (Real.one_mem_openPosOrthant (Fin k)) (Real.one_mem_openPosOrthant (Fin k))
+        rw [one_mul] at h; linarith
+      have hsum_cont : ContinuousOn
+          (fun t : Fin k → ℝ ↦ (1 - t i₀) * l₀ (1 - t) + t i₀ * l₀ t)
+          (Real.unitOpenBox (Fin k)) :=
+        (htri_cont.sub (continuousOn_const (c := ψ₀ 2))).congr fun t ht ↦ by
+          dsimp only [Pi.sub_apply]
+          rw [hrep₀ t (Real.unitOpenBox_subset_openPosOrthant (Fin k) ht)
+            (1 - t) (Real.unitOpenBox_subset_openPosOrthant (Fin k)
+              (Real.one_sub_mem_unitOpenBox ht))
+            1 (Real.one_mem_openPosOrthant (Fin k)),
+            hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k) ht),
+            hi₀ _ (Real.unitOpenBox_subset_openPosOrthant (Fin k)
+              (Real.one_sub_mem_unitOpenBox ht)),
+            hl₀_1, mul_zero, add_zero, htri_sum t]
+          simp only [Pi.sub_apply, Pi.one_apply]; ring
+      obtain ⟨l, φ, hl_cont, hl_log, hφ_add, hcoord_eq⟩ :=
+        proj_log_regularize i₀ hl₀ hsum_cont
+      let ψ₁ : (Fin k → ℝ) → ℝ := fun s ↦ ψ₀ s + φ (s i₀)
+      have hrep_new : ∀ x ∈ Real.openPosOrthant (Fin k), ∀ y ∈ Real.openPosOrthant (Fin k),
+          ∀ z ∈ Real.openPosOrthant (Fin k),
+          f x y z = μ x * l x + μ y * l y + μ z * l z + ψ₁ (x + y + z) := by
+        intro x hx y hy z hz
+        rw [hrep₀ x hx y hy z hz, hi₀ x hx, hi₀ y hy, hi₀ z hz,
+          hcoord_eq x hx, hcoord_eq y hy, hcoord_eq z hz]
+        dsimp only [ψ₁]
+        simp only [Pi.add_apply]
+        rw [hφ_add (add_pos (hx i₀) (hy i₀)) (hz i₀), hφ_add (hx i₀) (hy i₀)]
+        ring
+      have hψ₁_cont : ContinuousOn ψ₁ (Real.openPosOrthant (Fin k)) :=
+        (hdiag_cont.sub ((continuousOn_const (c := (3 : ℝ))).mul
+          (((continuous_apply i₀).continuousOn.div_const 3).mul
+            (hl_cont.comp hdiv3_cont.continuousOn fun _ hs ↦ hs3 hs)))).congr fun s hs ↦ by
+          dsimp only [Pi.sub_apply, Pi.mul_apply, Pi.div_apply, Function.comp_apply]
+          rw [hrep_new (s / 3) (hs3 hs) (s / 3) (hs3 hs) (s / 3) (hs3 hs), hdiag_sum s,
+            hi₀ _ (hs3 hs)]
+          simp only [Pi.div_apply, Pi.ofNat_apply]; ring
+      exact ⟨l, ψ₁, hl_cont, hl_log, hψ₁_cont, hrep_new⟩
+  · intro hμ1
+    obtain ⟨ψ₂, hψ₂⟩ := hgen.2.1 hμ1
+    refine ⟨ψ₂, hdiag_cont.congr fun s hs ↦ ?_, hψ₂⟩
+    dsimp only
+    rw [hψ₂ (s / 3) (hs3 hs) (s / 3) (hs3 hs) (s / 3) (hs3 hs), hdiag_sum s]
+  · intro hnproj hn1
+    obtain ⟨ψ₃, b, hψ₃⟩ := hgen.2.2 hnproj hn1
+    by_cases hb0 : b = 0
+    · refine ⟨ψ₃, b, hdiag_cont.congr fun s hs ↦ ?_, hψ₃⟩
+      dsimp only
+      rw [hψ₃ (s / 3) (hs3 hs) (s / 3) (hs3 hs) (s / 3) (hs3 hs), hdiag_sum s, hb0, zero_mul,
+        zero_add]
+    · have hs_cont : ContinuousOn (fun t : Fin k → ℝ ↦ μ (1 - t) + μ t)
+          (Real.unitOpenBox (Fin k)) :=
+        (((htri_cont.sub (continuousOn_const (c := ψ₃ 2))).div_const b).sub
+          (continuousOn_const (c := μ 1))).congr fun t ht ↦ by
+            dsimp only [Pi.sub_apply, Pi.div_apply]
+            rw [hψ₃ t (Real.unitOpenBox_subset_openPosOrthant (Fin k) ht)
+              (1 - t) (Real.unitOpenBox_subset_openPosOrthant (Fin k)
+                (Real.one_sub_mem_unitOpenBox ht))
+              1 (Real.one_mem_openPosOrthant (Fin k)), htri_sum t]
+            field_simp [hb0]; ring
+      have hμ_cont :=
+        continuousOn_of_isMultiplicativeOn_not_proj_sum_continuousOn hμ hnproj hs_cont
+      have hψ₃_cont : ContinuousOn ψ₃ (Real.openPosOrthant (Fin k)) :=
+        (hdiag_cont.sub ((continuousOn_const (c := 3 * b)).mul
+          (hμ_cont.comp hdiv3_cont.continuousOn fun _ hs ↦ hs3 hs))).congr fun s hs ↦ by
+          dsimp only [Pi.sub_apply, Pi.mul_apply, Function.comp_apply]
+          rw [hψ₃ (s / 3) (hs3 hs) (s / 3) (hs3 hs) (s / 3) (hs3 hs), hdiag_sum s]; ring
+      exact ⟨ψ₃, b, hψ₃_cont, hψ₃⟩
 
-/-- **Aczél–Gselmann–Maksa–Sander generalized entropy equation** (`arXiv:1307.0655v1`, Section 3
-Theorem, `\cite{AGMS08}`): if `f : ℝ → ℝ → ℝ → ℝ` is symmetric on `[0, ∞)` and satisfies
-`f x y z = f x (y + z) 0 + (y + z) * f 0 (y / (y + z)) (z / (y + z))` for all `x, y, z > 0`,
-then `f x y z = φ x + φ y + φ z + ψ (x + y + z)` on `(0, ∞)³` for a derivation
+/-- **Aczél–Gselmann–Maksa–Sander generalized entropy equation** (`arXiv:1307.0655v1`,
+Theorem 3.3, `[AGMS08]`, `main.tex:765-822`): if `f : ℝ → ℝ → ℝ → ℝ` is symmetric on `[0, ∞)`
+and satisfies `f x y z = f x (y + z) 0 + (y + z) * f 0 (y / (y + z)) (z / (y + z))` for all
+`x, y, z > 0`, then `f x y z = φ x + φ y + φ z + ψ (x + y + z)` on `(0, ∞)³` for a derivation
 `φ (x * y) = x * φ y + y * φ x` on `(0, ∞)` and a function `ψ : ℝ → ℝ`. -/
 theorem agms_entropy_equation_solution {f : ℝ → ℝ → ℝ → ℝ}
     (hsymm : IsSymmetric3 (Set.Ici (0 : ℝ)) f)
@@ -895,11 +1017,11 @@ theorem agms_entropy_equation_solution {f : ℝ → ℝ → ℝ → ℝ}
       hlog1 (fun _ ↦ hx) (fun _ ↦ hy)]; ring
   · exact hrep1 (fun _ ↦ x) (fun _ ↦ hx) (fun _ ↦ y) (fun _ ↦ hy) (fun _ ↦ z) (fun _ ↦ hz)
 
-/-- **Aczél's characterization of Shannon entropy** (`arXiv:1307.0655v1`, Theorem `\label{aczel}`,
-`\cite{Acz77}`): assuming `f` is symmetric on `[0, ∞)`, positively homogeneous of degree `1` on
-`aczelDomain`, and `x ↦ f (1 - x) x 0` satisfies any one of the four weak regularity conditions
-on `(0, 1)`, `f` satisfies the classical entropy equation on `kaminskiMikusinskiDomain` if and
-only if `f x y z = c * shannonEntropy3 x y z` on `aczelDomain` for some constant `c : ℝ`. -/
+/-- **Aczél's characterization of Shannon entropy** (`arXiv:1307.0655v1`, Theorem 3.4, `[Acz77]`,
+`main.tex:825-923`): assuming `f` is symmetric on `[0, ∞)`, positively homogeneous of degree `1` on
+`aczelDomain`, and `x ↦ f (1 - x) x 0` satisfies any one of the four weak regularity conditions on
+`(0, 1)`, `f` satisfies the classical entropy equation on `kaminskiMikusinskiDomain` if and only if
+`f x y z = c * shannonEntropy3 x y z` on `aczelDomain` for some constant `c : ℝ`. -/
 theorem aczel_entropy_equation_iff {f : ℝ → ℝ → ℝ → ℝ}
     (hsymm : IsSymmetric3 (Set.Ici (0 : ℝ)) f)
     (hhom : IsPosHomog3On aczelDomain f)
@@ -1085,11 +1207,12 @@ theorem aczel_entropy_equation_iff {f : ℝ → ℝ → ℝ → ℝ}
     rw [hc hxyz_dom, hc ⟨add_nonneg hx hy, hz, le_rfl, by linarith [hxyz_dom.2.2.2]⟩,
       hc hxy0_dom, ← mul_add, shannonEntropy3_classicalEntropyEq]
 
-/-- **Kamiński–Mikusiński characterization of Shannon entropy** (`arXiv:1307.0655v1`, Section 3
-Corollary, `\cite{KM74}`): if `f` is continuous, symmetric, and positively homogeneous of degree `1`
-on `kaminskiMikusinskiDomain`, and satisfies the classical entropy equation on the interior
-`kaminskiMikusinskiInterior`, then `f x y z = c * shannonEntropy3 x y z` on
-`kaminskiMikusinskiDomain` for some constant `c : ℝ`. -/
+/-- **Kamiński–Mikusiński characterization of Shannon entropy** (`arXiv:1307.0655v1`,
+Corollary 3.5, `[KM74]`, `main.tex:925-945`): if `f` is continuous, symmetric, and positively
+homogeneous of degree `1` on `kaminskiMikusinskiDomain`, and satisfies the classical entropy
+equation on the interior `kaminskiMikusinskiInterior`, then
+`f x y z = c * shannonEntropy3 x y z` on `kaminskiMikusinskiDomain` for some constant
+`c : ℝ`. -/
 theorem kaminski_mikusinski_entropy_corollary {f : ℝ → ℝ → ℝ → ℝ}
     (hcont : ContinuousOn (fun p : ℝ × ℝ × ℝ ↦ f p.1 p.2.1 p.2.2) kaminskiMikusinskiDomain)
     (hsymm : ∀ ⦃x y z : ℝ⦄, (x, y, z) ∈ kaminskiMikusinskiDomain →

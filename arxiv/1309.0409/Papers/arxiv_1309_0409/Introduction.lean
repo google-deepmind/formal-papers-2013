@@ -14,7 +14,7 @@ import TauCeti.RingTheory.Jacobson.Basic
 # Introduction: Right-Module Conventions, Indecomposable Injective Modules, and Quasi-Duo Rings
 
 This module formalizes Section 1 of Mai Hoang Bien, *The endomorphism ring of a
-square-free injective module* (`arXiv:1309.0409v1`):
+square-free injective module* (`arXiv:1309.0409v4`):
 
 1. **Right-module conventions and direct-summand projections**: right `R`-modules `M` are modeled on
    canonical `Mathlib` / `TauCeti` carriers via `[Module Rᵐᵒᵖ M]`, with endomorphism ring

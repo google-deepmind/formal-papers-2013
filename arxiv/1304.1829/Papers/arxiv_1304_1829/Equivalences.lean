@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom Brown, Veselin Jungić, Andrew Poelstra,
-   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v1),
-   https://arxiv.org/abs/1304.1829v1. Public domain dedication under CC Public Domain
+   "On Double 3-Term Arithmetic Progressions", arXiv:1304.1829 (v3),
+   https://arxiv.org/abs/1304.1829v3. Public domain dedication under CC Public Domain
    (https://creativecommons.org/licenses/publicdomain/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
    README.md.
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Theorems 4 and 5, Remark 1, and the literal `(3a)` counterexample from
 Tom Brown, Veselin Jungić, and Andrew Poelstra, *On Double 3-Term Arithmetic Progressions*,
-`arXiv:1304.1829v1` (`arXiv:1304.1829`), proved under standard Lean axioms:
+`arXiv:1304.1829v3` (`arXiv:1304.1829`), proved under standard Lean axioms:
 - **Theorem 4 (`BJP_Nov-AVT.tex:366-414`)**: `Thm4Cond1`..`Thm4Cond3a`, `theoremFour_tfae`,
   `thm4Cond1_iff_problemOne`, `thm4Cond2_iff_problemOne`.
 - **Literal `(3a)` Disproof (`BJP_Nov-AVT.tex:382`, `README.md#formalization-notes`)**:

@@ -1,5 +1,7 @@
 # Some Monotonicity Properties of Convex Functions with Applications (`arXiv:1310.6698v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Some Monotonicity Properties of Convex Functions with Applications*
@@ -36,11 +38,11 @@ This directory contains a complete, `sorry`-free formalization under standard Le
 
 | Module | Paper Coverage |
 |:--- |:--- |
-| `Papers/arxiv-1310.6698/Interlacing.lean` | Section 1 definitions (`unifNode`, $A_n, B_n, S_n, T_n$); Section 2, Theorem 2.1, Remark 2.2, Corollary 2.3 |
-| `Papers/arxiv-1310.6698/RiemannConvergence.lean` | Section 2, Corollaries 2.4, 2.5, 2.6, and Remark 2.7 |
-| `Papers/arxiv-1310.6698/NormedSpaces.lean` | Section 3.1, segment-norm convexity and Theorem 3.1 |
-| `Papers/arxiv-1310.6698/Means.lean` | Section 3.2, unnumbered mean definitions and limit identities (`logarithmicMean`, `identricMean`, `pLogMean`) |
-| `Papers/arxiv-1310.6698/PowerMeans.lean` | Section 3.2, Theorems 3.2 and 3.3 |
-| `Papers/arxiv-1310.6698/AlzerBinomial.lean` | Section 3.2, Remark 3.4 (i)–(vi) and Theorem 3.5 |
-| `Papers/arxiv-1310.6698/Trigonometric.lean` | Section 3.3, Theorem 3.6, Remark 3.7, and proof of the closing Conjecture |
+| `Papers/arxiv_1310_6698/Interlacing.lean` | Section 1 definitions (`unifNode`, $A_n, B_n, S_n, T_n$); Section 2, Theorem 2.1, Remark 2.2, Corollary 2.3 |
+| `Papers/arxiv_1310_6698/RiemannConvergence.lean` | Section 2, Corollaries 2.4, 2.5, 2.6, and Remark 2.7 |
+| `Papers/arxiv_1310_6698/NormedSpaces.lean` | Section 3.1, segment-norm convexity and Theorem 3.1 |
+| `Papers/arxiv_1310_6698/Means.lean` | Section 3.2, unnumbered mean definitions and limit identities (`logarithmicMean`, `identricMean`, `pLogMean`) |
+| `Papers/arxiv_1310_6698/PowerMeans.lean` | Section 3.2, Theorems 3.2 and 3.3 |
+| `Papers/arxiv_1310_6698/AlzerBinomial.lean` | Section 3.2, Remark 3.4 (i)–(vi) and Theorem 3.5 |
+| `Papers/arxiv_1310_6698/Trigonometric.lean` | Section 3.3, Theorem 3.6, Remark 3.7, and proof of the closing Conjecture |
 | `Papers/arxiv-1310.6698.lean` | Paper umbrella re-exporting all modules |
