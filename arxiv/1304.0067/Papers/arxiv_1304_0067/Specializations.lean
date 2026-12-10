@@ -28,7 +28,7 @@ inequality, the Aziz–Rather compact two-parameter radial inequality (with its 
 identity), and Q. I. Rahman's exterior $\mathcal{B}_n$ operator bound directly as specializations
 and right-hand radial limits ($R \to 1^+$) of Section 2's two-parameter operator bounds, establish
 the Erdős–Lax, Ankeny–Rivlin, and Rahman nonvanishing-disk inequalities for polynomials free of
-zeros in $\{|w| < 1\}$, and construct a concrete degree-$2$ non-proportional Case 2 witness with a
+zeros in $\{|w| < 1\}$, and construct a concrete degree-$2$ non-proportional witness with a
 genuine second-order operator $B \in \mathcal{B}_2$ having $c_0, c_1, c_2 \ne 0$.
 
 ## Main declarations
@@ -45,26 +45,26 @@ genuine second-order operator $B \in \mathcal{B}_2$ having $c_0, c_1, c_2 \ne 0$
 
 ## Source correspondence
 
-- Introduction, Equation `(1)` (Bernstein, `main.tex` lines 53–56 in `arXiv:1304.0067v1`):
+- Introduction, Equation `(1)` (Bernstein, `main.tex:54-56` in `arXiv:1304.0067v1`):
   `Papers.arxiv_1304_0067.circleSupNorm_derivative_le_bernstein`.
-- Introduction, Equation `(2)` (radial growth, `main.tex` lines 57–61):
+- Introduction, Equation `(2)` (radial growth, `main.tex:58-60`):
   `Papers.arxiv_1304_0067.circleMaxModulus_le_pow_mul_circleSupNorm`.
-- Introduction, Equation `(3)` (Erdős–Lax, `main.tex` lines 62–65):
+- Introduction, Equation `(3)` (Erdős–Lax, `main.tex:63-65`):
   `Papers.arxiv_1304_0067.circleSupNorm_derivative_le_erdos_lax`.
-- Introduction, Equation `(4)` (Ankeny–Rivlin, `main.tex` lines 67–70):
+- Introduction, Equation `(4)` (Ankeny–Rivlin, `main.tex:67-69`):
   `Papers.arxiv_1304_0067.circleMaxModulus_le_ankeny_rivlin`.
-- Introduction, Equation `(7)` (Aziz–Rather, `main.tex` lines 77–82):
+- Introduction, Equation `(7)` (Aziz–Rather, `main.tex:77-82`):
   `Papers.arxiv_1304_0067.norm_eval_aziz_rather_le` and sharpness witness
   `Papers.arxiv_1304_0067.norm_eval_aziz_rather_C_mul_X_pow_eq`.
-- Introduction, Equation `(11)` (Rahman, `main.tex` lines 98–101):
+- Introduction, Equation `(11)` (Rahman, `main.tex:98-101`):
   `Papers.arxiv_1304_0067.norm_eval_apply_rahman_le`.
-- Introduction, Equation `(12)` (Rahman zero-free, `main.tex` lines 102–106):
+- Introduction, Equation `(12)` (Rahman zero-free, `main.tex:102-106`):
   `Papers.arxiv_1304_0067.norm_eval_apply_rahman_le_of_ne_zero_ball`.
-- Section 2, Theorem 2.1 (`main.tex` lines 193–208) intended-domain second-order benchmark:
+- Section 2, Theorem 2.1 (`main.tex:193-208`) intended-domain second-order benchmark:
   `Papers.arxiv_1304_0067.comparison_intended_domain_degree_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 open scoped Polynomial
@@ -246,7 +246,7 @@ the peripheral factor `X + C (1 / 2)` and dominated by `F` on `‖w‖ = 1 / 2`,
 (`‖β‖ ≤ 1`), and exterior point `z = 1 + I` (`1 ≤ ‖z‖`), verifying all hypotheses jointly together
 with the resulting radial operator domination inequality. -/
 theorem comparison_intended_domain_degree_two_witness :
-    let B : RahmanOperator 2 :=
+    (let B : RahmanOperator 2 :=
       RahmanOperator.ofHalfPlaneRoots (by decide : 2 ≤ 2) 1 (-1) (-2) one_ne_zero
         (by norm_num) (by norm_num)
     let F : ℂ[X] := (X - C (1 / 4 : ℂ)) * (X + C (1 / 2 : ℂ))
@@ -265,7 +265,7 @@ theorem comparison_intended_domain_degree_two_witness :
       ‖(B (P.comp (C (R : ℂ) * X))).eval z +
           phiWeight 2 k R r α β * (B (P.comp (C (r : ℂ) * X))).eval z‖ ≤
         ‖(B (F.comp (C (R : ℂ) * X))).eval z +
-          phiWeight 2 k R r α β * (B (F.comp (C (r : ℂ) * X))).eval z‖ := by
+          phiWeight 2 k R r α β * (B (F.comp (C (r : ℂ) * X))).eval z‖) := by
   dsimp only
   have hdeg_add : ∀ c : ℂ, (X + C c : ℂ[X]).degree = 1 := fun c ↦ by
     rw [show (X + C c : ℂ[X]) = X - C (-c) by rw [C_neg, sub_neg_eq_add], degree_X_sub_C]

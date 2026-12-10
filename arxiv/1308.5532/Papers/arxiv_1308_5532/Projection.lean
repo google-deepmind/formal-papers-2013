@@ -238,9 +238,9 @@ private lemma angle_lift_Ioo {k : ℕ} {a b : ℝ} (hab : a < b) {x y : ℝ → 
 
 /-! ### Menninger's Characterization of Proper Slant Helices -/
 
-/-- **Menninger characterization of proper slant helices** on $(a, b)$: equivalence of
-`IsProperSlantHelixOn`, the $C^2$ trigonometric angle parametrization of $\kappa$ and $\tau$,
-and constancy of `menningerVector`. -/
+/-- **Theorem 3.1** (Menninger characterization of proper slant helices,
+`k__resel_slant.tex:132-144`) on $(a, b)$: equivalence of `IsProperSlantHelixOn`, the $C^2$
+trigonometric angle parametrization of $\kappa$ and $\tau$, and constancy of `menningerVector`. -/
 theorem menninger_proper_slant_helix_tfae {α : ℝ → ℝ³} {a b : ℝ}
     (hab : a < b) (hα : ContDiffOn ℝ 4 α (Ioo a b))
     (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s) :
@@ -947,10 +947,11 @@ theorem exists_projAxisAngle_of_isProperSlantHelixOn {α : ℝ → ℝ³} {a b :
   exact ⟨u, hu, c / √(1 - c ^ 2), ha₀, θ, hθ_c1, fun s hs ↦
     ⟨(hTB s hs).1, hN s hs, (hTB s hs).2⟩⟩
 
-/-- **Orthogonal projection of a slant helix** (full interval version, covering both proper and
-improper slant helices): for any $C^3$ slant helix $\alpha$ on $(a, b)$ ($a < b$), there exist a
-unit slant axis $u$, a slant parameter $a_0 \in \mathbb{R}$, and a $C^1$ angle $\theta$ on
-$(a, b)$ with $a_0^2 + \sin^2\theta(s) \neq 0$ such that the orthogonal projection
+/-- **Theorem 3.2** (orthogonal projection of a slant helix, Equations (3.1)–(3.2),
+`k__resel_slant.tex:146-205`; full interval version covering both proper and improper slant
+helices): for any $C^3$ slant helix $\alpha$ on $(a, b)$ ($a < b$), there exist a unit slant axis
+$u$, a slant parameter $a_0 \in \mathbb{R}$, and a $C^1$ angle $\theta$ on $(a, b)$ with
+$a_0^2 + \sin^2\theta(s) \neq 0$ such that the orthogonal projection
 $\alpha_\pi(s) = \alpha(s) - \langle \alpha(s), u \rangle u$ lies in $u^\perp$, has vanishing
 torsion, speed $\nu_\pi = \nu \sqrt{a_0^2 + \sin^2\theta}/\sqrt{1+a_0^2}$, signed planar curvature
 $\frac{(1+a_0^2)\sin\theta}{(a_0^2+\sin^2\theta)^{3/2}}\kappa$, and Frenet curvature
@@ -986,7 +987,8 @@ theorem slant_helix_projection {α : ℝ → ℝ³} {a b : ℝ}
     curveProjOrth_signedCurvature hu hden hαs2 hκs hT hB,
     curveProjOrth_frenetCurvature hu hden hαs2 hκs hT hB⟩
 
-/-- Specialization of `slant_helix_projection` to proper slant helices, additionally recording
+/-- **Theorem 3.2** (proper slant helix specialization, `k__resel_slant.tex:146-205`):
+specialization of `slant_helix_projection` to proper slant helices, additionally recording
 $a_0 \neq 0$. -/
 theorem proper_slant_helix_projection {α : ℝ → ℝ³} {a b : ℝ}
     (hab : a < b) (hα : ContDiffOn ℝ 3 α (Ioo a b))

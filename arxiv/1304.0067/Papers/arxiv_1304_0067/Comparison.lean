@@ -54,33 +54,33 @@ axioms.
 
 ## Source correspondence
 
-- Equations `(14)` and `(18)` (weight $\Phi_k$ in Section 1, Lemma 1.3 and Section 2, Theorem 2.1 in
-  `arXiv:1304.0067v1`):
+- Equations `(14)` (`main.tex:135-137`) and `(18)` (`main.tex:204-206`, weight $\Phi_k$ in
+  Section 1, Lemma 1.3 and Section 2, Theorem 2.1 in `arXiv:1304.0067v1`):
   `Papers.arxiv_1304_0067.phiWeight`, `Papers.arxiv_1304_0067.phiWeight_def`,
   `Papers.arxiv_1304_0067.phiWeight_zero_alpha`, `Papers.arxiv_1304_0067.phiWeight_zero_beta`,
   `Papers.arxiv_1304_0067.phiWeight_zero_both`,
   `Papers.arxiv_1304_0067.norm_phiWeight_le_pow_div`,
   `Papers.arxiv_1304_0067.norm_phiWeight_mul_pow_lt_pow`,
   `Papers.arxiv_1304_0067.pow_add_pow_mul_phiWeight_ne_zero`.
-- Section 1, Lemma 1.1 (Aziz–Zargar):
+- Section 1, Lemma 1.1 (`main.tex:119-124`, Aziz–Zargar):
   `Papers.arxiv_1304_0067.pow_div_mul_norm_eval_le_aziz_zargar` (with routine nonnegativity and
   positivity guards `0 ≤ r` and `0 < r + k` ensuring a nonzero denominator).
-- Section 1, Lemma 1.2 (`main.tex` lines 126–128, Marden–Rahman):
+- Section 1, Lemma 1.2 (`main.tex:126-128`, Marden–Rahman):
   `Papers.arxiv_1304_0067.norm_le_of_eval_rahmanOperator_eq_zero` (for positive degree `1 ≤ n`).
-- Section 2, Theorem 2.1:
+- Section 2, Theorem 2.1 (`main.tex:193-208`, Equation `(17)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le` and sharpness witness
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_exp_mul_I_eq`.
-- Section 2, Corollary 2.2:
+- Section 2, Corollary 2.2 (`main.tex:290-302`, Equation `(25)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_pow_div_le` and sharpness witness
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_pow_div_exp_mul_I_eq`.
-- Section 2, Corollary 2.3:
+- Section 2, Corollary 2.3 (`main.tex:304-311`, Equation `(26)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_circleMaxModulus_of_degree_le`
   (general degree-bounded exterior form for `P.degree ≤ n` and `1 ≤ ‖z‖`),
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_circleMaxModulus` (exact
   unit-circle statement for `P.degree = n` and `‖z‖ = 1`), and sharpness witness
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_C_mul_X_pow_eq`.
-- Section 2, Corollary 2.4 (see `Papers/arxiv_1304_0067/README.md` for the formalization note on
-  Equation `(27)`):
+- Section 2, Corollary 2.4 (`main.tex:314-322`, Equation `(27)`; see `README.md` for the
+  formalization note):
   `Papers.arxiv_1304_0067.mul_circleMinModulus_le_norm_eval_apply_comp_add_phiWeight` (pointwise
   exterior lower bound for `1 ≤ ‖z‖`),
   `Papers.arxiv_1304_0067.mul_circleMinModulus_le_circleMinModulus_apply_comp_add_phiWeight`
@@ -88,12 +88,12 @@ axioms.
   `Papers.arxiv_1304_0067.mul_circleMinModulus_C_mul_X_pow_eq` and
   `Papers.arxiv_1304_0067.mul_circleMinModulus_C_mul_X_pow_eq_circleMinModulus`, and counterexample
   `Papers.arxiv_1304_0067.circleMinModulus_apply_comp_add_phiWeight_lt_counterexample`.
-- Section 2, Corollary 2.5:
+- Section 2, Corollary 2.5 (`main.tex:325-332`, Equation `(28)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_sub_le_circleMaxModulus` and sharpness witness
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_sub_C_mul_X_pow_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 open scoped Polynomial
@@ -104,9 +104,10 @@ namespace Papers.arxiv_1304_0067
 
 /-- The two-parameter radial comparison weight
 $\Phi_k(R, r, \alpha, \beta) = \beta\bigl(((R + k) / (k + r))^n - |\alpha|\bigr) - \alpha$
-associated with degree `n : ℕ`, circle radius `k : ℝ`, dilation radii `R r : ℝ`, and complex
-parameters `α β : ℂ`. -/
-noncomputable def phiWeight (n : ℕ) (k R r : ℝ) (α β : ℂ) : ℂ :=
+(Section 1, Equation `(14)`, `main.tex:135-137`, and Section 2, Equation `(18)`,
+`main.tex:204-206`) associated with degree `n : ℕ`, circle radius `k : ℝ`, dilation radii
+`R r : ℝ`, and complex parameters `α β : ℂ`. -/
+@[expose] noncomputable def phiWeight (n : ℕ) (k R r : ℝ) (α β : ℂ) : ℂ :=
   β * ((((R + k) / (k + r) : ℝ) : ℂ) ^ n - (‖α‖ : ℂ)) - α
 
 /-- Unfolding equation for `Papers.arxiv_1304_0067.phiWeight`. -/
@@ -131,6 +132,13 @@ theorem phiWeight_zero_beta (n : ℕ) (k R r : ℝ) (α : ℂ) :
 theorem phiWeight_zero_both (n : ℕ) (k R r : ℝ) :
     phiWeight n k R r 0 0 = 0 := by
   simp [phiWeight_def]
+
+/-- Concrete nonzero evaluation witness confirming `phiWeight` does not collapse to `0`. -/
+example : phiWeight 2 (1 / 2) 2 (3 / 4) (1 / 2) 1 = 3 := by
+  rw [phiWeight_def]
+  have hnorm : ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) := by norm_num
+  rw [hnorm]
+  norm_num
 
 /-- Triangle-inequality upper bound on `‖phiWeight n k R r α β‖`: for every `n : ℕ`,
 `0 < k ≤ r < R`, `‖α‖ ≤ 1`, and `‖β‖ ≤ 1`, one has
@@ -194,10 +202,10 @@ theorem pow_add_pow_mul_phiWeight_ne_zero {n : ℕ} (hn : 1 ≤ n) {k R r : ℝ}
 
 /-! ### Preliminary Radial Growth and Disk Root-Preservation Lemmas -/
 
-/-- **Aziz–Zargar radial growth inequality** on the unit circle: if `P : ℂ[X]` has exact degree
-`n`, `0 ≤ k`, `0 ≤ r ≤ R`, `k ^ 2 ≤ R * r`, `0 < r + k`, and every root `w` of `P` satisfies
-`‖w‖ ≤ k`, then `((R + k) / (r + k)) ^ n * ‖P.eval (r * z)‖ ≤ ‖P.eval (R * z)‖` for every `z : ℂ`
-with `‖z‖ = 1`. -/
+/-- **Aziz–Zargar radial growth inequality** (Section 1, Lemma 1.1, `main.tex:119-124`): if
+`P : ℂ[X]` has exact degree `n`, `0 ≤ k`, `0 ≤ r ≤ R`, `k ^ 2 ≤ R * r`, `0 < r + k`, and every root
+`w` of `P` satisfies `‖w‖ ≤ k`, then `((R + k) / (r + k)) ^ n * ‖P.eval (r * z)‖ ≤ ‖P.eval (R * z)‖`
+for every `z : ℂ` with `‖z‖ = 1`. -/
 theorem pow_div_mul_norm_eval_le_aziz_zargar {n : ℕ} {P : ℂ[X]}
     (hP_deg : P.degree = (n : WithBot ℕ)) {k r R : ℝ} (hk : 0 ≤ k) (hr : 0 ≤ r) (hrR : r ≤ R)
     (hkRr : k ^ 2 ≤ R * r) (hrk : 0 < r + k) (hP_roots : ∀ w : ℂ, P.eval w = 0 → ‖w‖ ≤ k)
@@ -205,9 +213,9 @@ theorem pow_div_mul_norm_eval_le_aziz_zargar {n : ℕ} {P : ℂ[X]}
     ((R + k) / (r + k)) ^ n * ‖P.eval ((r : ℂ) * z)‖ ≤ ‖P.eval ((R : ℂ) * z)‖ :=
   pow_div_mul_norm_eval_le_norm_eval hP_deg hk hr hrR hkRr hrk hP_roots hz
 
-/-- **Marden–Rahman disk root-preservation**: if `1 ≤ n`, `B : RahmanOperator n`, and `P : ℂ[X]`
-has exact degree `n` with all complex roots in `{w | ‖w‖ ≤ k}`, then every complex root `z` of
-`B P` also satisfies `‖z‖ ≤ k`. -/
+/-- **Marden–Rahman disk root-preservation** (Section 1, Lemma 1.2, `main.tex:126-128`): if `1 ≤ n`,
+`B : RahmanOperator n`, and `P : ℂ[X]` has exact degree `n` with all complex roots in
+`{w | ‖w‖ ≤ k}`, then every complex root `z` of `B P` also satisfies `‖z‖ ≤ k`. -/
 theorem norm_le_of_eval_rahmanOperator_eq_zero {n : ℕ} (hn : 1 ≤ n) (B : RahmanOperator n)
     {P : ℂ[X]} (hP_deg : P.degree = (n : WithBot ℕ)) {k : ℝ}
     (hP_roots : ∀ w : ℂ, P.eval w = 0 → ‖w‖ ≤ k) {z : ℂ} (hz : (B P).eval z = 0) :
@@ -313,10 +321,11 @@ private lemma eval_apply_comp_add_phiWeight_ne_zero_of_exists_root_lt {n : ℕ} 
   have hz_le := B.norm_le_of_eval_apply_eq_zero hn hT_deg hk₀_le hBT_eq
   linarith
 
-/-- **Two-parameter radial operator domination under disk-root localization**: if `F : ℂ[X]` has
-exact degree `n` with all roots in `{w | ‖w‖ ≤ k}` (`0 < k`) and `P : ℂ[X]` has degree at most `n`
-with `‖P.eval w‖ ≤ ‖F.eval w‖` on the circle `‖w‖ = k`, then for every `B : RahmanOperator n`,
-`‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
+/-- **Two-parameter radial operator domination under disk-root localization** (Section 2,
+Theorem 2.1, `main.tex:193-208`): if `F : ℂ[X]` has exact degree `n` with all roots in
+`{w | ‖w‖ ≤ k}` (`0 < k`) and `P : ℂ[X]` has degree at most `n` with `‖P.eval w‖ ≤ ‖F.eval w‖` on
+the circle `‖w‖ = k`, then for every `B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `k ≤ r < R`,
+and `1 ≤ ‖z‖`,
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖ ≤
   ‖(B (F.comp (C R * X))).eval z + phiWeight n k R r α β * (B (F.comp (C r * X))).eval z‖`. -/
 theorem norm_eval_apply_comp_add_phiWeight_le {n : ℕ} (B : RahmanOperator n) {F P : ℂ[X]}
@@ -409,10 +418,10 @@ theorem norm_eval_apply_comp_add_phiWeight_exp_mul_I_eq {n : ℕ} (B : RahmanOpe
         phiWeight n k R r α β * (B (F.comp (C (r : ℂ) * X))).eval z‖ := by
   rw [eval_apply_C_mul_comp_add_mul, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
 
-/-- **One-parameter (`α = 0`) radial operator domination under disk-root localization**: if
-`F : ℂ[X]` has exact degree `n` with all roots in `{w | ‖w‖ ≤ k}` (`0 < k`) and `P : ℂ[X]` has
-degree at most `n` with `‖P.eval w‖ ≤ ‖F.eval w‖` on `‖w‖ = k`, then for every
-`B : RahmanOperator n`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
+/-- **One-parameter (`α = 0`) radial operator domination under disk-root localization** (Section 2,
+Corollary 2.2, `main.tex:290-302`): if `F : ℂ[X]` has exact degree `n` with all roots in
+`{w | ‖w‖ ≤ k}` (`0 < k`) and `P : ℂ[X]` has degree at most `n` with `‖P.eval w‖ ≤ ‖F.eval w‖` on
+`‖w‖ = k`, then for every `B : RahmanOperator n`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
 `‖(B (P.comp (C R * X))).eval z + β * ((R + k) / (k + r)) ^ n * (B (P.comp (C r * X))).eval z‖ ≤
   ‖(B (F.comp (C R * X))).eval z +
     β * ((R + k) / (k + r)) ^ n * (B (F.comp (C r * X))).eval z‖`. -/
@@ -482,8 +491,9 @@ theorem norm_eval_apply_comp_add_phiWeight_le_circleMaxModulus_of_degree_le {n :
       Complex.norm_of_nonneg hc_pos.le] at hmain
     exact hmain.trans_eq (by ring)
 
-/-- **Unit-circle maximum-modulus upper bound** for `B : RahmanOperator n` on polynomials of exact
-degree `n`: if `P.degree = n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `0 < k ≤ r < R`, and `‖z‖ = 1`, then
+/-- **Unit-circle maximum-modulus upper bound** (Section 2, Corollary 2.3, `main.tex:304-311`) for
+`B : RahmanOperator n` on polynomials of exact degree `n`: if `P.degree = n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`,
+`0 < k ≤ r < R`, and `‖z‖ = 1`, then
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖ ≤
   (1 / k ^ n) * ‖R ^ n + r ^ n * phiWeight n k R r α β‖ * ‖(B (X ^ n)).eval z‖ *
     P.circleMaxModulus k`. -/
@@ -551,9 +561,9 @@ theorem mul_circleMinModulus_le_norm_eval_apply_comp_add_phiWeight {n : ℕ} (B 
       m₀ / k ^ n * ‖(R : ℂ) ^ n + (r : ℂ) ^ n * phiWeight n k R r α β‖ *
         ‖(B (X ^ n)).eval z‖ by ring).trans_le hmain
 
-/-- **Unit-circle minimum-modulus lower bound under disk-root localization**: if `F : ℂ[X]` has
-exact degree `n` with all roots in `{w | ‖w‖ ≤ k}` (`0 < k`), `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, and
-`k ≤ r < R`, then
+/-- **Unit-circle minimum-modulus lower bound under disk-root localization** (Section 2,
+Corollary 2.4, `main.tex:314-322`, amended; see `README.md`): if `F : ℂ[X]` has exact degree `n`
+with all roots in `{w | ‖w‖ ≤ k}` (`0 < k`), `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, and `k ≤ r < R`, then
 `(‖(B (X ^ n)).eval 1‖ / k ^ n) * ‖R ^ n + r ^ n * phiWeight n k R r α β‖ *
     F.circleMinModulus k ≤
   (B (F.comp (C R * X)) + C (phiWeight n k R r α β) * B (F.comp (C r * X))).circleMinModulus 1`. -/
@@ -625,8 +635,9 @@ theorem circleMinModulus_apply_comp_add_phiWeight_lt_counterexample :
       mul_zero]
     norm_num
 
-/-- **One-parameter (`β = 0`) radial difference upper bound** for `B : RahmanOperator n`: if
-`P : ℂ[X]` has exact degree `n`, `‖α‖ ≤ 1`, `0 < k ≤ r < R`, and `1 ≤ ‖z‖`, then
+/-- **One-parameter (`β = 0`) radial difference upper bound** (Section 2, Corollary 2.5,
+`main.tex:325-332`) for `B : RahmanOperator n`: if `P : ℂ[X]` has exact degree `n`, `‖α‖ ≤ 1`,
+`0 < k ≤ r < R`, and `1 ≤ ‖z‖`, then
 `‖(B (P.comp (C R * X))).eval z - α * (B (P.comp (C r * X))).eval z‖ ≤
   (1 / k ^ n) * ‖R ^ n - α * r ^ n‖ * ‖(B (X ^ n)).eval z‖ * P.circleMaxModulus k`. -/
 theorem norm_eval_apply_comp_sub_le_circleMaxModulus {n : ℕ} (B : RahmanOperator n) {P : ℂ[X]}

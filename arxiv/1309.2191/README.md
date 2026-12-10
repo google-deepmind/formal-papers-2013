@@ -14,8 +14,8 @@ All items below refer strictly to the compiled source `main.tex` (`arXiv:1309.21
 * **Source statement (`main.tex:184–186`)**:
   > *"Specifically he proved that for any $\varepsilon > 0$ there exists a non-empty subset $\emptyset \neq X \subseteq A$ such that $|X| > (1 - \varepsilon)|A|$ and $|X + B_1 + \dots + B_h| \leq \left(\frac{h \varepsilon^{1-h} - 1}{h - 1}\right) \alpha_1 \dots \alpha_h |X| \leq 2 \varepsilon^{1-h} \alpha_1 \dots \alpha_h |X|$."*
 * **Note**: The upper-bound multiplier implicitly assumes $2 \leq h$ (so the denominator $h - 1$ is positive) and $\varepsilon \leq 1$. When $\varepsilon > 1$, the density condition $|X| > (1 - \varepsilon)|A|$ holds for every nonempty $X \subseteq A$, while the multipliers $\frac{h \varepsilon^{1-h} - 1}{h - 1}$ and $2 \varepsilon^{1-h}$ can drop strictly below $1$: for $h = 2$, $\varepsilon = 3$, $A = \{0\} \subseteq \mathbb{Z}$, $B_0 = B_1 = \{0\}$, and $\alpha_0 = \alpha_1 = 1$, the unique nonempty subset $X = \{0\}$ has $|X + B_0 + B_1| = 1$, whereas $\frac{2 \cdot 3^{-1} - 1}{2 - 1} \cdot 1 = -\frac{1}{3} < 1$ and $2 \cdot 3^{-1} \cdot 1 = \frac{2}{3} < 1$.
-* **Lean witness**: `Papers.arxiv_1309_2191.exists_dense_subset_sumset_counterexample` in `Papers/arxiv-1309.2191/Existing.lean`.
-* **Formalized statement**: `Papers.arxiv_1309_2191.exists_dense_subset_sumset_le` in `Papers/arxiv-1309.2191/Existing.lean` proves both displayed inequalities under the natural hypotheses `2 ≤ h` and `0 < ε ≤ 1` (for `0 < ε ≤ 1`, the $m$-peeling step terminates with $|X| > (1 - \varepsilon)m \geq 0$).
+* **Lean witness**: `Papers.arxiv_1309_2191.exists_dense_subset_sumset_counterexample` in `Papers/arxiv_1309_2191/Existing.lean`.
+* **Formalized statement**: `Papers.arxiv_1309_2191.exists_dense_subset_sumset_le` in `Papers/arxiv_1309_2191/Existing.lean` proves both displayed inequalities under the natural hypotheses `2 ≤ h` and `0 < ε ≤ 1` (for `0 < ε ≤ 1`, the $m$-peeling step terminates with $|X| > (1 - \varepsilon)m \geq 0$).
 
 ## Source & Attribution
 

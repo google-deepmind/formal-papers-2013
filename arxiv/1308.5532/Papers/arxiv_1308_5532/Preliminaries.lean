@@ -127,8 +127,8 @@ theorem principalNormal_eq_cross3_binormal_tangent {α : ℝ → ℝ³} {s : ℝ
   obtain ⟨hreg, hacc⟩ := frenetCurvature_pos_iff.mp hκ
   exact (isRightHandedFrame3_frenetFrame hreg hacc).cross3_b_t.symm
 
-/-- **Serret–Frenet equations** for a $C^3$ space curve $\alpha$ with $\kappa_\alpha(s) > 0$ and
-speed $\nu = \|\alpha'(s)\|$:
+/-- **Serret–Frenet equations** (Equation (2.1), `k__resel_slant.tex:87-92`) for a $C^3$ space
+curve $\alpha$ with $\kappa_\alpha(s) > 0$ and speed $\nu = \|\alpha'(s)\|$:
 $T' = \nu \kappa N$, $N' = \nu (-\kappa T + \tau B)$, and $B' = -\nu \tau N$. -/
 theorem serret_frenet_equations {α : ℝ → ℝ³} {s : ℝ}
     (hα : ContDiffAt ℝ 3 α s) (hκ : 0 < frenetCurvature α s) :
@@ -208,8 +208,9 @@ theorem frenetTorsion_general_param_inner {α : ℝ → ℝ³} {s : ℝ}
   obtain ⟨hreg, hacc⟩ := frenetCurvature_pos_iff.mp hκ
   rw [frenetTorsion_eq_inner_crossProduct_div hα hreg hacc, cross3_def]
 
-/-- Characterization of `IsSlantHelixOn` via constant angle of the principal normal line on a
-nonempty open interval: $|\langle N_\alpha(s), u \rangle|$ is constant on $(a, b)$ iff
+/-- **Definition 2.1** (`k__resel_slant.tex:97-99`): characterization of `IsSlantHelixOn` via
+constant angle of the principal normal line on a nonempty open interval:
+$|\langle N_\alpha(s), u \rangle|$ is constant on $(a, b)$ iff
 $\langle N_\alpha(s), u \rangle$ is constant on $(a, b)$. -/
 theorem isSlantHelixOn_Ioo_iff_abs_inner_const {α : ℝ → ℝ³} {a b : ℝ} (hab : a < b)
     (hα : ContDiffOn ℝ 2 α (Ioo a b)) (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s) :
@@ -272,7 +273,8 @@ theorem isSlantHelixOn_Ioo_iff_abs_inner_const {α : ℝ → ℝ³} {a b : ℝ} 
     rw [hw_zero, abs_zero] at hcw
     exact hc0 hcw.symm
 
-/-- Explicit real-power formula for the geodesic curvature of the principal normal indicatrix:
+/-- Explicit real-power formula for the geodesic curvature of the principal normal indicatrix
+(Theorem 2.1, Equation (2.2), `k__resel_slant.tex:102-105`):
 $\sigma_\alpha(s) = \frac{\kappa^2}{\nu (\kappa^2 + \tau^2)^{3/2}}
 \left(\frac{\tau}{\kappa}\right)'(s)$. -/
 theorem normalGeodesicCurvature_formula (α : ℝ → ℝ³) (s : ℝ) :
@@ -282,9 +284,10 @@ theorem normalGeodesicCurvature_formula (α : ℝ → ℝ³) (s : ℝ) :
         deriv (fun t ↦ frenetTorsion α t / frenetCurvature α t) s :=
   normalGeodesicCurvature_eq_rpow α s
 
-/-- **Izumiya–Takeuchi characterization of slant helices**: a $C^4$ curve $\alpha$ on $(a, b)$
-with $\kappa_\alpha > 0$ is a slant helix on $(a, b)$ iff its normal geodesic curvature
-$\sigma_\alpha$ is constant on $(a, b)$. -/
+/-- **Theorem 2.1** (Izumiya–Takeuchi characterization of slant helices, Equation (2.2),
+`k__resel_slant.tex:100-107`): a $C^4$ curve $\alpha$ on $(a, b)$ with $\kappa_\alpha > 0$ is a
+slant helix on $(a, b)$ iff its normal geodesic curvature $\sigma_\alpha$ is constant on
+$(a, b)$. -/
 theorem izumiya_takeuchi_slant_helix {α : ℝ → ℝ³} {a b : ℝ}
     (hab : a < b) (hα : ContDiffOn ℝ 4 α (Ioo a b))
     (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s) :
@@ -292,9 +295,9 @@ theorem izumiya_takeuchi_slant_helix {α : ℝ → ℝ³} {a b : ℝ}
       ∃ σ₀ : ℝ, ∀ s ∈ Ioo a b, normalGeodesicCurvature α s = σ₀ :=
   isSlantHelixOn_Ioo_iff_normalGeodesicCurvature_const hab hα hκ
 
-/-- **Izumiya–Takeuchi characterization of proper slant helices**: a $C^4$ curve $\alpha$ on
-$(a, b)$ with $\kappa_\alpha > 0$ is a proper slant helix iff $\sigma_\alpha$ is a nonzero constant
-on $(a, b)$. -/
+/-- **Izumiya–Takeuchi characterization of proper slant helices** (Theorem 2.1 refinement,
+`k__resel_slant.tex:100-107`): a $C^4$ curve $\alpha$ on $(a, b)$ with $\kappa_\alpha > 0$ is a
+proper slant helix iff $\sigma_\alpha$ is a nonzero constant on $(a, b)$. -/
 theorem izumiya_takeuchi_proper_slant_helix {α : ℝ → ℝ³} {a b : ℝ}
     (hab : a < b) (hα : ContDiffOn ℝ 4 α (Ioo a b))
     (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s) :
@@ -302,12 +305,14 @@ theorem izumiya_takeuchi_proper_slant_helix {α : ℝ → ℝ³} {a b : ℝ}
       ∃ σ₀ : ℝ, σ₀ ≠ 0 ∧ ∀ s ∈ Ioo a b, normalGeodesicCurvature α s = σ₀ :=
   isProperSlantHelixOn_Ioo_iff_normalGeodesicCurvature_const_ne_zero hab hα hκ
 
-/-- Salkowski curve characterization: a slant helix with $\kappa \equiv 1$. -/
+/-- **Definition 2.2** (`k__resel_slant.tex:109-111`): Salkowski curve characterization
+(a slant helix with $\kappa \equiv 1$). -/
 theorem isSalkowskiCurveOn_iff_slant_helix {α : ℝ → ℝ³} {s : Set ℝ} :
     IsSalkowskiCurveOn α s ↔ IsSlantHelixOn α s ∧ ∀ t ∈ s, frenetCurvature α t = 1 :=
   isSalkowskiCurveOn_iff
 
-/-- Anti-Salkowski curve characterization: a slant helix with $\tau \equiv 1$. -/
+/-- **Definition 2.2** (`k__resel_slant.tex:109-111`): anti-Salkowski curve characterization
+(a slant helix with $\tau \equiv 1$). -/
 theorem isAntiSalkowskiCurveOn_iff_slant_helix {α : ℝ → ℝ³} {s : Set ℝ} :
     IsAntiSalkowskiCurveOn α s ↔ IsSlantHelixOn α s ∧ ∀ t ∈ s, frenetTorsion α t = 1 :=
   isAntiSalkowskiCurveOn_iff
@@ -331,8 +336,9 @@ theorem isAntiSalkowskiCurveOn_Ioo_iff_normalGeodesicCurvature_const {α : ℝ �
   rw [isAntiSalkowskiCurveOn_iff, and_iff_left hτ]
   exact izumiya_takeuchi_slant_helix hab hα hκ
 
-/-- **Wong's four-way characterization of spherical curves** under $\kappa > 0$, $\tau \neq 0$,
-and $(\kappa^{-1})' \neq 0$. -/
+/-- **Theorem 2.2** (Wong's four-way characterization of spherical curves,
+`k__resel_slant.tex:113-123`) under $\kappa > 0$, $\tau \neq 0$, and $(\kappa^{-1})' \neq 0$,
+with point radius normalization in clause (3). -/
 theorem wong_spherical_tfae {α : ℝ → ℝ³} {θ : ℝ → ℝ} {a b r : ℝ}
     (hab : a < b) (hr : 0 < r) (hα : ContDiffOn ℝ 3 α (Ioo a b))
     (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s)
@@ -357,8 +363,9 @@ theorem wong_spherical_tfae {α : ℝ → ℝ³} {θ : ℝ → ℝ} {a b r : ℝ
             (frenetCurvature α s)⁻¹ = A * Real.cos (θ s) + B * Real.sin (θ s) ] :=
   wong_spherical_tfae_of_nonzero_deriv_inv_curvature hab hr hα hκ hτ hκ' hθ
 
-/-- **Wong's trigonometric characterization of spherical curves** (without assuming $\tau \neq 0$
-or $(\kappa^{-1})' \neq 0$). -/
+/-- **Theorem 2.2, (1) $\Leftrightarrow$ (4)** (`k__resel_slant.tex:113-123`): Wong's trigonometric
+characterization of spherical curves (without assuming $\tau \neq 0$ or
+$(\kappa^{-1})' \neq 0$). -/
 theorem wong_spherical_trig_iff {α : ℝ → ℝ³} {θ : ℝ → ℝ} {a b r : ℝ}
     (hab : a < b) (hr : 0 < r) (hα : ContDiffOn ℝ 3 α (Ioo a b))
     (hκ : ∀ s ∈ Ioo a b, 0 < frenetCurvature α s)

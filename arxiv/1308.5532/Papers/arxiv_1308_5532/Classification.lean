@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_1308_5532.Parametrization
-public import Papers.arxiv_1308_5532.Projection
 
+import Papers.arxiv_1308_5532.Projection
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -523,7 +523,7 @@ theorem isProperSlantHelixOn_slantHelixParam {a A B t₁ t₂ : ℝ} (ha : a ≠
       hsign θ hθ, frameN_def, inner_toLp_vec3_cl]
     ring
 
-/-- **Forward parametrization of spherical proper slant helices**: for $a \neq 0$ and
+/-- **Theorem 4.1, forward direction** (`k__resel_slant.tex:272-306`): for $a \neq 0$ and
 $A^2 + B^2 = 1$, on any open interval $(t_1, t_2)$ where $\sin\theta \neq 0$ and
 $P(a, A, B, \theta) \neq 0$, `slantHelixParam a A B` is $C^\infty$, lies on the unit sphere $S^2$,
 and is a proper slant helix. -/
@@ -536,10 +536,10 @@ theorem spherical_slant_helix_of_param {a A B t₁ t₂ : ℝ} (ha : a ≠ 0)
   ⟨contDiff_slantHelixParam a A B, isSphericalCurveOn_slantHelixParam hAB (Ioo t₁ t₂),
     isProperSlantHelixOn_slantHelixParam ha hsin hP⟩
 
-/-- **Converse classification of spherical proper slant helices (general sphere)**: every $C^4$
-proper slant helix $\gamma$ on $(t_1, t_2)$ ($t_1 < t_2$) lying on a sphere of radius $r > 0$
-centered at $c_0$ arises from `slantHelixParam a₀ A B` ($a_0 \neq 0$, $A^2 + B^2 = 1$) via a
-proper rotation $\rho \in \mathrm{SO}(3)$ and a $C^2$ monotone reparametrization $\theta$ on
+/-- **Theorem 4.1, converse classification (general sphere)** (`k__resel_slant.tex:272-306`):
+every $C^4$ proper slant helix $\gamma$ on $(t_1, t_2)$ ($t_1 < t_2$) lying on a sphere of radius
+$r > 0$ centered at $c_0$ arises from `slantHelixParam a₀ A B` ($a_0 \neq 0$, $A^2 + B^2 = 1$)
+via a proper rotation $\rho \in \mathrm{SO}(3)$ and a $C^2$ monotone reparametrization $\theta$ on
 $(t_1, t_2)$ with $\theta' \neq 0$, $\sin\theta \neq 0$, and $P(a_0, A, B, \theta) > 0$. -/
 theorem exists_param_of_isSpherical_isProperSlantHelixOn {γ : ℝ → ℝ³} {c₀ : ℝ³} {t₁ t₂ r : ℝ}
     (ht : t₁ < t₂) (hr : 0 < r) (hγ : ContDiffOn ℝ 4 γ (Ioo t₁ t₂))
@@ -722,9 +722,9 @@ theorem exists_param_of_isSpherical_isProperSlantHelixOn {γ : ℝ → ℝ³} {c
   exact ⟨left_ne_zero_of_mul hprod_ne, right_ne_zero_of_mul hprod_ne, hP_pos, hγ_eq, hT_eq, hN_eq,
     hB_eq'⟩
 
-/-- **Converse classification of spherical proper slant helices (unit sphere $S^2$)**: every $C^4$
-proper slant helix $\gamma$ on $(t_1, t_2)$ ($t_1 < t_2$) lying on the unit sphere $S^2$
-($\|\gamma(s)\| = 1$) equals $\rho(\mathrm{slantHelixParam}(a_0, A, B, \theta(s)))$ on
+/-- **Theorem 4.1, converse classification (unit sphere $S^2$)** (`k__resel_slant.tex:272-306`):
+every $C^4$ proper slant helix $\gamma$ on $(t_1, t_2)$ ($t_1 < t_2$) lying on the unit sphere
+$S^2$ ($\|\gamma(s)\| = 1$) equals $\rho(\mathrm{slantHelixParam}(a_0, A, B, \theta(s)))$ on
 $(t_1, t_2)$ for some $a_0 \neq 0$, $A^2 + B^2 = 1$, $\rho \in \mathrm{SO}(3)$, and $C^2$
 reparametrization $\theta$ with $\theta' \neq 0$, $\sin\theta \neq 0$, and
 $P(a_0, A, B, \theta) > 0$. -/

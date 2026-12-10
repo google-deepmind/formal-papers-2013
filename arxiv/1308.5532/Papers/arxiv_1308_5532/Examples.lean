@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_1308_5532.Properties
 
+import Papers.arxiv_1308_5532.Projection
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -146,8 +147,9 @@ private lemma irrational_sqrt_of_between_ex {n k : ℕ} (h1 : k ^ 2 < n) (h2 : n
 
 /-! ### Section 5, Example 5.1: Curve `a = 1, A = 1, B = 0` and Disproofs -/
 
-/-- Explicit unit-sphere slant helix curve for parameters $a = 1, A = 1, B = 0$, with third
-coordinate $z(\theta) = \frac{1}{\sqrt{2}}(-\cos(\sin\theta) - \sin\theta \sin(\sin\theta))$. -/
+/-- **Example 5.1** (`k__resel_slant.tex:355-399`): explicit unit-sphere slant helix curve for
+parameters $a = 1, A = 1, B = 0$, with third coordinate
+$z(\theta) = \frac{1}{\sqrt{2}}(-\cos(\sin\theta) - \sin\theta \sin(\sin\theta))$. -/
 noncomputable def example1Curve (θ : ℝ) : ℝ³ :=
   toLp 2 ![
     -Real.cos θ * Real.sin (√2 * θ) * Real.sin (Real.sin θ) -
@@ -751,9 +753,10 @@ theorem sabbanBinormal_example1CurveRev_disproof :
 
 /-! ### Section 5, Example 5.2: Family `a = 2, 3, 4` (`A = 1, B = 0`) -/
 
-/-- For every parameter $a \ge 1$ with $A = 1, B = 0$ (in particular $a = 2, 3, 4$),
-`slantHelixParam a 1 0` is a proper spherical slant helix on $(0, \pi / 2)$ with $\kappa > 1$, so
-its Sabban binormal indicatrix is also a proper spherical slant helix on $(0, \pi / 2)$. -/
+/-- **Example 5.2** (`k__resel_slant.tex:401-403`): for every parameter $a \ge 1$ with
+$A = 1, B = 0$ (in particular $a = 2, 3, 4$), `slantHelixParam a 1 0` is a proper spherical slant
+helix on $(0, \pi / 2)$ with $\kappa > 1$, so its Sabban binormal indicatrix is also a proper
+spherical slant helix on $(0, \pi / 2)$. -/
 theorem isProperSlantHelixOn_slantHelixParam_one_zero {a : ℝ} (ha : 1 ≤ a) :
     IsSphericalCurveOn (slantHelixParam a 1 0) 1 univ ∧
       IsProperSlantHelixOn (slantHelixParam a 1 0) (Ioo 0 (Real.pi / 2)) ∧
@@ -782,8 +785,9 @@ theorem isProperSlantHelixOn_slantHelixParam_one_zero {a : ℝ} (ha : 1 ≤ a) :
     nlinarith [abs_nonneg (paramP a 1 0 θ)]
   exact one_lt_inv_iff₀.mpr ⟨abs_pos.mpr (hP θ hθ), hP_lt⟩
 
-/-- Each curve `slantHelixParam a 1 0` for $a \in \{2, 3, 4\}$ has irrational ratio
-$\sqrt{1 + a^2} / a$ and is therefore non-periodic for every nonzero period $T$. -/
+/-- **Example 5.2** (`k__resel_slant.tex:401-403`): each curve `slantHelixParam a 1 0` for
+$a \in \{2, 3, 4\}$ has irrational ratio $\sqrt{1 + a^2} / a$ and is therefore non-periodic for
+every nonzero period $T$. -/
 theorem not_periodic_example2_curves {T : ℝ} (hT : T ≠ 0) :
     (¬ Function.Periodic (slantHelixParam 2 1 0) T) ∧
       (¬ Function.Periodic (slantHelixParam 3 1 0) T) ∧
@@ -806,8 +810,9 @@ theorem not_periodic_example2_curves {T : ℝ} (hT : T ≠ 0) :
 
 /-! ### Section 5, Example 5.3: Sabban Indicatrix of Example 5.1 -/
 
-/-- Explicit Sabban binormal indicatrix curve $Y$ for parameters $a = 1, A = 0, B = 1$, equal to
-`sabbanBinormal example1Curve` on $(0, \pi / 2)$. -/
+/-- **Example 5.3** (`k__resel_slant.tex:405-448`): explicit Sabban binormal indicatrix curve $Y$
+for parameters $a = 1, A = 0, B = 1$, equal to `sabbanBinormal example1Curve` on
+$(0, \pi / 2)$. -/
 noncomputable def example3YCurve (θ : ℝ) : ℝ³ :=
   toLp 2 ![
     Real.cos θ * Real.sin (√2 * θ) * Real.cos (Real.sin θ) -

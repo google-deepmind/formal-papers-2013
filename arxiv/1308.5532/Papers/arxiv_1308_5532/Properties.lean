@@ -183,9 +183,9 @@ private lemma continuousAt_frenetCurvature_pr {γ : ℝ → ℝ³} {t : ℝ}
 
 /-! ### Proposition 4.1: Closure for Rational Ratios and Non-Periodicity for Irrational Ratios -/
 
-/-- **Rational periodicity (denominator form)**: if $\frac{\sqrt{1 + a^2}}{a} = \frac{p}{q}$ for
-integers $p \in \mathbb{Z}$ and $q \in \mathbb{N}$ with $q > 0$, then `slantHelixParam a A B` is
-periodic with positive period $2 \pi q$. -/
+/-- **Proposition 4.1** (rational periodicity, denominator form, `k__resel_slant.tex:308-310`): if
+$\frac{\sqrt{1 + a^2}}{a} = \frac{p}{q}$ for integers $p \in \mathbb{Z}$ and $q \in \mathbb{N}$
+with $q > 0$, then `slantHelixParam a A B` is periodic with positive period $2 \pi q$. -/
 theorem slantHelixParam_periodic_of_div {a A B : ℝ} {p : ℤ} {q : ℕ} (hq : 0 < q)
     (hω : √(1 + a ^ 2) / a = (p : ℝ) / q) :
     Function.Periodic (slantHelixParam a A B) (2 * Real.pi * q) := by
@@ -204,8 +204,9 @@ theorem slantHelixParam_periodic_of_div {a A B : ℝ} {p : ℤ} {q : ℕ} (hq : 
       Real.cos (√(1 + a ^ 2) / a * θ) := by rw [hω_shift, Real.cos_add_int_mul_two_pi]
   ext i; fin_cases i <;> simp [hsin_per, hcos_per, hsin_om, hcos_om]
 
-/-- **Rational periodicity**: if $\frac{\sqrt{1 + a^2}}{a}$ is rational ($= q \in \mathbb{Q}$),
-then `slantHelixParam a A B` is periodic with positive period $2 \pi q.\mathrm{den}$. -/
+/-- **Proposition 4.1** (rational periodicity, `k__resel_slant.tex:308-310`): if
+$\frac{\sqrt{1 + a^2}}{a}$ is rational ($= q \in \mathbb{Q}$), then `slantHelixParam a A B` is
+periodic with positive period $2 \pi q.\mathrm{den}$. -/
 theorem slantHelixParam_periodic_of_rat {a A B : ℝ} {q : ℚ}
     (hω : √(1 + a ^ 2) / a = (q : ℝ)) :
     Function.Periodic (slantHelixParam a A B) (2 * Real.pi * q.den) :=
@@ -222,8 +223,9 @@ theorem slantHelixParam_periodic_three_quarters (A B : ℝ) :
   simpa [show θ + 6 * Real.pi = θ + 2 * Real.pi * ((3 : ℕ) : ℝ) by ring] using
     slantHelixParam_periodic_of_div (A := A) (B := B) (by decide : 0 < 3) hω θ
 
-/-- **Irrational non-periodicity**: if $a \neq 0$, $A^2 + B^2 = 1$, and
-$\frac{\sqrt{1 + a^2}}{a}$ is irrational, then `slantHelixParam a A B` has no nonzero period $T$. -/
+/-- **Proposition 4.1** (irrational non-periodicity, `k__resel_slant.tex:308-310`): if $a \neq 0$,
+$A^2 + B^2 = 1$, and $\frac{\sqrt{1 + a^2}}{a}$ is irrational, then `slantHelixParam a A B` has no
+nonzero period $T$. -/
 theorem not_periodic_slantHelixParam_of_irrational {a A B T : ℝ} (ha : a ≠ 0)
     (hAB : A ^ 2 + B ^ 2 = 1) (hirr : Irrational (√(1 + a ^ 2) / a)) (hT : T ≠ 0) :
     ¬ Function.Periodic (slantHelixParam a A B) T := by
@@ -368,9 +370,10 @@ theorem not_periodic_slantHelixParam_of_irrational {a A B T : ℝ} (ha : a ≠ 0
 
 /-! ### Definition 4.1 & Theorem 4.2: Sabban Frame and Sabban Indicatrix -/
 
-/-- **Sabban frame right-handedness**: at any differentiable regular point $t \in (t_1, t_2)$ of
-a unit-sphere curve $\gamma$, the triple $(\gamma(t), T_\gamma(t), S_\gamma(t))$ with
-$S_\gamma(t) = \gamma(t) \times T_\gamma(t)$ is a right-handed orthonormal frame. -/
+/-- **Definition 4.1** (Sabban frame right-handedness, `k__resel_slant.tex:312-314`): at any
+differentiable regular point $t \in (t_1, t_2)$ of a unit-sphere curve $\gamma$, the triple
+$(\gamma(t), T_\gamma(t), S_\gamma(t))$ with $S_\gamma(t) = \gamma(t) \times T_\gamma(t)$ is a
+right-handed orthonormal frame. -/
 theorem sabbanFrame_isRightHanded {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : t ∈ Ioo t₁ t₂)
     (hγ : DifferentiableAt ℝ γ t) (hsph : ∀ s ∈ Ioo t₁ t₂, ‖γ s‖ = 1) (hreg : deriv γ t ≠ 0) :
     IsRightHandedFrame3 (γ t) (curveTangent γ t) (sabbanBinormal γ t) := by
@@ -387,7 +390,8 @@ theorem sabbanBinormal_isSphericalCurveOn {γ : ℝ → ℝ³} {t₁ t₂ : ℝ}
   isSphericalCurveOn_iff.mpr ⟨one_pos, 0, fun t ht ↦ by
     simpa using (sabbanFrame_isRightHanded ht (hγ t ht) hsph (hreg t ht)).norm_b⟩
 
-/-- Curvature of the Sabban indicatrix $S_\gamma$ on $(t_1, t_2)$ when $\kappa_\gamma(t) > 1$. -/
+/-- Curvature of the Sabban indicatrix $S_\gamma$ on $(t_1, t_2)$ when $\kappa_\gamma(t) > 1$
+(Theorem 4.2 proof, `k__resel_slant.tex:330`). -/
 theorem sabbanBinormal_curvature {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : t ∈ Ioo t₁ t₂)
     (hγ : ContDiffOn ℝ 3 γ (Ioo t₁ t₂)) (hsph : ∀ s ∈ Ioo t₁ t₂, ‖γ s‖ = 1)
     (hκ : 1 < frenetCurvature γ t) :
@@ -395,7 +399,8 @@ theorem sabbanBinormal_curvature {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : 
       frenetCurvature γ t / √(frenetCurvature γ t ^ 2 - 1) :=
   frenetCurvature_sabbanBinormal ht hγ hsph hκ
 
-/-- Signed torsion of the Sabban indicatrix $S_\gamma$ on $(t_1, t_2)$ when $\kappa_\gamma(t) > 1$:
+/-- Signed torsion of the Sabban indicatrix $S_\gamma$ on $(t_1, t_2)$ when $\kappa_\gamma(t) > 1$
+(Theorem 4.2 proof, `k__resel_slant.tex:331`):
 $\tau_{S_\gamma}(t) = -\mathrm{sgn}\langle \gamma(t), B_\gamma(t) \rangle \tau_\gamma(t) /
 \sqrt{\kappa_\gamma(t)^2 - 1}$. -/
 theorem sabbanBinormal_torsion {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : t ∈ Ioo t₁ t₂)
@@ -407,7 +412,7 @@ theorem sabbanBinormal_torsion {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : t 
   frenetTorsion_sabbanBinormal ht hγ hsph hκ
 
 /-- Exact normal geodesic curvature of the Sabban indicatrix $S_\gamma$ on $(t_1, t_2)$ when
-$\kappa_\gamma(t) > 1$:
+$\kappa_\gamma(t) > 1$ (Theorem 4.2 proof, `k__resel_slant.tex:333`):
 $\sigma_{S_\gamma}(t) = -\mathrm{sgn}\langle \gamma(t), B_\gamma(t) \rangle \sigma_\gamma(t)$. -/
 theorem sabbanBinormal_normalGeodesicCurvature {γ : ℝ → ℝ³} {t₁ t₂ t : ℝ} (ht : t ∈ Ioo t₁ t₂)
     (hγ : ContDiffOn ℝ 3 γ (Ioo t₁ t₂)) (hsph : ∀ s ∈ Ioo t₁ t₂, ‖γ s‖ = 1)
@@ -488,9 +493,10 @@ private lemma sabbanBinormal_sign_const {γ : ℝ → ℝ³} {t₁ t₂ : ℝ}
   exact (hγt.continuousAt.inner
     (continuousAt_curveBinormal_pr hγt (lt_trans zero_lt_one (hκ t ht)))).continuousWithinAt
 
-/-- **Sabban indicatrix of a spherical slant helix**: if $\gamma$ is $C^3$ on $(t_1, t_2)$, lies on
-the unit sphere $S^2$ with $\kappa_\gamma(t) > 1$ on $(t_1, t_2)$, and is a slant helix on
-$(t_1, t_2)$, then its Sabban binormal indicatrix $S_\gamma$ is a slant helix on $(t_1, t_2)$. -/
+/-- **Theorem 4.2** (Sabban indicatrix of a spherical slant helix,
+`k__resel_slant.tex:316-334`): if $\gamma$ is $C^3$ on $(t_1, t_2)$, lies on the unit sphere $S^2$
+with $\kappa_\gamma(t) > 1$ on $(t_1, t_2)$, and is a slant helix on $(t_1, t_2)$, then its Sabban
+binormal indicatrix $S_\gamma$ is a slant helix on $(t_1, t_2)$. -/
 theorem sabbanBinormal_isSlantHelixOn {γ : ℝ → ℝ³} {t₁ t₂ : ℝ}
     (hγ : ContDiffOn ℝ 3 γ (Ioo t₁ t₂)) (hsph : ∀ t ∈ Ioo t₁ t₂, ‖γ t‖ = 1)
     (hκ : ∀ t ∈ Ioo t₁ t₂, 1 < frenetCurvature γ t) (hsl : IsSlantHelixOn γ (Ioo t₁ t₂)) :
@@ -504,9 +510,9 @@ theorem sabbanBinormal_isSlantHelixOn {γ : ℝ → ℝ³} {t₁ t₂ : ℝ}
   · rw [principalNormal_sabbanBinormal ht hγ hsph (hκ t ht), hε t ht,
       real_inner_smul_left, hc t ht]
 
-/-- **Sabban indicatrix of a proper spherical slant helix**: under the hypotheses of
-`sabbanBinormal_isSlantHelixOn`, if $\gamma$ is a proper slant helix on $(t_1, t_2)$, then
-$S_\gamma$ is a proper spherical slant helix on $(t_1, t_2)$. -/
+/-- **Theorem 4.2** (proper slant helix refinement, `k__resel_slant.tex:316-334`): under the
+hypotheses of `sabbanBinormal_isSlantHelixOn`, if $\gamma$ is a proper slant helix on $(t_1, t_2)$,
+then $S_\gamma$ is a proper spherical slant helix on $(t_1, t_2)$. -/
 theorem sabbanBinormal_isProperSlantHelixOn {γ : ℝ → ℝ³} {t₁ t₂ : ℝ}
     (hγ : ContDiffOn ℝ 3 γ (Ioo t₁ t₂)) (hsph : ∀ t ∈ Ioo t₁ t₂, ‖γ t‖ = 1)
     (hκ : ∀ t ∈ Ioo t₁ t₂, 1 < frenetCurvature γ t)
@@ -570,8 +576,9 @@ theorem sabbanBinormal_slantHelixParam_isProperSlantHelixOn {a A B t₁ t₂ : �
 
 /-! ### Remark 4.1: Spherical Salkowski and Anti-Salkowski Obstructions -/
 
-/-- **Non-existence of spherical proper Salkowski curves**: no $C^4$ spherical curve on $(a, b)$
-($a < b$) with constant unit curvature $\kappa_\gamma = 1$ can be a proper slant helix. -/
+/-- **Remark 4.1** (non-existence of spherical proper Salkowski curves,
+`k__resel_slant.tex:336-348`): no $C^4$ spherical curve on $(a, b)$ ($a < b$) with constant unit
+curvature $\kappa_\gamma = 1$ can be a proper slant helix. -/
 theorem no_spherical_proper_salkowski {γ : ℝ → ℝ³} {a b r : ℝ} (hab : a < b)
     (hγ : ContDiffOn ℝ 4 γ (Ioo a b)) (hsph : IsSphericalCurveOn γ r (Ioo a b))
     (hκ : ∀ t ∈ Ioo a b, frenetCurvature γ t = 1) :
@@ -580,8 +587,9 @@ theorem no_spherical_proper_salkowski {γ : ℝ → ℝ³} {a b r : ℝ} (hab : 
   exact fun hprop ↦
     not_exists_sphere_of_isProperSlantHelix_curvature_one hab hγ hprop hκ ⟨r, hr, hc⟩
 
-/-- **Non-existence of spherical anti-Salkowski curves**: no $C^4$ slant helix on $(a, b)$
-($a < b$) with constant unit torsion $\tau_\gamma = 1$ can lie on any sphere. -/
+/-- **Remark 4.1** (non-existence of spherical anti-Salkowski curves,
+`k__resel_slant.tex:336-348`): no $C^4$ slant helix on $(a, b)$ ($a < b$) with constant unit
+torsion $\tau_\gamma = 1$ can lie on any sphere. -/
 theorem no_spherical_anti_salkowski {γ : ℝ → ℝ³} {a b r : ℝ} (hab : a < b)
     (hγ : ContDiffOn ℝ 4 γ (Ioo a b)) (hsph : IsSphericalCurveOn γ r (Ioo a b))
     (hτ : ∀ t ∈ Ioo a b, frenetTorsion γ t = 1) :

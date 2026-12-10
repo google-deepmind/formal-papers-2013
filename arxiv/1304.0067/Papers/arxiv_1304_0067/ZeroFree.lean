@@ -47,34 +47,35 @@ Operator Preserving Inequalities between Polynomials"*, `arXiv:1304.0067v1` (*Ad
 
 ## Source correspondence
 
-- Section 1, Lemma 1.3 (`arXiv:1304.0067v1`):
+- Section 1, Lemma 1.3 (`main.tex:129-138`, Equations `(13)`–`(14)` in `arXiv:1304.0067v1`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_conjReverse_of_degree_le`
   (for `P.degree ≤ n`) and
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_conjReverse` (exact degree
   `P.degree = n`).
-- Section 1, Lemma 1.4:
+- Section 1, Lemma 1.4 (`main.tex:149-155`, Equation `(15)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_conjReverse_le_circleMaxModulus_of_degree_le`
   and `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_conjReverse_le_circleMaxModulus`
   (valid for every `0 < k`, generalizing `k ≤ 1`).
-- Section 2, Theorem 2.6:
+- Section 2, Theorem 2.6 (`main.tex:336-344`, Equation `(29)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_of_ne_zero_ball` (valid for every
   `0 < k`, generalizing `k ≤ 1`).
-- Section 2, Theorem 2.7:
+- Section 2, Theorem 2.7 (`main.tex:362-371`, Equation `(31)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_max_sub_min_of_one_le_norm`
   (exterior degree-bounded form for `P.degree ≤ n` and `1 ≤ ‖z‖`) and
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_phiWeight_le_max_sub_min` (unit-circle
   exact-degree statement for `P.degree = n` and `‖z‖ = 1`, valid for every `0 < k`), with binomial
   sharpness witness
   `Papers.arxiv_1304_0067.exists_norm_eq_one_apply_comp_add_phiWeight_binomial_eq`.
-- Section 2, Corollary 2.8 (see `Papers/arxiv_1304_0067/README.md` for the formalization note on
-  Equation `(37)`):
+- Section 2, Corollary 2.8 (`main.tex:419-430`, Equation `(37)`; see `README.md` for the
+  formalization note):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_add_pow_div_le_max_sub_min` and counterexamples
   `Papers.arxiv_1304_0067.erratum_corollary_c5_operator_extrema_counterexample` and
   `Papers.arxiv_1304_0067.erratum_corollary_c5_denominator_counterexample`.
-- Section 2, Corollary 2.9:
+- Section 2, Corollary 2.9 (`main.tex:432-442`, Equation `(38)`):
   `Papers.arxiv_1304_0067.norm_eval_apply_comp_sub_le_max_sub_min` and extremal binomial sharpness
   witness `Papers.arxiv_1304_0067.exists_norm_eq_one_apply_comp_sub_binomial_eq`.
-- Introduction, equations `(5)`, `(6)`, and `(8)`:
+- Introduction, Equations `(5)` (`main.tex:71-73`), `(6)` (`main.tex:74-76`), and `(8)`
+  (`main.tex:83-88`):
   `Papers.arxiv_1304_0067.circleSupNorm_derivative_le_aziz_dawood`,
   `Papers.arxiv_1304_0067.circleMaxModulus_le_aziz_dawood`,
   `Papers.arxiv_1304_0067.norm_eval_aziz_rather_le_of_ne_zero_ball`, and sharpness witness
@@ -82,7 +83,7 @@ Operator Preserving Inequalities between Polynomials"*, `arXiv:1304.0067v1` (*Ad
   degree-`2` benchmark `Papers.arxiv_1304_0067.zeroFree_intended_domain_degree_two_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 open scoped Polynomial
@@ -311,9 +312,9 @@ theorem norm_eval_apply_comp_add_phiWeight_le_conjReverse_of_degree_le {n : ℕ}
     norm_mul, norm_pow, Complex.norm_of_nonneg hk.le] at hmain
   exact hmain
 
-/-- **Conjugate-reciprocal radial operator comparison** for polynomials of exact degree `n`
-zero-free in `{w | ‖w‖ < k}` (`0 < k`): for every `B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`,
-`k ≤ r < R`, and `1 ≤ ‖z‖`,
+/-- **Conjugate-reciprocal radial operator comparison** (Section 1, Lemma 1.3, `main.tex:129-138`)
+for polynomials of exact degree `n` zero-free in `{w | ‖w‖ < k}` (`0 < k`): for every
+`B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖ ≤
   k ^ n * ‖(B ((P.conjReverse n).comp (C (R / k ^ 2) * X))).eval z +
     phiWeight n k R r α β * (B ((P.conjReverse n).comp (C (r / k ^ 2) * X))).eval z‖`. -/
@@ -428,8 +429,9 @@ theorem norm_eval_apply_comp_add_conjReverse_le_circleMaxModulus_of_degree_le {n
       field_simp [hkn_pos.ne']
     linarith
 
-/-- **Radial sum inequality** for `B : RahmanOperator n` on polynomials of exact degree `n`: if
-`P.degree = n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `0 < k ≤ r < R`, and `1 ≤ ‖z‖`, then
+/-- **Radial sum inequality** (Section 1, Lemma 1.4, `main.tex:149-155`) for `B : RahmanOperator n`
+on polynomials of exact degree `n`: if `P.degree = n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `0 < k ≤ r < R`, and
+`1 ≤ ‖z‖`, then
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖ +
   k ^ n * ‖(B ((P.conjReverse n).comp (C (R / k ^ 2) * X))).eval z +
     phiWeight n k R r α β * (B ((P.conjReverse n).comp (C (r / k ^ 2) * X))).eval z‖ ≤
@@ -454,9 +456,9 @@ theorem norm_eval_apply_comp_add_conjReverse_le_circleMaxModulus {n : ℕ} (B : 
 
 /-! ### Zero-Free Exterior Upper Bound and Minimum-Modulus Refinement -/
 
-/-- **Two-parameter zero-free radial operator inequality**: if `P : ℂ[X]` has exact degree `n` and
-no zeros in `{w | ‖w‖ < k}` (`0 < k`), then for every `B : RahmanOperator n`, `‖α‖ ≤ 1`,
-`‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
+/-- **Two-parameter zero-free radial operator inequality** (Section 2, Theorem 2.6,
+`main.tex:336-344`): if `P : ℂ[X]` has exact degree `n` and no zeros in `{w | ‖w‖ < k}` (`0 < k`),
+then for every `B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `1 ≤ ‖z‖`,
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖ ≤
   (1 / 2) * ((‖(B (X ^ n)).eval z‖ / k ^ n) * ‖R ^ n + r ^ n * phiWeight n k R r α β‖ +
     ‖1 + phiWeight n k R r α β‖ * ‖B.c₀‖) * P.circleMaxModulus k`. -/
@@ -594,9 +596,10 @@ theorem norm_eval_apply_comp_add_phiWeight_le_max_sub_min_of_one_le_norm {n : �
       linarith
     linarith
 
-/-- **Unit-circle minimum-modulus refinement** for zero-free polynomials of exact degree `n`: if
-`P : ℂ[X]` has exact degree `n` and no zeros in `{w | ‖w‖ < k}` (`0 < k`), then for every
-`B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `‖z‖ = 1`,
+/-- **Unit-circle minimum-modulus refinement** (Section 2, Theorem 2.7, `main.tex:362-371`) for
+zero-free polynomials of exact degree `n`: if `P : ℂ[X]` has exact degree `n` and no zeros in
+`{w | ‖w‖ < k}` (`0 < k`), then for every `B : RahmanOperator n`, `‖α‖ ≤ 1`, `‖β‖ ≤ 1`,
+`k ≤ r < R`, and `‖z‖ = 1`,
 `‖(B (P.comp (C R * X))).eval z + phiWeight n k R r α β * (B (P.comp (C r * X))).eval z‖` is at
 most `(1 / 2)` times the difference between the `P.circleMaxModulus k` and `P.circleMinModulus k`
 weighted bounds. -/
@@ -620,9 +623,10 @@ theorem norm_eval_apply_comp_add_phiWeight_le_max_sub_min {n : ℕ} (B : RahmanO
 
 /-! ### One-Parameter Corollaries, Counterexamples, and Extremal Binomial Sharpness -/
 
-/-- **One-parameter (`α = 0`) zero-free minimum-modulus refinement** on the unit circle: if
-`P : ℂ[X]` has exact degree `n` and no zeros in `{w | ‖w‖ < k}` (`0 < k`), then for every
-`B : RahmanOperator n`, `‖β‖ ≤ 1`, `k ≤ r < R`, and `‖z‖ = 1`,
+/-- **One-parameter (`α = 0`) zero-free minimum-modulus refinement** (Section 2, Corollary 2.8,
+`main.tex:419-430`, amended; see `README.md`) on the unit circle: if `P : ℂ[X]` has exact degree
+`n` and no zeros in `{w | ‖w‖ < k}` (`0 < k`), then for every `B : RahmanOperator n`, `‖β‖ ≤ 1`,
+`k ≤ r < R`, and `‖z‖ = 1`,
 `‖(B (P.comp (C R * X))).eval z + β * ((R + k) / (k + r)) ^ n * (B (P.comp (C r * X))).eval z‖`
 is bounded above by the corresponding `(1 / 2)` weighted difference of `P.circleMaxModulus k` and
 `P.circleMinModulus k`. -/
@@ -745,11 +749,11 @@ theorem erratum_corollary_c5_denominator_counterexample :
       Complex.norm_of_nonneg (by positivity), Complex.norm_of_nonneg (by positivity)]
     norm_num
 
-/-- **One-parameter (`β = 0`) zero-free radial difference refinement** on the unit circle: if
-`P : ℂ[X]` has exact degree `n` and no zeros in `{w | ‖w‖ < k}` (`0 < k`), then for every
-`B : RahmanOperator n`, `‖α‖ ≤ 1`, `k ≤ r < R`, and `‖z‖ = 1`,
-`‖(B (P.comp (C R * X))).eval z - α * (B (P.comp (C r * X))).eval z‖` is bounded above by the
-`(1 / 2)` weighted difference of `P.circleMaxModulus k` and `P.circleMinModulus k`. -/
+/-- **One-parameter (`β = 0`) zero-free radial difference refinement** (Section 2, Corollary 2.9,
+`main.tex:432-442`) on the unit circle: if `P : ℂ[X]` has exact degree `n` and no zeros in
+`{w | ‖w‖ < k}` (`0 < k`), then for every `B : RahmanOperator n`, `‖α‖ ≤ 1`, `k ≤ r < R`, and
+`‖z‖ = 1`, `‖(B (P.comp (C R * X))).eval z - α * (B (P.comp (C r * X))).eval z‖` is bounded above
+by the `(1 / 2)` weighted difference of `P.circleMaxModulus k` and `P.circleMinModulus k`. -/
 theorem norm_eval_apply_comp_sub_le_max_sub_min {n : ℕ} (B : RahmanOperator n) {P : ℂ[X]}
     (hP_deg : P.degree = (n : WithBot ℕ)) {k : ℝ} (hk : 0 < k)
     (hP_zero : ∀ w : ℂ, ‖w‖ < k → P.eval w ≠ 0) {α : ℂ} (hα : ‖α‖ ≤ 1) {R r : ℝ}
