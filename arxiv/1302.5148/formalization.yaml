@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1302.5148"
+  description: "Lean 4 formalization of \"An obstruction to subfactor principal graphs from the graph planar algebra embedding theorem\" (arXiv:1302.5148v2)."
+  authors:
+    - "Kim Morrison"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An obstruction to subfactor principal graphs from the graph planar algebra embedding theorem"
+    authors:
+      - "Scott Morrison"
+    id: "arxiv:1302.5148"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "participated"
+    year: 2013
+    url: "https://arxiv.org/abs/1302.5148v2"
+    source_category: "arxiv"
+    arxiv: "1302.5148"
+    arxiv_version: "v2"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+classification:
+  arxiv:
+    - "math.OA"
+    - "math.QA"
+  msc2020:
+    - "46L37"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "The graph planar algebra calculation of arXiv:1302.5148v2 (Sections 1-3: all 14 lemmas and 16 numbered equations), the resulting obstruction for a lowest weight rotational eigenvector in the 4-box space of the graph planar algebra, the obstruction at index 3 + sqrt(5), and the uniqueness of the Haagerup principal graph among graphs beginning like Gamma at index (5 + sqrt(13))/2. Subfactors and planar algebras are not formalized: the quadratic tangles relation and the graph planar algebra embedding theorem enter as hypotheses on a 4-box S, and the classification of subfactors at index (5 + sqrt(13))/2 is not used."
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_1302_5148.gpa_obstruction_theorem"
+      file: "Papers/arxiv_1302_5148/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1302_5148.gpa_obstruction_from_delta"
+      file: "Papers/arxiv_1302_5148/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1302_5148.index_three_add_sqrt_five_obstructed"
+      file: "Papers/arxiv_1302_5148/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1302_5148.haagerup_graph_unique"
+      file: "Papers/arxiv_1302_5148/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1302_5148.haagerup_main_theorem"
+      file: "Papers/arxiv_1302_5148/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "The Main Theorem is stated for the graph planar algebra rather than for subfactors; see README.md, Formalization Notes, Scope. Three displayed formulas in v2 are corrected: the dimension ratios in Lemma 1.3 Eqs. (1.4)-(1.6) are inverted, the denominator in Lemma 1.4 Eqs. (1.9)-(1.10) should be q^4 + 2 + q^(-4), and the first root in Lemma 3.2 should carry a minus sign."
+
+review:
+  status: "agent-reviewed"
