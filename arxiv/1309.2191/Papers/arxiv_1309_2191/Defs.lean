@@ -74,6 +74,7 @@ namespace Papers.arxiv_1309_2191
 structure DirectedGraph where
   /-- The vertex type. -/
   V : Type*
+  /-- Finiteness instance for the vertex type `V`. -/
   [fintypeV : Fintype V]
   /-- The underlying directed graph on `V`. -/
   digraph : Digraph V
